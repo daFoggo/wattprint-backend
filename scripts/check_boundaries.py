@@ -18,7 +18,7 @@ def owner(path: Path) -> str | None:
 def violations(path: Path) -> list[str]:
     own = owner(path)
     found = []
-    for n, line in enumerate(path.read_text().splitlines(), 1):
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         m = IMPORT.match(line)
         if m and m.group(1) != own and m.group(2) != "api":
             found.append(f"{path}:{n}: import {m.group(1) or 'app.modules'} through its api.py")
@@ -26,8 +26,8 @@ def violations(path: Path) -> list[str]:
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    files = [Path(a) for a in args if a.startswith("app/")] if args else Path("app").rglob("*.py")
+    args = list(map(Path, sys.argv[1:]))
+    files = [a for a in args if a.parts[:1] == ("app",)] if args else Path("app").rglob("*.py")
     errors = [v for f in files for v in violations(f)]
     print("\n".join(errors) or "module boundaries ok")
     sys.exit(1 if errors else 0)

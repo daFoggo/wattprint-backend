@@ -16,7 +16,7 @@
   "protect": [
     {
       "glob": "keycloak/providers/**",
-      "reason": "the login theme jar is built in wattprint-web/apps/keycloak-theme (pnpm --filter keycloak-theme build:jar) and not committed"
+      "reason": "the login theme jar is built in wattprint-nextjs/apps/keycloak-theme (pnpm --filter keycloak-theme build:jar) and not committed"
     },
     {
       "glob": "dataset/{archive,training/artifacts}.zip",
@@ -54,7 +54,7 @@
   ],
   "secrets": true,
   "artifacts": "docs/work",
-  "debt": "../wattprint-web/docs/debt.md",
+  "debt": "../wattprint-nextjs/docs/debt.md",
   "skills": [
     {
       "glob": ["app/main.py", "app/modules/*/{api,dependencies}.py", "app/modules/*/routes/**/*.py", "app/modules/*/schemas/**/*.py"],
