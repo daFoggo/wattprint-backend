@@ -16,6 +16,10 @@ path-scoped rules: `.claude/rules/`).
 stack must already be running (`docker compose up -d`, compose project from your local override); verify execs
 into it and never restarts it.
 
+Run one pytest process at a time per test PostgreSQL instance. Pytest migrates the test database
+during startup, and fresh migrations can change cluster-wide roles. For parallel suites, give each
+process its own test PostgreSQL instance and point `TEST_DATABASE_URL` at a disposable database in it.
+
 Not in verify: the NILM test that needs torch (skipped in the api image; run it in the nilm container) and the
 `audit` marked database audits (`-m audit`, audit server only), and the `migrations` marked downgrade/upgrade round trips (`-m migrations`; run them when you add or change a revision). CI (`.github/workflows/ci.yml`) runs only the verify checks; the full pytest run above stays a local gate until a service-container job exists.
 
@@ -27,7 +31,7 @@ Not in verify: the NILM test that needs torch (skipped in the api image; run it 
 | Database design and operating rules | `docs/database-design-guide.md`, `docs/database-design.md` |
 | Auth | `docs/keycloak-auth.md` |
 | Plans and specs before sdlc | `docs/superpowers/{plans,specs}`; new lane L work goes to `docs/work/` |
-| Project handoff and debt | sibling web repo: `docs/handoff.md`, `docs/debt.md`; `shortcut:` comments in code |
+| Project handoff and debt | [Workspace handoff](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/handoff.md), [web debt](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/debt.md), and `shortcut:` comments in code |
 
 ## Commit messages
 
