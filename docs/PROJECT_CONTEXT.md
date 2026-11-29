@@ -5,10 +5,12 @@
 > - **[Deck]** = [WattPrint Pitch Deck.md](WattPrint%20Pitch%20Deck.md) (12 slide; `Lx` = số dòng trong file)
 > - **[Note]** = [concept_energy_copilot_note_en.pdf](concept_energy_copilot_note_en.pdf) (4 trang; concept note về EnergyCopilot)
 
+Tài liệu này tóm tắt bối cảnh lúc pitch. Xem [bàn giao WattPrint](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/handoff.md) để biết cách chạy các repo hiện tại.
+
 ## 1. Dự án là gì
 - **WattPrint**: hệ thống theo dõi tiêu thụ điện theo thiết bị + trợ lý năng lượng cá nhân hóa cho hộ gia đình. Đội thi: UDU.S4U. [Deck:L5-L6]
 - Cách làm: chỉ **một cảm biến duy nhất ở aptomat**, dùng AI tách điện năng từng thiết bị thay vì lắp nhiều cảm biến. [Deck:L22]
-- Trạng thái: đang **mô phỏng trong môi trường nghiên cứu**, dự kiến thí điểm thực tế trong 3–6 tháng tới. [Deck:L50]
+- Trạng thái lúc pitch: đang **mô phỏng trong môi trường nghiên cứu**, dự kiến thí điểm thực tế trong 3–6 tháng tới. [Deck:L50]
 - Các số liệu ví dụ trong deck (vd. điều hòa 151,6 kWh / 426.669 đồng) là **dữ liệu minh họa của bản mẫu**. [Deck:L31, L45]
 
 ## 2. Mục tiêu / vấn đề giải quyết
@@ -38,6 +40,10 @@ Concept note mô tả EnergyCopilot như một **trợ lý LLM nhận biết ng�
 - **Hai vòng lặp** (Figure 2): reactive (hỏi → phân giải thực thể → SQL → ngưỡng/bằng chứng → verifier → trả lời) và proactive (theo dõi → trigger → what-if → xếp hạng theo Eq.1 → nudge → feedback cập nhật mô hình cá nhân hóa). [Note:2]
 - **Điểm mới** tuyên bố: một vòng lặp gộp dữ liệu–ngữ nghĩa–tri thức; lời khuyên được định lượng tác động (mô phỏng, ràng buộc comfort); hai chiều & cá nhân hóa; benchmark mở **EnergyQA**. [Note:1]
 - **Câu hỏi mở cho chuyên gia** (E1–E7): dataset Q&A, nguồn thẩm quyền, bằng chứng mâu thuẫn (vd. CO₂–nhận thức), bản quyền tiêu chuẩn ASHRAE/ISO, kiểm định bộ Q&A, ranh giới an toàn, quyền truy cập dữ liệu tòa nhà. [Note:3]
+
+## Tác động dự kiến
+
+Deck dự tính mức tiết kiệm 2–6% dựa trên nghiên cứu trước và đặt giả thuyết rằng gợi ý cụ thể giúp hộ gia đình hành động. Đội dự kiến kiểm chứng trong thí điểm. Ví dụ 10.000 hộ trong deck là kịch bản ước tính, chưa phải kết quả đo của WattPrint. [Deck Slide 5]
 
 ## 5. Mô hình kinh doanh & thị trường
 - **Thuê bao theo tháng** cho hộ gia đình; phần cứng & lắp đặt do đối tác. Hai gói: thường (thiết bị, phân rã, hiển thị, phân tích) và **Pro** (thêm AI Energy Copilot). Giá/chi phí chưa xác định, sẽ chốt cùng số liệu thí điểm. [Deck:L65-L71]

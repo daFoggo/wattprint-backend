@@ -156,6 +156,9 @@ Thêm mô-đun: tạo `app/modules/x/` như các mô-đun khác, `routes/__init_
 
 ## Tài liệu
 
+- [Bối cảnh WattPrint](docs/PROJECT_CONTEXT.md) và [kiến trúc hiện tại](docs/architecture/README.md) và [báo cáo SOA](docs/soa/README.md).
+- [Bàn giao workspace](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/handoff.md): các repo và cách chạy cùng nhau.
+
 - [docs/evidence/privacy.md](docs/evidence/privacy.md): quyền riêng tư; kèm [bảng mối đe dọa](docs/evidence/privacy/threats.md) và [quy trình sự cố](docs/evidence/privacy/incident-72h.md).
 - [docs/database-design-guide.md](docs/database-design-guide.md), [docs/database-design.md](docs/database-design.md): thiết kế cơ sở dữ liệu hiện tại (mục 7 của `database-design.md` là thiết kế đích microservices, chưa có trong mã).
 - [docs/keycloak-auth.md](docs/keycloak-auth.md): đăng nhập và phân quyền.

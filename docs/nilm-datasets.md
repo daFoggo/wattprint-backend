@@ -16,6 +16,12 @@ or finer. Hot-humid climate and air conditioners (ACs) are why REFIT (UK, 2013â€
 
 Not found: any public Vietnamese household appliance-level dataset, and none for Malaysia, Indonesia or the Philippines.
 
+## Local REFIT files
+
+Keep the CSVs used by demo and training in `dataset/CLEAN_House<n>.csv`. A full REFIT extraction can also be used by the audit tools, which look in `dataset/CLEAN_REFIT_081116/` by default. When House 2 or House 5 is needed in both locations, use a hard link after confirming both files have the same SHA-256. This keeps both tools working from one physical copy per house.
+
+`dataset/archive.zip` is the tracked bootstrap input for House 2. The full REFIT extraction and the converted Plegma and ENERTALK inputs are local data.
+
 ## What was done with them
 
 - `scripts/plegma_to_refit.py` and `enertalk_to_refit.py` (tested in `tests/`) write REFIT-style CSVs

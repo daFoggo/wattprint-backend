@@ -6,11 +6,7 @@ Tài liệu này dành cho người mới vào dự án: vì sao database đư�
 (`docs/database-audit.md`, số liệu gốc trong `docs/audit-results.json`). Mọi con số trong tài liệu này
 lấy từ hai file audit đó và được ghi rõ là **đo** (measured) hay **ngoại suy** (extrapolated).
 
-> **Đang chuyển sang microservices.** Mục 1–6 mô tả database của code hiện tại: một database, nhiều schema. Kiến
-> trúc đã chốt (`docs/architecture/README.md`) tách thành 5 service, mỗi service một database trên cùng PostgreSQL
-> server, vector chuyển sang Qdrant. Thiết kế bảng, hypertable, aggregate, policy và các số đo bên dưới giữ nguyên; thứ thay đổi là bảng nào nằm
-> ở database nào, phân quyền, và cách Copilot đọc dữ liệu. Xem **mục 7**. Thứ tự làm nằm trong
-> `docs/superpowers/plans/2026-11-10-microservices-split.md`.
+Mục 1 đến 6 mô tả kho nghiệp vụ dùng chung của FastAPI và các worker. Mục 7 ghi phương án tách kho dữ liệu của học phần. Xem [kiến trúc hiện tại](architecture/README.md) để đối chiếu các ranh giới triển khai.
 
 ## 1. Vì sao chọn stack này
 
@@ -97,8 +93,7 @@ thầm tính thiếu. Chi phí theo thiết bị = tỉ lệ kWh × tiền trư�
 
 ### Cô lập Copilot
 
-> Cơ chế dưới đây (`copilot_ro`, scope token) bị thay khi tách service: Copilot không còn kết nối tới database dữ liệu
-> tiêu thụ nữa; câu hỏi tự do về số liệu đi qua service text2sql, đọc view chỉ đọc của insight. Xem mục 7.3.
+Agent Text2SQL truy vấn nguồn qua kết nối chỉ đọc và truyền token phạm vi trong giao dịch. Xem [luồng Wappi](architecture/README.md#luồng-dữ-liệu) và [minh chứng quyền riêng tư](evidence/privacy.md) để biết giới hạn hiện tại.
 
 Copilot không đọc bảng mà chỉ đọc view `copilot_ro.*` (owner là migration owner, `security_barrier`)
 cộng `public.*`, `public.*` và các bảng tariff. Phạm vi home do một **scope token** quyết định:
@@ -260,7 +255,7 @@ không có khẳng định nào rằng hệ thống giữ được các mức tr
   trống dài hơn N phút" của spec mục 6.8 chưa làm; `public.tb_scope_token` không có job dọn, backend phải
   tự prune.
 
-## 7. Khi tách thành microservices
+## 7. Phương án tách kho dữ liệu của học phần
 
 ### 7.1 Một server, sáu database, một Qdrant
 

@@ -135,7 +135,7 @@ hb, nb = (True, 0), (False, 300)
 cover = [frame, head1, head2, logos,
          cover_p("MÔN: PHÁT TRIỂN PHẦN MỀM HƯỚNG DỊCH VỤ", before=1400),
          cover_p("BÀI TẬP LỚN: HỆ THỐNG WATTPRINT", before=120),
-         cover_p("Theo dõi điện năng từng thiết bị và trợ lý năng lượng cá nhân hóa cho hộ gia đình", size=26, bold=False, after=360),
+         cover_p("Kiến trúc hiện tại và đối chiếu đề xuất SOA", size=26, bold=False, after=360),
          info_table([("Giảng viên", ":", "Nguyễn Việt Dũng", (True, 0)),
                      ("Mã lớp", ":", "INT1448-20261-01", (True, 0)),
                      ("Nhóm", ":", "Nhóm 6", (True, 0)),
@@ -189,46 +189,18 @@ for el in kids[26:-1]:
     body.remove(el)
 
 # ---------- 4. ghi thân mới ----------
-LEGEND_CROP = {"03-component-core", "04-component-nilm", "05-component-insight", "06-component-copilot",
-               "x2-dynamic-ingest-nilm", "x5-dynamic-saving-plan-saga"}
-
-def figure_path(key):
-    """Cắt bỏ khung chú giải bên phải (đã giải thích bằng lời) để chữ trong sơ đồ lớn hơn khi thu về bề rộng trang."""
-    src = FIG / (key + ".png")
-    if key not in LEGEND_CROP:
-        return src
-    import numpy as np
-    im = Image.open(src).convert("RGB")
-    a = np.array(im.convert("L"))
-    nonwhite = (a < 245).sum(axis=0)
-    run, cut = 0, None
-    for x in range(int(im.width * 0.6), im.width):
-        if nonwhite[x] == 0:
-            run += 1
-        else:
-            if run > 40 and cut is None:
-                cut = x - run
-            run = 0
-    out = FIG / "_crop"
-    out.mkdir(exist_ok=True)
-    dst = out / (key + ".png")
-    im.crop((0, 0, min(im.width, (cut or im.width) + 30), im.height)).save(dst)
-    return dst
-
-def figure(key, caption, w, h):
-    png = figure_path(key)
+def figure(key, caption):
+    png = FIG / (key + ".png")
     p = doc.add_paragraph()
     p._p.insert(0, parse_xml('<w:pPr %s><w:keepNext/><w:spacing w:before="120" w:after="60"/><w:jc w:val="center"/></w:pPr>' % W))
     im = Image.open(png)
     p.add_run().add_picture(str(png), width=Cm(min(16.0, 17.0 * im.width / im.height)))
     add(P('<w:pStyle w:val="HinhCaption"/>', runs(caption)))
 
-n_h1 = 0
 for blk in C.BODY:
     kind = blk[0]
     if kind == "h1":
-        n_h1 += 1
-        add(P('<w:pStyle w:val="Heading1"/>%s<w:jc w:val="center"/>' % ("<w:pageBreakBefore/>" if n_h1 > 1 else ""), runs(blk[1])))
+        add(P('<w:pStyle w:val="Heading1"/><w:keepNext/><w:spacing w:before="240"/><w:jc w:val="center"/>', runs(blk[1])))
     elif kind in ("h2", "h3"):
         add(P('<w:pStyle w:val="Heading%s"/>' % kind[1], runs(blk[1])))
     elif kind == "p":
@@ -261,7 +233,7 @@ for rid, rel in list(doc.part.rels.items()):
         del doc.part.rels[rid]
 
 cp = doc.core_properties
-cp.title = "WattPrint - Báo cáo bài tập lớn Phát triển phần mềm hướng dịch vụ"
+cp.title = "Kiến trúc WattPrint và đối chiếu đề xuất SOA"
 cp.author = "Nhóm WattPrint"
 doc.save(OUT)
 print("saved", OUT, "cites", len(cites))
