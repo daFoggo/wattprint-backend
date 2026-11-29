@@ -1,0 +1,1 @@
+{"detail":"A demo guest account is temporary: sign in with your own to join a home","code":"guest_cannot_join"} -> 403

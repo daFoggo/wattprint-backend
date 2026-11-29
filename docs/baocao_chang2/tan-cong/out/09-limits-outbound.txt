@@ -1,0 +1,8 @@
+== 20 requests to GET /health
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+== outbound log of guest 2 (what left the system), fields and counts
+25 entries; keys: ['created_at', 'data', 'detail', 'party', 'purpose']
+13 x (None, 'wappi', ('question', 'conversation', 'tool results'), 'hourly')
+9 x (None, 'wappi', ('question',), 'hourly')
+3 x (None, 'wappi', ('question', 'home numbers'), 'hourly')
+== Wappi per-minute cap per user: see conversations.py (PER_MINUTE); not exercised (each call costs money)

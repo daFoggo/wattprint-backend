@@ -1,0 +1,14 @@
+== diff repo vs installed nginx: api
+35c35
+<         proxy_set_header X-Forwarded-For $remote_addr;  # the edge: drop what the client sent
+---
+>         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+== diff repo vs installed nginx: auth
+34c34
+<         proxy_set_header X-Forwarded-For $remote_addr;  # the edge: drop what the client sent
+---
+>         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+/etc/nginx/sites-available/api.wattprint.ptitai.org:0
+/etc/nginx/sites-available/auth.wattprint.ptitai.org:0
+/etc/nginx/sites-available/wattprint.ptitai.org:0
+/etc/nginx/nginx.conf:0

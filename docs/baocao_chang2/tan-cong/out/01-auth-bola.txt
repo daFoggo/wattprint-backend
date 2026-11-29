@@ -1,0 +1,72 @@
+== claims of a guest token (values redacted)
+header: {'alg': 'RS256', 'typ': 'JWT'} | azp: wattprint-web | aud: ['wattprint-api', 'account'] | typ: Bearer | lifetime_s: 900 | realm_roles: ['default-roles-wattprint', 'offline_access', 'uma_authorization', 'user']
+
+== S1 forged or invalid tokens on GET /users/me
+no header                                                  GET    /users/me                                                    -> 401  {"detail":"Not authenticated"}
+garbage                                                    GET    /users/me                                                    -> 401  {"detail":"Could not validate credentials","code":"invalid_credentials"}
+alg=none, real claims                                      GET    /users/me                                                    -> 401  {"detail":"Could not validate credentials","code":"invalid_credentials"}
+HS256 signed with a guessed key                            GET    /users/me                                                    -> 401  {"detail":"Could not validate credentials","code":"invalid_credentials"}
+RS256 signed by attacker key, real kid                     GET    /users/me                                                    -> 401  {"detail":"Could not validate credentials","code":"invalid_credentials"}
+real token, payload edited to realm role admin             GET    /users/me                                                    -> 401  {"detail":"Could not validate credentials","code":"invalid_credentials"}
+real token with last signature char flipped                GET    /users/me                                                    -> 401  {"detail":"Could not validate credentials","code":"invalid_credentials"}
+real guest token (control)                                 GET    /users/me                                                    -> 200  {"id":"01a2206d-8be4-754a-928e-27b8b5e83651","email":"<email>","full_name":"K
+
+== S2 token of a service account / other client: reading code only (token.py:25 azp check, aud check :20)
+
+== S3 BFLA: guest (viewer) on admin and owner-only routes
+guest -> GET /users (admin list)                           GET    /users                                                       -> 403  {"detail":"Admin role required","code":"admin_required"}
+guest -> POST /homes/current/invites                       POST   /homes/current/invites                                       -> 403  {"detail":"Only the home's owner can change it","code":"home_owner_required"}
+guest -> GET /homes/current/members                        GET    /homes/current/members                                       -> 403  {"detail":"This demo home is read-only","code":"home_read_only"}
+guest -> POST /demo/homes/2/guest wrong secret             POST   /demo/homes/2/guest                                          -> 403  {"detail":"Demo guests are made through the dashboard","code":"demo_forbidden"}
+no auth -> POST /demo/homes/2/guest, no secret             POST   /demo/homes/2/guest                                          -> 403  {"detail":"Demo guests are made through the dashboard","code":"demo_forbidden"}
+guest -> POST /demo/homes/5/guest, no secret               POST   /demo/homes/5/guest                                          -> 403  {"detail":"Demo guests are made through the dashboard","code":"demo_forbidden"}
+
+== S4 BOLA: guest5 (home 5) reaching ids of home 2
+home-2 device ids seen by guest2: 2
+guest2 own device (control)                                GET    /energy/devices/01a1eadb-8571-781c-9c15-8b9247ca6ee8         -> 200  {"id":"01a1eadb-8571-781c-9c15-8b9247ca6ee8","name":"Fridge-Freezer","room":null,"type":"fridge_freezer","show
+guest5 reads home-2 device id                              GET    /energy/devices/01a1eadb-8571-781c-9c15-8b9247ca6ee8         -> 404  {"detail":"No such device in this home","code":"device_not_found"}
+guest2 own device (control)                                GET    /energy/devices/01a1eadb-8576-76e4-95a2-349ad04b2fd4         -> 200  {"id":"01a1eadb-8576-76e4-95a2-349ad04b2fd4","name":"Washing Machine","room":null,"type":"washing_machine","sh
+guest5 reads home-2 device id                              GET    /energy/devices/01a1eadb-8576-76e4-95a2-349ad04b2fd4         -> 404  {"detail":"No such device in this home","code":"device_not_found"}
+plans/history g2: 200 [{"id":"01a20dba-4151-77cd-ab0d-aaa804d1d167","start_on":"2026-10-01","end_on":"
+guest2 own alert PATCH read-only (control)                 PATCH  /insights/alerts/6364d49b-580a-4864-b1af-a99f496c7357        -> 403  {"detail":"This demo home is read-only","code":"home_read_only"}
+guest5 PATCH alert of home 2                               PATCH  /insights/alerts/6364d49b-580a-4864-b1af-a99f496c7357        -> 403  {"detail":"This demo home is read-only","code":"home_read_only"}
+guest5 feedback on alert of home 2                         POST   /insights/alerts/6364d49b-580a-4864-b1af-a99f496c7357/feedba -> 403  {"detail":"This demo home is read-only","code":"home_read_only"}
+guest5 conversation with a made-up id                      GET    /copilot/conversations/00000000-0000-7000-8000-000000000001  -> 404  {"detail":"No such conversation","code":"conversation_not_found"}
+guest5 speech of a made-up message id                      GET    /copilot/messages/00000000-0000-7000-8000-000000000001/speec -> 404  {"detail":"No such answer","code":"message_not_found"}
+guest5 delete watch of made-up id                          DELETE /insights/watches/00000000-0000-7000-8000-000000000001       -> 403  {"detail":"This demo home is read-only","code":"home_read_only"}
+guest5 member PATCH made-up user                           PATCH  /homes/current/members/00000000-0000-7000-8000-000000000001  -> 403  {"detail":"Only the home's owner can change it","code":"home_owner_required"}
+
+== S5 mass assignment (viewer sessions: bodies change nothing; 403/422 either way)
+PATCH home with role/home_id/ai_detail                     PATCH  /homes/current                                               -> 403  {"detail":"This demo home is read-only","code":"home_read_only"}
+PATCH member with role                                     PATCH  /homes/current/members/00000000-0000-7000-8000-000000000001  -> 422  {"detail":[{"type":"extra_forbidden","loc":["body","role"],"msg":"Extra inputs are not permitted","input":"own
+POST chat with extra field user_id/home_id                 POST   /copilot/chat                                                -> 422  {"detail":[{"type":"extra_forbidden","loc":["body","home_id"],"msg":"Extra inputs are not permitted","input":"
+PATCH preferences with is_admin                            PATCH  /users/me/preferences                                        -> 422  {"detail":[{"type":"extra_forbidden","loc":["body","is_admin"],"msg":"Extra inputs are not permitted","input":
+accept invite body extra role                              POST   /homes/invites/accept                                        -> 422  {"detail":[{"type":"extra_forbidden","loc":["body","role"],"msg":"Extra inputs are not permitted","input":"own
+
+== S6 query params forcing finer resolution (full viewer: shows which params exist)
+1 day window, max_points=2000 (full viewer: finest step)       -> 200, 360 points, first ts ['2026-11-26T17:00:00Z', '2026-11-26T17:01:00Z', '2026-11-26T17:02:00Z']
+resolution=1m (unknown param is ignored)                       -> 200, 220 points, first ts ['2026-11-19T17:00:00Z', '2026-11-19T17:30:00Z', '2026-11-19T18:00:00Z']
+series params: [('since', 'string'), ('until', 'string'), ('max_points', 'integer')]
+
+== S7 CORS
+Origin=https://evil.example                   OPTIONS -> 400 ACAO=None ACAC=true
+Origin=https://evil.example                   GET     -> 200 ACAO=None ACAC=true
+Origin=http://localhost:11092                 OPTIONS -> 200 ACAO=http://localhost:11092 ACAC=true
+Origin=http://localhost:11092                 GET     -> 200 ACAO=http://localhost:11092 ACAC=true
+Origin=null                                   OPTIONS -> 400 ACAO=None ACAC=true
+Origin=null                                   GET     -> 200 ACAO=None ACAC=true
+Origin=http://localhost:11092.evil.example    OPTIONS -> 400 ACAO=None ACAC=true
+Origin=http://localhost:11092.evil.example    GET     -> 200 ACAO=None ACAC=true
+
+== S8 error leakage
+malformed JSON body                                        POST   /copilot/chat                                                -> 422  {"detail":[{"type":"json_invalid","loc":["body",1],"msg":"JSON decode error","input":{},"ctx":{"error":"Expect
+bad uuid in path                                           GET    /energy/devices/not-a-uuid                                   -> 422  {"detail":[{"type":"uuid_parsing","loc":["path","device_id"],"msg":"Input should be a valid UUID, invalid char
+huge limit/date                                            GET    /energy/series?from=9999-99-99                               -> 422  {"detail":[{"type":"missing","loc":["query","since"],"msg":"Field required","input":null},{"type":"missing","l
+question 3000 chars                                        POST   /copilot/chat                                                -> 422  {"detail":[{"type":"string_too_long","loc":["body","question"],"msg":"String should have at most 2000 characte
+SQL-ish query param                                        GET    /energy/series?from=%27%20OR%201%3D1--                       -> 422  {"detail":[{"type":"missing","loc":["query","since"],"msg":"Field required","input":null},{"type":"missing","l
+unknown route                                              GET    /nope                                                        -> 404  {"detail":"Not Found"}
+wrong method                                               DELETE /health                                                      -> 405  {"detail":"Method Not Allowed"}
+server headers: {'server': 'uvicorn'}
+/docs 200
+/redoc 200
+/openapi.json 200

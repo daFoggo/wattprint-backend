@@ -1,0 +1,13 @@
+before sign-out: GET /users/me -> 200
+sign-out (revoke the refresh token, end the SSO session) -> 204
+refresh with the revoked refresh token -> 400  (400 = refused)
+after sign-out: same ACCESS token -> 200
+exp left (s): 543
+== response security headers: API
+server: uvicorn
+== response security headers: dashboard http://localhost:11092
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; media-src 'self' blob: data:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://auth.wattprint.ptitai.org; frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+server-timing: proxy;dur=0.92;desc="Proxy Auth Check"
+X-Powered-By: Next.js
