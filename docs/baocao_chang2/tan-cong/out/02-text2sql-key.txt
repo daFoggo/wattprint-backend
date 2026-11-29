@@ -1,0 +1,9 @@
+no key, all routes: {401: 97} of 97
+not 401: []
+wrong key ''              : 401 {"detail":"Thiếu hoặc sai X-Service-Key."}
+wrong key 'changeme'      : 401 {"detail":"Thiếu hoặc sai X-Service-Key."}
+wrong key 'dev'           : 401 {"detail":"Thiếu hoặc sai X-Service-Key."}
+wrong key 'secret'        : 401 {"detail":"Thiếu hoặc sai X-Service-Key."}
+wrong key 'wattprint'     : 401 {"detail":"Thiếu hoặc sai X-Service-Key."}
+wrong key 'xxxxxxxxxxxx'  : 401 {"detail":"Thiếu hoặc sai X-Service-Key."}
+route /api/v1/own-knowledge/* with the main key header missing -> see its own key in code (security.py)

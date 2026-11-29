@@ -1,0 +1,9 @@
+admin login -> 200
+GET /users/me                    -> 200  {"id":"01a1f6d2-a8a3-72e8-bb04-705e7b219ea5","email":"<email>","full_name":"
+GET /users                       -> 200  54 accounts listed, fields per account: ['email', 'full_name', 'id', 'is_active']
+GET /homes/current               -> 404  {"detail":"This account is not a member of any home","code":"home_not_found"}
+GET /energy/overview             -> 404  {"detail":"This account is not a member of any home","code":"home_not_found"}
+GET /energy/devices              -> 404  {"detail":"This account is not a member of any home","code":"home_not_found"}
+GET /copilot/conversations       -> 404  {"detail":"This account is not a member of any home","code":"home_not_found"}
+GET /insights/cohort             -> 404  {"detail":"This account is not a member of any home","code":"home_not_found"}
+GET /users/me/outbound           -> 200  []

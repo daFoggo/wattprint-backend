@@ -1,0 +1,127 @@
+== tables that hold a home_id or user_id and are NOT touched by erase_home_history (erase.py:15-22 lists 5 derived tables + readings, estimates, 6 caggs)
+       table_name       |       cols        
+------------------------+-------------------
+ device_estimate_1d     | series_id
+ device_estimate_1h     | series_id
+ device_estimate_1m     | series_id
+ reading_1d             | series_id
+ reading_1h             | series_id
+ reading_1m             | series_id
+ series_daily_coverage  | series_id
+ stale_series           | series_id
+ tb_alert_feedback      | home_id,user_id
+ tb_bill                | home_id
+ tb_consent             | user_id
+ tb_demo_scenario       | home_id
+ tb_device              | home_id
+ tb_expect_model        | home_id
+ tb_home_invite         | home_id
+ tb_home_member         | user_id,home_id
+ tb_home_weather_hourly | home_id
+ tb_inference_run       | home_id
+ tb_ingest_batch        | home_id
+ tb_ingest_checkpoint   | series_id
+ tb_meter               | home_id
+ tb_nilm_model          | home_id
+ tb_notification_log    | user_id
+ tb_outbound_log        | home_id,user_id
+ tb_savings_plan        | user_id,home_id
+ tb_scope_token         | home_id
+ tb_series              | home_id,series_id
+ tb_suggestion_feedback | user_id
+ tb_user_preference     | user_id
+ tb_watch               | home_id,user_id
+(30 rows)
+
+== rows that survive an erase of history (counts only)
+               t               | count 
+-------------------------------+-------
+ ai_tool_call                  |   192
+ ai_message                    |   293
+ tb_notification_log           |    69
+ tb_savings_measure            |     0
+ tb_inference_run              | 32591
+ tb_outbound_log               |   277
+ tb_scope_token (all)          |     3
+ tb_scope_token expired >1 day |     0
+(8 rows)
+
+== oldest rows of the leftover stores (date only)
+ERROR:  column "created_at" does not exist
+LINE 1: select 'ai_tool_call' t, min(created_at)::date oldest from a...
+                                     ^
+== retention and compression policies
+  hypertable_name   |     proc_name      | drop_after | compress_after 
+--------------------+--------------------+------------+----------------
+ device_estimate_1d | policy_retention   | 800 days   | 
+ device_estimate_1h | policy_retention   | 400 days   | 
+ device_estimate_1m | policy_compression |            | 14 days
+ device_estimate_1m | policy_retention   | 90 days    | 
+ reading_1d         | policy_retention   | 800 days   | 
+ reading_1h         | policy_retention   | 400 days   | 
+ reading_1m         | policy_compression |            | 14 days
+ reading_1m         | policy_retention   | 90 days    | 
+ tb_device_cycle    | policy_retention   | 90 days    | 
+ tb_device_estimate | policy_compression |            | 2 days
+ tb_device_estimate | policy_retention   | 30 days    | 
+ tb_reading         | policy_compression |            | 2 days
+ tb_reading         | policy_retention   | 30 days    | 
+(13 rows)
+
+== roles and what the copilot role can read (names only)
+       grantee        |     table_name     | privilege_type 
+----------------------+--------------------+----------------
+ wattprint_copilot_ro | alert              | SELECT
+ wattprint_copilot_ro | bill               | SELECT
+ wattprint_copilot_ro | bill_item          | SELECT
+ wattprint_copilot_ro | device             | SELECT
+ wattprint_copilot_ro | device_estimate_1d | SELECT
+ wattprint_copilot_ro | device_estimate_1h | SELECT
+ wattprint_copilot_ro | forecast_snapshot  | SELECT
+ wattprint_copilot_ro | home               | SELECT
+ wattprint_copilot_ro | reading_1d         | SELECT
+ wattprint_copilot_ro | reading_1h         | SELECT
+ wattprint_copilot_ro | series             | SELECT
+ wattprint_copilot_ro | suggestion         | SELECT
+(12 rows)
+
+       grantee        | count 
+----------------------+-------
+ wattprint_copilot_ro |     8
+(1 row)
+
+== login roles and superuser flags
+       rolname        | rolsuper | rolcanlogin | rolconnlimit 
+----------------------+----------+-------------+--------------
+ postgres             | t        | t           |           -1
+ wattprint_ai         | f        | f           |           -1
+ wattprint_ai_user    | f        | t           |           -1
+ wattprint_app        | f        | t           |           -1
+ wattprint_copilot_ro | f        | t           |           -1
+ wattprint_ingest     | f        | t           |           -1
+(6 rows)
+
+== pg_hba (who may connect from where)
+local   all             all                                     trust
+host    all             all             127.0.0.1/32            trust
+host    all             all             ::1/128                 trust
+local   replication     all                                     trust
+host    replication     all             127.0.0.1/32            trust
+host    replication     all             ::1/128                 trust
+host all all all scram-sha-256
+== backups: cron, scripts, dumps
+no backup line in this user's crontab
+no backup or dump script in wattprint-backend/scripts
+== age of leftover stores (dates only; is the nightly cleanup running?)
+             t              |   oldest   |   today    
+----------------------------+------------+------------
+ ai_tool_call (via message) | 2026-11-19 | 2026-11-28
+ ai_message                 | 2026-11-19 | 2026-11-28
+ tb_notification_log        | 2026-11-19 | 2026-11-28
+ tb_outbound_log            | 2026-11-28 | 2026-11-28
+ tb_inference_run           | 2026-11-17 | 2026-11-28
+(5 rows)
+
+== RETENTION_TIERS flag in the backend env (value only)
+/home/cuongpd/ptit_udu_s4u/wattprint-backend/.env:58:RETENTION_TIERS=true
+/home/cuongpd/ptit_udu_s4u/wattprint-backend/docker-compose.yml:14:  RETENTION_TIERS: ${RETENTION_TIERS:-false}

@@ -1,0 +1,64 @@
+== listeners (WattPrint ports)
+State  Recv-Q Send-Q                          Local Address:Port  Peer Address:PortProcess
+LISTEN 0      4096                               172.17.0.1:11096      0.0.0.0:*          
+LISTEN 0      4096                               172.17.0.1:11101      0.0.0.0:*          
+LISTEN 0      4096                                127.0.0.1:11103      0.0.0.0:*          
+LISTEN 0      4096                                127.0.0.1:11102      0.0.0.0:*          
+LISTEN 0      4096                                127.0.0.1:11101      0.0.0.0:*          
+LISTEN 0      4096                                127.0.0.1:11100      0.0.0.0:*          
+LISTEN 0      4096                                127.0.0.1:11099      0.0.0.0:*          
+LISTEN 0      4096                                127.0.0.1:11096      0.0.0.0:*          
+LISTEN 0      4096                                127.0.0.1:11095      0.0.0.0:*          
+LISTEN 0      4096                                127.0.0.1:11093      0.0.0.0:*          
+LISTEN 0      511                                         *:11092            *:*          
+LISTEN 0      511                                         *:11091            *:*          
+== LAN address (redacted last octet): 192.168.1.x
+port 11091 via loopback: open
+port 11091 via LAN: open
+port 11092 via loopback: open
+port 11092 via LAN: open
+port 11093 via loopback: open
+port 11093 via LAN: bash: connect: Connection refused
+bash: line 1: /dev/tcp/192.168.1.2/11093: Connection refused
+closed
+port 11095 via loopback: open
+port 11095 via LAN: bash: connect: Connection refused
+bash: line 1: /dev/tcp/192.168.1.2/11095: Connection refused
+closed
+port 11096 via loopback: open
+port 11096 via LAN: bash: connect: Connection refused
+bash: line 1: /dev/tcp/192.168.1.2/11096: Connection refused
+closed
+port 11099 via loopback: open
+port 11099 via LAN: bash: connect: Connection refused
+bash: line 1: /dev/tcp/192.168.1.2/11099: Connection refused
+closed
+port 11100 via loopback: open
+port 11100 via LAN: bash: connect: Connection refused
+bash: line 1: /dev/tcp/192.168.1.2/11100: Connection refused
+closed
+port 11101 via loopback: open
+port 11101 via LAN: bash: connect: Connection refused
+bash: line 1: /dev/tcp/192.168.1.2/11101: Connection refused
+closed
+port 11102 via loopback: open
+port 11102 via LAN: bash: connect: Connection refused
+bash: line 1: /dev/tcp/192.168.1.2/11102: Connection refused
+closed
+port 11103 via loopback: open
+port 11103 via LAN: bash: connect: Connection refused
+bash: line 1: /dev/tcp/192.168.1.2/11103: Connection refused
+closed
+== key strength (length only)
+TEXT2SQL_SERVICE_KEY length: 64
+== Postgres without password from loopback
+psql: error: connection to server at "127.0.0.1", port 11096 failed: FATAL:  password authentication failed for user "postgres"
+== Keycloak admin console on loopback (public exposure depends on the reverse proxy, not checkable here)
+GET /admin/master/console/ -> 200
+GET /realms/wattprint/account -> 302
+GET /metrics -> 404
+GET /health -> 404
+== Keycloak: self-registration page and user enumeration hint
+registration page -> 302
+== Mailpit inbox (catches all dev mail, incl. reset links) without auth
+GET :11099 -> 200
