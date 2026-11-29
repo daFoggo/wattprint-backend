@@ -1,5 +1,7 @@
 # Kế hoạch tách WattPrint thành microservices
 
+> Phương án lịch sử của học phần. Các bước bên dưới ghi lại thiết kế ban đầu. Xem [kiến trúc WattPrint hiện tại](../../architecture/README.md) và [bảng đối chiếu SOA](../../soa/README.md) trước khi dùng tài liệu này.
+
 > **Cho agent thực thi:** dùng superpowers:subagent-driven-development (khuyên dùng) hoặc superpowers:executing-plans,
 > làm lần lượt từng phase. Bước dùng checkbox (`- [ ]`). Mỗi phase kết thúc bằng mục **Kiểm chứng** chạy thật, có
 > output, rồi mới sang phase sau.

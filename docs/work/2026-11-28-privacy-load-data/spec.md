@@ -2,8 +2,8 @@
 
 Intent: [intent.md](intent.md). Status: approved (chủ dự án, 2026-11-28: "1. xóa cùng 2. cho phép config 3. có làm",
 trả lời ba câu hỏi còn mở của bản đề xuất chốt). Record: none. Hiện trạng: [audit.md](audit.md).
-Lane L (auth, copilot, migration, ba repo). Đã đối chiếu với [proposal1.md](proposal1.md) (viết trên commit `b0eb01b`,
-cũ hơn 91 commit), [proposal2.md](proposal2.md) và [legal.md](legal.md); phần lấy từ đó ghi ở "Approaches considered".
+Lane L (auth, copilot, migration, ba repo). Xem [đề xuất đã chốt](final-proposal.md), [căn cứ pháp lý](legal.md)
+và mục “Approaches considered” để biết lý do chọn phương án.
 
 Thứ tự làm, rà lại sau mỗi bước: Phần 0 → bảng thử quyền của Phần 4 (chạy trên mã hiện tại để có kết quả "trước") →
 Phần 3 → Phần 2 → Phần 4 còn lại → Phần 5 → Phần 1 (cuối cùng, vì không đảo ngược được) → Phần 6.

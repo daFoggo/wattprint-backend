@@ -1,5 +1,7 @@
 # Pipeline dữ liệu và dashboard live
 
+> Hồ sơ thiết kế ngày 12/11/2026. Phần mô tả tách service dưới đây thuộc phương án môn học. Xem [luồng dữ liệu hiện tại](../../architecture/README.md#luồng-dữ-liệu) khi làm việc với bản triển khai.
+
 Ngày chốt: 2026-11-12. Phạm vi: backend monolith hiện tại + `wattprint-web/apps/dashboard`. Khi tách microservice
 (`2026-11-10-microservices-split.md`) contract ở đây giữ nguyên, chỉ đổi chỗ chạy.
 

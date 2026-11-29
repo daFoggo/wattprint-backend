@@ -2,9 +2,8 @@
 
 Ngày: 2026-11-28 · Trạng thái: chủ dự án đã chốt ba quyết định và cho làm (2026-11-28) · Lane L · Mốc mã: `d0a56a1` (backend)
 
-Tài liệu này gộp kết quả phản biện của [audit.md](audit.md), [legal.md](legal.md), [proposal1.md](proposal1.md),
-[proposal2.md](proposal2.md) và phần tra cứu thêm ngày 28/11. Nó thay hai bản proposal. Yêu cầu kiểm được từng dòng
-nằm ở [spec.md](spec.md); việc phải làm nằm ở [checklist.md](checklist.md).
+Đây là bản đề xuất đã chốt sau khi đối chiếu [kiểm toán](audit.md) và [căn cứ pháp lý](legal.md).
+Yêu cầu triển khai nằm ở [spec](spec.md) và tiến độ nằm ở [checklist](checklist.md).
 
 ## 1. Kết luận
 
@@ -172,4 +171,4 @@ chọn của người soạn và đổi được trước khi bắt đầu đợ
 - Sense: https://sense.com/privacy-security/
 - Cuộc thi: https://ai.tainangviet.vn/lo-trinh ; https://ai.tainangviet.vn/ho-so ; https://ai.tainangviet.vn/faq
 - Luật và Nghị định: https://thuvienphapluat.vn/van-ban/Quyen-dan-su/Nghi-dinh-356-2025-ND-CP-huong-dan-Luat-Bao-ve-du-lieu-ca-nhan-687428.aspx ;
-  các nguồn khác ở legal.md và phụ lục B của proposal1.md
+  xem thêm [căn cứ pháp lý](legal.md) và [phụ lục B của bản nháp đầu](https://github.com/daFoggo/wattprint-backend/blob/5ae67bf528c3e198fa775f8452bb653983b440e1/docs/work/2026-11-28-privacy-load-data/proposal1.md#phụ-lục-b-nguồn)
