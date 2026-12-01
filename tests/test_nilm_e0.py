@@ -18,9 +18,13 @@ from scripts.nilm_e0 import (
     finish_day,
     gt_runs,
     link_precision,
+    load_home,
+    median_lag,
     open_home,
+    q_alternatives,
     q_gate,
     read_day,
+    require_q,
     shift_control,
 )
 
@@ -230,3 +234,55 @@ def test_q_gate_needs_a_gain_without_a_loss():
     assert q_gate({"median_coverage": 0.56, "median_precision": 0.79}, p)
     assert not q_gate({"median_coverage": 0.56, "median_precision": 0.77}, p)
     assert not q_gate({"median_coverage": 0.54, "median_precision": 0.84}, p)
+
+
+def test_manifest_without_the_home_is_a_value_error_not_stop_iteration(tmp_path):
+    root = _zip(tmp_path, 2, {"02/x": b"x"})
+    (tmp_path / "manifest.json").write_text("[]")
+    with pytest.raises(ValueError, match="manifest"):
+        open_home(root, 2)
+
+
+@pytest.mark.parametrize(
+    ("lags", "expected"), [([-1, -2], -2), ([1, 2], 2), ([0, 1], 1), ([3, 1, 2], 2), ([], 0)]
+)
+def test_median_lag_rounds_half_away_from_zero(lags, expected):
+    assert median_lag(lags) == expected
+
+
+def test_missing_q_stops_the_run_before_any_arm_is_summarised():
+    require_q({"q_present": True})
+    with pytest.raises(SystemExit, match="Q"):
+        require_q({"q_present": False})
+
+
+def _cfg(coverage, precision):
+    return {"median_coverage": coverage, "median_precision": precision}
+
+
+def test_q_alternatives_show_the_verdict_depends_on_config_selection():
+    pq = [_cfg(0.49, 0.06), _cfg(0.46, 0.095)]
+    p = [_cfg(0.50, 0.04), _cfg(0.45, 0.04)]
+    alt = q_alternatives(pq, p, selected=1, pq_valid=[0, 0], p_valid=[0, 0])
+    assert alt["voided_excluded"] == {"pq": 0, "p": 0, "tie": True, "pass": False}
+    assert alt["same_config"] == {"index": 1, "pass": True, "n_shared_pass": 1}
+
+
+def test_open_home_takes_an_opener_and_still_gates_locked_homes_by_default(tmp_path):
+    marker = object()
+    assert open_home(tmp_path, 1, opener=lambda _root, _house: marker) is marker
+    with pytest.raises(PermissionError):
+        open_home(tmp_path, 1)
+
+
+def test_load_home_passes_the_opener_through(tmp_path):
+    class StopError(Exception):
+        pass
+
+    def stop(_root, _house):
+        raise StopError
+
+    with pytest.raises(StopError):
+        load_home(tmp_path, 1, opener=stop)
+    with pytest.raises(PermissionError):
+        load_home(tmp_path, 1)

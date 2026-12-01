@@ -46,12 +46,24 @@ ARMS = {  # arm -> (P key, Q key or None, sample spacing in s)
 }
 
 
-def open_home(root: Path, house: int) -> zipfile.ZipFile:
+def open_home(root: Path, house: int, opener=None) -> zipfile.ZipFile:
+    """Open one home's zip. opener(root, house) replaces the development-homes gate (L1 passes
+    the signed-lock opener of scripts/nilm_limit.py); the default is unchanged."""
+    if opener is not None:
+        return opener(root, house)
     if house not in DEV_HOMES:
         raise PermissionError(f"home {house} is locked")
+    return open_verified(root, house)
+
+
+def open_verified(root: Path, house: int, manifest_path: Path | None = None) -> zipfile.ZipFile:
+    """Open the zip of a home after the manifest check; the caller owns the permission gate.
+    manifest_path defaults to root.parent/manifest.json; the locked path passes the hashed one."""
     path = root / f"enertalk-dataset-{house:02d}.zip"
-    manifest = json.loads((root.parent / "manifest.json").read_text(encoding="utf-8"))
-    entry = next(e for e in manifest if e["name"] == path.name)
+    manifest = json.loads((manifest_path or root.parent / "manifest.json").read_text("utf-8"))
+    entry = next((e for e in manifest if e["name"] == path.name), None)
+    if entry is None:
+        raise ValueError(f"{path.name}: not in the manifest")
     if not path.exists() or path.stat().st_size != entry["size"] or md5(path) != entry["md5"]:
         raise ValueError(f"{path.name}: incomplete or corrupt (md5/size differ from manifest)")
     home = zipfile.ZipFile(path)
@@ -146,6 +158,13 @@ def clock_lag(total: np.ndarray, plugs: np.ndarray) -> int:
         for k in range(-MAX_LAG, MAX_LAG + 1)
     ]
     return int(np.argmax(score)) - MAX_LAG
+
+
+def median_lag(lags: list[int]) -> int:
+    """Median lag in whole seconds, a .5 rounded away from zero; 0 when |lag| < 1."""
+    m = statistics.median(lags) if lags else 0
+    lag = int(np.sign(m) * np.floor(abs(m) + 0.5))
+    return lag if abs(lag) >= 1 else 0
 
 
 def gt_runs(p: np.ndarray) -> np.ndarray:
@@ -306,9 +325,9 @@ def list_days(home: zipfile.ZipFile, house: int) -> dict[str, dict[str, str]]:
     return days
 
 
-def load_home(root: Path, house: int) -> dict:
+def load_home(root: Path, house: int, opener=None) -> dict:
     """Bin every day of one home, find the clock lag and mark valid days."""
-    with open_home(root, house) as home:
+    with open_home(root, house, opener) as home:
         members = list_days(home, house)
         plugs = sorted({d for m in members.values() for d in m} - {"total"})
         scored = [d for d in CLASSES if d in plugs]
@@ -333,8 +352,7 @@ def load_home(root: Path, house: int) -> dict:
         if day["valid"].mean() >= VALID_DAY:
             plug_sum = np.nansum(day["plug_p"][:, index], axis=1)
             lags.append(clock_lag(np.where(day["valid"], day["p"], np.nan), plug_sum))
-    lag = int(statistics.median(lags)) if lags else 0
-    lag = lag if abs(lag) >= 1 else 0
+    lag = median_lag(lags)
     days = [finish_day(b, scored, lag) for _, b in binned]
     days = [d for d in days if d["valid"].mean() >= VALID_DAY]
     q_const = [bool(np.nanstd(d["q"][d["valid"]]) == 0) for d in days]
@@ -418,6 +436,73 @@ def _median(values: list) -> float:
     return float(statistics.median(0.0 if v is None else v for v in values))
 
 
+def _best(configs: list[dict], passes: str) -> int:
+    """Arm config: most passes, then median coverage, then median precision."""
+    return max(
+        range(len(configs)),
+        key=lambda i: tuple(configs[i][k] for k in (passes, "median_coverage", "median_precision")),
+    )
+
+
+def control_scores(arm: str, ci: int, homes: dict, analysed: dict) -> dict:
+    """Shifted-plug control of one config, keyed '<home>/<plug>'."""
+    control = {}
+    for h, a in analysed.items():
+        plug_c = shift_control(a["plug_p"], a["valid"])
+        runs = a["runs"][arm, ci]
+        labels = attribute(runs, plug_c, a["valid"]) if len(runs) else np.zeros(0, dtype=int)
+        scored = score_pairs(runs, labels, plug_c, a["valid"], homes[h], homes[h]["scored"], arm)
+        control.update({f"{h:02d}/{n}": e for n, e in scored.items()})
+    return control
+
+
+def q_alternatives(pq: list[dict], p: list[dict], selected: int, pq_valid, p_valid) -> dict:
+    """Re-run the Q gate under other readings of config selection (verdict is unchanged).
+
+    pq, p: per-config medians of the two arms; *_valid: passes per config after the control."""
+
+    def pick(cfgs: list[dict], valid) -> int:
+        return _best([{**c, "v": v} for c, v in zip(cfgs, valid, strict=True)], "v")
+
+    i, j = pick(pq, pq_valid), pick(p, p_valid)
+    return {
+        "voided_excluded": {
+            "pq": i,
+            "p": j,
+            "tie": len(set(pq_valid)) == 1 and len(set(p_valid)) == 1,
+            "pass": q_gate(pq[i], p[j]),
+        },
+        "same_config": {
+            "index": selected,
+            "pass": q_gate(pq[selected], p[selected]),
+            "n_shared_pass": sum(q_gate(a, b) for a, b in zip(pq, p, strict=True)),
+        },
+    }
+
+
+def q_sensitivity(arms: dict, homes: dict, analysed: dict) -> dict:
+    valid = {}
+    for arm in ("pq_1hz", "p_1hz"):
+        a = arms[arm]
+        valid[arm] = [
+            sum(
+                e["pass"] and not control_scores(arm, ci, homes, analysed)[k]["pass"]
+                for k, e in c["pairs"].items()
+            )
+            for ci, c in enumerate(a["configs"])
+        ]
+    pq, p = (arms[a]["configs"] for a in ("pq_1hz", "p_1hz"))
+    return q_alternatives(pq, p, arms["pq_1hz"]["selected"], valid["pq_1hz"], valid["p_1hz"]) | {
+        "passes_before_control": arms["pq_1hz"]["configs"][arms["pq_1hz"]["selected"]]["n_pass"]
+    }
+
+
+def require_q(data_check: dict) -> None:
+    """Spec stop rule: no usable Q means no E0 verdict."""
+    if not data_check["q_present"]:
+        raise SystemExit("Q missing or constant on a valid day in some home: E0 stops (spec)")
+
+
 def summarize_arm(arm: str, homes: dict, analysed: dict) -> dict:
     """Pick the one shared config for the arm, then run the shifted-plug control on it."""
     configs = []
@@ -446,21 +531,8 @@ def summarize_arm(arm: str, homes: dict, analysed: dict) -> dict:
                 },
             }
         )
-    best = max(
-        range(len(configs)),
-        key=lambda i: (
-            configs[i]["n_pass"],
-            configs[i]["median_coverage"],
-            configs[i]["median_precision"],
-        ),
-    )
-    control = {}
-    for h, a in analysed.items():
-        plug_c = shift_control(a["plug_p"], a["valid"])
-        runs = a["runs"][arm, best]
-        labels = attribute(runs, plug_c, a["valid"]) if len(runs) else np.zeros(0, dtype=int)
-        scored = score_pairs(runs, labels, plug_c, a["valid"], homes[h], homes[h]["scored"], arm)
-        control.update({f"{h:02d}/{n}": e for n, e in scored.items()})
+    best = _best(configs, "n_pass")
+    control = control_scores(arm, best, homes, analysed)
     chosen = configs[best]["pairs"]
     valid_pass = {k: e["pass"] and not control[k]["pass"] for k, e in chosen.items()}
     return {
@@ -476,6 +548,59 @@ def f(x: float | None) -> str:
     return "-" if x is None else f"{x:.2f}"
 
 
+def _gains(pq: dict, p: dict) -> tuple[float, float]:
+    return pq["median_coverage"] - p["median_coverage"], pq["median_precision"] - p[
+        "median_precision"
+    ]
+
+
+def _verdict(pq: dict, p: dict) -> str:
+    gc, gp = _gains(pq, p)
+    how = "nhờ phủ" if gc >= Q_GAIN and gp >= -Q_LOSS else "nhờ precision"
+    return (
+        f"qua {how} (phủ {gc:+.4f}, precision {gp:+.4f})"
+        if q_gate(pq, p)
+        else (f"không qua (phủ {gc:+.4f}, precision {gp:+.4f})")
+    )
+
+
+def q_text(res: dict) -> list[str]:
+    """Q gate in words, every number read from the results."""
+    q, arms = res["q_gate"], res["arms"]
+    pq, p = q["pq"], q["p"]
+    gc, gp = _gains(pq, p)
+    alt = q["sensitivity"]
+    cfgs = {a: arms[a]["configs"] for a in ("pq_1hz", "p_1hz")}
+    v, s = alt["voided_excluded"], alt["same_config"]
+    cfg = lambda arm, i: (  # noqa: E731
+        f"#{i} (dp_min {cfgs[arm][i]['dp_min']}, settle {cfgs[arm][i]['settle']}, "
+        f"tol {cfgs[arm][i]['tol']})"
+    )
+    return [
+        f"Phủ trung vị {pq['median_coverage']:.4f} so với {p['median_coverage']:.4f}; "
+        f"precision trung vị {pq['median_precision']:.4f} so với {p['median_precision']:.4f}.",
+        "",
+        f"- Biên: precision {gp:+.4f} so với ngưỡng +{Q_GAIN} (dư {gp - Q_GAIN:+.4f}); "
+        f"phủ {gc:+.4f} so với giới hạn mất -{Q_LOSS} (còn {gc + Q_LOSS:+.4f}).",
+        f"- Trung vị precision pq_1hz {pq['median_precision']:.4f} so với cổng cặp "
+        f"{GATE_PRECISION} (thấp hơn {GATE_PRECISION / pq['median_precision']:.0f} lần); "
+        f"p_1hz {p['median_precision']:.4f} (thấp hơn {GATE_PRECISION / p['median_precision']:.0f} "
+        "lần). Hai nhánh đều xa cổng cặp.",
+        f"- Kết quả phụ thuộc cách chọn cấu hình. Chọn cấu hình đếm số cặp qua trước đối chứng "
+        f"dịch: pq_1hz đếm {alt['passes_before_control']} cặp qua, rồi đối chứng hủy "
+        "cặp đó.",
+        f"- Loại cặp bị hủy khỏi phép chọn: {'mọi cấu hình hòa' if v['tie'] else 'không hòa'}; "
+        f"chọn pq_1hz {cfg('pq_1hz', v['pq'])}, p_1hz {cfg('p_1hz', v['p'])}; cổng Q "
+        f"{_verdict(cfgs['pq_1hz'][v['pq']], cfgs['p_1hz'][v['p']])}.",
+        f"- Cùng cấu hình {cfg('pq_1hz', s['index'])} ở cả hai nhánh: cổng Q "
+        f"{_verdict(cfgs['pq_1hz'][s['index']], cfgs['p_1hz'][s['index']])}; "
+        f"{s['n_shared_pass']}/{len(CONFIGS)} cấu hình dùng chung qua cổng.",
+        "",
+        "Kết luận: cổng Q "
+        + ("qua về mặt kỹ thuật, không phải bằng chứng Q giúp ích." if q["pass"] else "không qua."),
+    ]
+
+
 def write_report(path: Path, res: dict) -> None:
     n = res["decision"]["n_pairs"]
     arms = res["arms"]
@@ -484,7 +609,12 @@ def write_report(path: Path, res: dict) -> None:
         "",
         f"**{res['decision']['action']}** ({res['decision']['n_pass']}/{n} cặp qua cổng, "
         f"GO từ {res['decision']['go_at']}, dừng ở {res['decision']['stop_at']}). "
-        f"Cổng Q: {'giữ tuyên bố Q' if res['q_gate']['pass'] else 'bỏ tuyên bố Q'}.",
+        "Cổng Q: "
+        + (
+            "qua về mặt kỹ thuật, không phải bằng chứng Q giúp ích."
+            if res["q_gate"]["pass"]
+            else "không qua, bỏ tuyên bố Q."
+        ),
         "",
         "Cấu hình chọn trên chính dữ liệu chấm nên đây là trần lạc quan.",
         "Không tuyên bố về chuyển hộ, Việt Nam, điều hòa hay ý nghĩa thống kê.",
@@ -517,17 +647,30 @@ def write_report(path: Path, res: dict) -> None:
             f"{f(e['precision'])} | {'có' if ctl else 'không'} | "
             f"{'có' if a['valid_pass'][k] else 'không'} |"
         )
-    q = res["q_gate"]
     lines += [
         "",
-        "## Cổng Q (pq_1hz so với p_1hz)",
+        "## Báo thêm",
         "",
-        f"Phủ trung vị {f(q['pq']['median_coverage'])} so với {f(q['p']['median_coverage'])}; "
-        f"precision trung vị {f(q['pq']['median_precision'])} so với "
-        f"{f(q['p']['median_precision'])}. "
-        f"Kết quả: {'qua' if q['pass'] else 'không qua'}.",
+        "Precision bộ dò: tỷ lệ lượt gán được cho một ổ nào đó (cận dưới), theo hộ.",
         "",
+        "| Hộ | " + " | ".join(arms) + " |",
+        "|---|" + "---:|" * len(arms),
     ]
+    for h in chosen["assigned_share"]:
+        shares = (a["configs"][a["selected"]]["assigned_share"][h] for a in arms.values())
+        lines.append(f"| {h} | " + " | ".join(f(s) for s in shares) + " |")
+    lines += [
+        "",
+        "Cặp TV (ngoài N, pq_1hz):",
+        "",
+        "| Cặp | Lượt thật | Lượt gán | Phủ kWh | Precision |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for k, e in chosen["tv"].items():
+        lines.append(
+            f"| {k} | {e['gt_runs']} | {e['assigned']} | {f(e['coverage'])} | {f(e['precision'])} |"
+        )
+    lines += ["", "## Cổng Q (pq_1hz so với p_1hz)", "", *q_text(res), ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -553,25 +696,32 @@ def main() -> None:
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--from-cache", action="store_true", help="skip the zips, reuse e0_cache/analysed.pkl"
+    )
     args = parser.parse_args()
     homes, missing, analysed = {}, {}, {}
-    for house in DEV_HOMES:
-        try:
-            homes[house] = load_home(args.root, house)
-        except ValueError as error:  # incomplete zip: skip and report
-            missing[house] = str(error)
-            continue
-        if not args.check:
-            analysed[house] = analyse_home(homes[house])
-            homes[house]["days"] = []  # free the 15 Hz arrays
-    if analysed:  # a 1 h run: keep the analysis so a post-processing bug does not cost it again
-        cache = args.root.parent / "e0_cache"
+    cache = args.root.parent / "e0_cache"
+    if args.from_cache:  # a pickle written by this script: trusted local file
+        homes, missing, analysed = pickle.loads((cache / "analysed.pkl").read_bytes())
+    else:
+        for house in DEV_HOMES:
+            try:
+                homes[house] = load_home(args.root, house)
+            except ValueError as error:  # incomplete zip: skip and report
+                missing[house] = str(error)
+                continue
+            if not args.check:
+                analysed[house] = analyse_home(homes[house])
+                homes[house]["days"] = []  # free the 15 Hz arrays
+    if analysed and not args.from_cache:  # a 1 h run: keep it so a report bug costs nothing
         cache.mkdir(exist_ok=True)
         (cache / "analysed.pkl").write_bytes(pickle.dumps((homes, missing, analysed)))
     out = {"data_check": check_summary(homes, missing)}
     if not args.check:
         if missing:
             raise SystemExit(f"homes missing, no full run: {missing}")
+        require_q(out["data_check"])
         arms = {arm: summarize_arm(arm, homes, analysed) for arm in ARMS}
         pq, p = (arms[a]["configs"][arms[a]["selected"]] for a in ("pq_1hz", "p_1hz"))
         out |= {
@@ -586,7 +736,12 @@ def main() -> None:
             },
             "arms": arms,
             "decision": decide(arms["pq_1hz"]["n_pass"], out["data_check"]["n_pairs"]),
-            "q_gate": {"pq": pq, "p": p, "pass": q_gate(pq, p)},
+            "q_gate": {
+                "pq": pq,
+                "p": p,
+                "pass": q_gate(pq, p),
+                "sensitivity": q_sensitivity(arms, homes, analysed),
+            },
         }
         slim = ("pairs", "tv", "assigned_share")
         out["q_gate"] |= {
