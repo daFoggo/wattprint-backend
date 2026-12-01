@@ -6,7 +6,7 @@ GATE = {"config.py", "common/outbound.py"}
 # What reaches outside: an address of its own, or the settings that hold one.
 EXTERNAL = re.compile(
     r"https?://(?!localhost|127\.0\.0\.1)[^\s\"'/]+|"
-    r"settings\.(?:openrouter_base_url|astralx_base_url|openweather_base_url|telegram_api_url|"
+    r"settings\.(?:openrouter_base_url|openweather_base_url|telegram_api_url|"
     r"text2sql_url)\b"
 )
 # Links shown to people under an answer (sources), never called; chat.py builds no client.

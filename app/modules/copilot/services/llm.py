@@ -80,13 +80,6 @@ def providers() -> list[Provider]:
             settings.openrouter_model,
             {"usage": {"include": True}, "provider": OPENROUTER_PRIVACY},
         ),
-        "astralx": Provider(
-            "astralx",
-            outbound.base_url("astralx"),
-            settings.astralx_api_key,
-            settings.astralx_chat_model,
-            {"stream_options": {"include_usage": True}},
-        ),
     }
     names = [n.strip().lower() for n in settings.copilot_llm_order.split(",")]
     return [have[n] for n in names if n in have and have[n].key]
@@ -125,9 +118,7 @@ async def stream(
             log.warning("chat provider %s unavailable: %s", p.name, e)
             turn.text, turn.calls, turn.usage, last = "", [], {}, e
         else:
-            turn.usage["provider"] = (
-                p.name
-            )  # AstralX reports no cost: this says whose tokens they were
+            turn.usage["provider"] = p.name  # whose tokens these were
             for name in soft:  # the same request worked elsewhere: those providers are the problem
                 _down[name] = time.monotonic() + settings.copilot_llm_cooldown_s
             _down.pop(p.name, None)

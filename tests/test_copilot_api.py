@@ -292,74 +292,48 @@ async def test_an_unexpected_failure_still_ends_the_stream(client, make_member, 
     )
 
 
-async def test_voice_routes_check_the_audio_and_need_the_key(
+async def test_voice_is_suspended_after_its_checks_and_sends_nothing(
     client, make_member, monkeypatch, script
 ):
-    from app.config import settings
-    from app.modules.copilot import services
-    from app.modules.copilot.services import voice
+    from app.modules.copilot.models import Speech
 
     turns, _ = script
     me = await make_member("member")
     turns += [["Chào. Mình là Wappi."]]
     _, events = await ask(client, me, "Xin chào")
-    speech = f"/api/v1/copilot/messages/{events[-1][1]['message_id']}/speech"
+    message_id = events[-1][1]["message_id"]
+    speech = f"/api/v1/copilot/messages/{message_id}/speech"
     url = "/api/v1/copilot/voice/transcribe"
     webm = {**me.headers, "Content-Type": "audio/webm;codecs=opus"}
-    monkeypatch.setattr(settings, "astralx_api_key", "")
-    r = await client.post(url, content=b"x", headers=webm)
+
+    r = await client.post(url, content=b"opus", headers=webm)
     assert (r.status_code, r.json()["code"]) == (503, "voice_unavailable")
-    assert (await client.get(speech, headers=me.headers)).status_code == 503
-
-    async def fake_transcribe(audio, kind, lang):
-        assert (audio, kind, lang) == (b"opus", "audio/webm", "en")
-        return {"text": "hello", "language": "english", "duration": 1.2}
-
-    voiced: list[str] = []
-
-    async def fake_voice(client, text):
-        voiced.append(text)
-        if text == "boom.":
-            raise services.voice.VoiceUnavailableError
-        return text.encode()
-
-    monkeypatch.setattr(settings, "astralx_api_key", "k")
-    monkeypatch.setattr(services, "transcribe", fake_transcribe)
-    monkeypatch.setattr(voice, "_voice", fake_voice)
-    r = await client.post(f"{url}?lang=en", content=b"opus", headers=webm)
-    assert r.json() == {"text": "hello", "language": "english", "duration": 1.2}
     text_only = {**me.headers, "Content-Type": "text/plain"}
     assert (await client.post(url, content=b"x", headers=text_only)).status_code == 422
     assert (await client.post(url, content=b"", headers=webm)).status_code == 422
     big = b"0" * (10 * 1024 * 1024 + 1)
     assert (await client.post(url, content=big, headers=webm)).status_code == 413
     r = await client.get(speech, headers=me.headers)
-    assert (r.status_code, r.headers["content-type"], r.content) == (
-        200,
-        "audio/mpeg",
-        "Chào. Mình là Wappi.".encode(),
-    )
+    assert (r.status_code, r.json()["code"]) == (503, "voice_unavailable")
     # Someone else's answer, or a question, is not read.
     other = await make_member("member")
     assert (await client.get(speech, headers=other.headers)).status_code == 404
     question = f"/api/v1/copilot/messages/{events[0][1]['conversation_id']}/speech"
     assert (await client.get(question, headers=me.headers)).status_code == 404
 
-    # Heard again: the kept reading, not voiced again.
-    n = len(voiced)
-    assert (await client.get(speech, headers=me.headers)).content == "Chào. Mình là Wappi.".encode()
-    assert len(voiced) == n
+    # A reading kept before still plays, whatever voice it was read in.
+    async with SessionLocal() as s, s.begin():
+        s.add(Speech(message_id=message_id, lang="vi", voice="old/voice", audio=b"kept"))
+    r = await client.get(speech, headers=me.headers)
+    assert (r.status_code, r.content) == (200, b"kept")
+    assert (await client.get(f"{speech}?lang=en", headers=me.headers)).status_code == 503
 
-    # The voice failing on the first piece is an error; on a later one, the reading stops there and
-    # is not kept.
-    en = f"{speech}?lang=en"
-    monkeypatch.setattr(voice, "pieces", lambda text: ["boom.", "x"])
-    assert (await client.get(en, headers=me.headers)).status_code == 503
-    monkeypatch.setattr(voice, "pieces", lambda text: ["Một.", "boom.", "Ba."])
-    r = await client.get(en, headers=me.headers)
-    assert (r.status_code, r.content) == (200, "Một.".encode())
-    monkeypatch.setattr(voice, "pieces", lambda text: ["Một.", "Ba."])
-    assert (await client.get(en, headers=me.headers)).content == "Một.Ba.".encode()
+    async with SessionLocal() as s:
+        sent = await s.scalar(
+            text("SELECT count(*) FROM public.tb_outbound_log WHERE user_id = :u"),
+            {"u": me.user_id},
+        )
+    assert sent == 0
 
 
 async def test_null_fields_leave_a_conversation_as_it_is(client, make_member, script):

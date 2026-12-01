@@ -6,12 +6,14 @@ from app.config import settings
 from app.modules.copilot.services import guard, llm
 from app.modules.copilot.utils import CopilotUnavailableError
 
+configured = llm.providers  # the real list, before the fixture adds a fake second provider
+BACKUP = llm.Provider("backup", "http://backup.invalid", "b-key", "b-model", {})
+
 
 @pytest.fixture(autouse=True)
-def both_keys(monkeypatch):
+def two_providers(monkeypatch):
     monkeypatch.setattr(settings, "openrouter_api_key", "or-key")
-    monkeypatch.setattr(settings, "astralx_api_key", "ax-key")
-    monkeypatch.setattr(settings, "copilot_llm_order", "openrouter,astralx")
+    monkeypatch.setattr(llm, "providers", lambda: [*configured(), BACKUP])
     llm._down.clear()
     yield
     llm._down.clear()
@@ -40,22 +42,22 @@ async def run() -> tuple[str, llm.Turn]:
 
 
 async def test_the_first_provider_answers_and_the_second_is_not_called(monkeypatch):
-    attempt, calls = fake({"openrouter": ["a", "b"], "astralx": ["x"]})
+    attempt, calls = fake({"openrouter": ["a", "b"], "backup": ["x"]})
     monkeypatch.setattr(llm, "_attempt", attempt)
     assert (await run())[0] == "ab"
     assert calls == ["openrouter"]
 
 
 async def test_a_provider_down_before_any_word_hands_over_to_the_other(monkeypatch):
-    attempt, calls = fake({"openrouter": [CopilotUnavailableError("400")], "astralx": ["hi"]})
+    attempt, calls = fake({"openrouter": [CopilotUnavailableError("400")], "backup": ["hi"]})
     monkeypatch.setattr(llm, "_attempt", attempt)
     text, turn = await run()
     assert text == "hi" and turn.text == "hi"
-    assert calls == ["openrouter", "astralx"]
+    assert calls == ["openrouter", "backup"]
 
 
 async def test_a_provider_that_fails_midway_is_not_retried_on_the_other(monkeypatch):
-    attempt, calls = fake({"openrouter": ["par", CopilotUnavailableError("cut")], "astralx": ["x"]})
+    attempt, calls = fake({"openrouter": ["par", CopilotUnavailableError("cut")], "backup": ["x"]})
     monkeypatch.setattr(llm, "_attempt", attempt)
     with pytest.raises(CopilotUnavailableError):
         await run()
@@ -63,17 +65,17 @@ async def test_a_provider_that_fails_midway_is_not_retried_on_the_other(monkeypa
 
 
 async def test_a_provider_that_just_failed_is_skipped_for_a_while(monkeypatch):
-    attempt, calls = fake({"openrouter": [CopilotUnavailableError("400")], "astralx": ["hi"]})
+    attempt, calls = fake({"openrouter": [CopilotUnavailableError("400")], "backup": ["hi"]})
     monkeypatch.setattr(llm, "_attempt", attempt)
     await run()
     calls.clear()
     await run()
-    assert calls == ["astralx"]
+    assert calls == ["backup"]
 
 
 async def test_when_every_provider_is_down_the_last_error_is_raised(monkeypatch):
     attempt, _ = fake(
-        {"openrouter": [CopilotUnavailableError("a")], "astralx": [CopilotUnavailableError("b")]}
+        {"openrouter": [CopilotUnavailableError("a")], "backup": [CopilotUnavailableError("b")]}
     )
     monkeypatch.setattr(llm, "_attempt", attempt)
     with pytest.raises(CopilotUnavailableError):
@@ -85,17 +87,9 @@ async def test_when_every_provider_is_down_the_last_error_is_raised(monkeypatch)
 
 async def test_without_any_key_the_assistant_is_unavailable(monkeypatch):
     monkeypatch.setattr(settings, "openrouter_api_key", "")
-    monkeypatch.setattr(settings, "astralx_api_key", "")
+    monkeypatch.setattr(llm, "providers", configured)
     with pytest.raises(CopilotUnavailableError):
         await run()
-
-
-async def test_the_order_setting_puts_astralx_first(monkeypatch):
-    monkeypatch.setattr(settings, "copilot_llm_order", "astralx,openrouter")
-    attempt, calls = fake({"openrouter": ["a"], "astralx": ["x"]})
-    monkeypatch.setattr(llm, "_attempt", attempt)
-    assert (await run())[0] == "x"
-    assert calls == ["astralx"]
 
 
 async def test_a_handover_drops_what_the_failed_provider_left_on_the_turn(monkeypatch):
@@ -109,7 +103,7 @@ async def test_a_handover_drops_what_the_failed_provider_left_on_the_turn(monkey
 
     monkeypatch.setattr(llm, "_attempt", attempt)
     _, turn = await run()
-    assert turn.usage == {"total_tokens": 7, "provider": "astralx"}
+    assert turn.usage == {"total_tokens": 7, "provider": "backup"}
     assert turn.calls == [] and turn.text == "hi"
 
 
@@ -128,12 +122,21 @@ async def test_the_cooldown_counts_from_the_moment_of_the_failure(monkeypatch):
     assert llm._down["openrouter"] == 120.0 + settings.copilot_llm_cooldown_s
 
 
-async def test_provider_names_in_the_order_setting_ignore_case(monkeypatch):
+async def test_a_retired_provider_left_in_the_order_setting_is_ignored(monkeypatch):
     monkeypatch.setattr(settings, "copilot_llm_order", "OpenRouter, AstralX")
-    assert [p.name for p in llm.providers()] == ["openrouter", "astralx"]
+    assert [p.name for p in configured()] == ["openrouter"]
 
 
-async def test_the_real_attempt_sends_astralx_its_body_and_reads_its_stream(monkeypatch):
+def test_a_leftover_astralx_key_in_the_environment_is_ignored(monkeypatch):
+    from app.config import Settings
+
+    monkeypatch.setenv("ASTRALX_API_KEY", "k")
+    monkeypatch.setenv("COPILOT_LLM_ORDER", "openrouter,astralx")
+    assert not any("astralx" in name for name in Settings.model_fields)
+    assert Settings().copilot_llm_order == "openrouter,astralx"
+
+
+async def test_the_real_attempt_sends_openrouter_its_body_and_reads_its_stream(monkeypatch):
     import json
 
     import httpx
@@ -183,14 +186,13 @@ async def test_the_real_attempt_sends_astralx_its_body_and_reads_its_stream(monk
     monkeypatch.setattr(
         llm.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw)
     )
-    monkeypatch.setattr(settings, "copilot_llm_order", "astralx")
     turn = llm.Turn()
     out = [d async for d in llm.stream([{"role": "user", "content": "x"}], None, turn)]
-    assert out == ["Chào"] and turn.usage == {"total_tokens": 9, "provider": "astralx"}
+    assert out == ["Chào"] and turn.usage == {"total_tokens": 9, "provider": "openrouter"}
     assert [(c.id, c.name, c.arguments) for c in turn.calls] == [("t1", "w", '{"a":1}')]
-    assert sent["auth"] == "Bearer ax-key" and sent["path"].endswith("/chat/completions")
-    assert sent["body"]["model"] == settings.astralx_chat_model
-    assert sent["body"]["stream_options"] == {"include_usage": True} and "usage" not in sent["body"]
+    assert sent["auth"] == "Bearer or-key" and sent["path"].endswith("/chat/completions")
+    assert sent["body"]["model"] == settings.openrouter_model
+    assert sent["body"]["usage"] == {"include": True}
 
 
 HARD = llm.ProviderError("503", hard=True)
@@ -215,16 +217,16 @@ async def test_a_hard_failure_rests_the_provider_at_once(monkeypatch):
 async def test_a_soft_failure_rests_the_provider_only_if_the_other_one_answers(monkeypatch):
     soft = llm.ProviderError("400", hard=False)
     monkeypatch.setattr(llm, "_attempt", failing({"openrouter": soft}))
-    await run()  # astralx answered the same request: it is openrouter that is broken
+    await run()  # backup answered the same request: it is openrouter that is broken
     assert llm.resting("openrouter")
 
 
 async def test_a_request_both_providers_refuse_rests_neither(monkeypatch):
     soft = llm.ProviderError("400", hard=False)
-    monkeypatch.setattr(llm, "_attempt", failing({"openrouter": soft, "astralx": soft}))
+    monkeypatch.setattr(llm, "_attempt", failing({"openrouter": soft, "backup": soft}))
     with pytest.raises(CopilotUnavailableError):
         await run()
-    assert not llm.resting("openrouter") and not llm.resting("astralx")
+    assert not llm.resting("openrouter") and not llm.resting("backup")
 
 
 @pytest.mark.parametrize(
@@ -266,7 +268,7 @@ async def test_a_network_error_is_a_hard_failure(monkeypatch):
 async def test_the_turn_says_which_provider_answered(monkeypatch):
     monkeypatch.setattr(llm, "_attempt", failing({"openrouter": HARD}))
     _, turn = await run()
-    assert turn.usage["provider"] == "astralx"
+    assert turn.usage["provider"] == "backup"
 
 
 async def test_the_guard_does_not_call_a_provider_that_is_resting(monkeypatch):
@@ -284,9 +286,9 @@ def test_the_answer_records_which_providers_its_rounds_came_from():
 
     a = Answer("vi")
     a.count({"prompt_tokens": 5, "provider": "openrouter", "cost": 0.5})
-    a.count({"completion_tokens": 2, "provider": "astralx"})
-    a.count({"completion_tokens": 1, "provider": "astralx"})
-    assert a.usage["providers"] == ["openrouter", "astralx"] and a.usage["cost"] == 0.5
+    a.count({"completion_tokens": 2, "provider": "backup"})
+    a.count({"completion_tokens": 1, "provider": "backup"})
+    assert a.usage["providers"] == ["openrouter", "backup"] and a.usage["cost"] == 0.5
 
 
 @pytest.mark.parametrize(
@@ -321,10 +323,7 @@ async def test_openrouter_is_asked_to_keep_and_train_on_nothing(monkeypatch):
 
     zdr = {"zdr": True, "data_collection": "deny"}
     monkeypatch.setattr(settings, "openrouter_api_key", "k")
-    monkeypatch.setattr(settings, "astralx_api_key", "k")
-    by_name = {p.name: p for p in llm.providers()}
-    assert by_name["openrouter"].extra["provider"] == zdr
-    assert "provider" not in by_name["astralx"].extra  # not an OpenRouter field
+    assert configured()[0].extra["provider"] == zdr
 
     bodies = []
 
@@ -343,6 +342,5 @@ async def test_openrouter_is_asked_to_keep_and_train_on_nothing(monkeypatch):
             lambda **kw: real(transport=httpx.MockTransport(answer), **kw),
         )
     await guard.unsafe("Hôm nay bao nhiêu kWh?")
-    await documents._call("openrouter", "k", "m", ["x"])
-    await documents._call("astralx", "k", "m", ["x"])
-    assert [b.get("provider") for _, b in bodies] == [zdr, zdr, None]
+    await documents._call("k", "m", ["x"])
+    assert [b.get("provider") for _, b in bodies] == [zdr, zdr]

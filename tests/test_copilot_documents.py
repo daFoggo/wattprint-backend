@@ -2,7 +2,6 @@ import unicodedata
 import zlib
 from datetime import UTC, datetime
 
-import httpx
 import pytest
 from sqlalchemy import delete
 
@@ -191,62 +190,30 @@ async def test_tool_says_so_when_nothing_matches(monkeypatch, make_member):
 
 
 @pytest.fixture
-def both_keys(monkeypatch):
-    monkeypatch.setattr(documents.settings, "copilot_llm_order", "openrouter,astralx")
+def key(monkeypatch):
     monkeypatch.setattr(documents.settings, "openrouter_api_key", "k1")
-    monkeypatch.setattr(documents.settings, "astralx_api_key", "k2")
 
 
-async def test_embed_uses_openrouter_first_and_astralx_when_it_fails(monkeypatch, both_keys):
+async def test_embed_uses_openrouter_only_even_with_astralx_left_in_the_order(monkeypatch, key):
+    monkeypatch.setattr(documents.settings, "copilot_llm_order", "openrouter,astralx")
     asked = []
 
-    async def call(base_url, key, model, texts):
-        asked.append(model)
-        if "openrouter" in base_url:
-            raise httpx.ConnectError("down")
-        return [[1.0] * 1024 for _ in texts]
+    async def call(key, model, texts):
+        asked.append((key, model))
+        return [[0.5] * 1024 for _ in texts]
 
     monkeypatch.setattr(documents, "_call", call)
-    got = await documents.embed(["a", "b"])
-    assert len(got) == 2
-    assert asked == [
-        documents.settings.openrouter_embed_model,
-        documents.settings.astralx_embed_model,
-    ]
+    assert len(await documents.embed(["a", "b"])) == 2
+    assert asked == [("k1", documents.settings.openrouter_embed_model)]
 
 
-async def test_embed_stops_at_the_first_provider_that_answers(monkeypatch, both_keys):
-    asked = []
-
-    async def call(base_url, key, model, texts):
-        asked.append(model)
-        return [[0.5] * 1024]
-
-    monkeypatch.setattr(documents, "_call", call)
-    await documents.embed(["a"])
-    assert asked == [documents.settings.openrouter_embed_model]
-
-
-async def test_embed_skips_a_provider_without_a_key_and_fails_loudly_when_none_answer(
-    monkeypatch, both_keys
-):
+async def test_embed_fails_loudly_without_a_key(monkeypatch):
     monkeypatch.setattr(documents.settings, "openrouter_api_key", "")
-    seen = []
-
-    async def call(base_url, key, model, texts):
-        seen.append(key)
-        raise httpx.ConnectError("down")
-
-    monkeypatch.setattr(documents, "_call", call)
-    with pytest.raises(httpx.ConnectError):
-        await documents.embed(["a"])
-    assert seen == ["k2"]
-    monkeypatch.setattr(documents.settings, "astralx_api_key", "")
     with pytest.raises(LookupError):
         await documents.embed(["a"])
 
 
-async def test_embed_rejects_vectors_of_the_wrong_size(monkeypatch, both_keys):
+async def test_embed_rejects_vectors_of_the_wrong_size(monkeypatch, key):
     class Reply:
         def raise_for_status(self):
             pass
@@ -269,7 +236,7 @@ async def test_embed_rejects_vectors_of_the_wrong_size(monkeypatch, both_keys):
 
     monkeypatch.setattr(documents.httpx, "AsyncClient", Client)
     with pytest.raises(ValueError, match="wrong shape"):
-        await documents._call("astralx", "k", "m", ["a"])
+        await documents._call("k", "m", ["a"])
 
 
 async def test_a_judge_that_answers_null_is_dropped_not_fatal():
