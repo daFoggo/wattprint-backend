@@ -1,5 +1,7 @@
 # Minh chứng: bảo vệ dữ liệu nếp sinh hoạt
 
+Cập nhật 2026-12-02: AstralX đã gỡ khỏi hệ thống, giọng nói tạm ngưng (xem [spec gỡ AstralX](../work/2026-12-02-remove-astralx/spec.md)). Hiện chỉ OpenRouter nhận chat và embedding; các tuyến giọng nói trả 503 và không gửi gì. Các dòng nhắc AstralX dưới đây mô tả trạng thái trước ngày đó, và dữ liệu đã gửi trước đó vẫn được công bố.
+
 Hiện trạng ngày 28/11/2026, đã triển khai lên prod (dev và prod chung API và database). Trang này đối chiếu với mã nguồn; các test nêu dưới đây là test có
 trong repo, **không được chạy lại khi viết trang này**. Yêu cầu gốc:
 [intent.md](../work/2026-11-28-privacy-load-data/intent.md).
@@ -36,7 +38,7 @@ Chúng tôi rà toàn bộ nơi lưu, người đọc và nơi gửi đi trướ
 | Email, số điện thoại, số giấy tờ trong câu hỏi bị che trước khi lưu và gửi | `tests/test_privacy.py`; `tests/test_copilot_api.py::test_the_guard_reads_the_redacted_question` |
 | Gọi OpenRouter kèm yêu cầu không lưu, không dùng để huấn luyện | `tests/test_copilot_llm.py::test_openrouter_is_asked_to_keep_and_train_on_nothing` |
 | Thời hạn theo bậc cho số đo, áp ngày 28/11/2026 | `scripts/apply_retention.py`; so trước và sau trên database dùng chung (không phải trên bản sao): hóa đơn và tổng theo giờ, theo ngày không đổi; database 3161 MB còn 1165 MB |
-| Đo chất lượng Wappi ở hai mức (một nhà, một lượt) | [d2-ai-detail](../eval/d2-ai-detail-2026-11-28.md) |
+| Đo chất lượng Wappi ở hai mức (một nhà, một lượt) | [d2-ai-detail](../wappi/results/d2-ai-detail-2026-11-28.md) |
 
 Ở mức theo giờ, công cụ xem điện chờ vẫn đọc số theo phút trong hệ thống và gửi cho AI kết quả theo từng đêm.
 
@@ -51,7 +53,7 @@ giờ 400 (nhà có mô hình); cảnh báo 400; chi tiết lần tra cứu củ
 | Người "chỉ theo ngày" bị từ chối số mịn hơn một ngày, kể cả khi hỏi Wappi, đặt nhắc, nhận mail cảnh báo | `tests/test_members.py::test_a_daily_member_gets_no_figure_finer_than_a_day`, `tests/test_energy_api.py::test_a_daily_member_gets_the_series_by_day_only` (biểu đồ chỉ theo ngày), `test_a_daily_member_sets_no_watch_on_the_moment`, `test_wappi_answers_a_daily_member_by_day`; `tests/test_insight_api.py::test_a_daily_members_alert_mail_names_nothing` |
 | Mỗi thao tác API có mã trả về mong đợi cho bảy chủ thể; thêm route mà thiếu dòng thì test đỏ | `tests/test_permissions.py` |
 | Vai database của AI chỉ thấy nhà trong token; không đọc bảng gốc, không ghi | `tests/db/test_roles.py` |
-| Dịch vụ text2sql đòi khóa ở mọi router (trừ own-knowledge, có khóa riêng) | `wattprint-text2sql-mcp/tests/test_service_key.py` |
+| Dịch vụ text2sql đòi khóa ở mọi router (trừ own-knowledge, có khóa riêng) | `wattprint-agent/tests/test_text2sql_chat.py::test_service_key_is_required_once_set` |
 | Admin chỉ xem danh sách tài khoản, không có API đọc dữ liệu một nhà | cột admin của bảng thử quyền |
 
 Giới hạn: người vận hành có quyền máy chủ và database vẫn đọc được mọi dữ liệu.
@@ -83,7 +85,7 @@ cho dịch vụ ngoài không xóa được từ WattPrint.
 | Bên nhận | Nhận gì |
 |---|---|
 | OpenRouter (ngoài Việt Nam) | Câu hỏi đã che, hội thoại, số liệu theo mức ngày hoặc giờ |
-| AstralX (vị trí máy chủ chưa rõ) | Như trên khi làm dự phòng; âm thanh gốc (không che được); câu trả lời cần đọc |
+| ~~AstralX~~ (đã gỡ 2026-12-02; dữ liệu đã gửi trước đó vẫn được công bố; vị trí máy chủ chưa từng rõ) | Trước ngày gỡ: như trên khi làm dự phòng; âm thanh gốc (không che được); câu trả lời cần đọc. Nay không gửi gì |
 | OpenWeather | Tọa độ tỉnh, không kèm người |
 | Telegram | Đánh giá 👎; nội dung nếu người dùng tích |
 | SMTP | Địa chỉ email, cảnh báo, tóm tắt tuần |
@@ -106,7 +108,7 @@ Chụp ngày 28/11/2026: một phần trên prod, phần còn lại trên dashbo
 2. Người "theo ngày": số hôm nay của từng thiết bị và tiền điện hôm nay vẫn chạy liên tục ([attacks.md](privacy/attacks.md) "Còn mở").
 3. Chưa tự thử đủ ba loại người dùng và chưa chạy checklist UX (Đ6-W9 trong [checklist](../work/2026-11-28-privacy-load-data/checklist.md)).
 4. Câu chữ trang chính sách về chặn đồng ý và dọn dữ liệu đã sửa trong repo web; trang trên prod đổi ở lần triển khai web kế tiếp.
-5. AstralX: chưa biết nơi đặt máy chủ, thời gian giữ; chưa gửi kèm yêu cầu không lưu dữ liệu.
+5. AstralX (đã gỡ 2026-12-02): dữ liệu gửi trước đó nằm ở nơi chưa biết, thời gian giữ chưa biết; không bao giờ gửi kèm yêu cầu không lưu. Không còn gửi mới.
 6. Che dữ liệu cá nhân chỉ theo mẫu, chưa nhận ra tên người và địa chỉ.
 7. Tệp mô hình tách thiết bị riêng của nhà chưa xóa theo tài khoản (hiện chỉ huấn luyện từ dữ liệu công khai).
 8. Đã thử tấn công ([attacks.md](privacy/attacks.md)); chưa kiểm cấu hình bảo mật máy prod.

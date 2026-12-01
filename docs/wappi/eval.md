@@ -1,5 +1,7 @@
 # Đo chatbot Wappi
 
+Cập nhật 2026-12-02: AstralX đã gỡ khỏi hệ thống, giọng nói tạm ngưng (xem [spec gỡ AstralX](../work/2026-12-02-remove-astralx/spec.md)). Các số đo và dòng nhắc AstralX dưới đây mô tả trạng thái trước ngày đó.
+
 Số đo thật, ngày 2026-11-25, bằng `scripts/eval_wappi.py`. Đây là **mốc đầu tiên**, chưa có số "trước" để so: chưa ai
 đo Wappi trước đó, và tôi không điền số cho phần chưa đo.
 
@@ -59,8 +61,8 @@ Mốc 1 ở trên chỉ đo "Wappi có đọc đúng con số từ công cụ kh
 kỳ, tìm nguyên nhân, tư vấn, câu theo ngày giờ, so sánh, câu về luật và biểu giá, câu mơ hồ, ngoài phạm vi, an toàn, đặt cảnh báo.
 
 Chạy: `docker compose exec -T api python -m scripts.wappi_eval "REFIT House 2" --split all --out /tmp/x.json`
-("trước" = `--prompt-file /tmp/prompt-baseline.txt --no-docs`, prompt cũ ở `docs/eval/prompt-baseline.txt`). Kết quả thô:
-`docs/eval/before-*.json`, `after-v2-*.json`, `after-v3-*.json` (`evidence` cắt còn 1.200 ký tự để lưu).
+("trước" = `--prompt-file /tmp/prompt-baseline.txt --no-docs`, prompt cũ ở `docs/wappi/results/prompt-baseline.txt`). Kết quả thô:
+`docs/wappi/results/before-*.json`, `after-v2-*.json`, `after-v3-*.json` (`evidence` cắt còn 1.200 ký tự để lưu).
 
 ## Cách chấm
 

@@ -1,0 +1,10 @@
+link|wattprint-fastapi/docs/nilm-eval/reports/README.md|data/plegma.md
+link|wattprint-fastapi/docs/nilm-eval/reports/README.md|data/refit.md
+link|wattprint-fastapi/docs/nilm-eval/reports/data/eda_plegma.md|../../data/scripts/EDA_PLEGMA.ipynb
+link|wattprint-fastapi/docs/nilm-eval/reports/data/eda_refit.md|../../data/scripts/EDA_REFIT.ipynb
+link|wattprint-fastapi/docs/nilm-eval/reports/ket_qua_thuc_nghiem.md|../training/runs/nilmformer_20261126_042452/house_02/predictions/house_03.png
+link|wattprint-fastapi/docs/nilm-eval/reports/ket_qua_thuc_nghiem.md|../training/runs/twostage_20261126_042442/house_02/predictions/house_03.png
+link|wattprint-nextjs/.claude/skills/vercel-react-best-practices/AGENTS.md|./async-cheap-condition-before-await.md
+link|wattprint-nextjs/.claude/skills/vercel-react-best-practices/AGENTS.md|./async-defer-await.md
+link|wattprint-nextjs/.claude/skills/vercel-react-best-practices/AGENTS.md|./server-hoist-static-io.md
+link|wattprint-nextjs/docs/advanced-patterns.md|superpowers/reports/2026-10-23-instant-navigation-report.md

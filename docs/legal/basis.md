@@ -51,12 +51,12 @@ Các số hiệu dưới đây lấy từ nguồn của skill `vn-law-check` (`.
 | Luật Trí tuệ nhân tạo, Luật số 134/2025/QH15 (1/3/2026) | Wappi là hệ thống tự động, nhãn "Nội dung do AI tạo" |
 | Nghị định 142/2026/NĐ-CP (1/5/2026), Điều 18 | Gắn nhãn nội dung do AI tạo |
 
-## Chính sách khuyến khích tiết kiệm điện (lấy từ pitch deck, chưa tra lại)
+## Chính sách khuyến khích tiết kiệm điện (từ tài liệu nội bộ đã gỡ, chưa tra lại)
 
 - Quyết định 280/QĐ-TTg (13/3/2019): Chương trình quốc gia về sử dụng năng lượng tiết kiệm và hiệu quả giai đoạn 2019-2030.
 - Quyết định 896/QĐ-TTg (26/7/2022): Chiến lược quốc gia về biến đổi khí hậu giai đoạn đến năm 2050.
 
-Hai văn bản này nằm trong danh mục tham khảo của `docs/WattPrint Pitch Deck.md`; tôi chưa tra lại số hiệu.
+Số hiệu của hai văn bản này chưa được tra lại.
 
 ## Nguồn đã dùng để tra
 

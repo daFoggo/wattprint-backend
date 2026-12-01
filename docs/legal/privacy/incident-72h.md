@@ -1,5 +1,7 @@
 # Xử lý sự cố dữ liệu trong 72 giờ (bản nháp)
 
+Cập nhật 2026-12-02: AstralX đã gỡ khỏi hệ thống, giọng nói tạm ngưng (xem [spec gỡ AstralX](../../work/2026-12-02-remove-astralx/spec.md)). Hiện chỉ OpenRouter nhận chat và embedding; giọng nói trả 503 và không gửi gì. Các dòng AstralX dưới đây vẫn cần khi sự cố liên quan dữ liệu đã gửi trước ngày đó.
+
 Ngày 28/11/2026. Chưa diễn tập. **Căn cứ pháp lý dưới đây chép từ
 [legal.md](../../work/2026-11-28-privacy-load-data/legal.md), đọc từ bản chép trên web, CHƯA ĐỐI CHIẾU CÔNG BÁO,
 không phải tư vấn pháp lý.** Chỗ `[ĐIỀN: …]` phải do người chịu trách nhiệm điền.
@@ -34,7 +36,7 @@ Giờ 0 là lúc phát hiện. Các mốc 1, 24, 48 giờ là mốc nội bộ �
 
 | Đường lộ | Cách chặn |
 |---|---|
-| Khóa OpenRouter, AstralX, OpenWeather, Telegram | Thu hồi ở nhà cung cấp, đặt khóa mới hoặc để trống |
+| Khóa OpenRouter, OpenWeather, Telegram (khóa AstralX: thu hồi nếu còn, đã gỡ khỏi hệ thống 2026-12-02) | Thu hồi ở nhà cung cấp, đặt khóa mới hoặc để trống |
 | text2sql | Đổi `TEXT2SQL_SERVICE_KEY` ở cả hai bên; dừng dịch vụ nếu cần |
 | Tài khoản bị chiếm | Khóa người dùng và hủy phiên trong Keycloak; token truy cập còn hiệu lực tới 15 phút |
 | Mật khẩu database, bí mật client, SMTP | Đổi và tạo lại container |
@@ -74,8 +76,8 @@ theo bố cục của mẫu (chưa đọc mẫu). Còn bỏ ngỏ: dữ liệu �
 | Mục đích | Theo dõi điện, tách thiết bị, hóa đơn, dự báo, cảnh báo, trợ lý hỏi đáp |
 | Chủ thể | Chủ nhà, người thân được mời, khách demo |
 | Loại dữ liệu | Email, họ tên; thông tin nhà; số đo khoảng 10 giây và các tổng; ước tính thiết bị, lượt bật/tắt; trò chuyện, âm thanh đọc; đồng ý, nhật ký gửi ngoài |
-| Thời hạn lưu | Thô 30 ngày, phút 90, giờ 400, ngày 800, lượt bật/tắt 90 (áp 28/11/2026); bảng thường dọn hằng đêm (cảnh báo 400 ngày, chi tiết tra cứu 30, nhật ký xử lý 90). Chi tiết: [database-design.md](../../database-design.md) |
-| Bên nhận và nước | OpenRouter (ngoài Việt Nam); AstralX `[ĐIỀN nơi đặt máy chủ]`; OpenWeather, Telegram, Google `[ĐIỀN]`; SMTP `[ĐIỀN nhà cung cấp prod]` (dev: Mailpit cục bộ) |
+| Thời hạn lưu | Thô 30 ngày, phút 90, giờ 400, ngày 800, lượt bật/tắt 90 (áp 28/11/2026); bảng thường dọn hằng đêm (cảnh báo 400 ngày, chi tiết tra cứu 30, nhật ký xử lý 90). Chi tiết: [design.md](../../database/design.md) |
+| Bên nhận và nước | OpenRouter (ngoài Việt Nam); AstralX (đã gỡ 2026-12-02; chỉ còn liên quan dữ liệu đã gửi trước đó) `[ĐIỀN nơi đặt máy chủ]`; OpenWeather, Telegram, Google `[ĐIỀN]`; SMTP `[ĐIỀN nhà cung cấp prod]` (dev: Mailpit cục bộ) |
 | Thỏa thuận với bên xử lý | `[ĐIỀN]` |
 | Đồng ý | Theo mục đích `wappi`, `voice`, `email`; chặn khi chưa đồng ý (bật trên prod); chưa có đồng ý riêng cho việc thu số đo trong các mục đích này |
 | Quyền của chủ thể | Xem, xóa lịch sử điện và trò chuyện, xóa tài khoản, rút đồng ý. Chưa có xuất dữ liệu |

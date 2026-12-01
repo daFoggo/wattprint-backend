@@ -17,7 +17,7 @@ Read by the sdlc reviewer before every review of this repo. Keep it under a page
 ## Do not report
 - Anything ruff enforces (E, F, I, B, UP, N, formatting) or `scripts/check_boundaries.py` (module imports).
 - Generated and vendored paths: `keycloak/providers/**`, `dataset/*.zip`, `dataset/training/*.zip`,
-  `dataset/research_*/**` (research records), `docs/soa/**`, `uv.lock`.
+  `dataset/research_*/**` (research records), `docs/course/**`, `uv.lock`.
 - Deliberate scale limits marked `shortcut:` with their trigger.
 
 ## Cap

@@ -1,0 +1,96 @@
+# newman run, 2026-12-02, collection wattprint.postman_collection.json against http://localhost:11093
+# command: npx --yes newman run wattprint.postman_collection.json -e wattprint.postman_environment.json --env-var demoSecret=<WATTPRINT_WEB_CLIENT_SECRET>
+
+newman
+
+WattPrint API (SOA plan 5.5)
+
+→ 1. GET /health
+  GET http://localhost:11093/api/v1/health [200 OK, 154B, 24ms]
+  √  status 200
+  √  status ok
+
+→ 2. GET /demo/homes
+  GET http://localhost:11093/api/v1/demo/homes [200 OK, 981B, 9ms]
+  √  status 200
+  √  3 demo homes
+
+→ 3. GET /homes/provinces
+  GET http://localhost:11093/api/v1/homes/provinces [200 OK, 1.31kB, 6ms]
+  √  status 200
+  √  non-empty list with code and name
+
+→ 4. POST /demo/homes/2/guest
+  POST http://localhost:11093/api/v1/demo/homes/2/guest [200 OK, 3.55kB, 196ms]
+  √  status 200
+  √  has access_token
+
+→ 5. GET /homes/current
+  GET http://localhost:11093/api/v1/homes/current [200 OK, 385B, 8ms]
+  √  status 200
+  √  viewer of REFIT House 2
+
+→ 6. GET /energy/overview
+  GET http://localhost:11093/api/v1/energy/overview [200 OK, 260B, 73ms]
+  √  status 200
+  √  has live and today
+
+→ 7. GET /users/me
+  GET http://localhost:11093/api/v1/users/me [401 Unauthorized, 205B, 3ms]
+  √  status 401
+  √  detail Not authenticated
+
+→ 8. POST /demo/homes/2/guest
+  POST http://localhost:11093/api/v1/demo/homes/2/guest [403 Forbidden, 225B, 4ms]
+  √  status 403
+  √  code demo_forbidden
+
+→ 9. PATCH /homes/current
+  PATCH http://localhost:11093/api/v1/homes/current [403 Forbidden, 210B, 12ms]
+  √  status 403
+  √  code home_read_only
+
+→ 10. POST /homes/invites/accept
+  POST http://localhost:11093/api/v1/homes/invites/accept [403 Forbidden, 258B, 9ms]
+  √  status 403
+  √  code guest_cannot_join
+
+→ 11. DELETE /homes/current/history
+  DELETE http://localhost:11093/api/v1/homes/current/history [403 Forbidden, 210B, 9ms]
+  √  status 403
+  √  code home_read_only
+
+→ 12. POST /demo/homes/999/guest
+  POST http://localhost:11093/api/v1/demo/homes/999/guest [404 Not Found, 205B, 8ms]
+  √  status 404
+  √  code demo_home_not_found
+
+→ 13. GET /energy/series
+  GET http://localhost:11093/api/v1/energy/series [422 Unprocessable Content, 329B, 8ms]
+  √  status 422
+  √  detail lists missing since
+
+→ 14. POST /copilot/chat
+  POST http://localhost:11093/api/v1/copilot/chat [422 Unprocessable Content, 249B, 8ms]
+  √  status 422
+  √  detail lists missing question
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                14 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                14 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                28 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 1530ms                                     │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 6.46kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 26ms [min: 3ms, max: 196ms, s.d.: 49ms] │
+└────────────────────────────────────────────────────────────────┘

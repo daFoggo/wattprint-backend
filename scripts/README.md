@@ -15,8 +15,13 @@ Chạy từ gốc repo, trong container `api` (`docker compose exec -T api pytho
 | `plegma_to_refit.py`, `enertalk_to_refit.py` | Đổi dữ liệu Plegma và ENERTALK sang CSV kiểu REFIT |
 | `unpack_dataset.py` | Giải nén dữ liệu và mô hình NILM đã đóng gói |
 | `preprocess_dataset.py`, `prepare_training_data.py` | Tiền xử lý REFIT và tạo cửa sổ huấn luyện NILM |
-| `eval_nilm.py` | Chấm điểm đầu ra NILM với các ổ cắm đo riêng của REFIT; ghi `docs/nilm-eval.md` |
-| `ingest_documents.py` | Nạp `docs/sources/*.md` vào `tb_document` và `tb_chunk`; thư mục là cả kho, tài liệu không còn trong thư mục bị xóa |
-| `eval_wappi.py`, `wappi_eval.py`, `wappi_judges.py`, `wappi_scenarios.py`, `wappi_speak.py` | Đánh giá Wappi: kiểm tra không cần mô hình, ba judge, kịch bản, lint câu đọc to (xem `docs/chatbot-eval.md`) |
+| `eval_nilm.py` | Chấm điểm đầu ra NILM với các ổ cắm đo riêng của REFIT; ghi `docs/nilm/eval.md` |
+| `ingest_documents.py` | Nạp `docs/legal/sources/*.md` vào `tb_document` và `tb_chunk`; thư mục là cả kho, tài liệu không còn trong thư mục bị xóa |
+| `eval_wappi.py`, `wappi_eval.py`, `wappi_judges.py`, `wappi_scenarios.py` | Đánh giá Wappi: số liệu có khớp service, kiểm tra không cần mô hình, các judge, kịch bản (xem `docs/wappi/eval.md`) |
+| `wappi_speak.py` | Lint câu trả lời cho việc đọc to (tối đa 25 từ, 4 số mỗi câu). Giọng nói đang tạm dừng |
 | `backtest_expect.py` | So mô hình kỳ vọng với hồ sơ theo thứ trong tuần |
 | `check_boundaries.py` | Báo lỗi khi mô-đun import nội bộ mô-đun khác thay vì `api.py` |
+| `apply_retention.py` | Áp thời hạn lưu theo bậc cho hypertable (`--apply` mới xóa; mặc định chỉ xem) |
+| `print_permission_matrix.py` | Chạy ma trận quyền và các ca role cơ sở dữ liệu, in ra Markdown |
+| `privacy_risk_by_granularity.py` | Đo công tơ tổng một mình lộ bao nhiêu thói quen ở từng độ phân giải (file REFIT, không cần cơ sở dữ liệu) |
+| `nilm_*.py` | Thí nghiệm nghiên cứu NILM, mỗi file một thí nghiệm (docstring đầu file ghi mục tiêu). App không import chúng. Kết quả nằm ở `docs/work/` |

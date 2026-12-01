@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Envoy gateway đề xuất cho WattPrint</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Geist',system-ui,sans-serif;background:#ffffff;color:#16392c;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:3rem 2rem}
+.frame{max-width:1200px;width:100%}
+.diagram-container{width:100%;overflow-x:auto}
+.eyebrow{font-family:'Geist Mono',ui-monospace,monospace;font-size:.66rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#526b5e;margin-bottom:.5rem}
+h1{font-family:'Instrument Serif','Noto Serif',serif;font-size:clamp(1.5rem,2.4vw + .75rem,2rem);font-weight:400;letter-spacing:-.02em;line-height:1.15;margin-bottom:1.5rem}
+svg{width:100%;min-width:980px;display:block}
+@media print{.diagram-container{overflow-x:visible}svg{min-width:0}}
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">Architecture · thiết kế đề xuất, chưa triển khai</p>
+<h1>Client, Envoy, service</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 980 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="envoy-gateway-title envoy-gateway-desc">
+<title id="envoy-gateway-title">Envoy gateway đề xuất cho WattPrint</title>
+<desc id="envoy-gateway-desc">App, web và bộ phát lại REFIT đi vào Envoy, Envoy lấy khóa JWKS từ Keycloak và định tuyến theo prefix tới năm service.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<line x1="212" y1="184" x2="350" y2="184" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="242" y="160" width="80" height="16" rx="2" fill="#ffffff"/>
+<text x="282" y="172" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#526b5e">JWT BEARER</text>
+<line x1="212" y1="344" x2="350" y2="344" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="252" y="320" width="60" height="16" rx="2" fill="#ffffff"/>
+<text x="282" y="332" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#526b5e">API KEY</text>
+<line x1="458" y1="100" x2="458" y2="66" stroke="#0f6b62" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-link)"/>
+<rect x="470" y="74" width="40" height="16" rx="2" fill="#ffffff"/><text x="490" y="86" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#526b5e">JWKS</text><line x1="564" y1="126" x2="742" y2="126" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="609" y="104" width="88" height="16" rx="2" fill="#ffffff"/>
+<text x="653" y="116" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#526b5e">/api/core/*</text><line x1="564" y1="198" x2="742" y2="198" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="609" y="176" width="88" height="16" rx="2" fill="#ffffff"/>
+<text x="653" y="188" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#526b5e">/api/insight/*</text><line x1="564" y1="270" x2="742" y2="270" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="609" y="248" width="88" height="16" rx="2" fill="#ffffff"/>
+<text x="653" y="260" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#526b5e">/api/copilot/*</text><line x1="564" y1="342" x2="742" y2="342" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="609" y="320" width="88" height="16" rx="2" fill="#ffffff"/>
+<text x="653" y="332" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#526b5e">/api/nilm/*</text><line x1="564" y1="414" x2="742" y2="414" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="609" y="392" width="88" height="16" rx="2" fill="#ffffff"/>
+<text x="653" y="404" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" fill="#526b5e">/api/text2sql/*</text>
+<rect x="352" y="8" width="212" height="56" rx="6" fill="#ffffff"/>
+<rect x="352" y="8" width="212" height="56" rx="6" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.30)" stroke-width="1"/>
+<text x="458" y="30" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#16392c">Keycloak</text>
+<text x="458" y="46" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#5b6b63">phát JWT · công khai JWKS</text>
+<rect x="24" y="148" width="188" height="72" rx="6" fill="#ffffff"/>
+<rect x="24" y="148" width="188" height="72" rx="6" fill="rgba(82,107,94,0.10)" stroke="#5b6b63" stroke-width="1"/>
+<text x="118" y="170" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#16392c">App Expo · Web Next.js</text>
+<text x="118" y="186" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#5b6b63">người dùng đăng nhập</text>
+<rect x="24" y="308" width="188" height="72" rx="6" fill="#ffffff"/>
+<rect x="24" y="308" width="188" height="72" rx="6" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.30)" stroke-width="1"/>
+<text x="118" y="330" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#16392c">REFIT replayer</text>
+<text x="118" y="346" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#5b6b63">thay sensor CT · public dataset</text>
+<rect x="352" y="100" width="212" height="340" rx="6" fill="#ffffff"/>
+<rect x="352" y="100" width="212" height="340" rx="6" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.5"/>
+<text x="458" y="128" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#16392c">API Gateway · Envoy</text>
+<text x="458" y="146" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#5b6b63">envoy v1.40 · :11093</text>
+<line x1="372" y1="162" x2="544" y2="162" stroke="#cbdace" stroke-width="1"/>
+<text x="458" y="192" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#16392c">jwt_authn: RS256, iss, aud</text>
+<text x="458" y="224" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#16392c">route ingest bỏ JWT</text>
+<text x="458" y="256" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#16392c">local_ratelimit</text>
+<text x="458" y="288" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#16392c">timeout, retry theo route</text>
+<text x="458" y="320" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#16392c">x-request-id</text>
+<text x="458" y="352" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#16392c">xóa X-User-Id, rồi gán</text>
+<text x="458" y="384" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#16392c">không chứa nghiệp vụ</text>
+<rect x="744" y="100" width="212" height="52" rx="6" fill="#ffffff"/>
+<rect x="744" y="100" width="212" height="52" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+<text x="850" y="122" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#16392c">core</text>
+<text x="850" y="138" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#5b6b63">nhà · sensor · hóa đơn</text><rect x="744" y="172" width="212" height="52" rx="6" fill="#ffffff"/>
+<rect x="744" y="172" width="212" height="52" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+<text x="850" y="194" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#16392c">insight</text>
+<text x="850" y="210" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#5b6b63">bất thường · dự báo</text><rect x="744" y="244" width="212" height="52" rx="6" fill="#ffffff"/>
+<rect x="744" y="244" width="212" height="52" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+<text x="850" y="266" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#16392c">copilot</text>
+<text x="850" y="282" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#5b6b63">hỏi đáp · gợi ý</text><rect x="744" y="316" width="212" height="52" rx="6" fill="#ffffff"/>
+<rect x="744" y="316" width="212" height="52" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+<text x="850" y="338" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#16392c">nilm</text>
+<text x="850" y="354" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#5b6b63">tách điện · chỉ admin</text><rect x="744" y="388" width="212" height="52" rx="6" fill="#ffffff"/>
+<rect x="744" y="388" width="212" height="52" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+<text x="850" y="410" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#16392c">text2sql</text>
+<text x="850" y="426" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="9" fill="#5b6b63">SQL chỉ đọc · chỉ admin</text>
+<rect x="24" y="476" width="16" height="12" rx="2" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1"/><text x="48" y="486" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5b6b63">gateway</text><rect x="136" y="476" width="16" height="12" rx="2" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="160" y="486" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5b6b63">service nghiệp vụ</text><rect x="300" y="476" width="16" height="12" rx="2" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.30)" stroke-width="1"/><text x="324" y="486" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5b6b63">bên ngoài</text><rect x="420" y="476" width="16" height="12" rx="2" fill="rgba(82,107,94,0.10)" stroke="#5b6b63" stroke-width="1"/><text x="444" y="486" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5b6b63">người dùng</text>
+</svg>
+</div>
+</div>
+</body>
+</html>

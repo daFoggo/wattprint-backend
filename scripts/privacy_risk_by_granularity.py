@@ -1,6 +1,6 @@
 """How much routine the main meter alone gives away, per data resolution (REFIT files, no database).
 
-Usage: uv run python scripts/privacy_risk_by_granularity.py   (writes docs/evidence/privacy/)
+Usage: uv run python scripts/privacy_risk_by_granularity.py   (writes docs/legal/privacy/)
 The reference is a rule on the raw ~8 s samples, not ground truth: nobody recorded the routine.
 """
 
@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs/evidence/privacy"
+OUT = ROOT / "docs/legal/privacy"
 HOUSES = (2, 3, 5, 6)
 
 # Times are minutes since 04:00, so a bed time after midnight stays on the day it ends.

@@ -1,0 +1,66 @@
+{
+  "characterSource": "wattprint-nextjs/packages/ui-patterns/src/wappi.avatar.json",
+  "renderer": "@bible-strong/avatar-core 1.2.1",
+  "variants": [
+    {
+      "name": "greeting",
+      "state": "playful",
+      "face": "happy",
+      "rotation": [
+        0,
+        -12,
+        -7
+      ]
+    },
+    {
+      "name": "curious",
+      "state": "curious",
+      "face": "inspecting",
+      "rotation": [
+        -4,
+        14,
+        9
+      ]
+    },
+    {
+      "name": "focused",
+      "state": "computing",
+      "face": "neutral",
+      "rotation": [
+        8,
+        -10,
+        -3
+      ]
+    },
+    {
+      "name": "approving",
+      "state": "approving",
+      "face": "calm",
+      "rotation": [
+        0,
+        10,
+        -8
+      ]
+    },
+    {
+      "name": "surprised",
+      "state": "surprised",
+      "face": "surprised",
+      "rotation": [
+        -7,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "celebrate",
+      "state": "celebrate",
+      "face": "happy",
+      "rotation": [
+        -8,
+        -12,
+        10
+      ]
+    }
+  ]
+}
