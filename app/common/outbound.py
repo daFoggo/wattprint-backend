@@ -17,14 +17,13 @@ from .exceptions import AppError
 # it), record one row in tb_outbound_log (never the content), then send with client(party).
 # External addresses live only in app/config.py and in this file (tests/test_outbound.py).
 
-CONSENT_VERSION = "2026-11-28.2"  # change it with the wording: everyone is asked again
+CONSENT_VERSION = "2026-12-02"  # change it with the wording: everyone is asked again
 PURPOSES = ("wappi", "voice", "email")
 
 
 def base_url(party: str) -> str:
     return {
         "openrouter": settings.openrouter_base_url,
-        "astralx": settings.astralx_base_url,
         "openweather": settings.openweather_base_url,
         "telegram": settings.telegram_api_url,
         "text2sql": settings.text2sql_url,  # ours, but it hands the question on to OpenRouter

@@ -12,6 +12,11 @@ def test_combine_majority_pass():
     assert out["agree"] is False
 
 
+def test_combine_one_judge_has_no_agreement_to_report():
+    assert combine([vote()])["agree"] is None
+    assert combine([vote(), None])["agree"] is None
+
+
 def test_combine_drops_invalid_judge():
     out = combine([vote(), None, vote()])
     assert out["judges"] == 2

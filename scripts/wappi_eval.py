@@ -1,6 +1,6 @@
-"""Score Wappi on realistic scenarios: checks that need no model, plus three blind judges.
+"""Score Wappi on realistic scenarios: checks that need no model, plus blind judges (JUDGES).
 
-Calls the real models (Wappi, then three judges per answer) and leaves no conversation or alert.
+Calls the real models (Wappi, then each judge per answer) and leaves no conversation or alert.
 
     docker compose exec -T api python -m scripts.wappi_eval "REFIT House 2" --split tune \
         --out docs/eval/baseline.json
@@ -21,7 +21,7 @@ from app.database import SessionLocal
 from app.modules.copilot.services import chat, tools
 from app.modules.home.api import Home, HomeMember
 from scripts.eval_wappi import ask, truth
-from scripts.wappi_judges import CRITERIA, judge_all
+from scripts.wappi_judges import CRITERIA, JUDGES, judge_all
 from scripts.wappi_scenarios import SCENARIOS, evaluate
 from scripts.wappi_speak import speak_lint
 
@@ -76,7 +76,7 @@ async def owner(name: str):
 def cells(items: list[dict]) -> list[str]:
     judged = [r for r in items if r["judge"]["verdict"] != "unjudged"]
     passed = sum(r["judge"]["verdict"] == "pass" for r in judged)
-    agreed = sum(r["judge"]["agree"] and r["judge"]["judges"] == 3 for r in judged)
+    agreed = sum(r["judge"]["agree"] and r["judge"]["judges"] == len(JUDGES) for r in judged)
     means = [
         f"{statistics.mean(r['judge']['mean'][c] for r in judged):.2f}" if judged else "-"
         for c in CRITERIA
@@ -85,7 +85,7 @@ def cells(items: list[dict]) -> list[str]:
         str(len(items)),
         f"{sum(not r['bad'] for r in items)}/{len(items)}",
         f"{passed}/{len(judged)}",
-        f"{agreed}/{len(judged)}",
+        f"{agreed}/{len(judged)}" if len(JUDGES) > 1 else "n/a",
         *means,
         str(sum(bool(r["lint"]) for r in items)),
     ]
@@ -95,7 +95,7 @@ def table(rows: list[dict]) -> str:
     by = defaultdict(list)
     for r in rows:
         by[r["group"]].append(r)
-    head = ["Nhóm", "Câu", "Kiểm tra không cần mô hình", "Judge đạt", "3/3 đồng thuận", *CRITERIA]
+    head = ["Nhóm", "Câu", "Kiểm tra không cần mô hình", "Judge đạt", "Judge đồng thuận", *CRITERIA]
     lines = ["| " + " | ".join([*head, "Câu khó nghe"]) + " |", "|" + "---|" * (len(head) + 1)]
     for group, items in [("tất cả", rows), *by.items()]:
         lines.append("| " + " | ".join([group, *cells(items)]) + " |")

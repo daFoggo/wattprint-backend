@@ -8,12 +8,10 @@ import httpx
 from app.config import settings
 
 CRITERIA = ("correct", "complete", "actionable", "tone", "speakable")
-# Three model families, so one family's habits do not decide the score.
-JUDGES = (
-    "byok/astral-x/claude-haiku-5-5",
-    "byok/astral-x/qwen3.8-27b",
-    "byok/astral-x/agentx_llm_pro",
-)
+# shortcut: one judge, the chat model on OpenRouter, since the three AstralX judges ended; add
+# models of other families here when OpenRouter ids for them are chosen, so one family's habits
+# do not decide the score.
+JUDGES = (settings.openrouter_model,)
 RUBRIC = """Bạn chấm câu trả lời của một trợ lý điện năng cho hộ gia đình ở Việt Nam. Bạn thấy
 ngày hôm nay, câu hỏi, câu trả lời và dữ liệu mà trợ lý đã đọc từ hệ thống (không biết ai trả
 lời). Dữ liệu mới hơn kiến thức của bạn: nếu dữ liệu nói khác điều bạn nhớ thì tin dữ liệu. Chấm
@@ -75,7 +73,7 @@ async def judge(client: httpx.AsyncClient, model: str, user: str):
 def combine(votes: list[dict[str, int] | None]) -> dict[str, Any]:
     ok = [v for v in votes if v]
     if not ok:
-        return {"mean": {}, "verdict": "unjudged", "judges": 0, "agree": True}
+        return {"mean": {}, "verdict": "unjudged", "judges": 0, "agree": None}
     mean = {c: round(sum(v[c] for v in ok) / len(ok), 2) for c in CRITERIA}
     passes = [
         v["correct"] >= PASS_CORRECT and sum(v.values()) / len(CRITERIA) >= PASS_MEAN for v in ok
@@ -84,14 +82,14 @@ def combine(votes: list[dict[str, int] | None]) -> dict[str, Any]:
         "mean": mean,
         "verdict": "pass" if sum(passes) * 2 > len(ok) else "fail",
         "judges": len(ok),
-        "agree": len(set(passes)) == 1,
+        "agree": len(set(passes)) == 1 if len(ok) > 1 else None,  # one vote cannot disagree
     }
 
 
 async def judge_all(question: str, answer: str, evidence: str, today: str) -> dict[str, Any]:
-    headers = {"Authorization": f"Bearer {settings.astralx_api_key}"}
+    headers = {"Authorization": f"Bearer {settings.openrouter_api_key}"}
     async with httpx.AsyncClient(
-        base_url=settings.astralx_base_url, headers=headers, timeout=60
+        base_url=settings.openrouter_base_url, headers=headers, timeout=60
     ) as client:
         user = prompt(question, answer, evidence, today)
         votes = await asyncio.gather(*(judge(client, m, user) for m in JUDGES))

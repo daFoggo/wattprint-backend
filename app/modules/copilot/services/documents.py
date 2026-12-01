@@ -1,4 +1,3 @@
-import logging
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -15,7 +14,6 @@ from app.models.knowledge import EMBEDDING_DIM
 
 from . import llm
 
-log = logging.getLogger("copilot.documents")
 EMBEDDING_MODEL = "baai/bge-m3"  # what the stored vectors are, whichever provider made them
 
 POOL = 20  # candidates each ranking contributes before they are fused
@@ -102,17 +100,15 @@ def parse_source(raw: str) -> tuple[dict[str, str], str]:
     return meta, body.strip()
 
 
-async def _call(party: str, key: str, model: str, texts: list[str]) -> list[list[float]]:
+async def _call(key: str, model: str, texts: list[str]) -> list[list[float]]:
     headers = {"Authorization": f"Bearer {key}"}
-    await outbound.record(party, "wappi", ["question"])  # its embedding, to find the documents
+    await outbound.record("openrouter", "wappi", ["question"])  # its embedding, to find documents
     async with outbound.client(
-        party,
+        "openrouter",
         headers=headers,
         timeout=httpx.Timeout(settings.copilot_llm_timeout_s, connect=5.0),
     ) as client:
-        body = {"model": model, "input": texts}
-        if party == "openrouter":
-            body["provider"] = llm.OPENROUTER_PRIVACY
+        body = {"model": model, "input": texts, "provider": llm.OPENROUTER_PRIVACY}
         r = await client.post("/embeddings", json=body)
         r.raise_for_status()
         vectors = [d["embedding"] for d in r.json()["data"]]
@@ -121,34 +117,15 @@ async def _call(party: str, key: str, model: str, texts: list[str]) -> list[list
     return vectors
 
 
-def providers() -> list[tuple[str, str, str]]:
-    """(party, key, model) in the order the chat providers are tried, those with a key."""
-    known = {
-        "openrouter": ("openrouter", settings.openrouter_api_key),
-        "astralx": ("astralx", settings.astralx_api_key),
-    }
-    models = {
-        "openrouter": settings.openrouter_embed_model,
-        "astralx": settings.astralx_embed_model,
-    }
-    names = [n.strip() for n in settings.copilot_llm_order.split(",")]
-    return [(*known[n], models[n]) for n in names if n in known and known[n][1]]
-
-
 async def embed(texts: list[str]) -> list[list[float]]:
-    """From the first provider that answers; a failing one hands over to the next, as chat does.
+    """From OpenRouter, the one provider of this model.
 
     shortcut: the tokens spent are not recorded in ai_message.usage (about 15 a question, 1e-7 USD);
     record them when the model costs more or questions get long.
     """
-    last: Exception = LookupError("no embedding provider has a key")
-    for party, key, model in providers():
-        try:
-            return await _call(party, key, model, texts)
-        except (httpx.HTTPError, ValueError, KeyError) as e:
-            log.warning("embeddings from %s failed: %r", model, e)
-            last = e
-    raise last
+    if not settings.openrouter_api_key:
+        raise LookupError("no embedding provider has a key")
+    return await _call(settings.openrouter_api_key, settings.openrouter_embed_model, texts)
 
 
 def literal(vector: list[float]) -> str:

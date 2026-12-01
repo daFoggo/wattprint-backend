@@ -1,8 +1,8 @@
 """Load source files (front matter + text) into tb_document and tb_chunk.
 
 The folder is the whole corpus: a document with the same title is replaced, and one whose title is
-not in the folder any more (renamed or removed) is deleted. Embeds with OpenRouter, AstralX as the
-fallback (about a cent for the folder).
+not in the folder any more (renamed or removed) is deleted. Embeds with OpenRouter (about a cent for
+the folder).
 
     docker compose exec -T api rm -rf /tmp/sources  # else cp nests the folder inside the old one
     docker compose cp docs/sources api:/tmp/sources

@@ -119,8 +119,8 @@ EXPECTED: dict[tuple[str, str], tuple[int, ...]] = {
         404,
     ),
     ("PUT", "/api/v1/copilot/messages/{message_id}/feedback"): (401, 404, 404, 404, 404, 204, 404),
-    ("GET", "/api/v1/copilot/messages/{message_id}/speech"): (401, 404, 404, 404, 404, 200, 404),
-    ("POST", "/api/v1/copilot/voice/transcribe"): (401, 200, 200, 200, 200, 200, 404),
+    ("GET", "/api/v1/copilot/messages/{message_id}/speech"): (401, 404, 404, 404, 404, 503, 404),
+    ("POST", "/api/v1/copilot/voice/transcribe"): (401, 503, 503, 503, 503, 503, 404),
     ("GET", "/api/v1/demo/homes"): (200, 200, 200, 200, 200, 200, 200),
     ("POST", "/api/v1/demo/homes/{key}/guest"): (403, 403, 403, 403, 403, 403, 403),
     ("POST", "/api/v1/demo/homes/{key}/view"): (401, 404, 404, 404, 404, 404, 404),
@@ -171,10 +171,9 @@ EXPECTED: dict[tuple[str, str], tuple[int, ...]] = {
 
 @pytest.fixture
 def stubs(monkeypatch):
-    """No call leaves the test: the LLM, the guard, voice and Keycloak answer locally."""
+    """No call leaves the test: the LLM, the guard and Keycloak answer locally (voice is off)."""
     from app.modules.auth.services import demo
-    from app.modules.copilot import services as copilot_services
-    from app.modules.copilot.services import guard, llm, voice
+    from app.modules.copilot.services import guard, llm
     from app.modules.energy.routes import dashboard
     from app.modules.energy.services import weather
 
@@ -185,12 +184,6 @@ def stubs(monkeypatch):
 
     async def safe(question):
         return None
-
-    async def transcribe(audio, kind, lang):
-        return {"text": "xin chào", "language": "vietnamese", "duration": 1.0}
-
-    async def speak(client, words):
-        return b"audio"
 
     async def forecast(lat, lon, lang):
         now = {"dt": 1_763_500_000, "main": {"temp": 27, "feels_like": 30, "humidity": 70}}
@@ -205,9 +198,6 @@ def stubs(monkeypatch):
 
     monkeypatch.setattr(llm, "stream", stream)
     monkeypatch.setattr(guard, "unsafe", safe)
-    monkeypatch.setattr(settings, "astralx_api_key", "k")
-    monkeypatch.setattr(copilot_services, "transcribe", transcribe)
-    monkeypatch.setattr(voice, "_voice", speak)
     monkeypatch.setattr(dashboard, "STREAM_POLL_S", 0)
     monkeypatch.setattr(dashboard, "STREAM_MAX", timedelta(milliseconds=50))
     monkeypatch.setattr(settings, "demo_admin_client_secret", "test-admin-secret")

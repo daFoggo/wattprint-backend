@@ -4,21 +4,17 @@ import re
 from collections.abc import AsyncIterator
 from datetime import timedelta
 
-import httpx
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.common import outbound
-from app.config import settings
 from app.database import SessionLocal
 
 from ..models import Speech
 from ..utils import VoiceUnavailableError
 
 log = logging.getLogger("copilot.voice")
-TIMEOUT = httpx.Timeout(30.0, connect=5.0)
 EXT = {
     "audio/webm": "webm",
     "audio/ogg": "ogg",
@@ -39,42 +35,10 @@ MAX_SPOKEN = 1500  # characters read aloud per answer: each one is paid
 FIRST, REST = 40, 300  # a short first piece starts the voice soon; longer ones after it read better
 
 
-def _client() -> httpx.AsyncClient:
-    if not settings.astralx_api_key:
-        raise VoiceUnavailableError
-    return outbound.client(
-        "astralx",
-        timeout=TIMEOUT,
-        headers={"Authorization": f"Bearer {settings.astralx_api_key}"},
-    )
-
-
 async def transcribe(audio: bytes, content_type: str, lang: str) -> dict:
-    """Speech to text (Whisper through AstralX): {text, language, duration}."""
-    client = _client()
-    await outbound.record("astralx", "voice", ["voice recording"])
-    async with client:
-        try:
-            r = await client.post(
-                "/audio/transcriptions",
-                files={"file": (f"speech.{EXT[content_type]}", audio, content_type)},
-                data={
-                    "model": settings.astralx_stt_model,
-                    "response_format": "verbose_json",
-                    "language": lang,
-                    "prompt": VOCABULARY[lang],
-                },
-            )
-            r.raise_for_status()
-            body = r.json()
-        except (httpx.HTTPError, ValueError) as e:
-            log.warning("transcription failed: %r", e)
-            raise VoiceUnavailableError from e
-    return {
-        "text": (body.get("text") or "").strip(),
-        "language": body.get("language"),
-        "duration": body.get("duration"),
-    }
+    """Speech to text: {text, language, duration}. Suspended until a new provider is added
+    (record the call with outbound.record before sending, and pass it VOCABULARY[lang])."""
+    raise VoiceUnavailableError
 
 
 # The voice reads digits, decimals, %, °C and dates well, but spells symbols out or skips them,
@@ -159,55 +123,40 @@ def frames(mp3: bytes) -> bytes:
     return mp3[at:]
 
 
-async def _voice(client: httpx.AsyncClient, text: str) -> bytes:
-    try:
-        r = await client.post(
-            "/audio/speech",
-            json={
-                "model": settings.astralx_tts_model,
-                "input": text,
-                "voice": settings.astralx_tts_voice,
-                "response_format": "mp3",
-            },
-        )
-        r.raise_for_status()
-    except httpx.HTTPError as e:
-        log.warning("speech failed: %r", e)
-        raise VoiceUnavailableError from e
-    return frames(r.content)
+# shortcut: "model/voice" of the reading kept; set it with the new provider.
+VOICE_NAME = "none"
+
+
+async def _voice(text: str) -> bytes:
+    """One piece as MP3 frames (pass the provider's bytes through frames()). Suspended."""
+    raise VoiceUnavailableError
 
 
 async def speech(text: str, lang: str) -> AsyncIterator[bytes]:
-    """Text to speech (AstralX, voice speaker_05) as one MP3 stream, a sentence or a few at a time.
-    AstralX does not stream and voices one request at a time, so the next piece is voiced while the
-    one before it is sent and played: the voice starts after the first sentence, not the answer."""
+    """Text to speech as one MP3 stream, a sentence or a few at a time: the next piece is voiced
+    while the one before it is sent and played, so the voice starts after the first sentence.
+    Record the call (outbound.record) before the first piece once a provider is back."""
     parts = pieces(spoken(text, lang))
     if not parts:
         return
-    client = _client()
-    await outbound.record("astralx", "voice", ["answer text"])
-    async with client:
-        nxt = asyncio.create_task(_voice(client, parts[0]))
-        try:
-            for i in range(len(parts)):
-                audio = await nxt
-                if i + 1 < len(parts):
-                    nxt = asyncio.create_task(_voice(client, parts[i + 1]))
-                yield audio
-        finally:
-            nxt.cancel()
-
-
-def _voice_name() -> str:
-    return f"{settings.astralx_tts_model}/{settings.astralx_tts_voice}"
+    nxt = asyncio.create_task(_voice(parts[0]))
+    try:
+        for i in range(len(parts)):
+            audio = await nxt
+            if i + 1 < len(parts):
+                nxt = asyncio.create_task(_voice(parts[i + 1]))
+            yield audio
+    finally:
+        nxt.cancel()
 
 
 async def kept_speech(s: AsyncSession, message_id, lang: str) -> bytes | None:
-    """The answer as it was read aloud before, in this language and voice."""
+    """The newest reading of the answer in this language, in whatever voice it was read."""
     return await s.scalar(
-        select(Speech.audio).where(
-            Speech.message_id == message_id, Speech.lang == lang, Speech.voice == _voice_name()
-        )
+        select(Speech.audio)
+        .where(Speech.message_id == message_id, Speech.lang == lang)
+        .order_by(Speech.created_at.desc())
+        .limit(1)
     )
 
 
@@ -217,7 +166,7 @@ async def keep_speech(message_id, lang: str, audio: bytes) -> None:
         async with SessionLocal() as s:
             await s.execute(
                 insert(Speech)
-                .values(message_id=message_id, lang=lang, voice=_voice_name(), audio=audio)
+                .values(message_id=message_id, lang=lang, voice=VOICE_NAME, audio=audio)
                 .on_conflict_do_nothing()
             )
             await s.commit()
