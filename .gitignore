@@ -42,3 +42,10 @@ __pycache__/
 # REFIT Smart Home dataset (Loughborough, figshare 2070091): room sensors for the demo homes
 dataset/refit_smart_home/
 dataset/external/
+
+# 115 MB screen recording, over the GitHub 100 MB file limit; keep local only
+docs/deliverables/sense-reference/*.mp4
+
+# third-party papers (publisher or preprint copies): read locally, do not redistribute
+docs/work/*/papers/*.pdf
+docs/work/*/papers/*.txt
