@@ -6984,6 +6984,20 @@
       "median_coverage": 0.485487118288069,
       "median_precision": 0.0410767229382223
     },
-    "pass": true
+    "pass": true,
+    "sensitivity": {
+      "voided_excluded": {
+        "pq": 2,
+        "p": 2,
+        "tie": true,
+        "pass": false
+      },
+      "same_config": {
+        "index": 8,
+        "pass": true,
+        "n_shared_pass": 1
+      },
+      "passes_before_control": 1
+    }
   }
 }

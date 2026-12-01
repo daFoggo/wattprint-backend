@@ -81,6 +81,7 @@ Ngân sách dò tham số giống nhau cho mọi nhánh, 12 cấu hình: `dp_min
 - Cấu hình chọn trên dữ liệu chấm: chỉ là trần; qua cổng chỉ cho phép viết spec phương pháp.
 - Tên cột Q và tên file ổ lấy từ Bảng 2 của bài dữ liệu, chưa mở zip.
 - Thư mục ngày có thể theo KST, không UTC.
+- Lệch đồng hồ: mã tương quan với tổng các ổ **được chấm** (fridge, kimchi-fridge, rice-cooker, washing-machine), bỏ tv và water-purifier, không phải tổng mọi ổ như bảng trên ghi. Lý do: các ổ không chấm thêm nhiễu cho tương quan, và đổi mã sẽ lệch với kết quả đã chạy. Không ảnh hưởng kết quả: trung vị trễ bằng 0 ở cả 5 hộ (`lag_median` trong results.json).
 
 ## Không tuyên bố
 

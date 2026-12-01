@@ -1,6 +1,6 @@
 # E0: trần dò và trần nối lượt chạy trên ENERTALK
 
-**STOP: drop the main direction, move to the 15 s P -> 15 Hz P+Q limit study** (0/11 cặp qua cổng, GO từ 7, dừng ở 4). Cổng Q: giữ tuyên bố Q.
+**STOP: drop the main direction, move to the 15 s P -> 15 Hz P+Q limit study** (0/11 cặp qua cổng, GO từ 7, dừng ở 4). Cổng Q: qua về mặt kỹ thuật, không phải bằng chứng Q giúp ích.
 
 Cấu hình chọn trên chính dữ liệu chấm nên đây là trần lạc quan.
 Không tuyên bố về chuyển hộ, Việt Nam, điều hòa hay ý nghĩa thống kê.
@@ -30,6 +30,36 @@ Không tuyên bố về chuyển hộ, Việt Nam, điều hòa hay ý nghĩa th
 | 18/kimchi-fridge | 3863 | 164 | 0.05 | 0.02 | không | không |
 | 18/washing-machine | 35 | 58 | 0.47 | 0.00 | không | không |
 
+## Báo thêm
+
+Precision bộ dò: tỷ lệ lượt gán được cho một ổ nào đó (cận dưới), theo hộ.
+
+| Hộ | p_15s | p_1hz | pq_1hz | pq_15hz |
+|---|---:|---:|---:|---:|
+| 02 | 0.96 | 0.26 | 0.80 | 0.47 |
+| 06 | 0.59 | 0.38 | 0.63 | 0.51 |
+| 11 | 0.05 | 0.07 | 0.03 | 0.03 |
+| 15 | 0.54 | 0.41 | 0.55 | 0.50 |
+| 18 | 0.82 | 0.40 | 0.63 | 0.51 |
+
+Cặp TV (ngoài N, pq_1hz):
+
+| Cặp | Lượt thật | Lượt gán | Phủ kWh | Precision |
+|---|---:|---:|---:|---:|
+| 02/tv | 21 | 255 | 0.95 | 0.02 |
+| 06/tv | 41 | 99 | 0.48 | 0.04 |
+| 11/tv | 72 | 1508 | 0.84 | 0.02 |
+| 15/tv | 222 | 1593 | 0.90 | 0.03 |
+| 18/tv | 97 | 596 | 0.61 | 0.06 |
+
 ## Cổng Q (pq_1hz so với p_1hz)
 
-Phủ trung vị 0.47 so với 0.49; precision trung vị 0.09 so với 0.04. Kết quả: qua.
+Phủ trung vị 0.4703 so với 0.4855; precision trung vị 0.0914 so với 0.0411.
+
+- Biên: precision +0.0503 so với ngưỡng +0.05 (dư +0.0003); phủ -0.0152 so với giới hạn mất -0.02 (còn +0.0048).
+- Trung vị precision pq_1hz 0.0914 so với cổng cặp 0.8 (thấp hơn 9 lần); p_1hz 0.0411 (thấp hơn 19 lần). Hai nhánh đều xa cổng cặp.
+- Kết quả phụ thuộc cách chọn cấu hình. Chọn cấu hình đếm số cặp qua trước đối chứng dịch: pq_1hz đếm 1 cặp qua, rồi đối chứng hủy cặp đó.
+- Loại cặp bị hủy khỏi phép chọn: mọi cấu hình hòa; chọn pq_1hz #2 (dp_min 15, settle 5, tol 0.15), p_1hz #2 (dp_min 15, settle 5, tol 0.15); cổng Q không qua (phủ +0.0075, precision -0.0112).
+- Cùng cấu hình #8 (dp_min 60, settle 2, tol 0.15) ở cả hai nhánh: cổng Q qua nhờ phủ (phủ +0.0573, precision +0.0089); 1/12 cấu hình dùng chung qua cổng.
+
+Kết luận: cổng Q qua về mặt kỹ thuật, không phải bằng chứng Q giúp ích.
