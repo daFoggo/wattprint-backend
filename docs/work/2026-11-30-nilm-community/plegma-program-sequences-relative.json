@@ -1,0 +1,408 @@
+{
+  "2": {
+    "program_counts": [
+      {
+        "Washing Machine": 0
+      },
+      {
+        "Washing Machine": 0
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.9954737103174603
+      },
+      {
+        "Washing Machine": 0.9980530753968254
+      }
+    ],
+    "candidate_count": 3,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 0
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0
+    }
+  },
+  "3": {
+    "program_counts": [
+      {
+        "Washing Machine": 5
+      },
+      {
+        "Washing Machine": 3
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.9816840277777777
+      },
+      {
+        "Washing Machine": 0.41533978174603176
+      }
+    ],
+    "candidate_count": 6,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 0
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0
+    }
+  },
+  "4": {
+    "program_counts": [
+      {
+        "Washing Machine": 0
+      },
+      {
+        "Washing Machine": 3
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.07779017857142857
+      },
+      {
+        "Washing Machine": 0.6937003968253969
+      }
+    ],
+    "candidate_count": 245,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 1
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0
+    }
+  },
+  "5": {
+    "program_counts": [
+      {
+        "Washing Machine": 6,
+        "Dishwasher": 0
+      },
+      {
+        "Washing Machine": 6,
+        "Dishwasher": 0
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.5974206349206349,
+        "Dishwasher": 0.8204861111111111
+      },
+      {
+        "Washing Machine": 0.9831225198412699,
+        "Dishwasher": 0.7790426587301588
+      }
+    ],
+    "candidate_count": 1090,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 0,
+      "Dishwasher": 0
+    },
+    "locally_verified_prefix": 0,
+    "named": 11,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0,
+      "Dishwasher": 0
+    }
+  },
+  "6": {
+    "program_counts": [
+      {
+        "Washing Machine": 6
+      },
+      {
+        "Washing Machine": 7
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.9994295634920635
+      },
+      {
+        "Washing Machine": 0.966220238095238
+      }
+    ],
+    "candidate_count": 0,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 2
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0
+    }
+  },
+  "7": {
+    "program_counts": [
+      {
+        "Washing Machine": 1
+      },
+      {
+        "Washing Machine": 1
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.5862723214285714
+      },
+      {
+        "Washing Machine": 0.5866195436507936
+      }
+    ],
+    "candidate_count": 97,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 0
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0
+    }
+  },
+  "8": {
+    "program_counts": [
+      {
+        "Washing Machine": 1,
+        "Dishwasher": 9
+      },
+      {
+        "Washing Machine": 2,
+        "Dishwasher": 4
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.9980902777777778,
+        "Dishwasher": 0.9980902777777778
+      },
+      {
+        "Washing Machine": 0.9971230158730159,
+        "Dishwasher": 0.9971354166666667
+      }
+    ],
+    "candidate_count": 450,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 1,
+      "Dishwasher": 0
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0,
+      "Dishwasher": 0
+    }
+  },
+  "9": {
+    "program_counts": [
+      {
+        "Washing Machine": 2
+      },
+      {
+        "Washing Machine": 2
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.8063616071428571
+      },
+      {
+        "Washing Machine": 0.9128472222222223
+      }
+    ],
+    "candidate_count": 0,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 0
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0
+    }
+  },
+  "10": {
+    "program_counts": [
+      {
+        "Washing Machine": 0,
+        "Dishwasher": 13
+      },
+      {
+        "Washing Machine": 0,
+        "Dishwasher": 11
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.9823164682539682,
+        "Dishwasher": 0.9939360119047619
+      },
+      {
+        "Washing Machine": 0.9761780753968254,
+        "Dishwasher": 0.987921626984127
+      }
+    ],
+    "candidate_count": 439,
+    "library_classes": [],
+    "uncurated_pair_matches": {
+      "Washing Machine": 0,
+      "Dishwasher": 5
+    },
+    "locally_verified_prefix": 1,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0,
+      "Dishwasher": 1
+    }
+  },
+  "11": {
+    "program_counts": [
+      {
+        "Washing Machine": 6
+      },
+      {
+        "Washing Machine": 7
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.9878720238095238
+      },
+      {
+        "Washing Machine": 0.9869419642857142
+      }
+    ],
+    "candidate_count": 223,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 3
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 1
+    }
+  },
+  "12": {
+    "program_counts": [
+      {
+        "Washing Machine": 3,
+        "Dishwasher": 2
+      },
+      {
+        "Washing Machine": 4,
+        "Dishwasher": 2
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.9937872023809524,
+        "Dishwasher": 0.9793650793650793
+      },
+      {
+        "Washing Machine": 0.9944940476190476,
+        "Dishwasher": 0.981125992063492
+      }
+    ],
+    "candidate_count": 350,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 1,
+      "Dishwasher": 1
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0,
+      "Dishwasher": 0
+    }
+  },
+  "13": {
+    "program_counts": [
+      {
+        "Washing Machine": 0
+      },
+      {
+        "Washing Machine": 0
+      }
+    ],
+    "coverage": [
+      {
+        "Washing Machine": 0.22468998015873015
+      },
+      {
+        "Washing Machine": 0.5455729166666666
+      }
+    ],
+    "candidate_count": 15,
+    "library_classes": [
+      "Dishwasher"
+    ],
+    "uncurated_pair_matches": {
+      "Washing Machine": 0
+    },
+    "locally_verified_prefix": 0,
+    "named": 0,
+    "stable": [],
+    "wrong_when_withheld": {},
+    "best_observed_hits": {
+      "Washing Machine": 0
+    }
+  }
+}

@@ -1,0 +1,1670 @@
+{
+  "development": {
+    "short": {
+      "fit_samples_by_home": {
+        "2": 24770,
+        "3": 14741,
+        "4": 26939,
+        "5": 24897,
+        "6": 29241,
+        "9": 25603,
+        "11": 26772,
+        "13": 3158,
+        "17": 26841
+      },
+      "validation": {
+        "0.35": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 141408,
+              "precision": 0.7150231952930527,
+              "recall": 0.7418521725094281,
+              "energy_f1": 0.5841566922528567,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 43.48974474991696,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 323,
+              "precision": 0.16408668730650156,
+              "recall": 0.05076628352490421,
+              "energy_f1": 0.06257570559680557,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 2.4937904138497275,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 1307,
+              "precision": 0.6511094108645754,
+              "recall": 0.2754045307443366,
+              "energy_f1": 0.21365472400130128,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 5.226690992469094,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 194233,
+              "precision": 0.7956114563436697,
+              "recall": 0.9545499468781657,
+              "energy_f1": 0.5292067155325905,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 62.399289557756916,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 207,
+              "precision": 0.5169082125603864,
+              "recall": 0.214,
+              "energy_f1": 0.1422914331113599,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 0.7456786453453536,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 128730,
+              "precision": 0.768989357570108,
+              "recall": 0.6737816498774843,
+              "energy_f1": 0.5225883402487218,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 45.92283321544299,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 397,
+              "precision": 0.8614609571788413,
+              "recall": 0.3842696629213483,
+              "energy_f1": 0.4184794759051106,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 3.3179577632499804,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 51,
+              "precision": 0.49019607843137253,
+              "recall": 0.033783783783783786,
+              "energy_f1": 0.022918294775157128,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.18252070353107674,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        },
+        "0.5": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 108043,
+              "precision": 0.72398952269004,
+              "recall": 0.5739210823660617,
+              "energy_f1": 0.49324441677536157,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 33.06895233481957,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 129,
+              "precision": 0.09302325581395349,
+              "recall": 0.011494252873563218,
+              "energy_f1": 0.014719283194804136,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 0.7913113437222379,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 310,
+              "precision": 0.8,
+              "recall": 0.08025889967637541,
+              "energy_f1": 0.08600630370045473,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 1.5790934300920636,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 171663,
+              "precision": 0.7966364330111906,
+              "recall": 0.8447174659649643,
+              "energy_f1": 0.49480046257218363,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 55.142947801840386,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 14,
+              "precision": 0.7142857142857143,
+              "recall": 0.02,
+              "energy_f1": 0.01899124409858012,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 0.0646439993451207,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 113883,
+              "precision": 0.7683060685089083,
+              "recall": 0.5955417914511298,
+              "energy_f1": 0.4827548451805523,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 37.70079975964084,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 339,
+              "precision": 0.8820058997050148,
+              "recall": 0.3359550561797753,
+              "energy_f1": 0.38159060313836246,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 2.749157182374232,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 2,
+              "precision": 0.0,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.009685350070624432,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        },
+        "0.65": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 18804,
+              "precision": 0.8154116145500957,
+              "recall": 0.11249944971898983,
+              "energy_f1": 0.15811763452268712,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 7.021535876433808,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 23,
+              "precision": 0.13043478260869565,
+              "recall": 0.0028735632183908046,
+              "energy_f1": 0.0046193622715730446,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 0.17965077278023694,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 25,
+              "precision": 0.96,
+              "recall": 0.007766990291262136,
+              "energy_f1": 0.010130481740352087,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 0.1504246556771832,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 39159,
+              "precision": 0.7522153272555478,
+              "recall": 0.18194845946680502,
+              "energy_f1": 0.15497536373351486,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 14.402574695704617,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 26704,
+              "precision": 0.7556171360095866,
+              "recall": 0.1373400490062619,
+              "energy_f1": 0.16325767061891724,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 9.87796904223961,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 247,
+              "precision": 0.9068825910931174,
+              "recall": 0.251685393258427,
+              "energy_f1": 0.3204682340757274,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 2.165099641261802,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        },
+        "0.8": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 183,
+              "precision": 0.7103825136612022,
+              "recall": 0.0009538204176266014,
+              "energy_f1": 0.0018048042910182671,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 0.10370649556521107,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 3,
+              "precision": 0.0,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 0.027447526448264814,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 320,
+              "precision": 0.890625,
+              "recall": 0.001760432881180046,
+              "energy_f1": 0.002747555309482558,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 0.22179958497918456,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 141,
+              "precision": 0.6453900709219859,
+              "recall": 0.0006193846991560032,
+              "energy_f1": 0.0012158286642869151,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 0.09875601204883194,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 121,
+              "precision": 0.8677685950413223,
+              "recall": 0.11797752808988764,
+              "energy_f1": 0.1812127384245383,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 1.1685644005565894,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        },
+        "0.9": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 5,
+              "precision": 0.8,
+              "recall": 2.9348320542356964e-05,
+              "energy_f1": 5.5184630952630636e-05,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 0.003362845406547878,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 1,
+              "precision": 1.0,
+              "recall": 6.176957477824723e-06,
+              "energy_f1": 1.5705955867775634e-05,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 0.0010387672359236629,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 32,
+              "precision": 0.25,
+              "recall": 5.445140212360468e-05,
+              "energy_f1": 0.00010463299523939016,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 0.025619024276998366,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 27,
+              "precision": 0.8148148148148148,
+              "recall": 0.024719101123595506,
+              "energy_f1": 0.043874853999355985,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 0.2782958838199212,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        }
+      },
+      "thresholds": [
+        null,
+        null,
+        null
+      ],
+      "confirmed_policy_validation": {
+        "7": {
+          "Fridge": {
+            "bins": 219521,
+            "positive_bins": 136294,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 61.23047361111111,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9232390873015873,
+            "coverage": 0.907411541005291,
+            "on_intervals": 1934
+          },
+          "Kettle": {
+            "bins": 219521,
+            "positive_bins": 1044,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 9.452828125,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9232390873015873,
+            "coverage": 0.907411541005291,
+            "on_intervals": 32
+          },
+          "Washing Machine": {
+            "bins": 219521,
+            "positive_bins": 3090,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 28.319181597222222,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9232390873015873,
+            "coverage": 0.907411541005291,
+            "on_intervals": 69
+          }
+        },
+        "18": {
+          "Fridge": {
+            "bins": 227380,
+            "positive_bins": 161892,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 132.2758178174603,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9479662698412699,
+            "coverage": 0.9398974867724867,
+            "on_intervals": 1299
+          },
+          "Washing Machine": {
+            "bins": 227380,
+            "positive_bins": 500,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 4.906490277777777,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9479662698412699,
+            "coverage": 0.9398974867724867,
+            "on_intervals": 11
+          }
+        },
+        "20": {
+          "Fridge": {
+            "bins": 237942,
+            "positive_bins": 146920,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 80.55601285714287,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9902281746031746,
+            "coverage": 0.9835565476190476,
+            "on_intervals": 901
+          },
+          "Kettle": {
+            "bins": 237942,
+            "positive_bins": 890,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 10.077477291666666,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9902281746031746,
+            "coverage": 0.9835565476190476,
+            "on_intervals": 7
+          },
+          "Washing Machine": {
+            "bins": 237942,
+            "positive_bins": 740,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 7.512749652777778,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9902281746031746,
+            "coverage": 0.9835565476190476,
+            "on_intervals": 19
+          }
+        }
+      },
+      "mean_shadow_energy_f1": 0.24651339483253737
+    },
+    "multi": {
+      "fit_samples_by_home": {
+        "2": 24770,
+        "3": 14741,
+        "4": 26939,
+        "5": 24897,
+        "6": 29241,
+        "9": 25603,
+        "11": 26772,
+        "13": 3158,
+        "17": 26841
+      },
+      "validation": {
+        "0.35": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 156642,
+              "precision": 0.7842277294722999,
+              "recall": 0.9013089350961891,
+              "energy_f1": 0.7043292044467229,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 54.037848493584335,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 685,
+              "precision": 0.5226277372262774,
+              "recall": 0.342911877394636,
+              "energy_f1": 0.33962855808029413,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 4.914168192850624,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 2241,
+              "precision": 0.6349843819723338,
+              "recall": 0.46051779935275083,
+              "energy_f1": 0.36404932730319023,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 10.142318154829875,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 167538,
+              "precision": 0.8969189079492413,
+              "recall": 0.9281990462777654,
+              "energy_f1": 0.6581523988360701,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 72.38708528573767,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 405,
+              "precision": 0.362962962962963,
+              "recall": 0.294,
+              "energy_f1": 0.2087626303555134,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 1.7217825413714114,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 141096,
+              "precision": 0.8988915348415263,
+              "recall": 0.8632589164170977,
+              "energy_f1": 0.7120296500622949,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 53.65349407445623,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 1185,
+              "precision": 0.7063291139240506,
+              "recall": 0.9404494382022472,
+              "energy_f1": 0.6806138775585341,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 9.729728091715117,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 182,
+              "precision": 0.5769230769230769,
+              "recall": 0.14189189189189189,
+              "energy_f1": 0.08973013768243042,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.6744733022690431,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        },
+        "0.5": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 130266,
+              "precision": 0.8171510601384858,
+              "recall": 0.7810101691930679,
+              "energy_f1": 0.6705545852162464,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 46.83380534946491,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 443,
+              "precision": 0.5304740406320542,
+              "recall": 0.22509578544061304,
+              "energy_f1": 0.2510407467129075,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 2.8622607968772535,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 1056,
+              "precision": 0.8125,
+              "recall": 0.27766990291262134,
+              "energy_f1": 0.2807345364503468,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 5.7411669582237375,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 154714,
+              "precision": 0.9132269865687656,
+              "recall": 0.8727361450843772,
+              "energy_f1": 0.6440387986474304,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 68.71730139366302,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 157,
+              "precision": 0.5477707006369427,
+              "recall": 0.172,
+              "energy_f1": 0.16094375319660503,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 0.8140075432264005,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 130519,
+              "precision": 0.9159049640282257,
+              "recall": 0.8136604955077593,
+              "energy_f1": 0.6982541198053008,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 50.0502148366452,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 1008,
+              "precision": 0.7609126984126984,
+              "recall": 0.8617977528089887,
+              "energy_f1": 0.7044874088971973,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 7.996643176662559,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 31,
+              "precision": 0.22580645161290322,
+              "recall": 0.00945945945945946,
+              "energy_f1": 0.008969476984277183,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.15422999766519047,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        },
+        "0.65": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 63028,
+              "precision": 0.8928888747858095,
+              "recall": 0.4129088587905557,
+              "energy_f1": 0.5099731932182345,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 27.9782632833966,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 138,
+              "precision": 0.5797101449275363,
+              "recall": 0.07662835249042145,
+              "energy_f1": 0.11775947311779754,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 1.074327534517928,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 296,
+              "precision": 0.9324324324324325,
+              "recall": 0.08932038834951456,
+              "energy_f1": 0.11779516081562078,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 1.9061546713393978,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 106462,
+              "precision": 0.9547068437564578,
+              "recall": 0.6278259580461049,
+              "energy_f1": 0.5630455333786952,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 54.68820855313334,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 31,
+              "precision": 0.8064516129032258,
+              "recall": 0.05,
+              "energy_f1": 0.06054695519047055,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 0.19002474210424733,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 94646,
+              "precision": 0.9524332776873825,
+              "recall": 0.6135583991287775,
+              "energy_f1": 0.6249477450412724,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 40.01398121048959,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 676,
+              "precision": 0.8269230769230769,
+              "recall": 0.6280898876404495,
+              "energy_f1": 0.6291831707094713,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 5.998950454943409,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 1,
+              "precision": 1.0,
+              "recall": 0.0013513513513513514,
+              "energy_f1": 0.0014843538295698658,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.005579930654568108,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        },
+        "0.8": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 26554,
+              "precision": 0.9561271371544776,
+              "recall": 0.18628112756247522,
+              "energy_f1": 0.3132614218015979,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 13.767441415944596,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 19,
+              "precision": 0.42105263157894735,
+              "recall": 0.007662835249042145,
+              "energy_f1": 0.015047147493731315,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 0.17511430109720794,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 17,
+              "precision": 0.9411764705882353,
+              "recall": 0.005177993527508091,
+              "energy_f1": 0.008106733600755773,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 0.1258544752704985,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 46958,
+              "precision": 0.9840069849652882,
+              "recall": 0.28541867417784694,
+              "energy_f1": 0.35776314170172313,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 29.60061429521356,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 44474,
+              "precision": 0.9793137563520259,
+              "recall": 0.2964470460114348,
+              "energy_f1": 0.4140745243604765,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 22.36949271096989,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 354,
+              "precision": 0.9265536723163842,
+              "recall": 0.3685393258426966,
+              "energy_f1": 0.4722608729780961,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 3.4478296499494765,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        },
+        "0.9": {
+          "7": {
+            "Fridge": {
+              "bins": 219521,
+              "positive_bins": 136294,
+              "estimated_on_bins": 8493,
+              "precision": 0.9808077240080066,
+              "recall": 0.061117877529458374,
+              "energy_f1": 0.13031804039896436,
+              "true_kwh": 61.23047361111111,
+              "estimated_kwh": 5.042205836921658,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 1934
+            },
+            "Kettle": {
+              "bins": 219521,
+              "positive_bins": 1044,
+              "estimated_on_bins": 1,
+              "precision": 0.0,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 9.452828125,
+              "estimated_kwh": 0.010112131063877,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 32
+            },
+            "Washing Machine": {
+              "bins": 219521,
+              "positive_bins": 3090,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 28.319181597222222,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9232390873015873,
+              "coverage": 0.907411541005291,
+              "on_intervals": 69
+            }
+          },
+          "18": {
+            "Fridge": {
+              "bins": 227380,
+              "positive_bins": 161892,
+              "estimated_on_bins": 12228,
+              "precision": 0.9956656853123977,
+              "recall": 0.075204457292516,
+              "energy_f1": 0.13141034032038276,
+              "true_kwh": 132.2758178174603,
+              "estimated_kwh": 9.480171749713259,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 1299
+            },
+            "Washing Machine": {
+              "bins": 227380,
+              "positive_bins": 500,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 4.906490277777777,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9479662698412699,
+              "coverage": 0.9398974867724867,
+              "on_intervals": 11
+            }
+          },
+          "20": {
+            "Fridge": {
+              "bins": 237942,
+              "positive_bins": 146920,
+              "estimated_on_bins": 11866,
+              "precision": 0.9933423226023934,
+              "recall": 0.08022733460386605,
+              "energy_f1": 0.17115169687652676,
+              "true_kwh": 80.55601285714287,
+              "estimated_kwh": 7.920414479852995,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 901
+            },
+            "Kettle": {
+              "bins": 237942,
+              "positive_bins": 890,
+              "estimated_on_bins": 127,
+              "precision": 0.984251968503937,
+              "recall": 0.1404494382022472,
+              "energy_f1": 0.22640583322894633,
+              "true_kwh": 10.077477291666666,
+              "estimated_kwh": 1.3135625083247735,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 7
+            },
+            "Washing Machine": {
+              "bins": 237942,
+              "positive_bins": 740,
+              "estimated_on_bins": 0,
+              "precision": null,
+              "recall": 0.0,
+              "energy_f1": 0.0,
+              "true_kwh": 7.512749652777778,
+              "estimated_kwh": 0.0,
+              "reference_coverage": 0.9902281746031746,
+              "coverage": 0.9835565476190476,
+              "on_intervals": 19
+            }
+          }
+        }
+      },
+      "thresholds": [
+        0.35,
+        null,
+        null
+      ],
+      "confirmed_policy_validation": {
+        "7": {
+          "Fridge": {
+            "bins": 219521,
+            "positive_bins": 136294,
+            "estimated_on_bins": 156642,
+            "precision": 0.7842277294722999,
+            "recall": 0.9013089350961891,
+            "energy_f1": 0.7043292044467229,
+            "true_kwh": 61.23047361111111,
+            "estimated_kwh": 54.037848493584335,
+            "reference_coverage": 0.9232390873015873,
+            "coverage": 0.907411541005291,
+            "on_intervals": 1934
+          },
+          "Kettle": {
+            "bins": 219521,
+            "positive_bins": 1044,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 9.452828125,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9232390873015873,
+            "coverage": 0.907411541005291,
+            "on_intervals": 32
+          },
+          "Washing Machine": {
+            "bins": 219521,
+            "positive_bins": 3090,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 28.319181597222222,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9232390873015873,
+            "coverage": 0.907411541005291,
+            "on_intervals": 69
+          }
+        },
+        "18": {
+          "Fridge": {
+            "bins": 227380,
+            "positive_bins": 161892,
+            "estimated_on_bins": 167538,
+            "precision": 0.8969189079492413,
+            "recall": 0.9281990462777654,
+            "energy_f1": 0.6581523988360701,
+            "true_kwh": 132.2758178174603,
+            "estimated_kwh": 72.38708528573767,
+            "reference_coverage": 0.9479662698412699,
+            "coverage": 0.9398974867724867,
+            "on_intervals": 1299
+          },
+          "Washing Machine": {
+            "bins": 227380,
+            "positive_bins": 500,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 4.906490277777777,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9479662698412699,
+            "coverage": 0.9398974867724867,
+            "on_intervals": 11
+          }
+        },
+        "20": {
+          "Fridge": {
+            "bins": 237942,
+            "positive_bins": 146920,
+            "estimated_on_bins": 141096,
+            "precision": 0.8988915348415263,
+            "recall": 0.8632589164170977,
+            "energy_f1": 0.7120296500622949,
+            "true_kwh": 80.55601285714287,
+            "estimated_kwh": 53.65349407445623,
+            "reference_coverage": 0.9902281746031746,
+            "coverage": 0.9835565476190476,
+            "on_intervals": 901
+          },
+          "Kettle": {
+            "bins": 237942,
+            "positive_bins": 890,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 10.077477291666666,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9902281746031746,
+            "coverage": 0.9835565476190476,
+            "on_intervals": 7
+          },
+          "Washing Machine": {
+            "bins": 237942,
+            "positive_bins": 740,
+            "estimated_on_bins": 0,
+            "precision": null,
+            "recall": 0.0,
+            "energy_f1": 0.0,
+            "true_kwh": 7.512749652777778,
+            "estimated_kwh": 0.0,
+            "reference_coverage": 0.9902281746031746,
+            "coverage": 0.9835565476190476,
+            "on_intervals": 19
+          }
+        }
+      },
+      "mean_shadow_energy_f1": 0.42737792823878895
+    }
+  },
+  "selected": "multi",
+  "manifest": {
+    "1": {
+      "meters": [
+        "h1-sm",
+        "h1-p1",
+        "h1-p7"
+      ],
+      "days": [
+        "2012-06-08",
+        "2012-06-09",
+        "2012-06-10",
+        "2012-06-11",
+        "2012-06-12"
+      ]
+    },
+    "2": {
+      "meters": [
+        "h2-sm",
+        "h2-p4",
+        "h2-p6"
+      ],
+      "days": [
+        "2012-06-08",
+        "2012-06-09",
+        "2012-06-10",
+        "2012-06-11",
+        "2012-06-12"
+      ]
+    },
+    "3": {
+      "meters": [
+        "h3-sm",
+        "h3-p5",
+        "h3-p2"
+      ],
+      "days": [
+        "2013-01-03",
+        "2013-01-04",
+        "2013-01-05",
+        "2013-01-06",
+        "2013-01-07"
+      ]
+    },
+    "4": {
+      "meters": [
+        "h4-sm",
+        "h4-p1",
+        "h4-p5"
+      ],
+      "days": [
+        "2012-07-04",
+        "2012-07-05",
+        "2012-07-06",
+        "2012-07-07",
+        "2012-07-08"
+      ]
+    },
+    "5": {
+      "meters": [
+        "h5-sm",
+        "h5-p5"
+      ],
+      "days": [
+        "2012-07-04",
+        "2012-07-05",
+        "2012-07-06",
+        "2012-07-07",
+        "2012-07-08"
+      ]
+    },
+    "6": {
+      "meters": [
+        "h6-sm",
+        "h6-p6"
+      ],
+      "days": [
+        "2012-07-04",
+        "2012-07-05",
+        "2012-07-06",
+        "2012-07-07",
+        "2012-07-08"
+      ]
+    }
+  },
+  "external": {
+    "1": {
+      "frozen": {
+        "Fridge": {
+          "bins": 28665,
+          "positive_bins": 11199,
+          "estimated_on_bins": 11693,
+          "precision": 0.561019413324211,
+          "recall": 0.5857665863023485,
+          "energy_f1": 0.6372822248403608,
+          "true_kwh": 4.711000470807288,
+          "estimated_kwh": 3.941382903968172,
+          "reference_coverage": 0.9997222222222222,
+          "coverage": 0.9953125,
+          "on_intervals": 75
+        }
+      },
+      "shadow": {
+        "Fridge": {
+          "bins": 28665,
+          "positive_bins": 11199,
+          "estimated_on_bins": 10163,
+          "precision": 0.5817179966545312,
+          "recall": 0.5279042771676042,
+          "energy_f1": 0.5054665030251798,
+          "true_kwh": 4.711000470807288,
+          "estimated_kwh": 2.94409080774214,
+          "reference_coverage": 0.9997222222222222,
+          "coverage": 0.9953125,
+          "on_intervals": 75
+        }
+      }
+    },
+    "2": {
+      "frozen": {
+        "Fridge": {
+          "bins": 28526,
+          "positive_bins": 20031,
+          "estimated_on_bins": 14971,
+          "precision": 0.9171732015229443,
+          "recall": 0.6854874943837053,
+          "energy_f1": 0.7493754914731713,
+          "true_kwh": 6.513552541208731,
+          "estimated_kwh": 5.034322057896092,
+          "reference_coverage": 0.9993055555555556,
+          "coverage": 0.9904861111111111,
+          "on_intervals": 222
+        }
+      },
+      "shadow": {
+        "Fridge": {
+          "bins": 28526,
+          "positive_bins": 20031,
+          "estimated_on_bins": 12903,
+          "precision": 0.9356738742928001,
+          "recall": 0.6027157905246867,
+          "energy_f1": 0.647916611114039,
+          "true_kwh": 6.513552541208731,
+          "estimated_kwh": 3.9666005882204587,
+          "reference_coverage": 0.9993055555555556,
+          "coverage": 0.9904861111111111,
+          "on_intervals": 222
+        }
+      }
+    },
+    "3": {
+      "frozen": {
+        "Fridge": {
+          "bins": 21731,
+          "positive_bins": 5615,
+          "estimated_on_bins": 9315,
+          "precision": 0.5738056897477187,
+          "recall": 0.9519145146927872,
+          "energy_f1": 0.5979401395932228,
+          "true_kwh": 2.2758432256155547,
+          "estimated_kwh": 3.1521280553737077,
+          "reference_coverage": 0.7589583333333333,
+          "coverage": 0.7545486111111112,
+          "on_intervals": 97
+        }
+      },
+      "shadow": {
+        "Fridge": {
+          "bins": 21731,
+          "positive_bins": 5615,
+          "estimated_on_bins": 8543,
+          "precision": 0.5960435444223341,
+          "recall": 0.9068566340160285,
+          "energy_f1": 0.5756591944271893,
+          "true_kwh": 2.2758432256155547,
+          "estimated_kwh": 2.827647998770864,
+          "reference_coverage": 0.7589583333333333,
+          "coverage": 0.7545486111111112,
+          "on_intervals": 97
+        }
+      }
+    },
+    "4": {
+      "frozen": {
+        "Fridge": {
+          "bins": 28432,
+          "positive_bins": 28432,
+          "estimated_on_bins": 19402,
+          "precision": 1.0,
+          "recall": 0.6824001125492403,
+          "energy_f1": 0.4101215784076054,
+          "true_kwh": 27.31169681409028,
+          "estimated_kwh": 7.050245613259176,
+          "reference_coverage": 0.9958333333333333,
+          "coverage": 0.9872222222222222,
+          "on_intervals": 0
+        }
+      },
+      "shadow": {
+        "Fridge": {
+          "bins": 28432,
+          "positive_bins": 28432,
+          "estimated_on_bins": 17375,
+          "precision": 1.0,
+          "recall": 0.6111072031513787,
+          "energy_f1": 0.3815279814379045,
+          "true_kwh": 27.31169681409028,
+          "estimated_kwh": 6.44317207624702,
+          "reference_coverage": 0.9958333333333333,
+          "coverage": 0.9872222222222222,
+          "on_intervals": 0
+        }
+      }
+    },
+    "5": {
+      "frozen": {
+        "Fridge": {
+          "bins": 28673,
+          "positive_bins": 11222,
+          "estimated_on_bins": 20621,
+          "precision": 0.5204403278211532,
+          "recall": 0.9563357690251292,
+          "energy_f1": 0.6071728265550451,
+          "true_kwh": 5.992020067457888,
+          "estimated_kwh": 7.085206522046619,
+          "reference_coverage": 1.0,
+          "coverage": 0.9955902777777778,
+          "on_intervals": 100
+        }
+      },
+      "shadow": {
+        "Fridge": {
+          "bins": 28673,
+          "positive_bins": 11222,
+          "estimated_on_bins": 18064,
+          "precision": 0.5437887511071745,
+          "recall": 0.8753341650329709,
+          "energy_f1": 0.5995943034703111,
+          "true_kwh": 5.992020067457888,
+          "estimated_kwh": 6.251486215918457,
+          "reference_coverage": 1.0,
+          "coverage": 0.9955902777777778,
+          "on_intervals": 100
+        }
+      }
+    },
+    "6": {
+      "frozen": {
+        "Fridge": {
+          "bins": 28673,
+          "positive_bins": 6127,
+          "estimated_on_bins": 8032,
+          "precision": 0.7106573705179283,
+          "recall": 0.9316141668026767,
+          "energy_f1": 0.7198005121808772,
+          "true_kwh": 1.4123260812020302,
+          "estimated_kwh": 2.106202162273275,
+          "reference_coverage": 1.0,
+          "coverage": 0.9955902777777778,
+          "on_intervals": 392
+        }
+      },
+      "shadow": {
+        "Fridge": {
+          "bins": 28673,
+          "positive_bins": 6127,
+          "estimated_on_bins": 7269,
+          "precision": 0.7355894896134269,
+          "recall": 0.8726946303247919,
+          "energy_f1": 0.7000518479440129,
+          "true_kwh": 1.4123260812020302,
+          "estimated_kwh": 1.8532212259776326,
+          "reference_coverage": 1.0,
+          "coverage": 0.9955902777777778,
+          "on_intervals": 392
+        }
+      }
+    }
+  },
+  "promotion": false
+}

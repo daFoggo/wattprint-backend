@@ -1,0 +1,193 @@
+﻿{
+  "train_houses": [
+    2,
+    3,
+    5,
+    6
+  ],
+  "validation_house": 7,
+  "test_houses": [
+    8,
+    19
+  ],
+  "training_events": {
+    "Kettle": 217,
+    "Toaster": 48,
+    "Unknown": 1822
+  },
+  "thresholds": {},
+  "days": 42,
+  "observe_days": 14,
+  "results": {
+    "8": {
+      "observe_start": "2013-11-01 22:13:15+00:00",
+      "score_start": "2013-11-15 22:13:15+00:00",
+      "score_end": "2013-12-13 22:13:00+00:00",
+      "prefix_confirmations": {
+        "Kettle": 0,
+        "Toaster": 0
+      },
+      "eligible_bins": 159948,
+      "matched_fallback_bins": 159255,
+      "fleet": {
+        "unattributed_kwh_on_two_label_scope": 512.0674850694445,
+        "Kettle": {
+          "bins": 159255,
+          "positive_bins": 1200,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 13.743320486111113,
+          "estimated_kwh": 0.0
+        },
+        "Toaster": {
+          "bins": 159255,
+          "positive_bins": 461,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 1.6352375,
+          "estimated_kwh": 0.0
+        }
+      },
+      "adapted": {
+        "unattributed_kwh_on_two_label_scope": 512.0674850694445,
+        "Kettle": {
+          "bins": 159255,
+          "positive_bins": 1200,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 13.743320486111113,
+          "estimated_kwh": 0.0
+        },
+        "Toaster": {
+          "bins": 159255,
+          "positive_bins": 461,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 1.6352375,
+          "estimated_kwh": 0.0
+        }
+      },
+      "fallback": {
+        "unattributed_kwh_on_two_label_scope": 483.5779488909647,
+        "Kettle": {
+          "bins": 159255,
+          "positive_bins": 1200,
+          "estimated_on_bins": 2150,
+          "precision": 0.5134883720930232,
+          "recall": 0.92,
+          "energy_f1": 0.6232617376160766,
+          "true_kwh": 13.743320486111113,
+          "estimated_kwh": 24.814197277867883
+        },
+        "Toaster": {
+          "bins": 159255,
+          "positive_bins": 461,
+          "estimated_on_bins": 1069,
+          "precision": 0.3461178671655753,
+          "recall": 0.8026030368763557,
+          "energy_f1": 0.40574930902535694,
+          "true_kwh": 1.6352375,
+          "estimated_kwh": 3.6753389006118775
+        }
+      }
+    },
+    "19": {
+      "observe_start": "2014-03-06 16:23:15+00:00",
+      "score_start": "2014-03-20 16:23:15+00:00",
+      "score_end": "2014-04-17 16:23:00+00:00",
+      "prefix_confirmations": {
+        "Kettle": 0,
+        "Toaster": 0
+      },
+      "eligible_bins": 146151,
+      "matched_fallback_bins": 128538,
+      "fleet": {
+        "unattributed_kwh_on_two_label_scope": 145.89945058531748,
+        "Kettle": {
+          "bins": 128538,
+          "positive_bins": 142,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 1.737622222222222,
+          "estimated_kwh": 0.0
+        },
+        "Toaster": {
+          "bins": 128538,
+          "positive_bins": 107,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 0.40178854166666667,
+          "estimated_kwh": 0.0
+        }
+      },
+      "adapted": {
+        "unattributed_kwh_on_two_label_scope": 145.89945058531748,
+        "Kettle": {
+          "bins": 128538,
+          "positive_bins": 142,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 1.737622222222222,
+          "estimated_kwh": 0.0
+        },
+        "Toaster": {
+          "bins": 128538,
+          "positive_bins": 107,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 0.40178854166666667,
+          "estimated_kwh": 0.0
+        }
+      },
+      "fallback": {
+        "unattributed_kwh_on_two_label_scope": 142.25184041730765,
+        "Kettle": {
+          "bins": 128538,
+          "positive_bins": 142,
+          "estimated_on_bins": 243,
+          "precision": 0.5720164609053497,
+          "recall": 0.9788732394366197,
+          "energy_f1": 0.6020067764031487,
+          "true_kwh": 1.737622222222222,
+          "estimated_kwh": 2.8790595015797398
+        },
+        "Toaster": {
+          "bins": 128538,
+          "positive_bins": 107,
+          "estimated_on_bins": 288,
+          "precision": 0.3020833333333333,
+          "recall": 0.8130841121495327,
+          "energy_f1": 0.3384759679015592,
+          "true_kwh": 0.40178854166666667,
+          "estimated_kwh": 0.7685506664300825
+        }
+      }
+    }
+  },
+  "promotion": {
+    "Kettle": {
+      "passes": false,
+      "mean_energy_f1_delta": -0.6126342570096126
+    },
+    "Toaster": {
+      "passes": false,
+      "mean_energy_f1_delta": -0.3721126384634581
+    }
+  }
+}

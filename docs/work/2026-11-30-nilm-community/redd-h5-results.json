@@ -1,0 +1,339 @@
+{
+  "5": {
+    "nominees": 33,
+    "donations": [],
+    "library_labels": [
+      "refrigerator",
+      "microwave",
+      "refrigerator"
+    ],
+    "library_sources": [
+      {
+        "home": "1",
+        "label": "refrigerator",
+        "candidate": [
+          0,
+          14
+        ]
+      },
+      {
+        "home": "2",
+        "label": "microwave",
+        "candidate": [
+          2,
+          34
+        ]
+      },
+      {
+        "home": "2",
+        "label": "refrigerator",
+        "candidate": [
+          1,
+          15
+        ]
+      }
+    ],
+    "repeat_library_labels": [
+      "refrigerator",
+      "microwave",
+      "refrigerator"
+    ],
+    "circuits": {
+      "microwave": {
+        "detectable": 0,
+        "best_oracle_f1": 0.9873417721518988,
+        "coverage": 0.48935185185185187,
+        "arms": {
+          "all": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 1,
+            "positive_bins": 39,
+            "predicted_bins": 0,
+            "named_candidates": 0,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "held_class": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 1,
+            "positive_bins": 39,
+            "predicted_bins": 0,
+            "named_candidates": 0,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "tolerant": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 1,
+            "positive_bins": 39,
+            "predicted_bins": 0,
+            "named_candidates": 8,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "tolerant_held_class": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 1,
+            "positive_bins": 39,
+            "predicted_bins": 0,
+            "named_candidates": 8,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "repeat": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 1,
+            "positive_bins": 39,
+            "predicted_bins": 0,
+            "named_candidates": 4,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "repeat_level_duration": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 1,
+            "positive_bins": 39,
+            "predicted_bins": 0,
+            "named_candidates": 7,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "repeat_held_class": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 1,
+            "positive_bins": 39,
+            "predicted_bins": 0,
+            "named_candidates": 4,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          }
+        }
+      },
+      "refrigerator": {
+        "detectable": 0,
+        "best_oracle_f1": 0.6537134556019611,
+        "coverage": 0.48935185185185187,
+        "arms": {
+          "all": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 41,
+            "positive_bins": 3702,
+            "predicted_bins": 0,
+            "named_candidates": 0,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "held_class": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 41,
+            "positive_bins": 3702,
+            "predicted_bins": 0,
+            "named_candidates": 0,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "tolerant": {
+            "precision": 0.9804255319148936,
+            "recall": 0.6223662884927067,
+            "f1": 0.7614011896893589,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 41,
+            "positive_bins": 3702,
+            "predicted_bins": 2350,
+            "named_candidates": 8,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "tolerant_held_class": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 41,
+            "positive_bins": 3702,
+            "predicted_bins": 0,
+            "named_candidates": 0,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "repeat": {
+            "precision": 0.9973045822102425,
+            "recall": 0.7995678011885468,
+            "f1": 0.8875562218890555,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 41,
+            "positive_bins": 3702,
+            "predicted_bins": 2968,
+            "named_candidates": 4,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "repeat_level_duration": {
+            "precision": 0.9508670520231214,
+            "recall": 0.799837925445705,
+            "f1": 0.8688380281690141,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 41,
+            "positive_bins": 3702,
+            "predicted_bins": 3114,
+            "named_candidates": 7,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "repeat_held_class": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 41,
+            "positive_bins": 3702,
+            "predicted_bins": 0,
+            "named_candidates": 0,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          }
+        }
+      },
+      "dishwaser": {
+        "detectable": 0,
+        "best_oracle_f1": 0,
+        "coverage": 0.48935185185185187,
+        "arms": {
+          "all": {
+            "precision": null,
+            "recall": null,
+            "f1": 0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 0,
+            "positive_bins": 0,
+            "predicted_bins": 0,
+            "named_candidates": 0,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "held_class": {
+            "precision": null,
+            "recall": null,
+            "f1": 0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 0,
+            "positive_bins": 0,
+            "predicted_bins": 0,
+            "named_candidates": 0,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "tolerant": {
+            "precision": null,
+            "recall": null,
+            "f1": 0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 0,
+            "positive_bins": 0,
+            "predicted_bins": 0,
+            "named_candidates": 8,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "tolerant_held_class": {
+            "precision": null,
+            "recall": null,
+            "f1": 0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 0,
+            "positive_bins": 0,
+            "predicted_bins": 0,
+            "named_candidates": 8,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "repeat": {
+            "precision": null,
+            "recall": null,
+            "f1": 0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 0,
+            "positive_bins": 0,
+            "predicted_bins": 0,
+            "named_candidates": 4,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "repeat_level_duration": {
+            "precision": null,
+            "recall": null,
+            "f1": 0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 0,
+            "positive_bins": 0,
+            "predicted_bins": 0,
+            "named_candidates": 7,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          },
+          "repeat_held_class": {
+            "precision": null,
+            "recall": null,
+            "f1": 0,
+            "coverage": 0.48935185185185187,
+            "positive_runs": 0,
+            "positive_bins": 0,
+            "predicted_bins": 0,
+            "named_candidates": 4,
+            "detectable_correct_name": 0,
+            "detectable_wrong_name": 0,
+            "detectable_unnamed": 0
+          }
+        }
+      }
+    },
+    "repeat_names_without_reference": []
+  }
+}

@@ -1,0 +1,1295 @@
+{
+  "1": {
+    "candidates": 9,
+    "coverage": 1.0,
+    "recurrence": {
+      "candidate": [
+        2,
+        50.4
+      ],
+      "bins": 23040,
+      "positive_bins": 9221,
+      "estimated_on_bins": 803,
+      "precision": 0.7073474470734745,
+      "recall": 0.06159852510573691,
+      "energy_f1": 0.07131179087293459,
+      "true_kwh": 3.840526805403895,
+      "estimated_kwh": 0.16859959491093954
+    },
+    "confirmed": {
+      "candidate": [
+        2,
+        71.3
+      ],
+      "bins": 23040,
+      "positive_bins": 9221,
+      "estimated_on_bins": 771,
+      "precision": 0.7730220492866408,
+      "recall": 0.06463507211799153,
+      "energy_f1": 0.08591086774206293,
+      "true_kwh": 3.840526805403895,
+      "estimated_kwh": 0.2275514299604628
+    },
+    "feedback_replay": {
+      "none": {
+        "queries": 0,
+        "answered": 0,
+        "bins": 17280,
+        "positive_bins": 6531,
+        "estimated_on_bins": 344,
+        "precision": 0.7412790697674418,
+        "recall": 0.03904455672944419,
+        "energy_f1": 0.04362950150508465,
+        "true_kwh": 2.823257989761167,
+        "estimated_kwh": 0.07223547490437826
+      },
+      "scheduled": {
+        "queries": 4,
+        "answered": 4,
+        "bins": 17280,
+        "positive_bins": 6531,
+        "estimated_on_bins": 827,
+        "precision": 0.6698911729141476,
+        "recall": 0.08482621344357678,
+        "energy_f1": 0.08836718986457788,
+        "true_kwh": 2.823257989761167,
+        "estimated_kwh": 0.15471269028981527
+      },
+      "disagreement": {
+        "queries": 4,
+        "answered": 4,
+        "bins": 17280,
+        "positive_bins": 6531,
+        "estimated_on_bins": 500,
+        "precision": 0.56,
+        "recall": 0.04287245444801715,
+        "energy_f1": 0.049010347460712506,
+        "true_kwh": 2.823257989761167,
+        "estimated_kwh": 0.08333333333333333
+      },
+      "day_one_plug": {
+        "bins": 17280,
+        "positive_bins": 6531,
+        "estimated_on_bins": 450,
+        "precision": 0.7822222222222223,
+        "recall": 0.05389679987750727,
+        "energy_f1": 0.06829791646839899,
+        "true_kwh": 2.823257989761167,
+        "estimated_kwh": 0.13358783944447836
+      }
+    },
+    "physical_audit": {
+      "h1-p1": {
+        "tracker": [
+          2,
+          71.3
+        ],
+        "verified_day_one": false,
+        "day_one_fit": {
+          "bins": 5752,
+          "positive_bins": 1968,
+          "estimated_on_bins": 449,
+          "precision": 0.8775055679287305,
+          "recall": 0.20020325203252032,
+          "energy_f1": 0.3004937338294865,
+          "true_kwh": 0.445127339073552,
+          "estimated_kwh": 0.1326608677122328
+        },
+        "test": {
+          "bins": 23040,
+          "positive_bins": 8866,
+          "estimated_on_bins": 771,
+          "precision": 0.7587548638132295,
+          "recall": 0.06598240469208211,
+          "energy_f1": 0.11526177215920062,
+          "true_kwh": 2.064388246004714,
+          "estimated_kwh": 0.2275514299604628
+        },
+        "test_coverage": 1.0
+      },
+      "h1-p7": {
+        "tracker": [
+          3,
+          56.6
+        ],
+        "verified_day_one": false,
+        "day_one_fit": {
+          "bins": 5752,
+          "positive_bins": 0,
+          "estimated_on_bins": 525,
+          "precision": 0.0,
+          "recall": null,
+          "energy_f1": 0.14055319315975665,
+          "true_kwh": 0.437967188103199,
+          "estimated_kwh": 0.1237436866760254
+        },
+        "test": {
+          "bins": 23040,
+          "positive_bins": 0,
+          "estimated_on_bins": 1036,
+          "precision": 0.0,
+          "recall": null,
+          "energy_f1": 0.10209164734357241,
+          "true_kwh": 1.776138559399181,
+          "estimated_kwh": 0.24418754170735676
+        },
+        "test_coverage": 1.0
+      }
+    },
+    "community": {
+      "eligible_donors": [
+        "6"
+      ],
+      "matched_donor": null,
+      "candidate": null,
+      "bins": 23040,
+      "positive_bins": 9221,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 3.840526805403895,
+      "estimated_kwh": 0.0
+    },
+    "physical_community": {
+      "eligible_donors": [
+        "2/h2-p4",
+        "2/h2-p6",
+        "6/h6-p6"
+      ],
+      "matched_donor": "2/h2-p4",
+      "tracker": [
+        3,
+        56.6
+      ],
+      "against_each_channel": {
+        "h1-p1": {
+          "bins": 23040,
+          "positive_bins": 8866,
+          "estimated_on_bins": 1036,
+          "precision": 0.43532818532818535,
+          "recall": 0.05086848635235732,
+          "energy_f1": 0.08830211465234891,
+          "true_kwh": 2.064388246004714,
+          "estimated_kwh": 0.24418754170735676,
+          "coverage": 1.0,
+          "aligned_energy_f1_on_shift_mask": 0.08830211465234891,
+          "shifted_energy_f1": 0.08812431194402455
+        },
+        "h1-p7": {
+          "bins": 23040,
+          "positive_bins": 0,
+          "estimated_on_bins": 1036,
+          "precision": 0.0,
+          "recall": null,
+          "energy_f1": 0.10209164734357241,
+          "true_kwh": 1.776138559399181,
+          "estimated_kwh": 0.24418754170735676,
+          "coverage": 1.0,
+          "aligned_energy_f1_on_shift_mask": 0.10209164734357241,
+          "shifted_energy_f1": 0.055390019682151764
+        }
+      }
+    },
+    "empty_library": {
+      "bins": 23040,
+      "positive_bins": 9221,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 3.840526805403895,
+      "estimated_kwh": 0.0
+    },
+    "total_recurrence": {
+      "candidate": [
+        "total",
+        56.6
+      ],
+      "bins": 23040,
+      "positive_bins": 9221,
+      "estimated_on_bins": 3016,
+      "precision": 0.6826923076923077,
+      "recall": 0.22329465350829628,
+      "energy_f1": 0.2448223308663422,
+      "true_kwh": 3.840526805403895,
+      "estimated_kwh": 0.7100213312784831
+    },
+    "total_confirmed": {
+      "candidate": [
+        "total",
+        71.3
+      ],
+      "bins": 23040,
+      "positive_bins": 9221,
+      "estimated_on_bins": 2008,
+      "precision": 0.6095617529880478,
+      "recall": 0.1327404836785598,
+      "energy_f1": 0.1828145205226557,
+      "true_kwh": 3.840526805403895,
+      "estimated_kwh": 0.5923854759640165
+    }
+  },
+  "2": {
+    "candidates": 7,
+    "coverage": 0.999609375,
+    "recurrence": {
+      "candidate": [
+        1,
+        63.5
+      ],
+      "bins": 23031,
+      "positive_bins": 16225,
+      "estimated_on_bins": 6984,
+      "precision": 0.9819587628865979,
+      "recall": 0.4226810477657935,
+      "energy_f1": 0.4789321669286917,
+      "true_kwh": 5.233635865164001,
+      "estimated_kwh": 1.8499647661187915
+    },
+    "confirmed": {
+      "candidate": [
+        1,
+        63.5
+      ],
+      "bins": 23031,
+      "positive_bins": 16225,
+      "estimated_on_bins": 6984,
+      "precision": 0.9819587628865979,
+      "recall": 0.4226810477657935,
+      "energy_f1": 0.4789321669286917,
+      "true_kwh": 5.233635865164001,
+      "estimated_kwh": 1.8499647661187915
+    },
+    "feedback_replay": {
+      "none": {
+        "queries": 0,
+        "answered": 0,
+        "bins": 17280,
+        "positive_bins": 11864,
+        "estimated_on_bins": 5595,
+        "precision": 0.9794459338695264,
+        "recall": 0.4619015509103169,
+        "energy_f1": 0.5077695521089287,
+        "true_kwh": 3.818252608649599,
+        "estimated_kwh": 1.4824814326265123
+      },
+      "scheduled": {
+        "queries": 4,
+        "answered": 4,
+        "bins": 17280,
+        "positive_bins": 11864,
+        "estimated_on_bins": 1857,
+        "precision": 0.934841141626279,
+        "recall": 0.14632501685772084,
+        "energy_f1": 0.17321748632945516,
+        "true_kwh": 3.818252608649599,
+        "estimated_kwh": 0.3981681535805596
+      },
+      "disagreement": {
+        "queries": 2,
+        "answered": 2,
+        "bins": 17280,
+        "positive_bins": 11864,
+        "estimated_on_bins": 3658,
+        "precision": 0.962547840349918,
+        "recall": 0.2967801753202967,
+        "energy_f1": 0.4130946063324628,
+        "true_kwh": 3.818252608649599,
+        "estimated_kwh": 1.0852528263049654
+      },
+      "day_one_plug": {
+        "bins": 17280,
+        "positive_bins": 11864,
+        "estimated_on_bins": 5595,
+        "precision": 0.9794459338695264,
+        "recall": 0.4619015509103169,
+        "energy_f1": 0.5077695521089287,
+        "true_kwh": 3.818252608649599,
+        "estimated_kwh": 1.4824814326265123
+      }
+    },
+    "physical_audit": {
+      "h2-p4": {
+        "tracker": [
+          1,
+          71.3
+        ],
+        "verified_day_one": true,
+        "day_one_fit": {
+          "bins": 5749,
+          "positive_bins": 2104,
+          "estimated_on_bins": 1011,
+          "precision": 0.8417408506429278,
+          "recall": 0.404467680608365,
+          "energy_f1": 0.5197523017847836,
+          "true_kwh": 0.6525385816359519,
+          "estimated_kwh": 0.3002328634262085
+        },
+        "test": {
+          "bins": 23031,
+          "positive_bins": 7752,
+          "estimated_on_bins": 4935,
+          "precision": 0.8822695035460993,
+          "recall": 0.5616615067079463,
+          "energy_f1": 0.6572467948016906,
+          "true_kwh": 2.396394937244654,
+          "estimated_kwh": 1.464478708199395
+        },
+        "test_coverage": 0.999609375
+      },
+      "h2-p6": {
+        "tracker": [
+          1,
+          56.6
+        ],
+        "verified_day_one": true,
+        "day_one_fit": {
+          "bins": 5749,
+          "positive_bins": 3031,
+          "estimated_on_bins": 1566,
+          "precision": 0.9725415070242657,
+          "recall": 0.5024744308808974,
+          "energy_f1": 0.6331134270910731,
+          "true_kwh": 0.6971873205708795,
+          "estimated_kwh": 0.3691097396850586
+        },
+        "test": {
+          "bins": 23031,
+          "positive_bins": 12483,
+          "estimated_on_bins": 8024,
+          "precision": 0.938185443668993,
+          "recall": 0.6030601618200753,
+          "energy_f1": 0.703525998770899,
+          "true_kwh": 2.837240927919348,
+          "estimated_kwh": 1.9023727510950301
+        },
+        "test_coverage": 0.999609375
+      }
+    },
+    "community": {
+      "eligible_donors": [
+        "6"
+      ],
+      "matched_donor": null,
+      "candidate": null,
+      "bins": 23031,
+      "positive_bins": 16225,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 5.233635865164001,
+      "estimated_kwh": 0.0
+    },
+    "physical_community": {
+      "eligible_donors": [
+        "6/h6-p6"
+      ],
+      "matched_donor": null,
+      "tracker": null,
+      "against_each_channel": {
+        "h2-p4": {
+          "bins": 23031,
+          "positive_bins": 7752,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 2.396394937244654,
+          "estimated_kwh": 0.0,
+          "coverage": 0.999609375,
+          "aligned_energy_f1_on_shift_mask": 0.0,
+          "shifted_energy_f1": 0.0
+        },
+        "h2-p6": {
+          "bins": 23031,
+          "positive_bins": 12483,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 2.837240927919348,
+          "estimated_kwh": 0.0,
+          "coverage": 0.999609375,
+          "aligned_energy_f1_on_shift_mask": 0.0,
+          "shifted_energy_f1": 0.0
+        }
+      }
+    },
+    "empty_library": {
+      "bins": 23031,
+      "positive_bins": 16225,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 5.233635865164001,
+      "estimated_kwh": 0.0
+    },
+    "total_recurrence": {
+      "candidate": [
+        "total",
+        63.5
+      ],
+      "bins": 23031,
+      "positive_bins": 16225,
+      "estimated_on_bins": 6932,
+      "precision": 0.9803808424697057,
+      "recall": 0.4188597842835131,
+      "energy_f1": 0.47327687444667355,
+      "true_kwh": 5.233635865164001,
+      "estimated_kwh": 1.83580128827201
+    },
+    "total_confirmed": {
+      "candidate": [
+        "total",
+        56.6
+      ],
+      "bins": 23031,
+      "positive_bins": 16225,
+      "estimated_on_bins": 7527,
+      "precision": 0.9907001461405607,
+      "recall": 0.4595993836671803,
+      "energy_f1": 0.4846243157527975,
+      "true_kwh": 5.233635865164001,
+      "estimated_kwh": 1.7852287277083927
+    }
+  },
+  "3": {
+    "candidates": 7,
+    "coverage": 0.9167534722222223,
+    "recurrence": {
+      "candidate": [
+        2,
+        71.3
+      ],
+      "bins": 21122,
+      "positive_bins": 5412,
+      "estimated_on_bins": 4520,
+      "precision": 0.9692477876106195,
+      "recall": 0.8094974131559497,
+      "energy_f1": 0.7057961514224756,
+      "true_kwh": 2.1993353639606634,
+      "estimated_kwh": 1.3422465115155113
+    },
+    "confirmed": {
+      "candidate": [
+        2,
+        71.3
+      ],
+      "bins": 21122,
+      "positive_bins": 5412,
+      "estimated_on_bins": 4520,
+      "precision": 0.9692477876106195,
+      "recall": 0.8094974131559497,
+      "energy_f1": 0.7057961514224756,
+      "true_kwh": 2.1993353639606634,
+      "estimated_kwh": 1.3422465115155113
+    },
+    "feedback_replay": {
+      "none": {
+        "queries": 0,
+        "answered": 0,
+        "bins": 15627,
+        "positive_bins": 3931,
+        "estimated_on_bins": 3424,
+        "precision": 0.9853971962616822,
+        "recall": 0.858305774612058,
+        "energy_f1": 0.7342022283195532,
+        "true_kwh": 1.607157519213491,
+        "estimated_kwh": 1.0167715181276533
+      },
+      "scheduled": {
+        "queries": 4,
+        "answered": 4,
+        "bins": 15627,
+        "positive_bins": 3931,
+        "estimated_on_bins": 3424,
+        "precision": 0.9853971962616822,
+        "recall": 0.858305774612058,
+        "energy_f1": 0.7342022283195532,
+        "true_kwh": 1.607157519213491,
+        "estimated_kwh": 1.0167715181276533
+      },
+      "disagreement": {
+        "queries": 2,
+        "answered": 2,
+        "bins": 15627,
+        "positive_bins": 3931,
+        "estimated_on_bins": 3424,
+        "precision": 0.9853971962616822,
+        "recall": 0.858305774612058,
+        "energy_f1": 0.7342022283195532,
+        "true_kwh": 1.607157519213491,
+        "estimated_kwh": 1.0167715181276533
+      },
+      "day_one_plug": {
+        "bins": 15627,
+        "positive_bins": 3931,
+        "estimated_on_bins": 3424,
+        "precision": 0.9853971962616822,
+        "recall": 0.858305774612058,
+        "energy_f1": 0.7342022283195532,
+        "true_kwh": 1.607157519213491,
+        "estimated_kwh": 1.0167715181276533
+      }
+    },
+    "physical_audit": {
+      "h3-p5": {
+        "tracker": [
+          2,
+          71.3
+        ],
+        "verified_day_one": false,
+        "day_one_fit": {
+          "bins": 736,
+          "positive_bins": 252,
+          "estimated_on_bins": 252,
+          "precision": 1.0,
+          "recall": 1.0,
+          "energy_f1": 0.941491183976797,
+          "true_kwh": 0.07279325081182851,
+          "estimated_kwh": 0.07483549118041992
+        },
+        "test": {
+          "bins": 21122,
+          "positive_bins": 5398,
+          "estimated_on_bins": 4520,
+          "precision": 0.9690265486725663,
+          "recall": 0.8114116339384957,
+          "energy_f1": 0.827277977560467,
+          "true_kwh": 1.5587193350312445,
+          "estimated_kwh": 1.3422465115155113
+        },
+        "test_coverage": 0.9167534722222223
+      },
+      "h3-p2": {
+        "tracker": [
+          2,
+          71.3
+        ],
+        "verified_day_one": false,
+        "day_one_fit": {
+          "bins": 5749,
+          "positive_bins": 0,
+          "estimated_on_bins": 1486,
+          "precision": 0.0,
+          "recall": null,
+          "energy_f1": 0.1659854972254648,
+          "true_kwh": 0.17569491801500323,
+          "estimated_kwh": 0.4412918249766032
+        },
+        "test": {
+          "bins": 23026,
+          "positive_bins": 9,
+          "estimated_on_bins": 4846,
+          "precision": 0.0,
+          "recall": 0.0,
+          "energy_f1": 0.13967067711177614,
+          "true_kwh": 0.70242307695508,
+          "estimated_kwh": 1.4390575040743085
+        },
+        "test_coverage": 0.9993923611111111
+      }
+    },
+    "community": {
+      "eligible_donors": [
+        "6"
+      ],
+      "matched_donor": null,
+      "candidate": null,
+      "bins": 21122,
+      "positive_bins": 5412,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 2.1993353639606634,
+      "estimated_kwh": 0.0
+    },
+    "physical_community": {
+      "eligible_donors": [
+        "2/h2-p4",
+        "2/h2-p6",
+        "6/h6-p6"
+      ],
+      "matched_donor": "2/h2-p4",
+      "tracker": [
+        2,
+        71.3
+      ],
+      "against_each_channel": {
+        "h3-p5": {
+          "bins": 21122,
+          "positive_bins": 5398,
+          "estimated_on_bins": 4520,
+          "precision": 0.9690265486725663,
+          "recall": 0.8114116339384957,
+          "energy_f1": 0.827277977560467,
+          "true_kwh": 1.5587193350312445,
+          "estimated_kwh": 1.3422465115155113,
+          "coverage": 0.9167534722222223,
+          "aligned_energy_f1_on_shift_mask": 0.8272858861678103,
+          "shifted_energy_f1": 0.47272428592289434
+        },
+        "h3-p2": {
+          "bins": 23026,
+          "positive_bins": 9,
+          "estimated_on_bins": 4846,
+          "precision": 0.0,
+          "recall": 0.0,
+          "energy_f1": 0.13967067711177614,
+          "true_kwh": 0.70242307695508,
+          "estimated_kwh": 1.4390575040743085,
+          "coverage": 0.9993923611111111,
+          "aligned_energy_f1_on_shift_mask": 0.1396875090533306,
+          "shifted_energy_f1": 0.13758219346769585
+        }
+      }
+    },
+    "empty_library": {
+      "bins": 21122,
+      "positive_bins": 5412,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 2.1993353639606634,
+      "estimated_kwh": 0.0
+    },
+    "total_recurrence": {
+      "candidate": [
+        "total",
+        71.3
+      ],
+      "bins": 21122,
+      "positive_bins": 5412,
+      "estimated_on_bins": 4124,
+      "precision": 0.9422890397672163,
+      "recall": 0.7180339985218034,
+      "energy_f1": 0.647487487631426,
+      "true_kwh": 2.1993353639606634,
+      "estimated_kwh": 1.2208615962240434
+    },
+    "total_confirmed": {
+      "candidate": [
+        "total",
+        80.0
+      ],
+      "bins": 21122,
+      "positive_bins": 5412,
+      "estimated_on_bins": 2273,
+      "precision": 0.8996920369555653,
+      "recall": 0.3778640059127864,
+      "energy_f1": 0.42100134978294607,
+      "true_kwh": 2.1993353639606634,
+      "estimated_kwh": 0.7574777130561404
+    }
+  },
+  "4": {
+    "candidates": 13,
+    "coverage": 0.9947916666666666,
+    "recurrence": {
+      "candidate": [
+        1,
+        100.8
+      ],
+      "bins": 22920,
+      "positive_bins": 22920,
+      "estimated_on_bins": 5313,
+      "precision": 1.0,
+      "recall": 0.23180628272251308,
+      "energy_f1": 0.1850362187011738,
+      "true_kwh": 21.884951286697653,
+      "estimated_kwh": 2.23132022190094
+    },
+    "confirmed": {
+      "candidate": [
+        1,
+        100.8
+      ],
+      "bins": 22920,
+      "positive_bins": 22920,
+      "estimated_on_bins": 5313,
+      "precision": 1.0,
+      "recall": 0.23180628272251308,
+      "energy_f1": 0.1850362187011738,
+      "true_kwh": 21.884951286697653,
+      "estimated_kwh": 2.23132022190094
+    },
+    "feedback_replay": {
+      "none": {
+        "queries": 0,
+        "answered": 0,
+        "bins": 17188,
+        "positive_bins": 17188,
+        "estimated_on_bins": 3860,
+        "precision": 1.0,
+        "recall": 0.2245752850826158,
+        "energy_f1": 0.18080096912172477,
+        "true_kwh": 16.309890295371215,
+        "estimated_kwh": 1.6210984484354656
+      },
+      "scheduled": {
+        "queries": 4,
+        "answered": 4,
+        "bins": 17188,
+        "positive_bins": 17188,
+        "estimated_on_bins": 3622,
+        "precision": 1.0,
+        "recall": 0.2107284151733768,
+        "energy_f1": 0.1534310832185818,
+        "true_kwh": 16.309890295371215,
+        "estimated_kwh": 1.3551858868916828
+      },
+      "disagreement": {
+        "queries": 2,
+        "answered": 2,
+        "bins": 17188,
+        "positive_bins": 17188,
+        "estimated_on_bins": 4103,
+        "precision": 1.0,
+        "recall": 0.23871305562020015,
+        "energy_f1": 0.2120331138606882,
+        "true_kwh": 16.309890295371215,
+        "estimated_kwh": 1.9341727483113607
+      },
+      "day_one_plug": {
+        "bins": 17188,
+        "positive_bins": 17188,
+        "estimated_on_bins": 3860,
+        "precision": 1.0,
+        "recall": 0.2245752850826158,
+        "energy_f1": 0.18080096912172477,
+        "true_kwh": 16.309890295371215,
+        "estimated_kwh": 1.6210984484354656
+      }
+    },
+    "physical_audit": {
+      "h4-p1": {
+        "tracker": [
+          1,
+          100.8
+        ],
+        "verified_day_one": false,
+        "day_one_fit": {
+          "bins": 5760,
+          "positive_bins": 1772,
+          "estimated_on_bins": 1452,
+          "precision": 0.6039944903581267,
+          "recall": 0.494920993227991,
+          "energy_f1": 0.5255770125580128,
+          "true_kwh": 0.7102526069206662,
+          "estimated_kwh": 0.6098017997741699
+        },
+        "test": {
+          "bins": 22920,
+          "positive_bins": 6837,
+          "estimated_on_bins": 5313,
+          "precision": 0.6922642574816488,
+          "recall": 0.5379552435278631,
+          "energy_f1": 0.5831054367238309,
+          "true_kwh": 2.742437357445028,
+          "estimated_kwh": 2.23132022190094
+        },
+        "test_coverage": 0.9947916666666666
+      },
+      "h4-p5": {
+        "tracker": [
+          1,
+          100.8
+        ],
+        "verified_day_one": false,
+        "day_one_fit": {
+          "bins": 5760,
+          "positive_bins": 5760,
+          "estimated_on_bins": 1452,
+          "precision": 1.0,
+          "recall": 0.2520833333333333,
+          "energy_f1": 0.2202840290241909,
+          "true_kwh": 4.926703070555793,
+          "estimated_kwh": 0.6098017997741699
+        },
+        "test": {
+          "bins": 22952,
+          "positive_bins": 22952,
+          "estimated_on_bins": 5335,
+          "precision": 1.0,
+          "recall": 0.23244161728825374,
+          "energy_f1": 0.20880584151406417,
+          "true_kwh": 19.1749993589486,
+          "estimated_kwh": 2.2405596431096395
+        },
+        "test_coverage": 0.9961805555555555
+      }
+    },
+    "community": {
+      "eligible_donors": [
+        "6"
+      ],
+      "matched_donor": null,
+      "candidate": null,
+      "bins": 22920,
+      "positive_bins": 22920,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 21.884951286697653,
+      "estimated_kwh": 0.0
+    },
+    "physical_community": {
+      "eligible_donors": [
+        "2/h2-p4",
+        "2/h2-p6",
+        "6/h6-p6"
+      ],
+      "matched_donor": "2/h2-p4",
+      "tracker": [
+        1,
+        100.8
+      ],
+      "against_each_channel": {
+        "h4-p1": {
+          "bins": 22920,
+          "positive_bins": 6837,
+          "estimated_on_bins": 5313,
+          "precision": 0.6922642574816488,
+          "recall": 0.5379552435278631,
+          "energy_f1": 0.5831054367238309,
+          "true_kwh": 2.742437357445028,
+          "estimated_kwh": 2.23132022190094,
+          "coverage": 0.9947916666666666,
+          "aligned_energy_f1_on_shift_mask": 0.582785278644316,
+          "shifted_energy_f1": 0.41008777086251763
+        },
+        "h4-p5": {
+          "bins": 22952,
+          "positive_bins": 22952,
+          "estimated_on_bins": 5335,
+          "precision": 1.0,
+          "recall": 0.23244161728825374,
+          "energy_f1": 0.20880584151406417,
+          "true_kwh": 19.1749993589486,
+          "estimated_kwh": 2.2405596431096395,
+          "coverage": 0.9961805555555555,
+          "aligned_energy_f1_on_shift_mask": 0.20871952693027174,
+          "shifted_energy_f1": 0.20681992858187845
+        }
+      }
+    },
+    "empty_library": {
+      "bins": 22920,
+      "positive_bins": 22920,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 21.884951286697653,
+      "estimated_kwh": 0.0
+    },
+    "total_recurrence": {
+      "candidate": [
+        "total",
+        100.8
+      ],
+      "bins": 22920,
+      "positive_bins": 22920,
+      "estimated_on_bins": 5042,
+      "precision": 1.0,
+      "recall": 0.2199825479930192,
+      "energy_f1": 0.17619551182186113,
+      "true_kwh": 21.884951286697653,
+      "estimated_kwh": 2.1175073515574137
+    },
+    "total_confirmed": {
+      "candidate": [
+        "total",
+        100.8
+      ],
+      "bins": 22920,
+      "positive_bins": 22920,
+      "estimated_on_bins": 5042,
+      "precision": 1.0,
+      "recall": 0.2199825479930192,
+      "energy_f1": 0.17619551182186113,
+      "true_kwh": 21.884951286697653,
+      "estimated_kwh": 2.1175073515574137
+    }
+  },
+  "5": {
+    "candidates": 10,
+    "coverage": 1.0,
+    "recurrence": {
+      "candidate": [
+        3,
+        80.0
+      ],
+      "bins": 23040,
+      "positive_bins": 8924,
+      "estimated_on_bins": 6965,
+      "precision": 0.4005743000717875,
+      "recall": 0.312640071716719,
+      "energy_f1": 0.28544853766325734,
+      "true_kwh": 4.772378844189909,
+      "estimated_kwh": 2.3216666666666668
+    },
+    "confirmed": {
+      "candidate": [
+        3,
+        100.8
+      ],
+      "bins": 23040,
+      "positive_bins": 8924,
+      "estimated_on_bins": 6368,
+      "precision": 0.5080087939698492,
+      "recall": 0.3625056028686688,
+      "energy_f1": 0.38146976309240677,
+      "true_kwh": 4.772378844189909,
+      "estimated_kwh": 2.6743924662272134
+    },
+    "feedback_replay": {
+      "none": {
+        "queries": 0,
+        "answered": 0,
+        "bins": 17280,
+        "positive_bins": 6664,
+        "estimated_on_bins": 4960,
+        "precision": 0.40181451612903224,
+        "recall": 0.29906962785114044,
+        "energy_f1": 0.27677465874739987,
+        "true_kwh": 3.56896280135115,
+        "estimated_kwh": 1.6533333333333333
+      },
+      "scheduled": {
+        "queries": 4,
+        "answered": 4,
+        "bins": 17280,
+        "positive_bins": 6664,
+        "estimated_on_bins": 4960,
+        "precision": 0.40181451612903224,
+        "recall": 0.29906962785114044,
+        "energy_f1": 0.27677465874739987,
+        "true_kwh": 3.56896280135115,
+        "estimated_kwh": 1.6533333333333333
+      },
+      "disagreement": {
+        "queries": 4,
+        "answered": 4,
+        "bins": 17280,
+        "positive_bins": 6664,
+        "estimated_on_bins": 553,
+        "precision": 0.7468354430379747,
+        "recall": 0.06197478991596639,
+        "energy_f1": 0.10479729319914545,
+        "true_kwh": 3.56896280135115,
+        "estimated_kwh": 0.41381435419718426
+      },
+      "day_one_plug": {
+        "bins": 17280,
+        "positive_bins": 6664,
+        "estimated_on_bins": 4842,
+        "precision": 0.5144568360181743,
+        "recall": 0.37379951980792314,
+        "energy_f1": 0.38997883978888265,
+        "true_kwh": 3.56896280135115,
+        "estimated_kwh": 2.0335126132965087
+      }
+    },
+    "physical_audit": {
+      "h5-p5": {
+        "tracker": [
+          3,
+          100.8
+        ],
+        "verified_day_one": false,
+        "day_one_fit": {
+          "bins": 5760,
+          "positive_bins": 2348,
+          "estimated_on_bins": 1872,
+          "precision": 0.5128205128205128,
+          "recall": 0.4088586030664395,
+          "energy_f1": 0.4148874970023124,
+          "true_kwh": 1.2440742041420936,
+          "estimated_kwh": 0.7861907501220703
+        },
+        "test": {
+          "bins": 23040,
+          "positive_bins": 8924,
+          "estimated_on_bins": 6368,
+          "precision": 0.5080087939698492,
+          "recall": 0.3625056028686688,
+          "energy_f1": 0.38146976309240677,
+          "true_kwh": 4.772378844189909,
+          "estimated_kwh": 2.6743924662272134
+        },
+        "test_coverage": 1.0
+      }
+    },
+    "community": {
+      "eligible_donors": [
+        "6"
+      ],
+      "matched_donor": null,
+      "candidate": null,
+      "bins": 23040,
+      "positive_bins": 8924,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 4.772378844189909,
+      "estimated_kwh": 0.0
+    },
+    "physical_community": {
+      "eligible_donors": [
+        "2/h2-p4",
+        "2/h2-p6",
+        "6/h6-p6"
+      ],
+      "matched_donor": "2/h2-p6",
+      "tracker": [
+        3,
+        80.0
+      ],
+      "against_each_channel": {
+        "h5-p5": {
+          "bins": 23040,
+          "positive_bins": 8924,
+          "estimated_on_bins": 6965,
+          "precision": 0.4005743000717875,
+          "recall": 0.312640071716719,
+          "energy_f1": 0.28544853766325734,
+          "true_kwh": 4.772378844189909,
+          "estimated_kwh": 2.3216666666666668,
+          "coverage": 1.0,
+          "aligned_energy_f1_on_shift_mask": 0.28544853766325734,
+          "shifted_energy_f1": 0.28267644313567014
+        }
+      }
+    },
+    "empty_library": {
+      "bins": 23040,
+      "positive_bins": 8924,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 4.772378844189909,
+      "estimated_kwh": 0.0
+    },
+    "total_recurrence": {
+      "candidate": [
+        "total",
+        80.0
+      ],
+      "bins": 23040,
+      "positive_bins": 8924,
+      "estimated_on_bins": 6263,
+      "precision": 0.37266485709723773,
+      "recall": 0.26154190945764233,
+      "energy_f1": 0.24943196896583364,
+      "true_kwh": 4.772378844189909,
+      "estimated_kwh": 2.087666666666667
+    },
+    "total_confirmed": {
+      "candidate": [
+        "total",
+        89.8
+      ],
+      "bins": 23040,
+      "positive_bins": 8924,
+      "estimated_on_bins": 6065,
+      "precision": 0.4314921681780709,
+      "recall": 0.29325414612281486,
+      "energy_f1": 0.2974821724063161,
+      "true_kwh": 4.772378844189909,
+      "estimated_kwh": 2.2692441755930584
+    }
+  },
+  "6": {
+    "candidates": 4,
+    "coverage": 1.0,
+    "recurrence": {
+      "candidate": [
+        1,
+        44.9
+      ],
+      "bins": 23040,
+      "positive_bins": 5045,
+      "estimated_on_bins": 4451,
+      "precision": 0.9496742305099978,
+      "recall": 0.8378592666005946,
+      "energy_f1": 0.7905496456847212,
+      "true_kwh": 1.1614633414605589,
+      "estimated_kwh": 0.8326797877629598
+    },
+    "confirmed": {
+      "candidate": [
+        1,
+        50.4
+      ],
+      "bins": 23040,
+      "positive_bins": 5045,
+      "estimated_on_bins": 4755,
+      "precision": 0.9669821240799159,
+      "recall": 0.9113974231912785,
+      "energy_f1": 0.8599363003010763,
+      "true_kwh": 1.1614633414605589,
+      "estimated_kwh": 0.9984874510765076
+    },
+    "feedback_replay": {
+      "none": {
+        "queries": 0,
+        "answered": 0,
+        "bins": 17280,
+        "positive_bins": 3814,
+        "estimated_on_bins": 3372,
+        "precision": 0.9347568208778173,
+        "recall": 0.8264289459884635,
+        "energy_f1": 0.7777627994474836,
+        "true_kwh": 0.881316987601055,
+        "estimated_kwh": 0.630823690032959
+      },
+      "scheduled": {
+        "queries": 4,
+        "answered": 4,
+        "bins": 17280,
+        "positive_bins": 3814,
+        "estimated_on_bins": 3372,
+        "precision": 0.9347568208778173,
+        "recall": 0.8264289459884635,
+        "energy_f1": 0.7777627994474836,
+        "true_kwh": 0.881316987601055,
+        "estimated_kwh": 0.630823690032959
+      },
+      "disagreement": {
+        "queries": 2,
+        "answered": 2,
+        "bins": 17280,
+        "positive_bins": 3814,
+        "estimated_on_bins": 3594,
+        "precision": 0.9574290484140233,
+        "recall": 0.9022024121657053,
+        "energy_f1": 0.8514250490611471,
+        "true_kwh": 0.881316987601055,
+        "estimated_kwh": 0.754692723274231
+      },
+      "day_one_plug": {
+        "bins": 17280,
+        "positive_bins": 3814,
+        "estimated_on_bins": 3594,
+        "precision": 0.9574290484140233,
+        "recall": 0.9022024121657053,
+        "energy_f1": 0.8514250490611471,
+        "true_kwh": 0.881316987601055,
+        "estimated_kwh": 0.754692723274231
+      }
+    },
+    "physical_audit": {
+      "h6-p6": {
+        "tracker": [
+          1,
+          50.4
+        ],
+        "verified_day_one": true,
+        "day_one_fit": {
+          "bins": 5760,
+          "positive_bins": 1118,
+          "estimated_on_bins": 1082,
+          "precision": 0.9805914972273567,
+          "recall": 0.9490161001788909,
+          "energy_f1": 0.8889030315839416,
+          "true_kwh": 0.25932111087017584,
+          "estimated_kwh": 0.22720576699574788
+        },
+        "test": {
+          "bins": 23040,
+          "positive_bins": 5045,
+          "estimated_on_bins": 4755,
+          "precision": 0.9669821240799159,
+          "recall": 0.9113974231912785,
+          "energy_f1": 0.8599363003010763,
+          "true_kwh": 1.1614633414605589,
+          "estimated_kwh": 0.9984874510765076
+        },
+        "test_coverage": 1.0
+      }
+    },
+    "community": {
+      "eligible_donors": [],
+      "matched_donor": null,
+      "candidate": null,
+      "bins": 23040,
+      "positive_bins": 5045,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 1.1614633414605589,
+      "estimated_kwh": 0.0
+    },
+    "physical_community": {
+      "eligible_donors": [
+        "2/h2-p4",
+        "2/h2-p6"
+      ],
+      "matched_donor": null,
+      "tracker": null,
+      "against_each_channel": {
+        "h6-p6": {
+          "bins": 23040,
+          "positive_bins": 5045,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 1.1614633414605589,
+          "estimated_kwh": 0.0,
+          "coverage": 1.0,
+          "aligned_energy_f1_on_shift_mask": 0.0,
+          "shifted_energy_f1": 0.0
+        }
+      }
+    },
+    "empty_library": {
+      "bins": 23040,
+      "positive_bins": 5045,
+      "estimated_on_bins": 0,
+      "precision": null,
+      "recall": 0.0,
+      "energy_f1": 0.0,
+      "true_kwh": 1.1614633414605589,
+      "estimated_kwh": 0.0
+    },
+    "total_recurrence": {
+      "candidate": [
+        "total",
+        44.9
+      ],
+      "bins": 23040,
+      "positive_bins": 5045,
+      "estimated_on_bins": 4210,
+      "precision": 0.9406175771971497,
+      "recall": 0.7849355797819624,
+      "energy_f1": 0.7577055041286812,
+      "true_kwh": 1.1614633414605589,
+      "estimated_kwh": 0.787594227472941
+    },
+    "total_confirmed": {
+      "candidate": [
+        "total",
+        44.9
+      ],
+      "bins": 23040,
+      "positive_bins": 5045,
+      "estimated_on_bins": 4210,
+      "precision": 0.9406175771971497,
+      "recall": 0.7849355797819624,
+      "energy_f1": 0.7577055041286812,
+      "true_kwh": 1.1614633414605589,
+      "estimated_kwh": 0.787594227472941
+    }
+  }
+}

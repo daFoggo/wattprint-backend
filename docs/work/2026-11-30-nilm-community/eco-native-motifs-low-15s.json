@@ -1,0 +1,4204 @@
+{
+  "1": {
+    "p": {
+      "nominations": 27,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 128,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 2,
+          "meter": "h1-p1",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h1-p1": {
+          "class": "cooling",
+          "prefix_episodes": 15,
+          "suffix_episodes": 26,
+          "prefix_coverage": 0.9992420297402071,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h1-p7": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9992362437076896,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h1-p3": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        },
+        "h1-p4": {
+          "class": "kettle",
+          "prefix_episodes": 6,
+          "suffix_episodes": 8,
+          "prefix_coverage": 0.9992362437076896,
+          "suffix_coverage": 0.9209010781307257
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 3,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 3,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 12,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 12,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 3,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 3,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 15,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 15,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l1": {
+      "nominations": 8,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 19,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h1-p1": {
+          "class": "cooling",
+          "prefix_episodes": 15,
+          "suffix_episodes": 26,
+          "prefix_coverage": 0.9992420297402071,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h1-p7": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9992362437076896,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h1-p3": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        },
+        "h1-p4": {
+          "class": "kettle",
+          "prefix_episodes": 6,
+          "suffix_episodes": 8,
+          "prefix_coverage": 0.9992362437076896,
+          "suffix_coverage": 0.9209010781307257
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l2": {
+      "nominations": 15,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 61,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 1,
+          "meter": "h1-p4",
+          "prefix_matches": 0,
+          "prefix_predicted": 12,
+          "suffix_matches": 0,
+          "suffix_predicted": 5,
+          "verified": false
+        },
+        {
+          "id": 2,
+          "meter": "h1-p4",
+          "prefix_matches": 2,
+          "prefix_predicted": 10,
+          "suffix_matches": 1,
+          "suffix_predicted": 10,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h1-p1": {
+          "class": "cooling",
+          "prefix_episodes": 15,
+          "suffix_episodes": 26,
+          "prefix_coverage": 0.9992420297402071,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h1-p7": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9992362437076896,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h1-p3": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        },
+        "h1-p4": {
+          "class": "kettle",
+          "prefix_episodes": 6,
+          "suffix_episodes": 8,
+          "prefix_coverage": 0.9992362437076896,
+          "suffix_coverage": 0.9209010781307257
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 9,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 9,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 10,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 10,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l3": {
+      "nominations": 8,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 32,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h1-p1": {
+          "class": "cooling",
+          "prefix_episodes": 15,
+          "suffix_episodes": 26,
+          "prefix_coverage": 0.9992420297402071,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h1-p7": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9992362437076896,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h1-p3": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        },
+        "h1-p4": {
+          "class": "kettle",
+          "prefix_episodes": 6,
+          "suffix_episodes": 8,
+          "prefix_coverage": 0.9992362437076896,
+          "suffix_coverage": 0.9209010781307257
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 5,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 5,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "2": {
+    "p": {
+      "nominations": 43,
+      "ambiguous_prefix_ids": [
+        33
+      ],
+      "suffix_predictions": 114,
+      "verified_meters": [
+        "h2-p6"
+      ],
+      "candidate_matches": [
+        {
+          "id": 0,
+          "meter": "h2-p4",
+          "prefix_matches": 2,
+          "prefix_predicted": 5,
+          "suffix_matches": 0,
+          "suffix_predicted": 5,
+          "verified": false
+        },
+        {
+          "id": 2,
+          "meter": "h2-p4",
+          "prefix_matches": 1,
+          "prefix_predicted": 2,
+          "suffix_matches": 1,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 2,
+          "meter": "h2-p6",
+          "prefix_matches": 1,
+          "prefix_predicted": 2,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 4,
+          "meter": "h2-p7",
+          "prefix_matches": 0,
+          "prefix_predicted": 0,
+          "suffix_matches": 1,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 11,
+          "meter": "h2-p4",
+          "prefix_matches": 0,
+          "prefix_predicted": 0,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 27,
+          "meter": "h2-p4",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 28,
+          "meter": "h2-p4",
+          "prefix_matches": 1,
+          "prefix_predicted": 2,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 33,
+          "meter": "h2-p4",
+          "prefix_matches": 4,
+          "prefix_predicted": 5,
+          "suffix_matches": 2,
+          "suffix_predicted": 2,
+          "verified": false
+        },
+        {
+          "id": 33,
+          "meter": "h2-p6",
+          "prefix_matches": 4,
+          "prefix_predicted": 5,
+          "suffix_matches": 2,
+          "suffix_predicted": 2,
+          "verified": false
+        },
+        {
+          "id": 34,
+          "meter": "h2-p6",
+          "prefix_matches": 3,
+          "prefix_predicted": 3,
+          "suffix_matches": 3,
+          "suffix_predicted": 5,
+          "verified": true
+        },
+        {
+          "id": 35,
+          "meter": "h2-p4",
+          "prefix_matches": 2,
+          "prefix_predicted": 4,
+          "suffix_matches": 1,
+          "suffix_predicted": 2,
+          "verified": false
+        },
+        {
+          "id": 35,
+          "meter": "h2-p6",
+          "prefix_matches": 4,
+          "prefix_predicted": 4,
+          "suffix_matches": 2,
+          "suffix_predicted": 2,
+          "verified": true
+        },
+        {
+          "id": 39,
+          "meter": "h2-p6",
+          "prefix_matches": 1,
+          "prefix_predicted": 3,
+          "suffix_matches": 1,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 40,
+          "meter": "h2-p6",
+          "prefix_matches": 0,
+          "prefix_predicted": 0,
+          "suffix_matches": 0,
+          "suffix_predicted": 2,
+          "verified": false
+        },
+        {
+          "id": 41,
+          "meter": "h2-p4",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 1,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 41,
+          "meter": "h2-p6",
+          "prefix_matches": 0,
+          "prefix_predicted": 1,
+          "suffix_matches": 1,
+          "suffix_predicted": 1,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h2-p4": {
+          "class": "cooling",
+          "prefix_episodes": 64,
+          "suffix_episodes": 96,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h2-p6": {
+          "class": "cooling",
+          "prefix_episodes": 93,
+          "suffix_episodes": 131,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h2-p7": {
+          "class": "kettle",
+          "prefix_episodes": 9,
+          "suffix_episodes": 5,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 7,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 7,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h2-p6"
+          ]
+        },
+        "level_duration": {
+          "named_ids": 13,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 13,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h2-p6"
+          ]
+        },
+        "multiple_shape": {
+          "named_ids": 7,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 7,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h2-p6"
+          ]
+        },
+        "multiple_level_duration": {
+          "named_ids": 16,
+          "supported_named_ids": 1,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 15,
+          "known_correct_meters": [
+            "h2-p6"
+          ],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h2-p6"
+          ]
+        },
+        "multiple_leave_donor_out": {
+          "4": {
+            "named_ids": 7,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 7,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h2-p6"
+            ]
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h2-p6"
+            ]
+          }
+        },
+        "held_class": {
+          "cooling": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h2-p6"
+            ]
+          },
+          "kettle": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l1": {
+      "nominations": 41,
+      "ambiguous_prefix_ids": [
+        34
+      ],
+      "suffix_predictions": 148,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 0,
+          "meter": "h2-p4",
+          "prefix_matches": 2,
+          "prefix_predicted": 6,
+          "suffix_matches": 2,
+          "suffix_predicted": 9,
+          "verified": false
+        },
+        {
+          "id": 2,
+          "meter": "h2-p4",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 2,
+          "meter": "h2-p6",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 4,
+          "meter": "h2-p7",
+          "prefix_matches": 0,
+          "prefix_predicted": 5,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 11,
+          "meter": "h2-p4",
+          "prefix_matches": 0,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 26,
+          "meter": "h2-p4",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 1,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 29,
+          "meter": "h2-p6",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 34,
+          "meter": "h2-p4",
+          "prefix_matches": 5,
+          "prefix_predicted": 6,
+          "suffix_matches": 4,
+          "suffix_predicted": 4,
+          "verified": false
+        },
+        {
+          "id": 34,
+          "meter": "h2-p6",
+          "prefix_matches": 5,
+          "prefix_predicted": 6,
+          "suffix_matches": 4,
+          "suffix_predicted": 4,
+          "verified": false
+        },
+        {
+          "id": 38,
+          "meter": "h2-p6",
+          "prefix_matches": 2,
+          "prefix_predicted": 18,
+          "suffix_matches": 4,
+          "suffix_predicted": 32,
+          "verified": false
+        },
+        {
+          "id": 39,
+          "meter": "h2-p7",
+          "prefix_matches": 2,
+          "prefix_predicted": 10,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h2-p4": {
+          "class": "cooling",
+          "prefix_episodes": 64,
+          "suffix_episodes": 96,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h2-p6": {
+          "class": "cooling",
+          "prefix_episodes": 93,
+          "suffix_episodes": 131,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h2-p7": {
+          "class": "kettle",
+          "prefix_episodes": 9,
+          "suffix_episodes": 5,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 8,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 8,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 10,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 10,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 8,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 8,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 10,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 10,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "4": {
+            "named_ids": 7,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 7,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "cooling": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 5,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 5,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l2": {
+      "nominations": 25,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 24,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 5,
+          "meter": "h2-p4",
+          "prefix_matches": 0,
+          "prefix_predicted": 0,
+          "suffix_matches": 0,
+          "suffix_predicted": 2,
+          "verified": false
+        },
+        {
+          "id": 21,
+          "meter": "h2-p6",
+          "prefix_matches": 0,
+          "prefix_predicted": 1,
+          "suffix_matches": 1,
+          "suffix_predicted": 1,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h2-p4": {
+          "class": "cooling",
+          "prefix_episodes": 64,
+          "suffix_episodes": 96,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h2-p6": {
+          "class": "cooling",
+          "prefix_episodes": 93,
+          "suffix_episodes": 131,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h2-p7": {
+          "class": "kettle",
+          "prefix_episodes": 9,
+          "suffix_episodes": 5,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "4": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l3": {
+      "nominations": 0,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 0,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h2-p4": {
+          "class": "cooling",
+          "prefix_episodes": 64,
+          "suffix_episodes": 96,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h2-p6": {
+          "class": "cooling",
+          "prefix_episodes": 93,
+          "suffix_episodes": 131,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h2-p7": {
+          "class": "kettle",
+          "prefix_episodes": 9,
+          "suffix_episodes": 5,
+          "prefix_coverage": 0.9983741248625817,
+          "suffix_coverage": 0.9998264190244749
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "4": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "3": {
+    "p": {
+      "nominations": 23,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 71,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 19,
+          "meter": "h3-p5",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 20,
+          "meter": "h3-p5",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h3-p5": {
+          "class": "cooling",
+          "prefix_episodes": 21,
+          "suffix_episodes": 68,
+          "prefix_coverage": 0.5416131458658797,
+          "suffix_coverage": 0.9049393430924415
+        },
+        "h3-p2": {
+          "class": "cooling",
+          "prefix_episodes": 1,
+          "suffix_episodes": 2,
+          "prefix_coverage": 0.9990048024069895,
+          "suffix_coverage": 0.9991822407375263
+        },
+        "h3-p3": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        },
+        "h3-p6": {
+          "class": "kettle",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 8,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 8,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 9,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 9,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l1": {
+      "nominations": 13,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 28,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h3-p5": {
+          "class": "cooling",
+          "prefix_episodes": 21,
+          "suffix_episodes": 68,
+          "prefix_coverage": 0.5416131458658797,
+          "suffix_coverage": 0.9049393430924415
+        },
+        "h3-p2": {
+          "class": "cooling",
+          "prefix_episodes": 1,
+          "suffix_episodes": 2,
+          "prefix_coverage": 0.9990048024069895,
+          "suffix_coverage": 0.9991822407375263
+        },
+        "h3-p3": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        },
+        "h3-p6": {
+          "class": "kettle",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 7,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 7,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 8,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 8,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l2": {
+      "nominations": 10,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 25,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 8,
+          "meter": "h3-p5",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h3-p5": {
+          "class": "cooling",
+          "prefix_episodes": 21,
+          "suffix_episodes": 68,
+          "prefix_coverage": 0.5416131458658797,
+          "suffix_coverage": 0.9049393430924415
+        },
+        "h3-p2": {
+          "class": "cooling",
+          "prefix_episodes": 1,
+          "suffix_episodes": 2,
+          "prefix_coverage": 0.9990048024069895,
+          "suffix_coverage": 0.9991822407375263
+        },
+        "h3-p3": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        },
+        "h3-p6": {
+          "class": "kettle",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 3,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 3,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 6,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 6,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 3,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 3,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 6,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 6,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l3": {
+      "nominations": 3,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 6,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h3-p5": {
+          "class": "cooling",
+          "prefix_episodes": 21,
+          "suffix_episodes": 68,
+          "prefix_coverage": 0.5416131458658797,
+          "suffix_coverage": 0.9049393430924415
+        },
+        "h3-p2": {
+          "class": "cooling",
+          "prefix_episodes": 1,
+          "suffix_episodes": 2,
+          "prefix_coverage": 0.9990048024069895,
+          "suffix_coverage": 0.9991822407375263
+        },
+        "h3-p3": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        },
+        "h3-p6": {
+          "class": "kettle",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "4": {
+    "p": {
+      "nominations": 35,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 152,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 2,
+          "meter": "h4-p1",
+          "prefix_matches": 2,
+          "prefix_predicted": 10,
+          "suffix_matches": 3,
+          "suffix_predicted": 11,
+          "verified": false
+        },
+        {
+          "id": 6,
+          "meter": "h4-p8",
+          "prefix_matches": 2,
+          "prefix_predicted": 3,
+          "suffix_matches": 0,
+          "suffix_predicted": 2,
+          "verified": false
+        },
+        {
+          "id": 9,
+          "meter": "h4-p8",
+          "prefix_matches": 0,
+          "prefix_predicted": 2,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 10,
+          "meter": "h4-p1",
+          "prefix_matches": 2,
+          "prefix_predicted": 2,
+          "suffix_matches": 2,
+          "suffix_predicted": 5,
+          "verified": false
+        },
+        {
+          "id": 11,
+          "meter": "h4-p1",
+          "prefix_matches": 0,
+          "prefix_predicted": 0,
+          "suffix_matches": 3,
+          "suffix_predicted": 6,
+          "verified": false
+        },
+        {
+          "id": 14,
+          "meter": "h4-p8",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 16,
+          "meter": "h4-p1",
+          "prefix_matches": 2,
+          "prefix_predicted": 6,
+          "suffix_matches": 1,
+          "suffix_predicted": 2,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h4-p1": {
+          "class": "cooling",
+          "prefix_episodes": 43,
+          "suffix_episodes": 57,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.995112731200216
+        },
+        "h4-p5": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.9967366776601284
+        },
+        "h4-p8": {
+          "class": "microwave",
+          "prefix_episodes": 11,
+          "suffix_episodes": 24,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.9967366776601284
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 6,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 6,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 7,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 7,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "microwave": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l1": {
+      "nominations": 28,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 104,
+      "verified_meters": [
+        "h4-p1"
+      ],
+      "candidate_matches": [
+        {
+          "id": 0,
+          "meter": "h4-p1",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 2,
+          "meter": "h4-p1",
+          "prefix_matches": 4,
+          "prefix_predicted": 11,
+          "suffix_matches": 3,
+          "suffix_predicted": 11,
+          "verified": false
+        },
+        {
+          "id": 4,
+          "meter": "h4-p1",
+          "prefix_matches": 1,
+          "prefix_predicted": 3,
+          "suffix_matches": 3,
+          "suffix_predicted": 4,
+          "verified": false
+        },
+        {
+          "id": 7,
+          "meter": "h4-p1",
+          "prefix_matches": 2,
+          "prefix_predicted": 3,
+          "suffix_matches": 2,
+          "suffix_predicted": 4,
+          "verified": false
+        },
+        {
+          "id": 9,
+          "meter": "h4-p1",
+          "prefix_matches": 4,
+          "prefix_predicted": 5,
+          "suffix_matches": 13,
+          "suffix_predicted": 17,
+          "verified": true
+        },
+        {
+          "id": 27,
+          "meter": "h4-p1",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 1,
+          "suffix_predicted": 1,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h4-p1": {
+          "class": "cooling",
+          "prefix_episodes": 43,
+          "suffix_episodes": 57,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.995112731200216
+        },
+        "h4-p5": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.9967366776601284
+        },
+        "h4-p8": {
+          "class": "microwave",
+          "prefix_episodes": 11,
+          "suffix_episodes": 24,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.9967366776601284
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h4-p1"
+          ]
+        },
+        "level_duration": {
+          "named_ids": 3,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 3,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h4-p1"
+          ]
+        },
+        "multiple_shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h4-p1"
+          ]
+        },
+        "multiple_level_duration": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h4-p1"
+          ]
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h4-p1"
+            ]
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h4-p1"
+            ]
+          }
+        },
+        "held_class": {
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h4-p1"
+            ]
+          },
+          "microwave": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l2": {
+      "nominations": 9,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 20,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h4-p1": {
+          "class": "cooling",
+          "prefix_episodes": 43,
+          "suffix_episodes": 57,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.995112731200216
+        },
+        "h4-p5": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.9967366776601284
+        },
+        "h4-p8": {
+          "class": "microwave",
+          "prefix_episodes": 11,
+          "suffix_episodes": 24,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.9967366776601284
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "microwave": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l3": {
+      "nominations": 5,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 27,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 3,
+          "meter": "h4-p8",
+          "prefix_matches": 1,
+          "prefix_predicted": 4,
+          "suffix_matches": 0,
+          "suffix_predicted": 4,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h4-p1": {
+          "class": "cooling",
+          "prefix_episodes": 43,
+          "suffix_episodes": 57,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.995112731200216
+        },
+        "h4-p5": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.9967366776601284
+        },
+        "h4-p8": {
+          "class": "microwave",
+          "prefix_episodes": 11,
+          "suffix_episodes": 24,
+          "prefix_coverage": 0.9976161546027889,
+          "suffix_coverage": 0.9967366776601284
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "microwave": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "5": {
+    "p": {
+      "nominations": 49,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 292,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 4,
+          "meter": "h5-p5",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 8,
+          "meter": "h5-p2",
+          "prefix_matches": 0,
+          "prefix_predicted": 11,
+          "suffix_matches": 0,
+          "suffix_predicted": 15,
+          "verified": false
+        },
+        {
+          "id": 47,
+          "meter": "h5-p5",
+          "prefix_matches": 0,
+          "prefix_predicted": 0,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h5-p5": {
+          "class": "cooling",
+          "prefix_episodes": 38,
+          "suffix_episodes": 59,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p2": {
+          "class": "coffee",
+          "prefix_episodes": 3,
+          "suffix_episodes": 26,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p4": {
+          "class": "microwave",
+          "prefix_episodes": 2,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p8": {
+          "class": "kettle",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 10,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 10,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 14,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 14,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "microwave": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l1": {
+      "nominations": 24,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 225,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h5-p5": {
+          "class": "cooling",
+          "prefix_episodes": 38,
+          "suffix_episodes": 59,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p2": {
+          "class": "coffee",
+          "prefix_episodes": 3,
+          "suffix_episodes": 26,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p4": {
+          "class": "microwave",
+          "prefix_episodes": 2,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p8": {
+          "class": "kettle",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "microwave": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l2": {
+      "nominations": 8,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 23,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h5-p5": {
+          "class": "cooling",
+          "prefix_episodes": 38,
+          "suffix_episodes": 59,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p2": {
+          "class": "coffee",
+          "prefix_episodes": 3,
+          "suffix_episodes": 26,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p4": {
+          "class": "microwave",
+          "prefix_episodes": 2,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p8": {
+          "class": "kettle",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "microwave": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l3": {
+      "nominations": 24,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 216,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 2,
+          "meter": "h5-p2",
+          "prefix_matches": 0,
+          "prefix_predicted": 5,
+          "suffix_matches": 0,
+          "suffix_predicted": 5,
+          "verified": false
+        },
+        {
+          "id": 3,
+          "meter": "h5-p5",
+          "prefix_matches": 0,
+          "prefix_predicted": 0,
+          "suffix_matches": 0,
+          "suffix_predicted": 3,
+          "verified": false
+        },
+        {
+          "id": 17,
+          "meter": "h5-p5",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 1,
+          "suffix_predicted": 1,
+          "verified": false
+        },
+        {
+          "id": 22,
+          "meter": "h5-p5",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "h5-p5": {
+          "class": "cooling",
+          "prefix_episodes": 38,
+          "suffix_episodes": 59,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p2": {
+          "class": "coffee",
+          "prefix_episodes": 3,
+          "suffix_episodes": 26,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p4": {
+          "class": "microwave",
+          "prefix_episodes": 2,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h5-p8": {
+          "class": "kettle",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          },
+          "h6-p6": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h6-p7": {
+            "home": "6",
+            "class": "kettle",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 3,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 3,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 6,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 6,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 3,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 3,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 11,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 11,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "microwave": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "6": {
+    "p": {
+      "nominations": 9,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 123,
+      "verified_meters": [
+        "h6-p6"
+      ],
+      "candidate_matches": [
+        {
+          "id": 0,
+          "meter": "h6-p6",
+          "prefix_matches": 14,
+          "prefix_predicted": 14,
+          "suffix_matches": 21,
+          "suffix_predicted": 21,
+          "verified": true
+        },
+        {
+          "id": 3,
+          "meter": "h6-p6",
+          "prefix_matches": 0,
+          "prefix_predicted": 1,
+          "suffix_matches": 1,
+          "suffix_predicted": 10,
+          "verified": false
+        },
+        {
+          "id": 5,
+          "meter": "h6-p6",
+          "prefix_matches": 36,
+          "prefix_predicted": 36,
+          "suffix_matches": 39,
+          "suffix_predicted": 39,
+          "verified": true
+        },
+        {
+          "id": 6,
+          "meter": "h6-p7",
+          "prefix_matches": 2,
+          "prefix_predicted": 2,
+          "suffix_matches": 1,
+          "suffix_predicted": 3,
+          "verified": false
+        },
+        {
+          "id": 7,
+          "meter": "h6-p6",
+          "prefix_matches": 49,
+          "prefix_predicted": 49,
+          "suffix_matches": 47,
+          "suffix_predicted": 47,
+          "verified": true
+        }
+      ],
+      "reference": {
+        "h6-p6": {
+          "class": "cooling",
+          "prefix_episodes": 193,
+          "suffix_episodes": 293,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h6-p4": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 17,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h6-p7": {
+          "class": "kettle",
+          "prefix_episodes": 2,
+          "suffix_episodes": 3,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h6-p6"
+          ]
+        },
+        "level_duration": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h6-p6"
+          ]
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h6-p6"
+          ]
+        },
+        "multiple_level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h6-p6"
+          ]
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h6-p6"
+            ]
+          },
+          "4": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h6-p6"
+            ]
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h6-p6"
+            ]
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l1": {
+      "nominations": 8,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 145,
+      "verified_meters": [
+        "h6-p6"
+      ],
+      "candidate_matches": [
+        {
+          "id": 0,
+          "meter": "h6-p6",
+          "prefix_matches": 16,
+          "prefix_predicted": 17,
+          "suffix_matches": 22,
+          "suffix_predicted": 22,
+          "verified": true
+        },
+        {
+          "id": 3,
+          "meter": "h6-p6",
+          "prefix_matches": 1,
+          "prefix_predicted": 4,
+          "suffix_matches": 1,
+          "suffix_predicted": 8,
+          "verified": false
+        },
+        {
+          "id": 5,
+          "meter": "h6-p6",
+          "prefix_matches": 37,
+          "prefix_predicted": 37,
+          "suffix_matches": 43,
+          "suffix_predicted": 43,
+          "verified": true
+        },
+        {
+          "id": 6,
+          "meter": "h6-p7",
+          "prefix_matches": 2,
+          "prefix_predicted": 3,
+          "suffix_matches": 1,
+          "suffix_predicted": 5,
+          "verified": false
+        },
+        {
+          "id": 7,
+          "meter": "h6-p6",
+          "prefix_matches": 49,
+          "prefix_predicted": 49,
+          "suffix_matches": 52,
+          "suffix_predicted": 52,
+          "verified": true
+        }
+      ],
+      "reference": {
+        "h6-p6": {
+          "class": "cooling",
+          "prefix_episodes": 193,
+          "suffix_episodes": 293,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h6-p4": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 17,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h6-p7": {
+          "class": "kettle",
+          "prefix_episodes": 2,
+          "suffix_episodes": 3,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          }
+        },
+        "shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h6-p6"
+          ]
+        },
+        "level_duration": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h6-p6"
+          ]
+        },
+        "multiple_shape": {
+          "named_ids": 1,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h6-p6"
+          ]
+        },
+        "multiple_level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 2,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "h6-p6"
+          ]
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h6-p6"
+            ]
+          },
+          "4": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h6-p6"
+            ]
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "h6-p6"
+            ]
+          },
+          "kettle": {
+            "named_ids": 1,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l2": {
+      "nominations": 2,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 2,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h6-p6": {
+          "class": "cooling",
+          "prefix_episodes": 193,
+          "suffix_episodes": 293,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h6-p4": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 17,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h6-p7": {
+          "class": "kettle",
+          "prefix_episodes": 2,
+          "suffix_episodes": 3,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    },
+    "p_l3": {
+      "nominations": 0,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 0,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "h6-p6": {
+          "class": "cooling",
+          "prefix_episodes": 193,
+          "suffix_episodes": 293,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h6-p4": {
+          "class": "coffee",
+          "prefix_episodes": 0,
+          "suffix_episodes": 17,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        },
+        "h6-p7": {
+          "class": "kettle",
+          "prefix_episodes": 2,
+          "suffix_episodes": 3,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9998264190244749
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "h2-p6": {
+            "home": "2",
+            "class": "cooling",
+            "motifs": 2
+          },
+          "h4-p8": {
+            "home": "4",
+            "class": "microwave",
+            "motifs": 1
+          },
+          "h4-p1": {
+            "home": "4",
+            "class": "cooling",
+            "motifs": 3
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "2": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "4": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "coffee": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  }
+}

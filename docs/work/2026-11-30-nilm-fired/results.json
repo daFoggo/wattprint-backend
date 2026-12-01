@@ -1,0 +1,168 @@
+{
+  "fit_days": [
+    "2020-07-22",
+    "2020-07-23",
+    "2020-07-25"
+  ],
+  "coverage": {
+    "2020-07-22": {
+      "expected": 5757,
+      "paired": 5756,
+      "valid": 5755
+    },
+    "2020-07-23": {
+      "expected": 5757,
+      "paired": 5756,
+      "valid": 5755
+    },
+    "2020-07-25": {
+      "expected": 5757,
+      "paired": 5756,
+      "valid": 5755
+    },
+    "2020-07-28": {
+      "expected": 5757,
+      "paired": 5756,
+      "valid": 5750
+    },
+    "2020-07-29": {
+      "expected": 5757,
+      "paired": 5756,
+      "valid": 5755
+    }
+  },
+  "evaluated": {
+    "p_15s": {
+      "2020-07-28": {
+        "bins": 5750,
+        "fridge": {
+          "actual_on_bins": 3218,
+          "predicted_on_bins": 3093,
+          "precision": 0.9828645328160363,
+          "recall": 0.944686140459913,
+          "energy_f1": 0.9255590965200255,
+          "true_kwh": 0.6296704149389489,
+          "estimated_kwh": 0.6111100636210546
+        },
+        "kettle": {
+          "actual_on_bins": 16,
+          "predicted_on_bins": 21,
+          "precision": 0.5714285714285714,
+          "recall": 0.75,
+          "energy_f1": 0.5079047867714509,
+          "true_kwh": 0.12589278566252907,
+          "estimated_kwh": 0.23109170203589144
+        }
+      },
+      "2020-07-29": {
+        "bins": 5755,
+        "fridge": {
+          "actual_on_bins": 2676,
+          "predicted_on_bins": 2405,
+          "precision": 0.9014553014553015,
+          "recall": 0.8101644245142003,
+          "energy_f1": 0.820732277291152,
+          "true_kwh": 0.5350934066768567,
+          "estimated_kwh": 0.5151944876553572
+        },
+        "kettle": {
+          "actual_on_bins": 11,
+          "predicted_on_bins": 25,
+          "precision": 0.24,
+          "recall": 0.5454545454545454,
+          "energy_f1": 0.32674739673983355,
+          "true_kwh": 0.09208201804214469,
+          "estimated_kwh": 0.2075553594911626
+        }
+      }
+    },
+    "p_1s": {
+      "2020-07-28": {
+        "bins": 5750,
+        "fridge": {
+          "actual_on_bins": 3218,
+          "predicted_on_bins": 3167,
+          "precision": 0.9715819387432901,
+          "recall": 0.9561839651957738,
+          "energy_f1": 0.9288632993620248,
+          "true_kwh": 0.6296704149389489,
+          "estimated_kwh": 0.6241500580104408
+        },
+        "kettle": {
+          "actual_on_bins": 16,
+          "predicted_on_bins": 39,
+          "precision": 0.38461538461538464,
+          "recall": 0.9375,
+          "energy_f1": 0.4907072228092958,
+          "true_kwh": 0.12589278566252907,
+          "estimated_kwh": 0.3118167552107904
+        }
+      },
+      "2020-07-29": {
+        "bins": 5755,
+        "fridge": {
+          "actual_on_bins": 2676,
+          "predicted_on_bins": 2583,
+          "precision": 0.9086333720480062,
+          "recall": 0.8770553064275037,
+          "energy_f1": 0.8595556683319764,
+          "true_kwh": 0.5350934066768567,
+          "estimated_kwh": 0.528488002521976
+        },
+        "kettle": {
+          "actual_on_bins": 11,
+          "predicted_on_bins": 39,
+          "precision": 0.2564102564102564,
+          "recall": 0.9090909090909091,
+          "energy_f1": 0.35628460364312087,
+          "true_kwh": 0.09208201804214469,
+          "estimated_kwh": 0.34883188728502545
+        }
+      }
+    },
+    "pqs_1s": {
+      "2020-07-28": {
+        "bins": 5750,
+        "fridge": {
+          "actual_on_bins": 3218,
+          "predicted_on_bins": 3168,
+          "precision": 0.9722222222222222,
+          "recall": 0.9571162212554382,
+          "energy_f1": 0.9323018054837935,
+          "true_kwh": 0.6296704149389489,
+          "estimated_kwh": 0.6207096590258039
+        },
+        "kettle": {
+          "actual_on_bins": 16,
+          "predicted_on_bins": 38,
+          "precision": 0.3684210526315789,
+          "recall": 0.875,
+          "energy_f1": 0.4939598325962688,
+          "true_kwh": 0.12589278566252907,
+          "estimated_kwh": 0.3087288917489059
+        }
+      },
+      "2020-07-29": {
+        "bins": 5755,
+        "fridge": {
+          "actual_on_bins": 2676,
+          "predicted_on_bins": 2169,
+          "precision": 0.9870908252650992,
+          "recall": 0.8000747384155455,
+          "energy_f1": 0.8592182083609717,
+          "true_kwh": 0.5350934066768567,
+          "estimated_kwh": 0.46743673330638463
+        },
+        "kettle": {
+          "actual_on_bins": 11,
+          "predicted_on_bins": 39,
+          "precision": 0.2564102564102564,
+          "recall": 0.9090909090909091,
+          "energy_f1": 0.36131234638653437,
+          "true_kwh": 0.09208201804214469,
+          "estimated_kwh": 0.34094059591307835
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1638 @@
+{
+  "0-H3": {
+    "source_receiver": [
+      [
+        "h1-p4",
+        "h2-p7"
+      ],
+      [
+        "h5-p2",
+        "h6-p4"
+      ]
+    ],
+    "background_day": "2013-01-05",
+    "injected_cycles": [
+      5,
+      6
+    ],
+    "stable_unknown_ids": {
+      "1": {
+        "prefix_nominees": 0,
+        "unnamed_prefix_nominees": 0,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [],
+        "ids_with_two_matches_and_majority_precision": 0
+      },
+      "15": {
+        "prefix_nominees": 0,
+        "unnamed_prefix_nominees": 0,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [],
+        "ids_with_two_matches_and_majority_precision": 0
+      }
+    },
+    "stable_unknown_ids_two_repeats": {
+      "1": {
+        "prefix_nominees": 1,
+        "unnamed_prefix_nominees": 1,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [
+          {
+            "events": 3,
+            "coffee_matches": 0
+          }
+        ],
+        "ids_with_two_matches_and_majority_precision": 0
+      },
+      "15": {
+        "prefix_nominees": 3,
+        "unnamed_prefix_nominees": 3,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [
+          {
+            "events": 2,
+            "coffee_matches": 0
+          },
+          {
+            "events": 1,
+            "coffee_matches": 0
+          },
+          {
+            "events": 0,
+            "coffee_matches": 0
+          }
+        ],
+        "ids_with_two_matches_and_majority_precision": 0
+      }
+    },
+    "scores": {
+      "1": {
+        "nominated": 5,
+        "background_nominees": 4,
+        "0": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 717917.2748413086,
+            "clean_named_groups": 1,
+            "other_mae_w": 25.319844849551167,
+            "other_mae_w_full_target": 26.55913690001876,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.3330206434903537,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.5192307692307693,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.09090909090909091,
+                "unknown_precision": 0.009615384615384616,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 717917.2748413086,
+            "clean_named_groups": 1,
+            "other_mae_w": 25.319844849551167,
+            "other_mae_w_full_target": 26.55913690001876,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.3330206434903537,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.6,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        },
+        "1": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 717917.2748413086,
+            "clean_named_groups": 2,
+            "other_mae_w": 26.55913690001876,
+            "other_mae_w_full_target": 26.55913690001876,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.3330206434903537,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.5192307692307693,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.09090909090909091,
+                "unknown_precision": 0.009615384615384616,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 717917.2748413086,
+            "clean_named_groups": 1,
+            "other_mae_w": 26.55913690001876,
+            "other_mae_w_full_target": 26.55913690001876,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.3330206434903537,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.6,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        },
+        "3": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 770922.6400604248,
+            "clean_named_groups": 2,
+            "other_mae_w": 26.879647334284254,
+            "other_mae_w_full_target": 26.879647334284254,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.3330206434903537,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.54,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.27338524383395874,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 717917.2748413086,
+            "clean_named_groups": 1,
+            "other_mae_w": 26.55913690001876,
+            "other_mae_w_full_target": 26.55913690001876,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.3330206434903537,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.574468085106383,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.09090909090909091,
+                "unknown_precision": 0.010638297872340425,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        }
+      },
+      "15": {
+        "nominated": 3,
+        "background_nominees": 2,
+        "0": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 711940.3529510498,
+            "clean_named_groups": 1,
+            "other_mae_w": 28.978960008974425,
+            "other_mae_w_full_target": 30.218252059442026,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.15055268436365177,
+                "unknown_coverage": 0.6933333333333334,
+                "unknown_precision": 0.8524590163934426,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.36363636363636365,
+                "unknown_precision": 0.06557377049180328,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 23.30339513849329,
+            "other_mae_w_full_target": 24.542687188960887,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.10666666666666667,
+                "unknown_precision": 0.24242424242424243,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        },
+        "1": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 732326.4581069946,
+            "clean_named_groups": 2,
+            "other_mae_w": 29.80998533052427,
+            "other_mae_w_full_target": 29.80998533052427,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.15055268436365177,
+                "unknown_coverage": 0.6933333333333334,
+                "unknown_precision": 0.9811320754716981,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.6156086852363601,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 24.542687188960887,
+            "other_mae_w_full_target": 24.542687188960887,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.10666666666666667,
+                "unknown_precision": 0.1951219512195122,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.36363636363636365,
+                "unknown_precision": 0.0975609756097561,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        },
+        "3": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 732326.4581069946,
+            "clean_named_groups": 2,
+            "other_mae_w": 29.80998533052427,
+            "other_mae_w_full_target": 29.80998533052427,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.15055268436365177,
+                "unknown_coverage": 0.6933333333333334,
+                "unknown_precision": 0.9811320754716981,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.6156086852363601,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 24.542687188960887,
+            "other_mae_w_full_target": 24.542687188960887,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.10666666666666667,
+                "unknown_precision": 0.1951219512195122,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.36363636363636365,
+                "unknown_precision": 0.0975609756097561,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "0-H4": {
+    "source_receiver": [
+      [
+        "h1-p4",
+        "h2-p7"
+      ],
+      [
+        "h5-p2",
+        "h6-p4"
+      ]
+    ],
+    "background_day": "2012-07-06",
+    "injected_cycles": [
+      5,
+      6
+    ],
+    "stable_unknown_ids": {
+      "1": {
+        "prefix_nominees": 0,
+        "unnamed_prefix_nominees": 0,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [],
+        "ids_with_two_matches_and_majority_precision": 0
+      },
+      "15": {
+        "prefix_nominees": 0,
+        "unnamed_prefix_nominees": 0,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [],
+        "ids_with_two_matches_and_majority_precision": 0
+      }
+    },
+    "stable_unknown_ids_two_repeats": {
+      "1": {
+        "prefix_nominees": 1,
+        "unnamed_prefix_nominees": 1,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [
+          {
+            "events": 1,
+            "coffee_matches": 0
+          }
+        ],
+        "ids_with_two_matches_and_majority_precision": 0
+      },
+      "15": {
+        "prefix_nominees": 2,
+        "unnamed_prefix_nominees": 2,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [
+          {
+            "events": 2,
+            "coffee_matches": 0
+          },
+          {
+            "events": 1,
+            "coffee_matches": 0
+          }
+        ],
+        "ids_with_two_matches_and_majority_precision": 0
+      }
+    },
+    "scores": {
+      "1": {
+        "nominated": 16,
+        "background_nominees": 13,
+        "0": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 426651.3956604004,
+            "clean_named_groups": 1,
+            "other_mae_w": 28.241489995673852,
+            "other_mae_w_full_target": 29.48078204614145,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.2,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.2727272727272727,
+                "unknown_precision": 0.011111111111111112,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 426651.3956604004,
+            "clean_named_groups": 1,
+            "other_mae_w": 28.241489995673852,
+            "other_mae_w_full_target": 29.48078204614145,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.2967032967032967,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.09090909090909091,
+                "unknown_precision": 0.005494505494505495,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        },
+        "1": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 5,
+            "false_watt_seconds_outside_injections": 739962.3153533936,
+            "clean_named_groups": 3,
+            "other_mae_w": 32.67129969437917,
+            "other_mae_w_full_target": 32.67129969437917,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.20532319391634982,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.16178057331905762,
+                "unknown_coverage": 0.09090909090909091,
+                "unknown_precision": 0.0038022813688212928,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 447268.9408416748,
+            "clean_named_groups": 1,
+            "other_mae_w": 29.555419700234026,
+            "other_mae_w_full_target": 29.555419700234026,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.26865671641791045,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.20403693064091383,
+                "unknown_coverage": 0.09090909090909091,
+                "unknown_precision": 0.004975124378109453,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        },
+        "3": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 7,
+            "false_watt_seconds_outside_injections": 1152718.5969696045,
+            "clean_named_groups": 5,
+            "other_mae_w": 37.15391606136605,
+            "other_mae_w_full_target": 37.15391606136605,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.225,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.14042319639145448,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 447268.9408416748,
+            "clean_named_groups": 1,
+            "other_mae_w": 29.555419700234026,
+            "other_mae_w_full_target": 29.555419700234026,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.72,
+                "unknown_precision": 0.23893805309734514,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.20403693064091383,
+                "unknown_coverage": 0.18181818181818182,
+                "unknown_precision": 0.008849557522123894,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        }
+      },
+      "15": {
+        "nominated": 3,
+        "background_nominees": 1,
+        "0": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 23.30339513849329,
+            "other_mae_w_full_target": 24.542687188960887,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.6933333333333334,
+                "unknown_precision": 0.7027027027027027,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.36363636363636365,
+                "unknown_precision": 0.05405405405405406,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 23.30339513849329,
+            "other_mae_w_full_target": 24.542687188960887,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": null,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": null,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        },
+        "1": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 196577.3693084717,
+            "clean_named_groups": 1,
+            "other_mae_w": 26.40660699967985,
+            "other_mae_w_full_target": 26.40660699967985,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.6933333333333334,
+                "unknown_precision": 0.9811320754716981,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.3006249000481086,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 24.542687188960887,
+            "other_mae_w_full_target": 24.542687188960887,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.36363636363636365,
+                "unknown_precision": 0.19047619047619047,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        },
+        "3": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 196577.3693084717,
+            "clean_named_groups": 1,
+            "other_mae_w": 26.40660699967985,
+            "other_mae_w_full_target": 26.40660699967985,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.6933333333333334,
+                "unknown_precision": 0.9811320754716981,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.3006249000481086,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 24.542687188960887,
+            "other_mae_w_full_target": 24.542687188960887,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 75
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.36363636363636365,
+                "unknown_precision": 0.19047619047619047,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 11
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "1-H3": {
+    "source_receiver": [
+      [
+        "h2-p7",
+        "h1-p4"
+      ],
+      [
+        "h6-p4",
+        "h5-p2"
+      ]
+    ],
+    "background_day": "2013-01-06",
+    "injected_cycles": [
+      6,
+      6
+    ],
+    "stable_unknown_ids": {
+      "1": {
+        "prefix_nominees": 0,
+        "unnamed_prefix_nominees": 0,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [],
+        "ids_with_two_matches_and_majority_precision": 0
+      },
+      "15": {
+        "prefix_nominees": 0,
+        "unnamed_prefix_nominees": 0,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [],
+        "ids_with_two_matches_and_majority_precision": 0
+      }
+    },
+    "stable_unknown_ids_two_repeats": {
+      "1": {
+        "prefix_nominees": 1,
+        "unnamed_prefix_nominees": 1,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [
+          {
+            "events": 0,
+            "coffee_matches": 0
+          }
+        ],
+        "ids_with_two_matches_and_majority_precision": 0
+      },
+      "15": {
+        "prefix_nominees": 2,
+        "unnamed_prefix_nominees": 2,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [
+          {
+            "events": 1,
+            "coffee_matches": 1
+          },
+          {
+            "events": 0,
+            "coffee_matches": 0
+          }
+        ],
+        "ids_with_two_matches_and_majority_precision": 0
+      }
+    },
+    "scores": {
+      "1": {
+        "nominated": 5,
+        "background_nominees": 5,
+        "0": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 1,
+            "other_mae_w": 10.414013820275866,
+            "other_mae_w_full_target": 12.785573231347168,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.34210526315789475,
+                "unknown_precision": 0.10743801652892562,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.2,
+                "unknown_precision": 0.024793388429752067,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 1,
+            "other_mae_w": 10.414013820275866,
+            "other_mae_w_full_target": 12.785573231347168,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.34210526315789475,
+                "unknown_precision": 0.12264150943396226,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        },
+        "1": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 30609.57568359375,
+            "clean_named_groups": 1,
+            "other_mae_w": 12.493624251311447,
+            "other_mae_w_full_target": 12.493624251311447,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.34210526315789475,
+                "unknown_precision": 0.1111111111111111,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.38484618668972237,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 1,
+            "other_mae_w": 12.785573231347168,
+            "other_mae_w_full_target": 12.785573231347168,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.34210526315789475,
+                "unknown_precision": 0.11818181818181818,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.2,
+                "unknown_precision": 0.02727272727272727,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        },
+        "3": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 30609.57568359375,
+            "clean_named_groups": 1,
+            "other_mae_w": 12.493624251311447,
+            "other_mae_w_full_target": 12.493624251311447,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.34210526315789475,
+                "unknown_precision": 0.1111111111111111,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.38484618668972237,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 1,
+            "other_mae_w": 12.785573231347168,
+            "other_mae_w_full_target": 12.785573231347168,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.34210526315789475,
+                "unknown_precision": 0.11818181818181818,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.2,
+                "unknown_precision": 0.02727272727272727,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        }
+      },
+      "15": {
+        "nominated": 6,
+        "background_nominees": 3,
+        "0": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 1303705.8489227295,
+            "clean_named_groups": 2,
+            "other_mae_w": 22.033650709984546,
+            "other_mae_w_full_target": 24.405210121055852,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.24017792891468978,
+                "unknown_coverage": 0.5526315789473685,
+                "unknown_precision": 0.3230769230769231,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.3333333333333333,
+                "unknown_precision": 0.07692307692307693,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 10.414013820275866,
+            "other_mae_w_full_target": 12.785573231347168,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.2894736842105263,
+                "unknown_precision": 0.13414634146341464,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        },
+        "1": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 1303705.8489227295,
+            "clean_named_groups": 2,
+            "other_mae_w": 24.405210121055852,
+            "other_mae_w_full_target": 24.405210121055852,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.24017792891468978,
+                "unknown_coverage": 0.5526315789473685,
+                "unknown_precision": 0.3230769230769231,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.3333333333333333,
+                "unknown_precision": 0.07692307692307693,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 12.785573231347168,
+            "other_mae_w_full_target": 12.785573231347168,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.2894736842105263,
+                "unknown_precision": 0.13414634146341464,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        },
+        "3": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 3,
+            "false_watt_seconds_outside_injections": 1303705.8489227295,
+            "clean_named_groups": 2,
+            "other_mae_w": 23.469570239854242,
+            "other_mae_w_full_target": 23.469570239854242,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.24017792891468978,
+                "unknown_coverage": 0.5526315789473685,
+                "unknown_precision": 0.3559322033898305,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.5854066842769212,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 12.785573231347168,
+            "other_mae_w_full_target": 12.785573231347168,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.2894736842105263,
+                "unknown_precision": 0.125,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.3333333333333333,
+                "unknown_precision": 0.056818181818181816,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "1-H4": {
+    "source_receiver": [
+      [
+        "h2-p7",
+        "h1-p4"
+      ],
+      [
+        "h6-p4",
+        "h5-p2"
+      ]
+    ],
+    "background_day": "2012-07-07",
+    "injected_cycles": [
+      6,
+      6
+    ],
+    "stable_unknown_ids": {
+      "1": {
+        "prefix_nominees": 0,
+        "unnamed_prefix_nominees": 0,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [],
+        "ids_with_two_matches_and_majority_precision": 0
+      },
+      "15": {
+        "prefix_nominees": 1,
+        "unnamed_prefix_nominees": 1,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [
+          {
+            "events": 1,
+            "coffee_matches": 1
+          }
+        ],
+        "ids_with_two_matches_and_majority_precision": 0
+      }
+    },
+    "stable_unknown_ids_two_repeats": {
+      "1": {
+        "prefix_nominees": 0,
+        "unnamed_prefix_nominees": 0,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [],
+        "ids_with_two_matches_and_majority_precision": 0
+      },
+      "15": {
+        "prefix_nominees": 1,
+        "unnamed_prefix_nominees": 1,
+        "observable_coffee_suffix_events": 3,
+        "unknown_ids": [
+          {
+            "events": 1,
+            "coffee_matches": 1
+          }
+        ],
+        "ids_with_two_matches_and_majority_precision": 0
+      }
+    },
+    "scores": {
+      "1": {
+        "nominated": 14,
+        "background_nominees": 9,
+        "0": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 2939793.518676758,
+            "clean_named_groups": 1,
+            "other_mae_w": 40.388884820761504,
+            "other_mae_w_full_target": 42.759620773703965,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.1931507013500361,
+                "unknown_coverage": 0.34210526315789475,
+                "unknown_precision": 0.09027777777777778,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.3333333333333333,
+                "unknown_precision": 0.034722222222222224,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 2939793.518676758,
+            "clean_named_groups": 1,
+            "other_mae_w": 40.388884820761504,
+            "other_mae_w_full_target": 42.759620773703965,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.1931507013500361,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        },
+        "1": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 5,
+            "false_watt_seconds_outside_injections": 3103068.4521636963,
+            "clean_named_groups": 3,
+            "other_mae_w": 44.00008158118636,
+            "other_mae_w_full_target": 44.00008158118636,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.1931507013500361,
+                "unknown_coverage": 0.34210526315789475,
+                "unknown_precision": 0.09219858156028368,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.2660397723748968,
+                "unknown_coverage": 0.13333333333333333,
+                "unknown_precision": 0.014184397163120567,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 2939793.518676758,
+            "clean_named_groups": 1,
+            "other_mae_w": 42.759620773703965,
+            "other_mae_w_full_target": 42.759620773703965,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.1931507013500361,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.2,
+                "unknown_precision": 0.02608695652173913,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        },
+        "3": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 6,
+            "false_watt_seconds_outside_injections": 3133606.3803863525,
+            "clean_named_groups": 3,
+            "other_mae_w": 44.17424316547535,
+            "other_mae_w_full_target": 44.17424316547535,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.1931507013500361,
+                "unknown_coverage": 0.34210526315789475,
+                "unknown_precision": 0.09420289855072464,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.30580670724504244,
+                "unknown_coverage": 0.06666666666666667,
+                "unknown_precision": 0.007246376811594203,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 2939793.518676758,
+            "clean_named_groups": 1,
+            "other_mae_w": 42.759620773703965,
+            "other_mae_w_full_target": 42.759620773703965,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.1931507013500361,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.26666666666666666,
+                "unknown_precision": 0.03389830508474576,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        }
+      },
+      "15": {
+        "nominated": 4,
+        "background_nominees": 2,
+        "0": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 1207100.2609710693,
+            "clean_named_groups": 1,
+            "other_mae_w": 24.381465678568244,
+            "other_mae_w_full_target": 26.7522016315107,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.39473684210526316,
+                "unknown_precision": 0.10948905109489052,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.4,
+                "unknown_precision": 0.043795620437956206,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 0
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 10.410397843254936,
+            "other_mae_w_full_target": 12.781133796197395,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.4,
+                "unknown_precision": 0.037267080745341616,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        },
+        "1": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 1207100.2609710693,
+            "clean_named_groups": 1,
+            "other_mae_w": 26.7522016315107,
+            "other_mae_w_full_target": 26.7522016315107,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.39473684210526316,
+                "unknown_precision": 0.10948905109489052,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.4,
+                "unknown_precision": 0.043795620437956206,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 1
+            },
+            "named_groups": 0,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 12.781133796197395,
+            "other_mae_w_full_target": 12.781133796197395,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.4,
+                "unknown_precision": 0.037267080745341616,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        },
+        "3": {
+          "fleet": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 2,
+            "false_watt_seconds_outside_injections": 1207100.2609710693,
+            "clean_named_groups": 1,
+            "other_mae_w": 25.922038749412252,
+            "other_mae_w_full_target": 25.922038749412252,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.39473684210526316,
+                "unknown_precision": 0.11627906976744186,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.6214838230464855,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          },
+          "history_abstain": {
+            "verified_examples": {
+              "kettle": 3,
+              "coffee": 3
+            },
+            "named_groups": 1,
+            "false_watt_seconds_outside_injections": 0.0,
+            "clean_named_groups": 0,
+            "other_mae_w": 11.95097091409895,
+            "other_mae_w_full_target": 11.95097091409895,
+            "loads": {
+              "kettle": {
+                "energy_f1": 0.0,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 38
+              },
+              "coffee": {
+                "energy_f1": 0.6214838230464855,
+                "unknown_coverage": 0.0,
+                "unknown_precision": 0.0,
+                "wrong_label_watt_seconds": 0.0,
+                "observable_activation_bins": 15
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

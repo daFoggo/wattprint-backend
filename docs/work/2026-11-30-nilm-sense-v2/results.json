@@ -1,0 +1,557 @@
+{
+  "fit_houses": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    10,
+    11,
+    12,
+    13,
+    15,
+    16,
+    17
+  ],
+  "validation_houses": [
+    7,
+    18,
+    20
+  ],
+  "test_houses": [
+    8,
+    19,
+    21
+  ],
+  "fit_cluster_counts": {
+    "Dishwasher": 4,
+    "Fridge": 5,
+    "Kettle": 5,
+    "Microwave": 3,
+    "Unknown": 167,
+    "Washing Machine": 1
+  },
+  "val_cluster_counts_by_home": {
+    "7": 19,
+    "18": 16,
+    "20": 10
+  },
+  "validation_threshold_evidence": {
+    "Dishwasher": [
+      {
+        "threshold": 0.45,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.55,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.65,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.75,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.85,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.9,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      }
+    ],
+    "Fridge": [
+      {
+        "threshold": 0.45,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.55,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.65,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.75,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.85,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.9,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      }
+    ],
+    "Kettle": [
+      {
+        "threshold": 0.45,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.55,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.65,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.75,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.85,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.9,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      }
+    ],
+    "Microwave": [
+      {
+        "threshold": 0.45,
+        "accepted": 2,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.55,
+        "accepted": 1,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.65,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.75,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.85,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.9,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      }
+    ],
+    "Washing Machine": [
+      {
+        "threshold": 0.45,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.55,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.65,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.75,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.85,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      },
+      {
+        "threshold": 0.9,
+        "accepted": 0,
+        "correct": 0,
+        "correct_homes": []
+      }
+    ]
+  },
+  "thresholds": {},
+  "fallback_sha256": "5297450ebbb8ba35c991ac0b73056d9dce1470c8b9870025e3ee13b190efb29d",
+  "days": 42,
+  "observe_days": 14,
+  "results": {
+    "8": {
+      "observe_start": "2013-11-01 22:13:15+00:00",
+      "score_start": "2013-11-15 22:13:15+00:00",
+      "score_end": "2013-12-13 22:13:00+00:00",
+      "eligible_bins": 159948,
+      "matched_bins": 159255,
+      "discovered_clusters": 23,
+      "labeled_clusters": [],
+      "unlabeled_clusters": 23,
+      "always_on_kwh": 123.14251503472222,
+      "other_kwh": 396.4307311458333,
+      "sense_v2": {
+        "Kettle": {
+          "bins": 159255,
+          "positive_bins": 1200,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 13.743320486111113,
+          "estimated_kwh": 0.0
+        },
+        "Microwave": {
+          "bins": 159255,
+          "positive_bins": 1044,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 6.318182638888889,
+          "estimated_kwh": 0.0
+        },
+        "Fridge": {
+          "bins": 159255,
+          "positive_bins": 51820,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 16.10885111111111,
+          "estimated_kwh": 0.0
+        },
+        "Washing Machine": {
+          "bins": 159255,
+          "positive_bins": 2321,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 21.057311805555557,
+          "estimated_kwh": 0.0
+        },
+        "Dishwasher": {
+          "metered": false,
+          "estimated_kwh": 0.0,
+          "estimated_on_bins": 0
+        }
+      },
+      "fallback": {
+        "Kettle": {
+          "bins": 159255,
+          "positive_bins": 1200,
+          "estimated_on_bins": 2150,
+          "precision": 0.5134883720930232,
+          "recall": 0.92,
+          "energy_f1": 0.6233016576312761,
+          "true_kwh": 13.743320486111113,
+          "estimated_kwh": 24.81101951934896
+        },
+        "Microwave": {
+          "bins": 159255,
+          "positive_bins": 1044,
+          "estimated_on_bins": 552,
+          "precision": 0.2826086956521739,
+          "recall": 0.14942528735632185,
+          "energy_f1": 0.1789502214356217,
+          "true_kwh": 6.318182638888889,
+          "estimated_kwh": 3.9037314843491444
+        },
+        "Fridge": {
+          "bins": 159255,
+          "positive_bins": 51820,
+          "estimated_on_bins": 63603,
+          "precision": 0.4445545021461252,
+          "recall": 0.5456387495175608,
+          "energy_f1": 0.44992142296977183,
+          "true_kwh": 16.10885111111111,
+          "estimated_kwh": 23.4116753944278
+        },
+        "Washing Machine": {
+          "bins": 159255,
+          "positive_bins": 2321,
+          "estimated_on_bins": 1877,
+          "precision": 0.6441129461907299,
+          "recall": 0.5208961654459284,
+          "energy_f1": 0.23629076867769236,
+          "true_kwh": 21.057311805555557,
+          "estimated_kwh": 14.811182507654975
+        },
+        "Dishwasher": {
+          "metered": false,
+          "estimated_kwh": 45.71939212703657,
+          "estimated_on_bins": 7477
+        }
+      }
+    },
+    "19": {
+      "observe_start": "2014-03-06 16:23:15+00:00",
+      "score_start": "2014-03-20 16:23:15+00:00",
+      "score_end": "2014-04-17 16:23:00+00:00",
+      "eligible_bins": 146151,
+      "matched_bins": 128538,
+      "discovered_clusters": 23,
+      "labeled_clusters": [],
+      "unlabeled_clusters": 23,
+      "always_on_kwh": 78.66709974305556,
+      "other_kwh": 67.23235084226191,
+      "sense_v2": {
+        "Kettle": {
+          "bins": 128538,
+          "positive_bins": 142,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 1.737622222222222,
+          "estimated_kwh": 0.0
+        },
+        "Microwave": {
+          "bins": 128538,
+          "positive_bins": 217,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 1.1084719444444446,
+          "estimated_kwh": 0.0
+        },
+        "Fridge": {
+          "bins": 128538,
+          "positive_bins": 54128,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 22.3226433234127,
+          "estimated_kwh": 0.0
+        },
+        "Washing Machine": {
+          "bins": 128538,
+          "positive_bins": 208,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 2.0994540674603175,
+          "estimated_kwh": 0.0
+        },
+        "Dishwasher": {
+          "metered": false,
+          "estimated_kwh": 0.0,
+          "estimated_on_bins": 0
+        }
+      },
+      "fallback": {
+        "Kettle": {
+          "bins": 128538,
+          "positive_bins": 142,
+          "estimated_on_bins": 243,
+          "precision": 0.5720164609053497,
+          "recall": 0.9788732394366197,
+          "energy_f1": 0.6020067776944861,
+          "true_kwh": 1.737622222222222,
+          "estimated_kwh": 2.8790595147263875
+        },
+        "Microwave": {
+          "bins": 128538,
+          "positive_bins": 217,
+          "estimated_on_bins": 158,
+          "precision": 0.6708860759493671,
+          "recall": 0.48847926267281105,
+          "energy_f1": 0.37023687347527967,
+          "true_kwh": 1.1084719444444446,
+          "estimated_kwh": 0.9694027154938181
+        },
+        "Fridge": {
+          "bins": 128538,
+          "positive_bins": 54128,
+          "estimated_on_bins": 63060,
+          "precision": 0.601221059308595,
+          "recall": 0.7004323086018327,
+          "energy_f1": 0.5151630433639238,
+          "true_kwh": 22.3226433234127,
+          "estimated_kwh": 20.765917728816838
+        },
+        "Washing Machine": {
+          "bins": 128538,
+          "positive_bins": 208,
+          "estimated_on_bins": 523,
+          "precision": 0.0,
+          "recall": 0.0,
+          "energy_f1": 0.017123063899536217,
+          "true_kwh": 2.0994540674603175,
+          "estimated_kwh": 4.522773286559898
+        },
+        "Dishwasher": {
+          "metered": false,
+          "estimated_kwh": 9.881032914718027,
+          "estimated_on_bins": 1243
+        }
+      }
+    },
+    "21": {
+      "observe_start": "2014-03-07 16:20:15+00:00",
+      "score_start": "2014-03-21 16:20:15+00:00",
+      "score_end": "2014-04-18 16:20:15+00:00",
+      "eligible_bins": 153594,
+      "matched_bins": 153246,
+      "discovered_clusters": 29,
+      "labeled_clusters": [],
+      "unlabeled_clusters": 29,
+      "always_on_kwh": 82.93118351041666,
+      "other_kwh": 251.07841283878966,
+      "sense_v2": {
+        "Kettle": {
+          "bins": 153246,
+          "positive_bins": 298,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 3.4784199999999994,
+          "estimated_kwh": 0.0
+        },
+        "Microwave": {
+          "metered": false,
+          "estimated_kwh": 0.0,
+          "estimated_on_bins": 0
+        },
+        "Fridge": {
+          "bins": 153246,
+          "positive_bins": 57605,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 22.76598506944444,
+          "estimated_kwh": 0.0
+        },
+        "Washing Machine": {
+          "bins": 153246,
+          "positive_bins": 371,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 3.6509054166666672,
+          "estimated_kwh": 0.0
+        },
+        "Dishwasher": {
+          "bins": 153246,
+          "positive_bins": 2010,
+          "estimated_on_bins": 0,
+          "precision": null,
+          "recall": 0.0,
+          "energy_f1": 0.0,
+          "true_kwh": 18.240127222222224,
+          "estimated_kwh": 0.0
+        }
+      },
+      "fallback": {
+        "Kettle": {
+          "bins": 153246,
+          "positive_bins": 298,
+          "estimated_on_bins": 373,
+          "precision": 0.7479892761394102,
+          "recall": 0.9362416107382551,
+          "energy_f1": 0.7116765233104906,
+          "true_kwh": 3.4784199999999994,
+          "estimated_kwh": 4.9500685961892374
+        },
+        "Microwave": {
+          "metered": false,
+          "estimated_kwh": 3.4095665050695483,
+          "estimated_on_bins": 376
+        },
+        "Fridge": {
+          "bins": 153246,
+          "positive_bins": 57605,
+          "estimated_on_bins": 72683,
+          "precision": 0.6093722053299946,
+          "recall": 0.7688742296675636,
+          "energy_f1": 0.5537176489962793,
+          "true_kwh": 22.76598506944444,
+          "estimated_kwh": 23.842089007256764
+        },
+        "Washing Machine": {
+          "bins": 153246,
+          "positive_bins": 371,
+          "estimated_on_bins": 658,
+          "precision": 0.1534954407294833,
+          "recall": 0.2722371967654987,
+          "energy_f1": 0.07396530107740243,
+          "true_kwh": 3.6509054166666672,
+          "estimated_kwh": 6.983892394053477
+        },
+        "Dishwasher": {
+          "bins": 153246,
+          "positive_bins": 2010,
+          "estimated_on_bins": 5335,
+          "precision": 0.3604498594189316,
+          "recall": 0.9567164179104478,
+          "energy_f1": 0.5526787422084884,
+          "true_kwh": 18.240127222222224,
+          "estimated_kwh": 32.22305861654884
+        }
+      }
+    }
+  }
+}

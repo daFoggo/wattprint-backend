@@ -1,0 +1,346 @@
+{
+  "candidates": [
+    930,
+    201,
+    203
+  ],
+  "reference": "physical",
+  "visibility": {
+    "no_resolved_vote": 183,
+    "insufficient_consensus": 8,
+    "no_repeat": 11,
+    "supported": 1
+  },
+  "matchable_reference_ids": 0,
+  "test_reference": {
+    "Unknown": 202,
+    "Fridge": 1
+  },
+  "physical_reference": {
+    "8": {},
+    "19": {},
+    "21": {
+      "Fridge:Appliance1": 1
+    }
+  },
+  "all_queries": {
+    "unverified": 49,
+    "resolved_queries": 26,
+    "supported_home_classes": 0,
+    "supported_devices": 0
+  },
+  "runs": {
+    "random": [
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "unverified": 1,
+        "resolved_queries": 1,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "unverified": 1,
+        "resolved_queries": 1,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "unverified": 4,
+        "resolved_queries": 1,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "unverified": 11,
+        "resolved_queries": 3,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "unverified": 1,
+        "resolved_queries": 1,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "unverified": 6,
+        "resolved_queries": 2,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      }
+    ],
+    "uncertainty": [
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      }
+    ],
+    "demand": [
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      },
+      {
+        "resolved_queries": 0,
+        "supported_home_classes": 0,
+        "supported_devices": 0
+      }
+    ]
+  }
+}
