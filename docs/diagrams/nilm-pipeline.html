@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đường đi của số đo tổng tới ước tính từng thiết bị</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --color-paper:#f5f5f5; --color-ink:#2d3142; --color-muted:#4f5d75; --color-accent:#bf4520;
+      --font-sans:'Geist', system-ui, sans-serif; --font-serif:'Instrument Serif','Noto Serif',serif; --font-mono:'Geist Mono', ui-monospace, monospace; }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display:flex; align-items:center; justify-content:center; padding:3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size:0.66rem; font-weight:500; letter-spacing:0.18em; text-transform:uppercase; color: var(--color-muted); margin-bottom:0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight:400; letter-spacing:-0.02em; line-height:1.15; color: var(--color-ink); margin-bottom:1.5rem; }
+    svg { width: 100%; min-width: 960px; display:block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Data flow · Diagram Design</p>
+    <h1>Đường đi của số đo tổng tới ước tính từng thiết bị</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 432" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="nilm-pipeline-title nilm-pipeline-desc">
+<title id="nilm-pipeline-title">Đường đi của số đo tổng tới ước tính từng thiết bị</title>
+<desc id="nilm-pipeline-desc">Worker nilm đọc kênh main của tb_reading, chia cửa sổ 15 giây, chạy bundle GRU và NILMFormer, tách phần Other, ghi tb_device_estimate cùng checkpoint trong một giao dịch; api đọc các aggregate device_estimate và dashboard hiển thị.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="12" y="44" width="936" height="210" rx="8" fill="#2d3142" stroke="rgba(45,49,66,0.10)" stroke-width="0.8" fill-opacity="0.02"/>
+<rect x="24" y="38" width="250" height="12" rx="2" fill="#f5f5f5"/><text x="149" y="47" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">CONTAINER NILM · KHÓA THEO NHÀ</text>
+<rect x="25" y="90" width="190" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="25" y="90" width="190" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="120" y="114" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">tb_reading</text>
+<text x="120" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">kênh main, power_w</text>
+<text x="120" y="145" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bỏ số đo quality &amp; 1</text>
+<rect x="265" y="90" width="190" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="265" y="90" width="190" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="360" y="114" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">windows</text>
+<text x="360" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lưới 15 giây, lấp khe ≤ 60 giây</text>
+<text x="360" y="145" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">cửa sổ 256 bin</text>
+<rect x="505" y="90" width="190" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="505" y="90" width="190" height="72" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+<text x="600" y="114" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bundle nilm/2</text>
+<text x="600" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">5 GRU + 5 NILMFormer</text>
+<text x="600" y="145" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">trung vị, gate soft</text>
+<rect x="745" y="90" width="190" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="745" y="90" width="190" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="840" y="114" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">balance</text>
+<text x="840" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Other = tổng trừ thiết bị</text>
+<text x="840" y="145" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Heater mô phỏng lấy từ Other</text>
+<rect x="745" y="270" width="190" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="745" y="270" width="190" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="840" y="294" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ingest_estimates</text>
+<text x="840" y="312" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 giao dịch: ước tính,</text>
+<text x="840" y="325" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">checkpoint nilm, tb_inference_run</text>
+<rect x="505" y="270" width="190" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="505" y="270" width="190" height="72" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+<text x="600" y="294" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">tb_device_estimate</text>
+<text x="600" y="312" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">device_estimate_1m, 1h, 1d</text>
+<text x="600" y="325" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">continuous aggregate</text>
+<rect x="265" y="270" width="190" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="265" y="270" width="190" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="360" y="294" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">GET /energy/devices</text>
+<text x="360" y="312" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">device_scores gắn mức tin cậy</text>
+<text x="360" y="325" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">từ sidecar JSON của bundle</text>
+<rect x="25" y="270" width="190" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="25" y="270" width="190" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="120" y="294" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dashboard web</text>
+<text x="120" y="312" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">công suất, ngày, tháng</text>
+<text x="120" y="325" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lượt chạy của từng thiết bị</text>
+<path d="M215,126 H265" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M455,126 H505" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M695,126 H745" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M840,162 V270" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M745,306 H695" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M505,306 H455" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M265,306 H215" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="30" y1="400" x2="930" y2="400" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="30" y="416" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">GHI CHÚ</text>
+<text x="100" y="416" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Mỗi lượt đọc tối đa 1 ngày. Lỗi: run đặt 'failed', checkpoint giữ nguyên, thử lại sau 1, 2, 4 phút (tối đa 10).</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # RAG cho Wappi: nghiên cứu và bản đầu tiên
 
+Cập nhật 2026-12-02: AstralX đã gỡ khỏi hệ thống, giọng nói tạm ngưng (xem [spec gỡ AstralX](../work/2026-12-02-remove-astralx/spec.md)). Embedding chỉ còn OpenRouter; các số đo và dòng nhắc AstralX dưới đây mô tả trạng thái trước ngày đó.
+
 Ngày 2026-11-26. Số đo là số thật; chỗ chưa đo ghi "chưa đo".
 
 ## Kết luận
@@ -13,7 +15,7 @@ RAG ở đây chỉ trả lời **"văn bản nào nói gì, từ khi nào"**: q
 - **Postgres một mình**: `tb_document`/`tb_chunk` đã có cột `vector(1024)` (HNSW cosine) và `tsv` (GIN). Không thêm
   vector DB: kho chỉ có vài chục đoạn, thêm một dịch vụ chỉ thêm chỗ hỏng.
 - **Xếp hạng lai**: full text (OR các từ của câu hỏi, bỏ dấu) và vector, gộp bằng reciprocal rank fusion (hằng số 60).
-- **Embedding: `baai/bge-m3`** qua OpenRouter, dự phòng AstralX (`astralx-embed`), cùng thứ tự với chat. Hai nơi trả **đúng một vector**
+- **Embedding: `baai/bge-m3`** qua OpenRouter, dự phòng AstralX (`astralx-embed`, đã gỡ 2026-12-02), cùng thứ tự với chat lúc đó. Hai nơi trả **đúng một vector**
   (cosine 1,0000 trên 3 câu thử, kể cả `agentx_embed`), nên câu hỏi do nơi dự phòng nhúng vẫn khớp các đoạn đã lưu; không cần lưu hai bộ vector.
   Chọn theo bảng đo bên dưới: đa ngôn ngữ (Việt, Anh, cả Anh hỏi tài liệu Việt), 1024 chiều đúng cột, ngữ cảnh 8k, 0,01 USD cho một triệu token.
 - **Đoạn**: theo đoạn văn, tối đa 900 ký tự, gối đầu 120 ký tự, để một điều khoản không bị cắt giữa chừng.
@@ -21,7 +23,7 @@ RAG ở đây chỉ trả lời **"văn bản nào nói gì, từ khi nào"**: q
 - **Trích dẫn**: mỗi đoạn trả về là một nguồn trong danh sách "Nguồn" dưới câu trả lời.
 - Graph-RAG và tri thức chuyên gia (ISO 7730, ASHRAE 55) trong pitch: **chưa làm**, kho hiện không có tài liệu đó.
 
-## Kho hiện có (16 đoạn, 6 tài liệu, `docs/sources/`)
+## Kho hiện có (16 đoạn, 6 tài liệu, `docs/legal/sources/`)
 
 | Tài liệu | Trả lời được | Đọc đến đâu |
 |---|---|---|
@@ -47,7 +49,7 @@ Cùng 14 đoạn, 22 câu có đáp án (13 Việt, 9 Anh hỏi tài liệu Vi�
 
 | Model (1024 chiều) | Giá / 1M token | Việt trúng (top-1) | Anh trúng (top-1) | Tách liên quan / không (biên) | Thời gian 28 câu |
 |---|---|---|---|---|---|
-| **baai/bge-m3** (OpenRouter = AstralX) | 0,01 USD | 13/13 (9) | 9/9 (8) | +0,016 | 1,7 s |
+| **baai/bge-m3** (OpenRouter = AstralX lúc đo) | 0,01 USD | 13/13 (9) | 9/9 (8) | +0,016 | 1,7 s |
 | qwen3-embedding-8b | 0,01 USD | 13/13 (10) | 9/9 (8) | +0,023 | 7,3 s |
 | multilingual-e5-large | 0,01 USD | 13/13 (8) | 9/9 (6) | −0,045 | 4,0 s |
 | gemini-embedding-001 | 0,15 USD | 13/13 (10) | 9/9 (8) | −0,071 | 3,2 s |
@@ -66,7 +68,7 @@ chung: biên chỉ +0,016, nghĩa là câu Anh hỏi tài liệu Việt gần ng
 - **Giới hạn**: ngưỡng chọn trên chính 28 câu này nên con số lạc quan; biên 0,016 là mỏng, kho chỉ 14 đoạn nên "trúng" dễ hơn kho
   thật. Ca "Điều 99" bị loại nhờ khoảng cách 0,499, sát ngưỡng: nạp văn bản Luật Điện lực thật thì phải đo lại.
 - Câu trả lời cuối của Wappi (có đúng mã văn bản không, có bịa điều khoản không) đo ở nhóm `tariff_doc` của
-  `scripts/wappi_eval.py`, xem `docs/chatbot-eval.md`.
+  `scripts/wappi_eval.py`, xem `docs/wappi/eval.md`.
 
 ## Chưa làm / việc còn lại
 
@@ -74,4 +76,4 @@ chung: biên chỉ +0,016, nghĩa là câu Anh hỏi tài liệu Việt gần ng
   điện đổi mỗi vài tháng: cần nhắc kiểm tra mỗi khi `tb_tariff_version` thêm phiên bản.
 - Mã văn bản chỉ nằm trong tiêu đề (bảng `Document` không có cột mã): lọc theo số hiệu dựa vào tiêu đề.
 - Tài liệu không có trang riêng (nghị quyết VAT, luật dữ liệu cá nhân) dẫn về cổng `vanban.chinhphu.vn` ở danh sách Nguồn.
-- Chạy lại (thư mục là cả kho: file đổi tên hoặc bị xóa thì tài liệu cũ bị xóa theo): `docker compose exec -T api rm -rf /tmp/sources && docker compose cp docs/sources api:/tmp/sources && docker compose exec -T api python -m scripts.ingest_documents /tmp/sources`.
+- Chạy lại (thư mục là cả kho: file đổi tên hoặc bị xóa thì tài liệu cũ bị xóa theo): `docker compose exec -T api rm -rf /tmp/sources && docker compose cp docs/legal/sources api:/tmp/sources && docker compose exec -T api python -m scripts.ingest_documents /tmp/sources`.

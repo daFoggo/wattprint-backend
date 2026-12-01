@@ -5,7 +5,7 @@ channel, preprocessed as for training (Issues dropped, under 5 W -> 0, over 10 k
 onto database time with the home's shift (scripts/refit.py) and averaged per 15 s bin. Metrics as in
 train.ipynb §6: energy matched step by step (F1), kWh error. It also says whether those days were
 part of the model's training data (in-sample) or after it (held out): only held-out numbers say how
-the model generalises. Writes docs/nilm-eval.md.
+the model generalises. Writes docs/nilm/eval.md.
 
     uv run python -m scripts.eval_nilm [--days 30]
 """
@@ -196,7 +196,7 @@ async def main(days: int) -> None:
                 )
             lines.append("")
             print("\n".join(lines[-(len(df) + 6) :]), flush=True)
-    out = ROOT / "docs" / "nilm-eval.md"
+    out = ROOT / "docs" / "nilm" / "eval.md"
     out.write_text("\n".join(lines))
     print(f"wrote {out}")
 

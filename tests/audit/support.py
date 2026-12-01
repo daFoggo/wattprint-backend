@@ -29,7 +29,7 @@ def check_target(database_url: str, admin_url: str | None) -> str:
     if not name.startswith(AUDIT_DB_PREFIX):
         raise NotAuditTarget(
             f"refusing to run the audit on database {name!r}: its name must start with "
-            f"{AUDIT_DB_PREFIX!r} (use .superpowers/sdd/.../run-audit.sh)"
+            f"{AUDIT_DB_PREFIX!r} (see How to run in docs/database/audit.md)"
         )
     if not admin_url:
         raise NotAuditTarget(f"refusing to run the audit: {ADMIN_URL_ENV} is not set")

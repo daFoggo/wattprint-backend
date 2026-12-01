@@ -5,7 +5,7 @@ not in the folder any more (renamed or removed) is deleted. Embeds with OpenRout
 the folder).
 
     docker compose exec -T api rm -rf /tmp/sources  # else cp nests the folder inside the old one
-    docker compose cp docs/sources api:/tmp/sources
+    docker compose cp docs/legal/sources api:/tmp/sources
     docker compose exec -T api python -m scripts.ingest_documents /tmp/sources
 """
 

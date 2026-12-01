@@ -6,7 +6,7 @@ lang: vi
 source_url: 
 version: hiệu lực 2026
 published_at: 2025-12-01
-license_note: Số hiệu và ngày hiệu lực lấy từ nguồn của skill vn-law-check, CHƯA đọc nguyên văn; không khẳng định số điều khi chưa chắc (xem docs/legal-basis.md, ghi 2026-11-26).
+license_note: Số hiệu và ngày hiệu lực lấy từ nguồn của skill vn-law-check, CHƯA đọc nguyên văn; không khẳng định số điều khi chưa chắc (xem docs/legal/basis.md, ghi 2026-11-26).
 ---
 Luật Bảo vệ dữ liệu cá nhân, Luật số 91/2025/QH15, có hiệu lực từ 01/01/2026. WattPrint dùng luật này cho chính sách quyền riêng tư, việc che thông tin cá nhân trước khi lưu hoặc gửi cho mô hình, và việc xóa tài khoản.
 

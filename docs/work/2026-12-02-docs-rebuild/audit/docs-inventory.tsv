@@ -1,0 +1,618 @@
+repo	path	size_bytes	lines	last_commit	refs	flags	title	md5
+wattprint-fastapi	wattprint-fastapi/.agents/skills/fastapi/SKILL.md	13518	358	2026-11-19	27	STALE	FastAPI	7254ba19a2e430ac42a87892fdd0e091
+wattprint-fastapi	wattprint-fastapi/.agents/skills/fastapi/references/dependencies.md	4724	164	2026-11-19	1	STALE	Dependency Injection	5e7d6997a3de5877a837fe4702722c1d
+wattprint-fastapi	wattprint-fastapi/.agents/skills/fastapi/references/fastapi-cloud.md	986	19	2026-11-19	1	STALE	FastAPI Cloud	611e55d09c0abd20f5399709f647af33
+wattprint-fastapi	wattprint-fastapi/.agents/skills/fastapi/references/other-tools.md	1566	78	2026-11-19	1	STALE	Other Tools	ac6e16adb68f9057224458105cdee190
+wattprint-fastapi	wattprint-fastapi/.agents/skills/fastapi/references/parameter-models.md	2985	61	2026-11-19	1	STALE	Parameter Models	0a6b97441afde0c23981b0bca11a05e2
+wattprint-fastapi	wattprint-fastapi/.agents/skills/fastapi/references/path-operations.md	1583	93	2026-11-19	1	STALE	Path Operations and Routing	223c935024ea93cf917514db900429b5
+wattprint-fastapi	wattprint-fastapi/.agents/skills/fastapi/references/pydantic.md	1844	93	2026-11-19	1	STALE	Pydantic	e466c33e83f00f299fd1c0bd52e472e8
+wattprint-fastapi	wattprint-fastapi/.agents/skills/fastapi/references/responses.md	1856	79	2026-11-19	1	STALE	Responses	8c4bb3aa4038e170a1e8f5e04d4219a8
+wattprint-fastapi	wattprint-fastapi/.agents/skills/fastapi/references/streaming.md	2582	106	2026-11-19	2	STALE	Streaming	0272ec28df6eb852180fe5bee42a81c9
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/CHANGELOG.md	5684	73	2026-11-19	0	ORPHAN,STALE	Changelog	ec7c44c2b44de9f2802e6ba565acd78f
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/SKILL.md	3231	64	2026-11-19	27	STALE	Supabase Postgres Best Practices	ea86e326638c57d05050456a9f6d89c1
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/_contributing.md	4113	170	2026-11-19	0	ORPHAN,STALE	Writing Guidelines for Postgres References	19edd365b47667a9b81108cacfd75775
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/_sections.md	1682	39	2026-11-19	3	STALE	Section Definitions	7cc4829a3718c745dfdbec554c30485f
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/_template.md	1040	34	2026-11-19	2	STALE	[Rule Title]	384ee769a417d3001e81d81b139acbf6
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/advanced-full-text-search.md	1468	55	2026-11-19	0	ORPHAN,STALE	Use tsvector for Full-Text Search	f32a27eab306ad2a29db0a2a8a55b03c
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/advanced-jsonb-indexing.md	1444	49	2026-11-19	0	ORPHAN,STALE	Index JSONB Columns for Efficient Querying	5b4fbcc451879892d366fa02194bb536
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/conn-idle-timeout.md	1282	46	2026-11-19	0	ORPHAN,STALE	Configure Idle Connection Timeouts	c73ea45eecdb007786cd3b3e08e31640
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/conn-limits.md	1325	44	2026-11-19	0	ORPHAN,STALE	Set Appropriate Connection Limits	59025fe12439048e81296f28feca4ce1
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/conn-pooling.md	1382	41	2026-11-19	0	ORPHAN,STALE	Use Connection Pooling for All Applications	8561b805a5e0bdfa348840266861de66
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/conn-prepared-statements.md	1529	46	2026-11-19	0	ORPHAN,STALE	Use Prepared Statements Correctly with Pooling	fe941145678825d273baac1fe66d4dce
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/data-batch-inserts.md	1287	54	2026-11-19	0	ORPHAN,STALE	Batch INSERT Statements for Bulk Data	75a4e92f80b90818221fae51f8b994f1
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/data-n-plus-one.md	1361	53	2026-11-19	0	ORPHAN,STALE	Eliminate N+1 Queries with Batch Loading	4fc111bb51121f5181910b3759061ada
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/data-pagination.md	1358	50	2026-11-19	0	ORPHAN,STALE	Use Cursor-Based Pagination Instead of OFFSET	0e9b3211df99b3d35f7083c984b03ccb
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/data-upsert.md	1390	50	2026-11-19	0	ORPHAN,STALE	Use UPSERT for Insert-or-Update Operations	51a26138848f5fec547cd56b9bcb33d4
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/lock-advisory.md	1531	56	2026-11-19	0	ORPHAN,STALE	Use Advisory Locks for Application-Level Locking	3f3523b7b0a812a6906f92a6610a5a9b
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/lock-deadlock-prevention.md	1855	68	2026-11-19	0	ORPHAN,STALE	Prevent Deadlocks with Consistent Lock Ordering	07eae98867b47074d82528df59d2135e
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/lock-short-transactions.md	1350	50	2026-11-19	0	ORPHAN,STALE	Keep Transactions Short to Reduce Lock Contention	aea973297ac14bba2586a2ff57fd8ff7
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/lock-skip-locked.md	1353	54	2026-11-19	0	ORPHAN,STALE	Use SKIP LOCKED for Non-Blocking Queue Processing	26e9bd402801299afce06ee506a9f864
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/monitor-explain-analyze.md	1441	45	2026-11-19	0	ORPHAN,STALE	Use EXPLAIN ANALYZE to Diagnose Slow Queries	93d5998318098652ac380cd354718924
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/monitor-pg-stat-statements.md	1418	55	2026-11-19	0	ORPHAN,STALE	Enable pg_stat_statements for Query Analysis	ee51d9586cf18c848563799c14dcc638
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/monitor-vacuum-analyze.md	1506	55	2026-11-19	0	ORPHAN,STALE	Maintain Table Statistics with VACUUM and ANALYZE	e3d1e4f8831a37bdb1c7f364b911f7a6
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/query-composite-indexes.md	1454	44	2026-11-19	0	ORPHAN,STALE	Create Composite Indexes for Multi-Column Queries	bd959891036289cfaf3d54e49599b2d0
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/query-covering-indexes.md	1287	40	2026-11-19	0	ORPHAN,STALE	Use Covering Indexes to Avoid Table Lookups	5e62afcfe9289405caec1f32f351dd29
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/query-index-types.md	1521	48	2026-11-19	0	ORPHAN,STALE	Choose the Right Index Type for Your Data	ef0d4ad9d1eb0466a0bde542ade59de2
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/query-missing-indexes.md	1218	43	2026-11-19	1	STALE	Add Indexes on WHERE and JOIN Columns	1bd5f85a9c930219dd479825986bd6ad
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/query-partial-indexes.md	1347	45	2026-11-19	1	STALE	Use Partial Indexes for Filtered Queries	a6c64f9136f8a7880e53df3e259d90c9
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/schema-constraints.md	1880	80	2026-11-19	0	ORPHAN,STALE	Add Constraints Safely in Migrations	e7362385f5b79c28f5e495d7c45a7a52
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/schema-data-types.md	1453	46	2026-11-19	0	ORPHAN,STALE	Choose Appropriate Data Types	a10f1ec17bd499622d9201af3d00e0d4
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/schema-foreign-key-indexes.md	1679	59	2026-11-19	0	ORPHAN,STALE	Index Foreign Key Columns	6bc02b38edd88e56c89bab863f5c789b
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/schema-lowercase-identifiers.md	1728	55	2026-11-19	0	ORPHAN,STALE	Use Lowercase Identifiers for Compatibility	1df2eae336d542d365f99abdfa968367
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/schema-partitioning.md	1548	55	2026-11-19	0	ORPHAN,STALE	Partition Large Tables for Better Performance	e95568857288b614ba0d4b8cd1b4fb72
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/schema-primary-keys.md	1821	61	2026-11-19	0	ORPHAN,STALE	Select Optimal Primary Key Strategy	63412819d632d8cbe39f14630e5de085
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/security-privileges.md	1566	54	2026-11-19	0	ORPHAN,STALE	Apply Principle of Least Privilege	212beb5d93e7c02cb61c95e117af3aaa
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/security-rls-basics.md	1372	50	2026-11-19	0	ORPHAN,STALE	Enable Row Level Security for Multi-Tenant Data	2349e490ff266b1c2b81a2368c054baa
+wattprint-fastapi	wattprint-fastapi/.agents/skills/supabase-postgres-best-practices/references/security-rls-performance.md	2103	63	2026-11-19	0	ORPHAN,STALE	Optimize RLS Policies for Performance	6c87b7d050ba714a95a2b88eb0b6caf0
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/progress.md	23099	142	untracked	0	ORPHAN	SDD ledger — plan: docs/superpowers/plans/2026-11-01-database-design.md	23653910af812bc7a65ec8be4182a3d8
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-1-brief.md	2118	15	untracked	0	ORPHAN	Task 1: Foundation: image pin, extensions, schemas, roles, test harness	105acd199d6c58273e2446d72565015b
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-1-report.md	3065	28	untracked	0	DUPLICATE,ORPHAN	Task 1 report	52088727bee38c936a54fae815e8af4b
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-10-brief.md	2818	16	untracked	0	ORPHAN	Task 10: Audit and simulation	93f93fea58c61bf257bb81298452f967
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-10a-report.md	12292	84	untracked	0	ORPHAN	Task 10a report: audit harness, loads, compression, growth, idempotency, energy audit	0b19b1b3d166a1da82b6538e5d03d7bd
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-10b-report.md	6269	45	untracked	0	ORPHAN	Task 10b report: latency, drills, isolation, refresh cost, cagg compression, policy drill, rebuild, extrapolation	7e17bb0592568d989159580bb4bff706
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-10c-report.md	8874	48	untracked	0	ORPHAN	Task 10c report: 1 m aggregate compression, guarded backfill, docs	5001d05102548bfdcb4e153365cb2c65
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-11-report.md	4322	26	untracked	0	ORPHAN	Task 11 report: final design document	b4d33220b1c8d1dcbfe7669b5f89f02d
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-2-brief.md	1587	15	untracked	0	ORPHAN	Task 2: `catalog` and `core` tables	70b90dd6cc37b8403e776b008f590e4d
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-2-report.md	5303	40	untracked	0	ORPHAN	Task 2 report: catalog and core tables	053b9cbecfa168577efe55eb15c5a373
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-3-brief.md	1418	14	untracked	0	ORPHAN	Task 3: `energy` hypertables and policy function	41541f36f4f36ef49393098a28d1743b
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-3-report.md	2025	15	untracked	0	DUPLICATE,ORPHAN	Task 3 report	ac0b47fe4c5d78feaa46f2934758b150
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-4-brief.md	2007	14	untracked	0	ORPHAN	Task 4: Continuous aggregates	2de92803b9829832cdefc18219278101
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-4-report.md	4578	31	untracked	0	ORPHAN	Task 4 report: continuous aggregates	434287f21b65bd026f7e3934005fd4e5
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-5-brief.md	2879	16	untracked	0	ORPHAN	Task 5: `billing` tables, tariff seed and bill computation	3cecd0f501fae966dfbd966eb7139f96
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-5-report.md	3867	27	untracked	0	ORPHAN	Task 5 report: billing tables, tariff seed, compute_bill	51006de732fdf952dd4d160284db5a06
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-6-brief.md	1995	15	untracked	0	ORPHAN	Task 6: `insight`, `copilot`, `knowledge`, `ops` tables and the Copilot read role	63a9872a9be4b34eef744281f9e701ed
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-6a-report.md	4328	34	untracked	0	ORPHAN	Task 6a report	eec1071b57e923def4ca61a044db3f87
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-6b-report.md	7231	36	untracked	0	ORPHAN	Task 6b report	f3f71a353f6c1cb0b81fdb503010073d
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-7-brief.md	1650	19	untracked	0	ORPHAN	Task 7: Ingest service	e28e7f248edfa0491569d6d73ff0fea7
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-7-report.md	2365	12	untracked	0	ORPHAN	Task 7 report: ingest service	f97d2165de461add83f5d95a1207b7fa
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-8-brief.md	2122	16	untracked	0	ORPHAN	Task 8: REFIT metadata, provisioning and loader	98724ef33db23b6d580489f9f62e3028
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-8-report.md	6364	47	untracked	0	ORPHAN	Task 8 report: REFIT metadata, provisioning and loader	11f18c9d5ef4374e761acac1ab2712a7
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-9-brief.md	1770	20	untracked	0	ORPHAN	Task 9: Read model service	fe72d300545937bf513f4405f85d480d
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-9-report.md	6337	38	untracked	0	ORPHAN	Task 9 report: meter read-model service	a6ec69e8691d10f126ad6ba63ce3ec73
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-database-design/task-final-fix-report.md	3157	14	untracked	0	ORPHAN	Final fix wave report (base 795e37f)	ccdd114afc5f83338c35fba4f263ea8c
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-restructure-bigger-applications/expo-auth-report.md	5459	55	untracked	0	ORPHAN	Expo auth migration report (2026-11-01)	7aa9fba1442e304aaee5458dcdb2ab3a
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-restructure-bigger-applications/flatten-report.md	505	5	untracked	0	ORPHAN	Flatten report	82258aa22ecf15aac0047f4b62f713ce
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-restructure-bigger-applications/progress.md	2161	14	untracked	0	ORPHAN	SDD ledger — plan: docs/superpowers/plans/2026-11-01-restructure-bigger-applications.md	0b8809a341ea4beae08dc08da0bbc951
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-restructure-bigger-applications/task-1-brief.md	4257	18	untracked	0	ORPHAN	Task 1: Restructure package and keep behavior identical	d4c91740f98617b80008412cce18f9e1
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-restructure-bigger-applications/task-1-report.md	3973	35	untracked	0	DUPLICATE,ORPHAN	Task 1 report	4191e6edc4ccf2187143f1d19521d6d5
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-restructure-bigger-applications/task-2-brief.md	1048	13	untracked	0	ORPHAN	Task 2: Initial Alembic migration	3c11bf9f88eced2efb8a0c5425107d40
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-restructure-bigger-applications/task-2-report.md	1171	17	untracked	0	ORPHAN	Task 2 report	36c6887ac2bd7e9388975ebf9eebdaee
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-restructure-bigger-applications/task-3-brief.md	1300	13	untracked	0	ORPHAN	Task 3: Docs, env, push	44d0498826eec2331613bbe518505ad9
+wattprint-fastapi	wattprint-fastapi/.superpowers/sdd/2026-11-01-restructure-bigger-applications/task-3-report.md	886	11	untracked	0	DUPLICATE,ORPHAN	Task 3 report	f7f7347460632bbc681ae6e3b62a4b1a
+wattprint-fastapi	wattprint-fastapi/AGENTS.md	2922	41	2026-11-30	55	-	Repository instructions	634222d281d71a58051a45d4c74f452b
+wattprint-fastapi	wattprint-fastapi/CLAUDE.md	11	1	2026-11-23	3	-	@AGENTS.md	5c27369b226fcf2be8a6cfe52224e767
+wattprint-fastapi	wattprint-fastapi/README.md	20609	231	2026-11-30	85	STALE	WattPrint backend	f97fdaab18e628b15a1ba4c058fc07fe
+wattprint-fastapi	wattprint-fastapi/REVIEW.md	1463	24	2026-11-24	13	DUPLICATE	Review instructions	7a13e4e097a6611291e83912e5899302
+wattprint-fastapi	wattprint-fastapi/alembic/versions/updates/README.md	555	11	2026-11-10	86	STALE	Shared database updates	f0cbea01f5f9db270ac62ecd3abc1959
+wattprint-fastapi	wattprint-fastapi/app/modules/README.md	3142	30	2026-11-26	86	-	Mô-đun của backend	2cea99b80b3bd9a4ac41e4830bae6b6e
+wattprint-fastapi	wattprint-fastapi/docs/PROJECT_CONTEXT.md	10203	65	2026-11-30	4	-	WattPrint — Tóm tắt context dự án	3a9d8c48c9b7e3479e9068928351601e
+wattprint-fastapi	wattprint-fastapi/docs/WattPrint Pitch Deck.md	25850	148	2026-11-02	2	STALE	Slide 1 - Giới thiệu	ef7472a4de66584c8ece77676587309e
+wattprint-fastapi	wattprint-fastapi/docs/architecture/README.md	6913	54	2026-11-30	85	-	Kiến trúc WattPrint hiện tại	bab6aaa8364221efcc769ce7734c4043
+wattprint-fastapi	wattprint-fastapi/docs/baocao-chang1/BaoCao_Chang1_WattPrint.pdf	6653155	-	2026-11-27	0	ORPHAN	BaoCao_Chang1_WattPrint	32eaed5fd32d145c51a86cf4fa103dd1
+wattprint-fastapi	wattprint-fastapi/docs/baocao-chang1/VAN_PHONG.md	5669	58	2026-11-27	0	ORPHAN	Ghi chú văn phong cho báo cáo Chặng 1	78fd864919722c548449a6b3f4fd9158
+wattprint-fastapi	wattprint-fastapi/docs/chatbot-eval.md	10936	136	2026-11-26	7	STALE	Đo chatbot Wappi	c6b8f333f75b10eed3177d7f44e6efd7
+wattprint-fastapi	wattprint-fastapi/docs/concept_energy_copilot_note_en.pdf	193217	-	2026-11-02	1	STALE	concept_energy_copilot_note_en	a24183df57fd9bd6219caa61336629fd
+wattprint-fastapi	wattprint-fastapi/docs/database-audit.md	78938	1340	2026-11-11	8	STALE	Database audit	0a5b8b379878142463727de45cf0e0e7
+wattprint-fastapi	wattprint-fastapi/docs/database-design-guide.md	32494	359	2026-11-28	12	-	Thiết kế database WattPrint — bản hướng dẫn	a459396ed15ee9b60c9cfa72f20fdbb9
+wattprint-fastapi	wattprint-fastapi/docs/database-design.md	31571	334	2026-11-30	13	-	Thiết kế database WattPrint	d765775c74569dbaa9f092db1454cb66
+wattprint-fastapi	wattprint-fastapi/docs/eval/d2-ai-detail-2026-11-28.md	1341	23	2026-11-28	2	-	Wappi theo hai mức chi tiết (Đ2-C1, 2026-11-28)	6d569e051bcfc9743dca5f5a623d7f63
+wattprint-fastapi	wattprint-fastapi/docs/eval/prompt-baseline.txt	2248	27	2026-11-26	1	-	You are Wappi, the energy assistant of WattPrint for one household in Vietnam.	77a85ced21f159755886fd158626c3a0
+wattprint-fastapi	wattprint-fastapi/docs/evidence/privacy.md	10489	113	2026-11-28	10	STALE	Minh chứng: bảo vệ dữ liệu nếp sinh hoạt	c87d867253735442e44e6cb1ec619249
+wattprint-fastapi	wattprint-fastapi/docs/evidence/privacy/anh/README.md	9388	83	2026-11-28	86	-	Ảnh minh chứng quyền riêng tư (28/11/2026)	455c5032ff86ff634949e1a22e5943a6
+wattprint-fastapi	wattprint-fastapi/docs/evidence/privacy/attacks.md	4880	35	2026-11-28	3	-	Thử phá các chốt bảo vệ dữ liệu (Đ9-1, Đ9-4, Đ9-5), 2026-11-28. Mã thử: `tests/t	5759faa0b011174856c55074655a01f8
+wattprint-fastapi	wattprint-fastapi/docs/evidence/privacy/granularity-risk.md	3423	49	2026-11-28	0	ORPHAN	Công tơ tổng để lộ nếp sinh hoạt đến đâu	703ddb2e337519406f7a8fcf0f573ab1
+wattprint-fastapi	wattprint-fastapi/docs/evidence/privacy/incident-72h.md	5886	84	2026-11-28	2	STALE	Xử lý sự cố dữ liệu trong 72 giờ (bản nháp)	1d54d7b08ff31fcdb204ce65a2ed3b04
+wattprint-fastapi	wattprint-fastapi/docs/evidence/privacy/permission-matrix-after.md	5825	70	2026-11-28	3	-	Chạy lúc 2026-11-28 03:30 UTC, 57 thao tác API.	7db9051c703df4446304099736f6b06e
+wattprint-fastapi	wattprint-fastapi/docs/evidence/privacy/permission-matrix-before.md	6865	87	2026-11-28	2	-	Bảng thử quyền: bản trước khi sửa	936c7999e4ee2530c36ee9ade1e63c81
+wattprint-fastapi	wattprint-fastapi/docs/evidence/privacy/threats.md	8186	30	2026-11-28	3	STALE	Mối đe dọa theo từng luồng dữ liệu (LINDDUN)	c1e96ad8deb12d185796a3d7a3164fb7
+wattprint-fastapi	wattprint-fastapi/docs/keycloak-auth.md	7040	78	2026-11-28	13	-	Keycloak auth (wattprint)	2e65f076a8a2a63c1100e4cb973d6afe
+wattprint-fastapi	wattprint-fastapi/docs/legal-basis.md	10968	70	2026-11-26	6	-	Căn cứ pháp lý của WattPrint	2023a472fd497581678a10de1b8f9eff
+wattprint-fastapi	wattprint-fastapi/docs/nilm-datasets.md	5335	46	2026-12-02	8	-	NILM datasets closer to Vietnam than REFIT	6fc5a73adcdd29cade57dcf5c6e1d799
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval.md	2586	47	2026-11-17	8	STALE	NILM: pipeline output against REFIT's appliance plugs	3960193ae5276d2cd77e75efc4ace44f
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/AGENTS.md	310	5	2026-11-27	55	-	Hướng dẫn làm việc trong dự án NILM	c13a48d34f33f14f9ad5e408e370446e
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/README.md	6473	104	2026-11-27	85	-	NILM	7c1f167021faf4f11ecdfd4ecf1e81fb
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/deploy/README.md	1128	18	2026-11-27	86	-	Demo suy luận NILM chạy gọn bằng Docker	c48b73e311ab8690c5448ac28987cc26
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/docs/metrics.md	8256	122	2026-11-27	0	ORPHAN	Các chỉ số đánh giá NILM	09dade100e22b293d138b4ce87fd8729
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/docs/processed_data.md	3426	60	2026-11-27	0	ORPHAN	Dữ liệu CSV đã tiền xử lý	38ec328093da864ca9376c96c17ae5cf
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/docs/quy_uoc_code.md	5142	76	2026-11-27	2	-	Quy ước code trong dự án NILM	1bdab19d94607540bc55070b0dde6ab1
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/docs/seeds.md	4203	68	2026-11-27	0	ORPHAN	Seed cho các thực nghiệm huấn luyện	49168b433a202618e5eb1e098d96e29c
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/docs/study_design.md	11132	147	2026-11-27	2	-	Thiết kế nghiên cứu: đánh giá theo từng hộ	e0c140293aa43fa45fb7ad134d86cdf6
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/docs/train_twostage.md	12119	180	2026-11-27	3	-	Chạy thực nghiệm TwoStageNILMFormer và baseline NILMFormer	2e2c1dcf8910d1c9b7ef8d2628dd60d9
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/reports/README.md	277	6	2026-11-27	86	-	Báo cáo EDA NILM	40884fa24d9c299d1e0ef81e934af439
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/reports/bai_bao_thuc_nghiem.md	101787	694	2026-11-27	1	-	Phân rã phụ tải hộ gia đình cho WattPrint: đánh giá TwoStageNILMFormer trên hộ mới và lợi ích–chi phí của cá nhân hóa	98819fbe678c4dccfc7054c64b870689
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/reports/bai_bao_thuc_nghiem.pdf	2678294	-	2026-11-27	0	ORPHAN	bai_bao_thuc_nghiem	b799f54cae73320175d110d08839c511
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/reports/bao_cao_thuc_nghiem.docx	47701	-	2026-11-27	1	DUPLICATE	bao_cao_thuc_nghiem	2e3e3d608cb9f35fc6639288d9ee546a
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/reports/bao_cao_thuc_nghiem.pdf	86632	-	2026-11-27	0	DUPLICATE,ORPHAN	bao_cao_thuc_nghiem	9b6e66febddc888fdde22d46c3b7d33d
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/reports/chi_so_danh_gia_nilm.md	21346	326	2026-11-27	2	-	Các chỉ số đánh giá NILM: công thức, nguồn gốc và ý nghĩa	e6d00bec3d9e2f02101803258c82d7be
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/reports/data/eda_plegma.md	3330	44	2026-11-27	0	ORPHAN	EDA PLEGMA	e80399e53bbb20386fd6a4ea89393820
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/reports/data/eda_refit.md	1419	15	2026-11-27	0	ORPHAN	EDA REFIT	dff0f83f782f7b696f612258f5177897
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/reports/ket_qua_thuc_nghiem.md	39354	476	2026-11-27	1	-	Kết quả thực nghiệm: TwoStageNILMFormer (đề xuất) và NILMFormer (baseline)	18cb696277d299b922f31321eb037f6d
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/training/model/NILMFormer/README.md	5374	87	2026-11-27	86	-	Mô hình đối chứng NILMFormer	53cc3421bab495b890c2a9923724be12
+wattprint-fastapi	wattprint-fastapi/docs/nilm-eval/training/model/TwoStageNILMFormer/README.md	5196	85	2026-11-27	86	-	Huấn luyện đồng thời TwoStageNILMFormer	2e838b3f4e99c392b3aac1d7445bd636
+wattprint-fastapi	wattprint-fastapi/docs/rag-research.md	7899	77	2026-11-26	3	STALE	RAG cho Wappi: nghiên cứu và bản đầu tiên	69bcd6756ae18ead8bf945f97c5a1f85
+wattprint-fastapi	wattprint-fastapi/docs/soa/BaoCao-SOA-WattPrint.docx	364564	-	2026-11-30	2	DUPLICATE	BaoCao-SOA-WattPrint	856cdd25972b1bbc21abd80e9908977e
+wattprint-fastapi	wattprint-fastapi/docs/soa/BaoCao-SOA-WattPrint.pdf	472625	-	2026-11-30	2	DUPLICATE	BaoCao-SOA-WattPrint	4cea320d2690f89a7f978972c170c067
+wattprint-fastapi	wattprint-fastapi/docs/soa/README.md	1977	25	2026-11-30	85	-	Tài liệu SOA WattPrint	35e3cd92b0e0df9d69bb9112745cddcd
+wattprint-fastapi	wattprint-fastapi/docs/soa/SOA-WattPrint-Slide.pdf	120190	-	2026-11-30	1	DUPLICATE	SOA-WattPrint-Slide	51e71d7f3ff9477149ec122ba428df19
+wattprint-fastapi	wattprint-fastapi/docs/soa/SOA-WattPrint-Slide.pptx	345201	-	2026-11-30	1	DUPLICATE	SOA-WattPrint-Slide	d3d3168ff1d83ad394bd72cdd4d7b4ee
+wattprint-fastapi	wattprint-fastapi/docs/soa/TU-DIEN-THUAT-NGU.md	1358	13	2026-11-30	1	-	Thuật ngữ kiến trúc WattPrint	19030313ca9f8337637173065bed1550
+wattprint-fastapi	wattprint-fastapi/docs/soa/draft/README.md	845	13	2026-11-30	85	-	Dựng báo cáo SOA WattPrint	23dde3433c20c336db2c63ce99914942
+wattprint-fastapi	wattprint-fastapi/docs/soa/draft/nguon/ref_style.docx	4672708	-	2026-11-10	2	STALE	ref_style	4c26c8395367f92c5ad5836143ba909d
+wattprint-fastapi	wattprint-fastapi/docs/soa/draft/nguon/template.docx	274849	-	2026-11-10	2	STALE	template	9c8fe029aaa84faeeac1cbf2442e5db2
+wattprint-fastapi	wattprint-fastapi/docs/soa/requirement-soa.docx	24758	-	2026-12-02	0	ORPHAN	requirement-soa	8cd567af8731faf7a53a89633d5c87a3
+wattprint-fastapi	wattprint-fastapi/docs/soa/requirement-web.pdf	342536	-	2026-12-02	0	ORPHAN	requirement-web	ddf4c07838a10b377376734b19732631
+wattprint-fastapi	wattprint-fastapi/docs/soa/slide/assets/fonts/OFL.txt	4383	93	2026-11-10	0	ORPHAN,STALE	Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)	731469c71e2aba286b1ea15a0a9b3451
+wattprint-fastapi	wattprint-fastapi/docs/sources/du-lieu-ca-nhan-ai.md	1328	19	2026-11-26	0	ORPHAN	Luật Bảo vệ dữ liệu cá nhân, Luật số 91/2025/QH15, có hiệu lực từ 01/01/2026. Wa	113cf89b9b852db0b8c8aa9ff4bc960c
+wattprint-fastapi	wattprint-fastapi/docs/sources/nq-204-2025-qh15-vat.md	2034	15	2026-11-26	0	ORPHAN	Luật Thuế giá trị gia tăng (văn bản hợp nhất 114/VBHN-VPQH), Điều 9 khoản 3: "Mứ	d87bca0be21813cde26d1768d446fb1f
+wattprint-fastapi	wattprint-fastapi/docs/sources/qd-1279-qd-bct.md	4265	42	2026-11-26	0	ORPHAN	Quyết định 1279/QĐ-BCT của Bộ Công Thương quy định về giá bán điện, ban hành ngà	5a588703a27b99cc21e879a9789af4dd
+wattprint-fastapi	wattprint-fastapi/docs/sources/qd-2892-qd-bct.md	3916	42	2026-11-26	0	ORPHAN	Quyết định 2892/QĐ-BCT của Bộ Công Thương quy định về giá bán điện, ban hành ngà	aecda50c31c79283bb3bfc7415b3cc1e
+wattprint-fastapi	wattprint-fastapi/docs/sources/tiet-kiem-nang-luong.md	2560	15	2026-11-26	0	ORPHAN	Luật Sử dụng năng lượng tiết kiệm và hiệu quả số 77/2025/QH15 (Quốc hội thông qu	2c9ff5729d88e34efc5c8dc542ae158c
+wattprint-fastapi	wattprint-fastapi/docs/sources/tt-60-2025-tt-bct.md	1521	11	2026-11-26	0	ORPHAN	Thông tư số 60/2025/TT-BCT của Bộ Công Thương, ban hành ngày 02/12/2025, quy địn	9d5ada65f09259acd663296478b6eb20
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/plans/2026-11-01-database-design.md	28919	228	2026-11-10	0	ORPHAN,STALE	WattPrint Database Design Implementation Plan	2c52fcd1922be3e08cafa94ddddfd8df
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/plans/2026-11-01-restructure-bigger-applications.md	9256	78	2026-11-10	0	ORPHAN,STALE	Restructure to FastAPI "Bigger Applications" Layout Implementation Plan	f9b4118666595a1d6e1bba2661d33020
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/plans/2026-11-10-microservices-split.md	11445	153	2026-11-30	2	-	Kế hoạch tách WattPrint thành microservices	100bc68b7d664271bd955251424436ed
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/plans/2026-11-12-data-pipeline-live-dashboard.md	5542	77	2026-11-30	1	-	Pipeline dữ liệu và dashboard live	917c70ceb3f8791db031aed7a6394661
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/plans/2026-11-17-nilm-pipeline-multi-home.md	24693	277	2026-11-17	1	STALE,SUPERSEDED	Pipeline NILM và nhiều hộ demo	4ec3dc0d87ebe1f995615fed0e6c4e19
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/plans/2026-11-19-real-dashboard-apis.md	17618	189	2026-11-19	3	STALE	Bỏ toàn bộ mock của dashboard, thay bằng API thật	28d0d26fedef0f576e7e0014d8dd8c2c
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/specs/2026-11-01-database-design-design.md	28184	189	2026-11-10	2	STALE	WattPrint Database Design: Spec	fdbc39b439f52bd90a49129c123fa4f5
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/specs/2026-11-20-voice-watch-design.md	5561	86	2026-11-22	0	ORPHAN	Watch: cảnh báo do người dùng tự đặt bằng giọng nói	b8f8d346e55fbcec5a00cf1b8a1ea508
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/specs/2026-11-28-privacy-data-flow.md	64181	625	2026-11-28	0	ORPHAN,STALE,SUPERSEDED	WattPrint: phân tích luồng dữ liệu theo góc nhìn quyền riêng tư	f9719e4f0ae50677e2b27ac7cdbb4fd5
+wattprint-fastapi	wattprint-fastapi/docs/superpowers/specs/2026-11-28-privacy-data-flow.pdf	876711	-	2026-11-28	0	ORPHAN,SUPERSEDED	2026-11-28-privacy-data-flow	420b99b0938304e7991e1472708c3c8c
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-23-demo-sign-in/intent.md	1766	29	2026-11-23	15	-	Intent: Demo sign-in by REFIT home	3ae4d17dd90ed84e45a2e128931baf38
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-23-demo-sign-in/plan.md	9937	133	2026-11-23	4	-	Demo sign-in by REFIT home: implementation plan	59d579cd4452404daa8bea61db419316
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-23-demo-sign-in/review.md	2536	42	2026-11-23	7	-	Review: Demo sign-in by REFIT home (T03)	a5dc4c85922096b2d94315bb8b473857
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-23-demo-sign-in/spec.md	8280	104	2026-11-23	26	-	Spec: Demo sign-in by REFIT home	91600342a27d7e50df68205f1badafa3
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-23-demo-view/intent.md	1307	15	2026-11-24	15	-	Intent: demo homes viewed from the visitor's own account	4dfa4c2737340e31c396fee42d410f70
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-23-demo-view/plan.md	1525	14	2026-11-24	4	DUPLICATE	Plan	37259d8e557bc888314f664f8f769b1a
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-23-demo-view/review.md	2349	31	2026-11-24	7	DUPLICATE	Review	35ca1b99fc0acb55e3a1169cae96c672
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-23-demo-view/spec.md	4170	50	2026-11-24	26	-	Spec: demo homes viewed read-only from the visitor's own account	e4cb44bc6da08d915623ec02f34ebf41
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-24-demo-guest/debt-spec.md	787	9	2026-11-24	1	-	Spec (lane M): pay the demo Minors, restyle the sidebar demo row	a43fcf1a9574c887da00eb7576c5568b
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-24-demo-guest/intent.md	831	11	2026-11-24	15	-	Intent: one click into a demo home with a guest account	f8d54b48bafa04df34361fcc478af5d3
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-24-demo-guest/plan.md	1169	14	2026-11-24	4	DUPLICATE	Plan	81e7776d8a98426a49bbe336b739caf3
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-24-demo-guest/review.md	1760	25	2026-11-24	7	-	Review: demo guest accounts	76cd4c0da4bf4ffa3380ed99b927fe9a
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-24-demo-guest/spec.md	2429	31	2026-11-24	26	-	Spec: demo guest accounts	129289287ae305e214db4d6ec92ec84e
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-24-nilm-datasets-and-detector/intent.md	1770	26	2026-11-25	15	-	Intent: NILM detector research, and datasets closer to Vietnam	696e1a452e4c3ce22fe5560571e497a4
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-24-nilm-datasets-and-detector/plan.md	2223	27	2026-11-25	4	DUPLICATE	Plan	efbbd7adddee1d86efe139f629418f58
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-24-nilm-datasets-and-detector/review.md	1187	13	2026-11-25	7	-	Review: NILM datasets and detector (R1, opus, full, backend + web)	9cf2aff8f83c0c0816d2e8be51c31d2f
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-24-nilm-datasets-and-detector/spec.md	3076	33	2026-11-25	26	-	Spec: NILM detector research v4 and external datasets	f0968658649eac2849844f9a41e0a16f
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-chat-llm-fallback/review.md	1230	13	2026-11-25	7	STALE	Review: chat LLM fallback	2042f40e0e44a48a679c73cef1d96ccc
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-chat-llm-fallback/spec.md	1865	25	2026-11-25	26	STALE	Spec: chat LLM fallback (lane M)	47b0d0746249b7bd0f5a065540f58e55
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-delete-account/plan.md	1297	17	2026-11-25	4	-	Plan: delete my account	3e4cf0c89fbf0f3ca47b70d9f6dcb51b
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-delete-account/review.md	3287	40	2026-11-25	7	-	Review: delete my account	3ab5011be0df71d689048ff4fe9e844d
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-delete-account/spec.md	3588	48	2026-11-25	26	-	Spec: delete my account (lane L: auth, personal data)	7e124ce2c0debc82c2fd379ca54c570f
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-demo-homes-debt/review.md	837	8	2026-11-25	7	-	Review: demo homes debt (R1, sonnet, lane M) — verdict: fix 1	feb468c2e32a68c55b43c40c014a821d
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-demo-homes-debt/spec.md	1453	20	2026-11-25	26	-	Spec: debt of the dataset demo homes (lane M)	25037190eaa5d6b14636ce821a8cbb8f
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-sense-learning/research-2.md	24472	242	2026-11-25	0	ORPHAN	Sense, phần 2: lấp chỗ trống, so sánh, giới hạn tần số thấp và một thí nghiệm kiểm chứng	1b9a37a255ca0f4e9919d571aa21ccc0
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-sense-learning/research.md	8289	88	2026-11-25	3	-	Sense: tìm ra thiết bị mới và học từ cộng đồng, WattPrint làm được gì	71044432d19191d838c6e46a64626753
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-tariff-doc-and-eval/spec.md	1613	16	2026-11-26	26	-	Tariff decision on the bill, and a wider Wappi eval	eb3e1871e119d6a2efbe58d3c344e52c
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-wappi-polish/review.md	1860	24	2026-11-25	7	-	Review: Wappi polish	ad7d8dd15bd815a66e30268a68239873
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-25-wappi-polish/spec.md	2313	28	2026-11-25	26	-	Spec: Wappi polish (lane M)	83c8df2fd1b0fa8172c02a4e4ed607c6
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-26-wappi-quality/plan.md	8230	78	2026-11-26	4	STALE	Wappi quality Implementation Plan	76b7ce5121738f2d7d03aa549cb2b29e
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-26-wappi-quality/review.md	1919	19	2026-11-26	7	STALE	Review: Wappi quality	2d6f52e3c7ac27354c3e8feeaf1d165a
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-26-wappi-quality/spec.md	3066	44	2026-11-26	26	STALE	Wappi quality: scenario eval, 3 judges, RAG on legal documents, speakable answers	8229e140fe5da638a31a9d320dcbf724
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/audit.md	7856	92	2026-11-28	5	STALE	Audit: bảo vệ dữ liệu nếp sinh hoạt (2026-11-28)	c9471ad89345ac487dc5dea2b69695a7
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/checklist.md	21805	258	2026-11-28	4	STALE	Checklist: bảo vệ dữ liệu nếp sinh hoạt	d0c3b2fbd15d63621279411390e3bf6c
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/final-proposal.md	20447	174	2026-11-30	2	STALE	Đề xuất chốt: bảo vệ dữ liệu nếp sinh hoạt	8955f7360369b62c784de364d0912c82
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/intent.md	3509	49	2026-11-28	15	-	Intent: bảo vệ dữ liệu nếp sinh hoạt	d5f57c8d4c8bbdfd9b7cc77cd0c7fb29
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/legal.md	4315	39	2026-11-28	4	-	Căn cứ pháp lý đối chiếu với audit (2026-11-28)	9a75b0f5803705cc1d634aae878d6599
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/plan-d0.md	13140	164	2026-11-28	1	-	Đ0: vá text2sql và vai database — kế hoạch triển khai	7915d26a2ef5604d1a5f37302f50c867
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/plan-d2.md	4433	62	2026-11-28	1	STALE	Plan Đ2: giảm chi tiết gửi AI (R3.1, R3.2, R3.7, R3.8)	b10f98ce917608dd63e93ff313d99cb7
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/plan-d3.md	3980	49	2026-11-28	1	STALE	Plan Đ3: đồng ý, cửa ra chung, nhật ký gửi ra ngoài (R3.3–R3.6)	a2ef6c141810b017c66d212dec3dcc9d
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/plan-d5.md	2678	32	2026-11-28	1	-	Plan Đ5. Thành viên và mức xem (lane L: quyền truy cập, migration)	7d2e100fe56168af150588914ea493de
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/prompt-log.md	10764	407	2026-11-28	0	ORPHAN	Nhật ký prompt: bảo vệ dữ liệu nếp sinh hoạt	36a4d4a215120f7ca5c4fe8fda1143c9
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/research.md	7938	79	2026-11-28	3	-	Research: bảo vệ dữ liệu nếp sinh hoạt (2026-11-28)	b4783f2888b932e8719e59652245c1a9
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/review-d0.md	3724	56	2026-11-28	0	ORPHAN	Review Đ0 (lane L): khóa dịch vụ text2sql, proxy frontend, thu quyền `wattprint_ai`	3e92aa33d8f683010a471136090737a5
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/review-d1.md	1100	11	2026-11-28	0	ORPHAN	Review Đ1 (lane M): bảng thử quyền, bản "trước"	f468794ae8527fd1cfeeb420d8828599
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/review-d2.md	1983	24	2026-11-28	0	ORPHAN	Review Đ2 (lane L): giảm chi tiết gửi AI	f81c684016453613aea43f6c9a1d34f1
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/review-d3.md	1756	21	2026-11-28	1	-	Review Đ3 backend (lane L): đồng ý, cửa ra chung, nhật ký	9581ad37efc88d3ef4dbce025e3b8cfa
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/review-d4.md	1356	18	2026-11-28	1	-	Review Đ4 (R1, opus, một vòng, 2026-11-28)	09fc2d43c91306f08dea9bf7a67f6b17
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/review-d5.md	1519	18	2026-11-28	0	ORPHAN	Review Đ5 và backend Đ6 (R1, opus, một vòng, 2026-11-28)	10482d77012de927d4b3d87377521f4f
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-28-privacy-load-data/spec.md	20836	224	2026-11-30	26	STALE	Spec: bảo vệ dữ liệu nếp sinh hoạt	d6a756282d1790a589e6573001a7dde2
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-community/intent.md	163	1	2026-12-02	15	-	Measure whether a plug-verified event can name a spontaneous recurring candidate	dfbee0ce020feb7d74a1ac510cbda518
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-community/plan.md	24854	107	2026-12-02	4	-	Paired trace retrieval extension	796b5fde635c1fe615c2e8ce716d6983
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-community/report.md	16363	82	2026-12-02	7	-	Nhận diện thiết bị qua nhiều hộ, bắt đầu từ công tơ tổng	81e9d1572960c77c7c002cf5610a175e
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-community/spec.md	603	1	2026-12-02	26	-	Development spike. Use first 14 elapsed days per REFIT home, existing 14 donors 	32d603e02b2c9325749bfa47994fbe3b
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-discovery/design.md	5556	23	2026-12-02	0	ORPHAN	Thiết kế WattPrint nhận diện và học thiết bị mới	7a7ece36f906a39f80a4bb579a27f024
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-discovery/intent.md	143	1	2026-12-02	15	-	Lane L. Evaluate richer input and a controlled first-day household confirmation.	426e5e89691439f8b3c40a9e412ae858
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-discovery/plan.md	270	4	2026-12-02	4	DUPLICATE	Plan	b3086162fe58fb95ad0a6ab0666cd422
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-discovery/report.md	2284	18	2026-12-02	7	-	Kết quả thử nghiệm	ab41c70a5ab75c8af46a1f0470f3f8ef
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-discovery/spec.md	710	2	2026-12-02	26	-	Experiment	fd7738c06b1852102394dda473936ecd
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fired/intent.md	92	1	2026-12-02	15	-	Measure what cadence and electrical features add on aligned FIRED mains and plug	893dea0734e857e437e6a4b25a7fa46f
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fired/plan.md	389	5	2026-12-02	4	DUPLICATE	Plan	57c3ea51fd4758e992c9e5c552d97b07
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fired/report.md	3270	35	2026-12-02	7	-	FIRED benchmark with a small download	0a34ca4a73ceb622b253a032804e5618
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fired/review.md	1148	11	2026-12-02	7	DUPLICATE	Review	f3e547d1a10e20f9372017a0d07aa7b1
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fired/spec.md	620	3	2026-12-02	26	DUPLICATE	Protocol	36be7e1ea7096eebd63be7c5be5e6d40
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fleet/intent.md	957	7	2026-12-02	15	-	NILM cho hộ mới	299a360808935345f7a5eb629475fb88
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fleet/plan.md	964	6	2026-12-02	4	-	Kế hoạch thử nghiệm NILM hộ mới	9769ed14fe2aac56dd2f6cccc6559799
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fleet/report.md	6085	66	2026-12-02	7	-	Báo cáo thử nghiệm NILM cho hộ mới (hướng Sense, ngoại tuyến)	688a98faa6c7135fceaa1ff90acc761f
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fleet/review.md	3783	50	2026-12-02	7	-	Review log — NILM fleet offline experiment	750152bba3cfe43e0b45181127344163
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-fleet/spec.md	1674	9	2026-12-02	26	-	Tách tải có thể từ chối ở hộ mới	cd755f14033b36898fc9b631e4578960
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-generalization/freeze.md	1213	7	2026-12-02	3	-	Frozen external protocol	71619d416d18cf43777ed70ea4e842e8
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-generalization/intent.md	284	2	2026-12-02	15	-	Intent	64a401ac9eec40919f99764f4669ca8d
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-generalization/plan.md	1165	6	2026-12-02	4	DUPLICATE	Plan	193a95c500279fed0e30d45bb2aa48f9
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-generalization/report.md	7269	65	2026-12-02	7	-	WattPrint NILM fleet ở 15 giây	fd8f36672c79db082a7e8faac9a20e10
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-generalization/review.md	2227	20	2026-12-02	7	-	Independent review	6558337d168b9f18eff5bc5ac57ffd51
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-generalization/spec.md	1707	6	2026-12-02	26	DUPLICATE	Spec	a1c5a9f84f153ccfd8d234c8774f6835
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sense-v2/intent.md	1514	7	2026-12-02	15	-	NILM kiểu Sense v2 cho hộ mới (Cluster-First, Fleet-Labeled)	8ccd1e0ccee5f2d56c65d42403a79441
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sense-v2/plan.md	1429	10	2026-12-02	4	-	Kế hoạch triển khai Sense v2 (Cluster-First NILM)	a9fd1be84d5562502a18b47464823148
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sense-v2/report.md	6665	73	2026-12-02	6	-	Sense v2 ở 15 giây	9e18d9cd3546b8b140b83fb14384bedd
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sense-v2/review.md	2496	21	2026-12-02	7	-	Review Sense v2	2bc9668affea32ba66d485ab983899b1
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sense-v2/spec.md	6136	39	2026-12-02	26	-	Spec: Sense-Style Cluster-First NILM v2 (15 s Aggregate)	899bebbaf3b0ed51cea762562ee48503
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sequence/frozen-code-sha256.txt	66	1	2026-12-02	1	-	618E38E60332867C77BF7263A1F8FD28268BD1731D5DAC85C2E976240CE11789	e44e2a14d29a3984fd47f16f51952eb9
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sequence/intent.md	120	1	2026-12-02	15	-	Continue the NILM loop with a pooled sequence baseline that can recognize sustai	9ee45a02e7a080c96ccd0fd57b0b71bf
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sequence/plan.md	404	4	2026-12-02	4	DUPLICATE	Plan	8f60e6e92343d3c3615a2982d6380185
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sequence/report.md	4064	36	2026-12-02	7	-	Pooled sequence NILM on REFIT and ECO	47f3a6d68c8c2269c79a66ec0f797e7d
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sequence/review.md	742	5	2026-12-02	7	DUPLICATE	Review	083a757a795e7473d3ab53c27858c058
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-nilm-sequence/spec.md	1454	4	2026-12-02	26	DUPLICATE	Protocol	637856dca9831e88c33a22637ddbeba5
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-soa-as-built/review.md	1371	10	2026-11-30	7	-	Review SDLC cho tài liệu SOA WattPrint	abc48965c2b7963398bd039c34410706
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-11-30-soa-as-built/spec.md	1667	16	2026-11-30	26	-	Chuyển tài liệu SOA sang kiến trúc WattPrint hiện tại	6b2469f1bf7ac173ab5636941d52a0f3
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-docs-rebuild/goal.md	2712	29	untracked	0	ORPHAN,STALE	Goal: overnight run, 2026-12-02	cd260d4926efd3f251349fe7876799d7
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-docs-rebuild/handoff.md	2605	33	untracked	5	STALE	Handoff, 2026-12-02	74a375ed11a08046ffce06ba0b13cbee
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-docs-rebuild/intent.md	473	5	untracked	15	-	Rebuild the project documentation	a7d0ed537b01ab098e1ff6f4e6681ac1
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/decision.md	1672	24	untracked	2	-	Quyết định hướng NILM	1fb40140344b0f07feb8674ce53cf216
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/papers/castangia2024.pdf	1368033	-	untracked	0	ORPHAN	castangia2024	16934bebf6ea5ea8e7d04b047725f080
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/papers/castangia2024.txt	62730	587	untracked	0	ORPHAN	POLITECNICO DI TORINO	e5ab2c4e74e3b6ce53bbe82a33a9ba13
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/papers/enb2026-moghadam.pdf	4382947	-	untracked	0	ORPHAN	enb2026-moghadam	93177835c3ddf3d52f7c41c52ea8098c
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/papers/enb2026-moghadam.txt	128372	1143	untracked	0	ORPHAN	Energy & Buildings 364 (2026) 117632	5a8da2a966a436a15feffcd2c3973672
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/papers/novelty.md	3182	26	untracked	1	-	Ba bài trả phí: đối chiếu tính mới	26f89626b138da7407f774f93b7567ff
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/papers/pusceddu2025-abstract-intro.md	1445	18	untracked	0	ORPHAN	Pusceddu, Manca, Massidda 2025, Applied Energy 10.1016/j.apenergy.2025.125943	beed344ae0d8bce53d480a5a8d5a6f2d
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/reports/NILM tự học hộ mới.md	19451	158	untracked	0	ORPHAN	Đo khả năng NILM tự học hộ mới	d8a5a3b6415555b76a47a01b4ac14b66
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/01_datasets.md	50538	258	untracked	0	ORPHAN	01 — Public residential NILM datasets with whole-home aggregate + appliance ground truth (tier B / tier C) and >=1 Hz P-only controls	0444e5ed935ceb9c0e04746ceab17368
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/02_unsupervised_discovery.md	71526	221	untracked	1	-	Unsupervised, label-free and event-based NILM; automatic appliance discovery from the aggregate signal	cfa7531ada6cce1a4434021cb388fb31
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/03_supervised_generalization.md	90314	509	untracked	0	ORPHAN	Supervised state of the art in NILM and its transfer to unseen homes	d733f3d294041664257e8c28ab49fe6e
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/04_foundation_fewshot_feedback.md	58053	220	untracked	0	ORPHAN	Foundation models, self-supervised pretraining, few-/zero-shot, LLM-based, test-time adaptation and user-feedback approaches for NILM (state as of 2026-12-02)	cbd1e0f84753977169bbf3e5d104d9f5
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/05_sampling_features_sense.md	23283	140	untracked	0	ORPHAN	Sampling rate, feature richness, cheap metering and Sense-class products for self-learning residential NILM	71a108c1af0134c250fb29e10184b095
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/06_energy_journal_landscape.md	13974	97	untracked	0	ORPHAN	Energy-journal NILM landscape 2023-2026 (scope-limited pass, 2026-12-02)	95b5d69cde7f21b53024423d3518d97c
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-remove-astralx/intent.md	343	5	untracked	15	STALE	Remove AstralX, suspend voice	1cb20c92152b312fd3b2804d2c2b9b23
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-remove-astralx/plan.md	1318	10	untracked	4	DUPLICATE,STALE	Plan	318b44c10a51696791f570c1e0c9a03e
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-remove-astralx/spec.md	1559	18	untracked	26	DUPLICATE,STALE	Spec	913bc701eb357500f1dac9050bddd2d5
+wattprint-fastapi	wattprint-fastapi/scripts/README.md	2284	22	2026-11-26	86	-	scripts/	76a0805dcd10d03436056af07a8786d9
+wattprint-nextjs	wattprint-nextjs/.agents/skills/design-system/SKILL.md	9473	121	2026-11-14	26	STALE	Base design system	1b4d7ef2e6a1d694616174f65d387586
+wattprint-nextjs	wattprint-nextjs/.agents/skills/find-skills/SKILL.md	5613	141	2026-11-12	27	STALE	Find Skills	0e99d6852ad24dc6a6d9392a6065a453
+wattprint-nextjs	wattprint-nextjs/.agents/skills/hairline-ui/SKILL.md	8044	67	2026-11-23	27	-	Hairline UI	6438bc3496917fdb6286eaaffcc88a1e
+wattprint-nextjs	wattprint-nextjs/.agents/skills/next-mono-base/SKILL.md	8635	65	2026-11-11	26	STALE	next-mono-base Conventions & Decision Router	99d96e8bad4bb6b89ff2ff58106e47ab
+wattprint-nextjs	wattprint-nextjs/.agents/skills/next-mono-base/references/auth-dal.md	2477	37	2026-11-09	2	STALE	Authentication & Data Access Layer (DAL)	b08fa42e5d417e155900dea13437235e
+wattprint-nextjs	wattprint-nextjs/.agents/skills/next-mono-base/references/caching.md	2824	46	2026-11-09	3	STALE	Caching & Lifetimes (`"use cache"`)	a2fda6330f60cfa9e3879d4fbe3027ba
+wattprint-nextjs	wattprint-nextjs/.agents/skills/next-mono-base/references/client-state.md	4386	74	2026-11-09	24	STALE	Client State (Zustand)	4f5345551afa8016e196003c30423cff
+wattprint-nextjs	wattprint-nextjs/.agents/skills/next-mono-base/references/interactive.md	1772	38	2026-11-09	8	STALE	Interactive Lists, Filters & Pagination	7e608621cf1f64457f6c9ae5f7c5456b
+wattprint-nextjs	wattprint-nextjs/.agents/skills/next-mono-base/references/mutations.md	2263	45	2026-11-09	2	STALE	Mutations & Invalidation (Server Actions)	669e771ad939e3a229eeb55068a27e13
+wattprint-nextjs	wattprint-nextjs/.agents/skills/next-mono-base/references/project-structure.md	4040	67	2026-11-09	13	STALE	Project Structure & Boundary Rules	8ebd797cbb8227232743285973567477
+wattprint-nextjs	wattprint-nextjs/.agents/skills/next-mono-base/references/reads.md	2556	47	2026-11-09	2	STALE	Reading Data (Server-First & DAL)	433280804daa69e4324d4ee91376380f
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/SKILL.md	21902	296	2026-11-09	27	STALE	shadcn/ui	4a57d8723afac2230bc1738475c3e559
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/cli.md	17594	290	2026-11-09	2	STALE	shadcn CLI Reference	06dc1478b5449f2a3c60f4bf4e043687
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/customization.md	6490	211	2026-11-09	4	STALE	Customization & Theming	f012ac15403e90fec2533ec7fc6638a6
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/design-system-page.md	16058	268	2026-11-09	6	STALE	The Design System Page	08e7dea8cfb14593d18e3db5ca57b266
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/design-system.md	22007	386	2026-11-09	66	STALE	Design Systems from DESIGN.md	33bde97198b0d0a941643f25df17d31b
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/mcp.md	3615	105	2026-11-09	0	ORPHAN,STALE	shadcn MCP Server	aa876f97643326a64e99b86d5ac41bc5
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/registry.md	9094	277	2026-11-09	4	STALE	Registry Authoring and Addresses	f7e28f2e510e8ec5847619641ddfeea4
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/rules/base-vs-radix.md	7260	306	2026-11-09	6	STALE	Base vs Radix	582481904d3c35aae4125153db97fc37
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/rules/chat.md	18133	507	2026-11-09	6	STALE	Chat & Messaging	650b1871f8aea9e8f9ce486ba97e7bf5
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/rules/composition.md	5105	213	2026-11-09	2	STALE	Component Composition	44ec3d642cf72d48e1d370fb267b79a3
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/rules/forms.md	5049	192	2026-11-09	2	STALE	Forms & Inputs	41155ed5a844952613e717a5add76606
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/rules/icons.md	2059	101	2026-11-09	2	STALE	Icons	56b5a01599f8c03c90f248c5e5e01f67
+wattprint-nextjs	wattprint-nextjs/.agents/skills/shadcn/rules/styling.md	4860	185	2026-11-09	6	STALE	Styling & Customization	3eaa3bb2a07262feabbea63b33fd0f67
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/AGENTS.md	112071	3810	2026-11-12	55	DUPLICATE,STALE	React Best Practices	f2639073a4b0e835bed60d37c6fd41f2
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/README.md	3483	123	2026-11-12	86	DUPLICATE,STALE	React Best Practices	ea0b87a642d12567a80424f12365a934
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/SKILL.md	7400	149	2026-11-12	27	STALE	Vercel React Best Practices	f196f239081f4f193ccf785e11efb85f
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/_sections.md	1600	46	2026-11-12	3	STALE	Sections	2e0313063b1c0e4f2aa9cfde7bc73321
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/_template.md	659	28	2026-11-12	2	STALE	Rule Title Here	83904a5210a1031a1a4dfdde0f49c088
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md	1858	56	2026-11-12	0	ORPHAN,STALE	Do Not Put Effect Events in Dependency Arrays	d505719c2c940fe7484021947538027b
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/advanced-event-handler-refs.md	1538	55	2026-11-12	0	ORPHAN,STALE	Store Event Handlers in Refs	e277ef383b038da08b81404c569af6cd
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/advanced-init-once.md	1000	42	2026-11-12	0	ORPHAN,STALE	Initialize App Once, Not Per Mount	8e7759bb017e5d0d1dd64f6f60f85d3e
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/advanced-use-latest.md	1111	39	2026-11-12	0	ORPHAN,STALE	useEffectEvent for Stable Callback Refs	21d3dbb5f2b557f6d14b224af2d47dc5
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/async-api-routes.md	1163	38	2026-11-12	0	ORPHAN,STALE	Prevent Waterfall Chains in API Routes	94058ab5b50f99781e5aa56183b00008
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md	1257	37	2026-11-12	4	STALE	Check Cheap Conditions Before Async Flags	1f34f4c469dc79d9b56610967697c087
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/async-defer-await.md	2290	82	2026-11-12	4	STALE	Defer Await Until Needed	7ae1ade2d9621cc4f820f2e9ffd6357c
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/async-dependencies.md	1344	51	2026-11-12	0	ORPHAN,STALE	Dependency-Based Parallelization	3bd47351349c6fe86323bf32dd017d76
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/async-parallel.md	682	28	2026-11-12	4	STALE	Promise.all() for Independent Operations	5029495e12b0b9b3c03b0ae4f3085659
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/async-suspense-boundaries.md	2609	99	2026-11-12	0	ORPHAN,STALE	Strategic Suspense Boundaries	00c19181680f2f698664db510da810d4
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/bundle-analyzable-paths.md	2445	63	2026-11-12	0	ORPHAN,STALE	Prefer Statically Analyzable Paths	62351ac5830fb55b2f77d3a4835529ac
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/bundle-barrel-imports.md	2855	60	2026-11-12	2	STALE	Avoid Barrel File Imports	66868890a107341db885ff644ac1be04
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/bundle-conditional.md	980	31	2026-11-12	0	ORPHAN,STALE	Conditional Module Loading	d1e3c1adf9989359446cbf624bc0587d
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/bundle-defer-third-party.md	969	49	2026-11-12	0	ORPHAN,STALE	Defer Non-Critical Third-Party Libraries	476bf2e75198f7c6accc17ea81f3a161
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md	826	35	2026-11-12	0	ORPHAN,STALE	Dynamic Imports for Heavy Components	2ccb840f6d1c0b4ccf9714dc3fb05651
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/bundle-preload.md	1199	50	2026-11-12	0	ORPHAN,STALE	Preload Based on User Intent	b67a4242446249b2bafdeb6a620a2af7
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/client-event-listeners.md	2043	74	2026-11-12	0	ORPHAN,STALE	Deduplicate Global Event Listeners	78c4562d3fa71d314c7b98d272f56045
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md	2021	71	2026-11-12	0	ORPHAN,STALE	Version and Minimize localStorage Data	65c4468bd1d170a5f36003b23062a1e7
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/client-passive-event-listeners.md	1692	48	2026-11-12	0	ORPHAN,STALE	Use Passive Event Listeners for Scrolling Performance	fbeb4ae3eb20a5bde142b50686e7a166
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/client-swr-dedup.md	1215	56	2026-11-12	0	ORPHAN,STALE	Use SWR for Automatic Deduplication	e912f4b5ee9e04bcf1b12cb86c86e192
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-batch-dom-css.md	3373	107	2026-11-12	0	ORPHAN,STALE	Avoid Layout Thrashing	8aeccee9fc15f16f17a8a035b095a088
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-cache-function-results.md	2029	80	2026-11-12	0	ORPHAN,STALE	Cache Repeated Function Calls	352d02de8ae05ca73448044591fedd70
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-cache-property-access.md	560	28	2026-11-12	0	ORPHAN,STALE	Cache Property Access in Loops	3fc311109878cb0564faad1c3f8992a8
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-cache-storage.md	1721	70	2026-11-12	0	ORPHAN,STALE	Cache Storage API Calls	ae2d1432a80c552513c42dac684d8663
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-combine-iterations.md	785	32	2026-11-12	0	ORPHAN,STALE	Combine Multiple Array Iterations	afe61f0854bf49bd52475dbaae3bac85
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-early-exit.md	1183	50	2026-11-12	0	ORPHAN,STALE	Early Return from Functions	729d6ae7f359973121b30dcb3c8e5d9b
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-flatmap-filter.md	1471	60	2026-11-12	0	ORPHAN,STALE	Use flatMap to Map and Filter in One Pass	9aa17a40be8457b4d9dbcaf7791acb23
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-hoist-regexp.md	1073	45	2026-11-12	0	ORPHAN,STALE	Hoist RegExp Creation	76ec43c627c68eca559e7a79a6520bbc
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-index-maps.md	874	37	2026-11-12	0	ORPHAN,STALE	Build Index Maps for Repeated Lookups	8462667d199be001ed6df6cc0cb5c83b
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-length-check-first.md	1796	49	2026-11-12	0	ORPHAN,STALE	Early Length Check for Array Comparisons	ded33d19a9c0d1aa4138838fd6c30402
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-min-max-loop.md	2372	82	2026-11-12	0	ORPHAN,STALE	Use Loop for Min/Max Instead of Sort	3b812151da0f973d0006fc954eeb1950
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-request-idle-callback.md	2752	105	2026-11-12	0	ORPHAN,STALE	Defer Non-Critical Work with requestIdleCallback	eba2c241f730a01cec317c06b53b50c2
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-set-map-lookups.md	556	24	2026-11-12	0	ORPHAN,STALE	Use Set/Map for O(1) Lookups	e26c96c5383f2afef8788fc4de914e97
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/js-tosorted-immutable.md	1839	57	2026-11-12	0	ORPHAN,STALE	Use toSorted() Instead of sort() for Immutability	55999ff61e2a85ef01e19c685fd1f0c0
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-activity.md	590	26	2026-11-12	0	ORPHAN,STALE	Use Activity Component for Show/Hide	3d75187b877aef28c7b4d6b5f33b2915
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md	1232	47	2026-11-12	0	ORPHAN,STALE	Animate SVG Wrapper Instead of SVG Element	b471e4d8054772a6c5e6a67cf5589e8c
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-conditional-render.md	1020	40	2026-11-12	0	ORPHAN,STALE	Use Explicit Conditional Rendering	c61896d12e979f353634cc6e5f1b27f0
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-content-visibility.md	853	38	2026-11-12	0	ORPHAN,STALE	CSS content-visibility for Long Lists	20a486c49754b5fb0bf806d303118aa2
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-hoist-jsx.md	1085	46	2026-11-12	0	ORPHAN,STALE	Hoist Static JSX Elements	776e60b758a1e9fc755f112ae2dd6253
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md	2390	82	2026-11-12	0	ORPHAN,STALE	Prevent Hydration Mismatch Without Flickering	dc8c31d3ea2156299b3da17364fc51cb
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md	902	30	2026-11-12	0	ORPHAN,STALE	Suppress Expected Hydration Mismatches	ad795d33558ef725bb5204e122e9ffbd
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-resource-hints.md	2634	85	2026-11-12	0	ORPHAN,STALE	Use React DOM Resource Hints	207930cc268f9a74c3cdd79f89330d1c
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-script-defer-async.md	1936	68	2026-11-12	0	ORPHAN,STALE	Use defer or async on Script Tags	bb06001577eb52b221ba79abefbfaa6d
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-svg-precision.md	616	28	2026-11-12	0	ORPHAN,STALE	Optimize SVG Precision	bb74883dab6f28f8f5652ca779867be0
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rendering-usetransition-loading.md	2149	75	2026-11-12	0	ORPHAN,STALE	Use useTransition Over Manual Loading States	5d8cd195730cf58891d3878bafe64bb0
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-defer-reads.md	1012	39	2026-11-12	0	ORPHAN,STALE	Defer State Reads to Usage Point	75aa954f318eedc3a9ca14fed5aebcac
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-dependencies.md	869	45	2026-11-12	0	ORPHAN,STALE	Narrow Effect Dependencies	52f7b732ffe56cd965fe0843a3bb0734
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md	1241	40	2026-11-12	0	ORPHAN,STALE	Calculate Derived State During Rendering	31ea3f116cd42a25443867bc093d3694
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-derived-state.md	757	29	2026-11-12	0	ORPHAN,STALE	Subscribe to Derived State	37b637d1bc1c176c0e25900d61783766
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-functional-setstate.md	3042	74	2026-11-12	0	ORPHAN,STALE	Use Functional setState Updates	ad5f7b2581764321ef7c856530130152
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-lazy-state-init.md	2074	58	2026-11-12	0	ORPHAN,STALE	Use Lazy State Initialization	8232f3ad1c39eb66fbbd7586bba68477
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-memo-with-default-value.md	1211	38	2026-11-12	0	ORPHAN,STALE	Extract Default Non-primitive Parameter Value from Memoized Component to Constant	4a9093e4588f6bddd7bde77956ba12f9
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-memo.md	1192	44	2026-11-12	0	ORPHAN,STALE	Extract to Memoized Components	ffc8ff5758af92671ad9073316eeec96
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-move-effect-to-event.md	1313	45	2026-11-12	0	ORPHAN,STALE	Put Interaction Logic in Event Handlers	0f0a135c2841f75d12197e8d7a5b1dce
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-no-inline-components.md	2217	82	2026-11-12	0	ORPHAN,STALE	Don't Define Components Inside Components	e3d4873ce0a8685edb279f3ea195437d
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md	1053	35	2026-11-12	0	ORPHAN,STALE	Do not wrap a simple expression with a primitive result type in useMemo	93133bbfc9e82851d12dd10314b17239
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-split-combined-hooks.md	1908	64	2026-11-12	0	ORPHAN,STALE	Split Combined Hook Computations	dd4d7c3c88422702722a10bcb150f645
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-transitions.md	1095	40	2026-11-12	0	ORPHAN,STALE	Use Transitions for Non-Urgent Updates	a6900c7ea8278db5ebdc0dfea981da68
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-use-deferred-value.md	1905	59	2026-11-12	0	ORPHAN,STALE	Use useDeferredValue for Expensive Derived Renders	3e3740199ed0050be4c382e2dc38df43
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md	1815	73	2026-11-12	0	ORPHAN,STALE	Use useRef for Transient Values	7518ae1a018dd77897cba1897d321f5f
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-after-nonblocking.md	2085	73	2026-11-12	0	ORPHAN,STALE	Use after() for Non-Blocking Operations	ef9df9991c5ac8ef7d4685219fc4f2fe
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-auth-actions.md	2745	96	2026-11-12	0	ORPHAN,STALE	Authenticate Server Actions Like API Routes	79f807c5ceed427137d46e125b47c188
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-cache-lru.md	1394	41	2026-11-12	0	ORPHAN,STALE	Cross-Request LRU Caching	b4bff68df5ef6067861ffd725c5de9db
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-cache-react.md	2304	76	2026-11-12	0	ORPHAN,STALE	Per-Request Deduplication with React.cache()	07ef8edb8485881cb4d5dc679998a69b
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-dedup-props.md	2125	65	2026-11-12	0	ORPHAN,STALE	Avoid Duplicate Serialization in RSC Props	01b8f05177ca9fec8af89db728dad353
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-hoist-static-io.md	4572	149	2026-11-12	4	STALE	Hoist Static I/O to Module Level	1592802f3d317a216b5782ff6de2a331
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-no-shared-module-state.md	1816	50	2026-11-12	0	ORPHAN,STALE	Avoid Shared Module State for Request Data	5f330a1601f30a516ab2b865ba08b45e
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-parallel-fetching.md	1637	83	2026-11-12	0	ORPHAN,STALE	Parallel Data Fetching with Component Composition	30af1819ffffec5afcababf49ed8e9f1
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md	1026	34	2026-11-12	0	ORPHAN,STALE	Parallel Nested Data Fetching	406444eacc5c3e039ef8dde372924a0e
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vercel-react-best-practices/rules/server-serialization.md	1034	38	2026-11-12	0	ORPHAN,STALE	Minimize Serialization at RSC Boundaries	65ef936a259fe0bfcdae6e70b643cf8b
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/SKILL.md	4159	27	2026-11-09	27	STALE	VN Web Compliance Audit	9dce4440c994f367a5e91ea992e4a7d6
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/examples/sample-audit-report.md	4916	81	2026-11-09	2	STALE	Mẫu báo cáo audit pháp lý website	95e05fce305912176ff6887494467898
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/00-triage.md	6650	58	2026-11-09	6	STALE	Bước 0: Phân loại mức độ trước khi audit	1979a0298f81042044c7fef0f575b7c7
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/01-personal-data-protection.md	7749	79	2026-11-09	4	STALE	Checklist 1: Bảo vệ dữ liệu cá nhân	85412c4cc091280878b0ac01cd608aa6
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/02-ecommerce.md	5630	66	2026-11-09	2	STALE	Checklist 2: Thương mại điện tử	a42e95d872df1a8a96aa4a1f03dfc4e8
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/03-cybersecurity.md	3972	30	2026-11-09	0	ORPHAN,STALE	Checklist 3: An ninh mạng & lưu trữ dữ liệu	c0053cfb1b6e6dd081fbaa3b49f0a2f9
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/04-consumer-protection.md	3195	35	2026-11-09	2	STALE	Checklist 4: Bảo vệ người tiêu dùng	d0f77d9a999321488da84e14561e21db
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/05-advertising.md	5496	50	2026-11-09	2	STALE	Checklist 5: Quảng cáo trực tuyến	fa342df7cdfc4399c015796fc296f1d8
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/06-electronic-transactions.md	2486	24	2026-11-09	2	STALE	Checklist 6: Giao dịch điện tử / hợp đồng điện tử	a0c66d515ed8b6f70b00f477fbf5e98d
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/07-ai-transparency.md	4964	41	2026-11-09	2	STALE	Checklist 7: Minh bạch AI (site có chatbot hoặc nội dung do AI tạo)	d6df112f36a4b38a73563227d2e39c28
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/08-penalties-reference.md	3279	45	2026-11-09	2	STALE	Checklist 8: Khung xử phạt tham khảo	b3e2b6d8a72ebbbf98f1ecef154b0c0e
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/references/09-mobile-app.md	12319	82	2026-11-09	2	STALE	Checklist 9: Mobile app (Android, iOS, React Native, Flutter)	486199083f06aa292e2da8a77adbeff5
+wattprint-nextjs	wattprint-nextjs/.agents/skills/vn-law-check/sources/legal-references.md	7575	65	2026-11-09	3	STALE	Nguồn pháp luật	e4a719ecb4a7760d87337eea5a473226
+wattprint-nextjs	wattprint-nextjs/AGENTS.md	5082	52	2026-11-13	55	DUPLICATE,STALE	This is NOT the Next.js you know	6ee747c5b21297f8b19682f64e18dfdc
+wattprint-nextjs	wattprint-nextjs/CLAUDE.md	2942	43	2026-11-23	3	DUPLICATE	Working guidelines	013749ce5f5d968529cdc7914324e4ee
+wattprint-nextjs	wattprint-nextjs/CONTRIBUTING.md	2036	28	2026-11-09	4	STALE	Contributing	78d4dfe9719252dcef11ba9a65f8cd31
+wattprint-nextjs	wattprint-nextjs/README.md	7018	113	2026-11-30	86	-	WattPrint web	6d4bcf8dd6f2932a5c3810ff418132df
+wattprint-nextjs	wattprint-nextjs/REVIEW.md	1607	25	2026-11-23	13	DUPLICATE	Review instructions	0c6717fe671cff0c7f8fedcca6a92f0a
+wattprint-nextjs	wattprint-nextjs/apps/dashboard/AGENTS.md	688	9	2026-11-09	55	DUPLICATE,STALE	This is NOT the Next.js you know	efb888862c9f94a087a633f105bfafb5
+wattprint-nextjs	wattprint-nextjs/apps/dashboard/README.md	2246	47	2026-11-26	85	-	apps/dashboard	da779c7ddacc432646544878f8710ced
+wattprint-nextjs	wattprint-nextjs/apps/dashboard/config/README.md	78	3	2026-11-09	86	STALE	config/	0f4e721a1abc97901c53d5cbcac2df5c
+wattprint-nextjs	wattprint-nextjs/apps/dashboard/features/README.md	1409	31	2026-11-09	86	STALE	features/	0263ab8e89c52bbb208ea7cee5624261
+wattprint-nextjs	wattprint-nextjs/apps/dashboard/lib/README.md	1019	14	2026-11-09	86	STALE	lib/	95299219b964f980b3aa27768d4fb069
+wattprint-nextjs	wattprint-nextjs/apps/keycloak-theme/README.md	1147	23	2026-11-26	86	-	apps/keycloak-theme	df97480e83c283dd5891c83d069df798
+wattprint-nextjs	wattprint-nextjs/apps/web/AGENTS.md	688	9	2026-11-09	55	DUPLICATE,STALE	This is NOT the Next.js you know	efb888862c9f94a087a633f105bfafb5
+wattprint-nextjs	wattprint-nextjs/apps/web/README.md	962	22	2026-11-26	86	-	apps/web	06c234dc89c0fb0f64a60063b7725fb5
+wattprint-nextjs	wattprint-nextjs/docs/adding-a-feature.md	9361	198	2026-11-11	15	STALE	Adding a Feature: the Playbook	33160974c2a455f8b00ce7d98474c55a
+wattprint-nextjs	wattprint-nextjs/docs/advanced-patterns.md	24180	460	2026-11-09	12	STALE	Advanced Data Fetching, Caching & Production Patterns	f242200b72aba7441609c340fb640e85
+wattprint-nextjs	wattprint-nextjs/docs/authentication.md	4538	59	2026-11-24	13	-	Authentication	9346870631f6005c8e398e8dd7b3b593
+wattprint-nextjs	wattprint-nextjs/docs/client-state.md	24005	381	2026-11-09	25	STALE	Client state with Zustand	f681f97be0e328b73ccba876bb65a5df
+wattprint-nextjs	wattprint-nextjs/docs/data-fetching.md	31027	448	2026-11-09	43	STALE	Data fetching, caching and mutation	a4d79f7b98a155e999a1442339dd9901
+wattprint-nextjs	wattprint-nextjs/docs/debt.md	22078	228	2026-11-30	28	STALE	Debt	edce95e3bea52a0082a3e7142eeb8fc1
+wattprint-nextjs	wattprint-nextjs/docs/demo-video.md	7572	63	2026-11-25	4	-	Demo và video: debt cần trả, checklist, kịch bản	dd3ec3ed25a25c77b7ed6b014f97d7ec
+wattprint-nextjs	wattprint-nextjs/docs/design-system.md	51007	645	2026-11-26	66	DUPLICATE	Design system	fa6936977f77411c86476f05baeea880
+wattprint-nextjs	wattprint-nextjs/docs/handoff.md	2221	22	2026-11-30	5	-	Bàn giao WattPrint	a31ea56cd4461c474a24412cafe89032
+wattprint-nextjs	wattprint-nextjs/docs/internationalization.md	3140	28	2026-11-13	9	STALE	Internationalization (vi / en)	f77a10beeae5849283530aea4e27741a
+wattprint-nextjs	wattprint-nextjs/docs/performance-optimization.md	12937	309	2026-11-11	4	STALE	Frontend Performance, Bundle Optimization & Hydration UX	698a1362cffe0b9215055264f0e4e60d
+wattprint-nextjs	wattprint-nextjs/docs/project-structure.md	20747	322	2026-11-14	14	STALE	Project Structure and Monorepo Architecture	803862d89f14225ffda0ffb1e11d09e5
+wattprint-nextjs	wattprint-nextjs/docs/providers.md	3362	37	2026-11-19	26	STALE	Provider: Keycloak + FastAPI	734a5befb4b4fe99abf4b8645b8b34c7
+wattprint-nextjs	wattprint-nextjs/docs/routing-and-layouts.md	18698	499	2026-11-11	13	STALE	Routing, Layouts & Route Segments	f75e3ae731dda901e8dbc70411e961f8
+wattprint-nextjs	wattprint-nextjs/docs/superpowers/plans/2026-10-27-keycloak-provider.md	24081	453	2026-11-09	0	ORPHAN,STALE	Keycloak Auth Provider & Docker Stack Implementation Plan	9e885fa7bf5c5565c6c0614e4f2798ac
+wattprint-nextjs	wattprint-nextjs/docs/superpowers/specs/2026-10-27-keycloak-provider-design.md	17553	236	2026-11-09	1	STALE	Keycloak Auth Provider & Standalone Docker Stack Design	edd36f8605d2288dae0f655b8ced80c3
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-20-copilot-widgets/intent.md	1821	31	2026-11-22	15	-	Intent: Wappi's answer widgets, one contract that does not break	aa4bf0c94a75b7a34b01beed9639b7d6
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-20-copilot-widgets/plan.md	9804	149	2026-11-22	4	-	Wappi answer widgets Implementation Plan	c8ece5df0fa51716444e7eb317065347
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-20-copilot-widgets/spec.md	5629	68	2026-11-22	26	-	Spec: Wappi's answer widgets, one contract that does not break	8bffbaa7f59e13e1a17a2c7c484211e0
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-21-ai-forecast-anomaly/intent.md	2020	31	2026-11-22	15	-	Intent: Dự báo và phát hiện bất thường bằng AI theo ngữ cảnh	59528b76578235fb26bfd090bd825a44
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-21-ai-forecast-anomaly/plan.md	34709	448	2026-11-22	4	-	AI forecast and anomaly, wave 1: Implementation Plan	a8211b7a081e4858f1f402102acd7bd6
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-21-ai-forecast-anomaly/spec.md	32468	258	2026-11-22	26	-	PRD: Dự báo và phát hiện bất thường theo ngữ cảnh (AI) cho WattPrint	4bab4f675b03d021cb7f73028f0761b3
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-21-alert-settings/intent.md	1985	32	2026-11-22	15	-	Intent: Set and manage alerts by hand or through Wappi	8fb9585a22136626130210382851b676
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-21-alert-settings/plan.md	9898	152	2026-11-22	4	-	Alert settings Implementation Plan	26d6a073e6acb3be80c47ff843fb605e
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-21-alert-settings/spec.md	6054	75	2026-11-22	26	-	Spec: Set and manage alerts by hand or through Wappi	10054c57c878e1c6030b170625d26974
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-21-alerts-v2/plan.md	3192	45	2026-11-22	4	-	Alerts v2 Implementation Plan	20593a167fe271ef7673fb6724aadecf
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-21-alerts-v2/spec.md	6267	74	2026-11-22	26	-	Spec: Alerts v2: one place, money first, device on/off, a designed builder	7087c95f455e4d499e953dfb913654a6
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-22-alerts-v3/intent.md	2726	41	2026-11-22	15	-	Intent: Alerts v3, a page with one flow	2b1e707044ae0e8ab3d224accd478174
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-22-alerts-v3/plan.md	8335	121	2026-11-22	4	-	Alerts v3 Implementation Plan	f997e87cf86a8808ff38ae949d62f3ba
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-22-alerts-v3/spec.md	7256	87	2026-11-22	26	-	Spec: Alerts v3, what happened, what is watched, add one	320a271a9ba99288a51b6bdbb82b4f49
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-22-public-domains/dns-request.md	1000	22	2026-11-22	0	ORPHAN	Yêu cầu tạo bản ghi DNS cho dự án WattPrint	7a9b28b4d42fbd1a2a1199f4eb053253
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-22-public-domains/intent.md	1251	22	2026-11-22	15	-	Intent: public domains for WattPrint	b303497d64f4ce426b7dc24a1d32dcd5
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-22-public-domains/plan.md	3841	46	2026-11-22	4	-	Plan: public domains for WattPrint	51f0dcadd17b7bf695553d468d5be9d7
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-22-public-domains/spec.md	2522	30	2026-11-22	26	-	Spec: public domains for WattPrint	f78bf555e4cc1a843842febefb82c91e
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-debt-watch-status/review.md	625	15	2026-11-23	7	-	Review: three debt items (lane M)	fb6cca721ac2ba239935b39e0b74d99c
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-debt-watch-status/spec.md	1501	18	2026-11-23	26	-	Spec: pay three debt items (lane M)	3533ea7511dbe6f0d02cecd2cea33325
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-device-ai/intent.md	2250	32	2026-11-24	15	-	Intent: Bất thường và dự báo theo từng thiết bị	6bc843c034a74acbce493a07e80ceb97
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-device-ai/plan-change2.md	2754	22	2026-11-24	0	ORPHAN	Plan: Change 2 — dự báo, lý do, độ chắc chắn và lời khuyên theo thiết bị	dc34807e9ddf2d1bfde2b8d691acdad4
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-device-ai/plan-change3.md	2628	27	2026-11-24	0	ORPHAN	Plan: Change 3 — giải thích dự báo thiết bị "so với bình thường"	6db468f18c4a6e843c59120d6cff92a7
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-device-ai/plan.md	6005	80	2026-11-24	4	-	Device AI, change 1 (device anomaly): Implementation Plan	9fbea739d62174fc64cd9168c1dfc7a4
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-device-ai/spec.md	10524	106	2026-11-24	26	-	Spec: Bất thường và dự báo theo từng thiết bị	cdc014b3e42dc1705f1e5278d75e0c0f
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-indoor-sensors/intent.md	1983	28	2026-11-24	15	-	Intent: Cảm biến trong nhà (gói Pro) cho dự báo và bất thường	0cc4c506041c9b1cb94c25875cedca39
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-indoor-sensors/plan.md	2761	18	2026-11-24	4	-	Plan: Cảm biến trong nhà (gói Pro)	11e9bbb0be002d1a1d612991148bc60e
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-indoor-sensors/spec.md	8199	98	2026-11-24	26	-	Spec: Cảm biến trong nhà (gói Pro) cho dự báo và bất thường	74a1443c86b8505661bbaa9b26d9aa97
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-voice-wappi-chat-fixes/intent.md	1260	14	2026-11-24	15	-	Intent: Wappi in voice mode, chat fixes, watch-status debt	76f434474c4b407e35e1c53b98cdc105
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-voice-wappi-chat-fixes/plan.md	959	13	2026-11-24	4	DUPLICATE	Plan	8dd6b9ec87756a1fa8ee41f12312cbce
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-voice-wappi-chat-fixes/review.md	1196	17	2026-11-24	7	DUPLICATE	Review	084e74b217642852fa4895278b171188
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-23-voice-wappi-chat-fixes/spec.md	2429	27	2026-11-24	26	DUPLICATE	Spec	2d5fce1b7431aa805ccb89bfdad3b7f8
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-ci-build-no-backend/review.md	334	7	2026-11-24	7	-	Review: CI build without a backend	2d077a72c884eb7a67b2aa6e30c774fc
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-ci-build-no-backend/spec.md	1515	22	2026-11-24	26	-	CI build without a backend (lane M, bug fix)	070ce56d1f9a717416ac63884d31b8f3
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-demo-flow/review.md	1126	16	2026-11-24	7	-	Review: demo flow, sidebar demo row, fetch at request time	5f26f5b7d313b8b357c5f3171b803c06
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-demo-flow/spec.md	2113	28	2026-11-24	26	-	Shorter demo flow, demo row in the sidebar, fetch at request time	55d049f8dc6af719f60dd5b3a9f6dcd4
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-demo-readiness/intent.md	2064	30	2026-11-25	15	-	Intent: demo readiness	38d6528e422db49cd11ce2cafaeea87b
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-demo-readiness/plan.md	11911	165	2026-11-25	4	-	Demo Readiness Implementation Plan	303323decf571c20c5a5ee9e1eccca4a
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-demo-readiness/review.md	1527	21	2026-11-25	7	-	Review: demo readiness	e9bf4463020ae524085954978b64a576
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-demo-readiness/spec.md	2776	33	2026-11-25	26	-	Spec: demo readiness	da5565f2b33d1ef8bca7d7f892786835
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-device-cost-disclosure/review.md	760	14	2026-11-24	7	-	Review: cost by device, forecast on demand	f8fbf8c5906f2fea333d9a7dfb9d9330
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-device-cost-disclosure/spec.md	2070	29	2026-11-24	26	-	Cost by device: forecast on demand (lane M)	e9f986724fc6eced0ec2d45cf9f1d3e6
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-echo-shape/review.md	250	3	2026-11-24	7	-	Review: echo shape trim (lane M)	26858844f3c936c3b233507ccb0e34b8
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-echo-shape/spec.md	877	13	2026-11-24	26	-	Spec (lane M): echo_run repeats join into one run	ce601e5b6bb43434d8d02ebcc992f9ff
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-expect-mean-centre/review.md	1369	24	2026-11-24	7	-	Review: the expected-usage model's centre is the hour's mean	7d88a7532bdfbe7ae9ec1e9378f6fb14
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-expect-mean-centre/spec.md	4546	56	2026-11-24	26	-	Spec: the expected-usage model's centre is the hour's mean	b1b54a1380d126a85e4236047c7dbf64
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-forecast-tile-and-card-links/review.md	813	12	2026-11-24	7	-	Review: bill forecast tile compact, card links	fbbe9ff1034084fb8479b94def793ecf
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-forecast-tile-and-card-links/spec.md	2143	25	2026-11-24	26	-	Bill forecast tile compact; card links redesigned (lane M)	d542a472812eff2268e4820d152f5ddc
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-plan-builder-compact/review.md	1759	24	2026-11-24	7	-	Review: plan builder compact	ee5ffb7ff7f381e06c18b12970d59f4b
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-plan-builder-compact/spec.md	2617	34	2026-11-24	26	-	Plan builder made compact (lane M)	63a886007df0286ae75416e12da10890
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-plan-device-weather/review.md	2430	34	2026-11-24	7	-	Review: a plan's device results against the device's weather-aware expectation	5b7e730387b6bd09ee845bc3753095f7
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-plan-device-weather/spec.md	3068	36	2026-11-24	26	-	Spec: a plan's device results against the device's weather-aware expectation	77d6f55972dcdee0c2c1811577908156
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/intent.md	2915	46	2026-11-24	15	-	Intent: savings plan (kế hoạch tiết kiệm)	ad0e204570cc6540aad637a5b77973be
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/plan-change2.md	1405	15	2026-11-24	0	ORPHAN	Plan, change 2: plans on the backend	7c97695b4e812e9f538f6a93ea4151aa
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/plan-change3.md	1424	18	2026-11-24	0	ORPHAN	Plan, change 3	a59e1a9f7cd366239ddd7c4579657fa5
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/plan.md	2671	24	2026-11-24	4	-	Plan: savings plan	8588a53850ac135657ae172aee66b66e
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/research.md	5403	82	2026-11-24	3	-	Research: savings plan from NILM data only	d76658fff36caf2f95472ccca333a7b2
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/review.md	8632	105	2026-11-24	7	-	Review: savings plan	43fb12c2e836fd4deea19dae59e4f2b2
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/spec-change2.md	6440	90	2026-11-24	2	-	Spec, change 2: savings plans stored on the backend	9abfcd0c66c290c67abc2cde641443f0
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/spec-change3.md	5127	59	2026-11-24	1	-	Spec, change 3: plan history, demo plans, UX pass	7942bdeb7e37ffa4023b57152aa5497d
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/spec-debt.md	2801	34	2026-11-24	1	-	Spec, debt pass (lane L): pay the savings-plan, change-3 and audit debt	e6fb0377fde78c88a0458091efeab993
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-savings-plan/spec.md	10229	147	2026-11-24	26	-	Spec: savings plan (kế hoạch tiết kiệm)	ab8d335dc08232ec53150955338affad
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-skeletons-and-nilm-accuracy/review.md	1678	22	2026-11-24	7	-	Review: skeletons at real size, NILM accuracy per device, NILM-only guard	b2b048986180433f3eb0ca498eebc11f
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-skeletons-and-nilm-accuracy/spec.md	3005	33	2026-11-24	26	-	Skeletons at real size; NILM accuracy per device; device figures from NILM only (lane M)	0057be0a4c9b85e6c819968d5c2083ab
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-statistics-money-tiles/review.md	870	14	2026-11-24	7	-	Review: statistics money tiles	62ebecb66613bb4eaf339885c92df53f
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-statistics-money-tiles/spec.md	2188	29	2026-11-24	26	-	Statistics: money tiles tidied (lane M)	8047182dc72d3284c3be20b2b734266e
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-wappi-plan-handoff/review.md	1902	29	2026-11-24	7	-	Review: Wappi's plans hand off to the plan page	29536d52a78280292ce4c73718521d27
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-wappi-plan-handoff/spec.md	2325	28	2026-11-24	26	-	Spec: Wappi's plans hand off to the plan page	374deaf4189c1573bf0bfd4379693bfa
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-weather-source/review.md	381	7	2026-11-24	7	-	Review, weather source (lane M)	b600d1aa2ae7f0a0aab26059f82ce236
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-24-weather-source/spec.md	851	11	2026-11-24	26	-	Spec (lane M): say where and from whom the demo home's weather comes	ddd6efae2446e0ebc4b8137b50a8f38c
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-25-landing-redesign/handoff.md	5097	56	2026-11-25	5	-	Handoff: landing rebuild and what is still open (2026-11-25)	92d9585de9305389e862fea0f423d031
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-25-landing-redesign/intent.md	2038	36	2026-11-25	15	-	Intent: landing, auth rail and legal pages, rebuilt	9e9b0f522639af51a790d51c17759d45
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-25-landing-redesign/plan.md	1640	16	2026-11-25	4	-	Plan: landing rebuild	9b537c3fc34823b492d47be3d5b54811
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-25-landing-redesign/review.md	5192	60	2026-11-25	7	-	Review: landing rebuild	2f537109f58e612de737d95e7783117d
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-25-landing-redesign/spec.md	4033	50	2026-11-25	26	-	Spec: landing rebuild (apps/web)	1e1cbc8e8dc8e7ade9b75fcd38bea8d4
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-26-citation-order/spec.md	568	6	2026-11-26	26	-	Citation order	51806f235a30380dc47029d6be3f3d4c
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-26-copilot-delete/review.md	1796	23	2026-11-26	7	-	Review: copilot delete (lane M)	14207f5742bbedc3c9789dc8a240f735
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-26-copilot-delete/spec.md	2069	28	2026-11-26	26	-	Deleting a Wappi chat must stick (lane M)	9b292f66644fdf3465992ff8b44520c2
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-28-privacy-consent-ui/plan.md	434	7	2026-11-28	4	DUPLICATE	Plan	dcd55af4a50d48ea6310106151a51535
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-28-privacy-consent-ui/review.md	1126	15	2026-11-28	7	DUPLICATE	Review	36db6cf1c2e8dbfc969a38dbe9d687cf
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-28-privacy-consent-ui/spec.md	1574	19	2026-11-28	26	STALE	Privacy consent UI (Đ3-W1..W6), lane L	41369bfd9b1204d2b6f89f76ddc3d9a7
+wattprint-nextjs	wattprint-nextjs/docs/work/2026-11-28-privacy-page/notes.md	1653	24	2026-11-28	1	STALE	Privacy page (Đ6), spec and plan	64162007349cc8eba774efabe4d82aa5
+wattprint-nextjs	wattprint-nextjs/packages/auth/README.md	933	9	2026-11-26	86	-	@workspace/auth	bf76c959fc80f98c170060c10556cbee
+wattprint-nextjs	wattprint-nextjs/packages/eslint-config/README.md	80	3	2026-11-09	86	STALE	`@workspace/eslint-config`	56dfe529f2b35125ab46796a6dc33306
+wattprint-nextjs	wattprint-nextjs/packages/typescript-config/README.md	88	3	2026-11-09	86	STALE	`@workspace/typescript-config`	3629d5aeebeabe27338a603871597827
+wattprint-nextjs	wattprint-nextjs/packages/ui-patterns/README.md	457	5	2026-11-26	86	-	@workspace/ui-patterns	b191535e7d3bec59abb324f83c25b6bb
+wattprint-nextjs	wattprint-nextjs/packages/ui/README.md	651	12	2026-11-26	86	-	@workspace/ui	b3578c8f3cfdb0ef5fa5222f31125ea7
+wattprint-expo	wattprint-expo/.agents/skills/wattprint-base/SKILL.md	381	9	2026-11-30	26	-	WattPrint Expo conventions	27bc6f0b0ca953fbee7fdef97704567e
+wattprint-expo	wattprint-expo/.superpowers/sdd/2026-10-24-expo-base/finish-report.md	2073	13	untracked	0	ORPHAN	Finish report	ad1591caed6bd52288244b79eb999924
+wattprint-expo	wattprint-expo/.superpowers/sdd/uniwind-fix/audit.md	7742	70	untracked	5	-	Audit: Uniwind native-compat of wattprint-expo UI (reviewer report, condensed; evidence = skill docs + installed sources)	24f1d75084a9f1db25eb92d18d0bf6fd
+wattprint-expo	wattprint-expo/AGENTS.md	10481	116	2026-11-30	55	-	Agent instructions	5c1adf03d6fa2196cbaf56f087710137
+wattprint-expo	wattprint-expo/CLAUDE.md	1749	32	2026-10-26	3	DUPLICATE,STALE	Working guidelines	a6d1fa82c6242aee2eccfdf59bc03504
+wattprint-expo	wattprint-expo/README.md	24314	279	2026-11-30	86	-	Wattprint	f0ff0b0b3ae0c2e5a00c4429b69f9977
+wattprint-expo	wattprint-expo/REVIEW.md	1202	26	2026-11-23	13	DUPLICATE	Review instructions	4c2e57d6e022fb8c19b86429cc1978eb
+wattprint-expo	wattprint-expo/claude-config-summary.md	1379	33	2026-10-24	6	STALE	Cấu hình Claude global (tóm tắt)	127297414a4415c5c07a4a321d61cbc7
+wattprint-expo	wattprint-expo/docs/architecture.md	4322	59	2026-11-01	24	STALE	Architecture	0dc64fa384fce709ba7fb3c24915b067
+wattprint-expo	wattprint-expo/docs/client-state.md	18547	263	2026-11-09	25	STALE	Client state	a769b0597c4993969581dc4768dd2d7e
+wattprint-expo	wattprint-expo/docs/components.md	19077	259	2026-10-26	20	STALE	Components and composition	2e10c59110887057d1bac2079b2ffd4e
+wattprint-expo	wattprint-expo/docs/data-fetching.md	4546	34	2026-11-24	43	-	Data fetching	e14fc2f85a8b12ea257b9f5326ba1c57
+wattprint-expo	wattprint-expo/docs/design-system.md	34810	407	2026-10-30	66	DUPLICATE,STALE	Design system	27c485adc9e1a8e1afb1e64f349027f4
+wattprint-expo	wattprint-expo/docs/performance.md	11910	159	2026-11-09	15	STALE	Performance	095c14aa4fb9118ed1e31b72fd91f86f
+wattprint-expo	wattprint-expo/docs/superpowers/HANDOFF.md	9651	109	2026-10-26	10	STALE	HANDOFF: wattprint-expo (refreshed 2026-10-26)	2e81d0ee6bb87c21ee186a812c2446c4
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-25-auth-session-store.md	1898	38	2026-11-01	2	STALE	Auth and session store	76ab2b4d98c7fbc6bcc37de2f613546c
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-25-chat-streaming.md	1474	32	2026-10-25	1	STALE	Chat streaming	eec376e683b9ff628196c220aff889bc
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-25-design-system-findings.md	3273	53	2026-10-25	2	STALE	Design-system findings	c981fd08d15305a163bd629ccb83146c
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-25-per-tab-error-boundary.md	1242	31	2026-10-26	1	STALE	Per-tab ErrorBoundary	522d6cd300e1de5c77ce29b4ea708579
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-25-production-env-build-check.md	997	30	2026-10-26	1	STALE	Production-env build check	f37cd3d144b5030e9896998bcab1ce5b
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-25-query-persistence-spike.md	1424	35	2026-10-26	1	STALE	Query persistence spike	5ab89a93558ccd28d7f9f7d800ec52d5
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-25-release-first-frame-theme-flash.md	1360	33	2026-10-25	1	STALE	First-frame theme flash in a release build	791df663b8da51f0ec0d6f81125ee1c3
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-26-cmake-policy-env-option.md	1474	27	2026-10-26	1	STALE	CMake policy environment variable	45ab6235224cfe5c819f1fed3142d741
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-26-font-scale-and-dark-switch-findings.md	1794	28	2026-10-26	1	STALE	Font scale and dark Switch findings	d581f5fc24fa4b4db94d85ac318afe41
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-26-phase-bc-review-deferred.md	2081	31	2026-10-26	1	STALE	Phase B and C review: deferred nice-to-have items	f4447343da8e95a44cb424cdde1debd8
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/2026-10-26-victory-native-43-upgrade.md	1808	26	2026-10-26	4	STALE	victory-native 43 upgrade	c381b1cd1d7d4d88f68f4532c2300c03
+wattprint-expo	wattprint-expo/docs/superpowers/backlog/README.md	1097	33	2026-10-26	86	STALE	Backlog	78c02a4fd0341ab2d250b8ba40012b04
+wattprint-expo	wattprint-expo/docs/superpowers/reports/2026-10-25-base-and-data-layer.md	5840	74	2026-11-30	2	-	Base and data layer report	f5475f1a58cb12bede4ae22153a34a14
+wattprint-expo	wattprint-expo/docs/superpowers/reports/2026-10-25-vercel-rn-audit.md	27710	95	2026-10-26	1	STALE	Vercel RN / React / composition skills audit (2026-10-25)	9a0bb1dd35df295b403b1940bc790fa0
+wattprint-expo	wattprint-expo/docs/superpowers/reports/2026-10-25-wave-c.md	4659	64	2026-11-30	2	-	Wave C report	217de89b4aa2970f85320798b7fa7620
+wattprint-expo	wattprint-expo/docs/superpowers/reports/2026-10-26-smarthome-ui-demo.md	9580	113	2026-11-30	2	-	Smarthome UI demo report	aceca0032dc4cd36397310fd77e2a8bf
+wattprint-expo	wattprint-expo/docs/superpowers/reports/2026-11-01-fastapi-jwt-auth.md	5499	74	2026-11-01	2	STALE	FastAPI JWT auth migration (report)	edb24c063ab7f1d104f94db015183901
+wattprint-expo	wattprint-expo/docs/superpowers/reports/README.md	2014	44	2026-11-30	86	-	Reports	a5df4aeeeac221123bced07dd8992be7
+wattprint-expo	wattprint-expo/docs/superpowers/specs/2026-10-24-expo-base-design.md	9763	109	2026-10-24	1	STALE	Expo base project: design	918edf74185a4ae8a5c3647907baa726
+wattprint-expo	wattprint-expo/docs/superpowers/specs/2026-10-25-data-architecture-design.md	10660	73	2026-10-26	7	STALE	Data layer, architecture and benchmarks: design	c4b99f02c673267a22371bcbcda9b539
+wattprint-expo	wattprint-expo/docs/superpowers/specs/2026-10-26-smarthome-ui-demo-design.md	4367	71	2026-10-26	2	STALE	Smarthome dashboard and energy tracking: UI-only demo (design)	012c96cec7289e88147853123b544252
+wattprint-expo	wattprint-expo/docs/work/2026-11-23-scheme-per-env/review.md	770	11	2026-11-24	7	-	Review (lane M)	1eaa442a39559facf29d575af65d8d75
+wattprint-expo	wattprint-expo/docs/work/2026-11-23-scheme-per-env/spec.md	1266	18	2026-11-24	26	-	Spec (lane M): a URL scheme per build, the public realm by default	41772499d375695024866a4ace50dc46
+wattprint-agent	wattprint-agent/AGENTS.md	5351	53	2026-11-30	55	-	Hướng dẫn làm việc với AI Agent Superset Standalone	31316e020da3733cab264f953dcf63e1
+wattprint-agent	wattprint-agent/CLAUDE.md	12	1	2026-11-23	3	-	@AGENTS.md	771faa62feb60b7de901a397aebb29b0
+wattprint-agent	wattprint-agent/README.md	10626	143	2026-11-27	85	-	AI Agent Superset Standalone	9fe31650d3fc7e20d6c57bf290814ed1
+wattprint-agent	wattprint-agent/REVIEW.md	1324	24	2026-11-23	13	DUPLICATE	Review instructions	5a1d6f61551db760ada72867d07e90df
+wattprint-agent	wattprint-agent/backend/README.md	2390	36	2026-11-27	85	-	backend/	fa3ccab5594a53a9d40ba4f919faad12
+wattprint-agent	wattprint-agent/docs/handbook/README.md	3464	29	2026-11-20	85	-	Handbook	e3e8847041feda8bfcc36e8feb922f22
+wattprint-agent	wattprint-agent/docs/handbook/docker.md	6594	68	2026-11-20	2	-	Chạy stack bằng Docker Compose	1b1fba5aac291a1689eda9b143f880cb
+wattprint-agent	wattprint-agent/docs/handbook/du-lieu-va-migration.md	5165	33	2026-11-20	6	-	Dữ liệu và migration	c0102e8429b59627779b69cce0ca9fbc
+wattprint-agent	wattprint-agent/docs/handbook/frontend/README.md	55203	140	2026-11-20	85	DUPLICATE	Frontend	3ccce8bd386dd8f316f5b0e5dccca454
+wattprint-agent	wattprint-agent/docs/handbook/hanh-vi-api.md	3044	32	2026-11-20	6	-	Hành vi chung của API	eecd8661e41f19f1601ae5ce58b4f4cd
+wattprint-agent	wattprint-agent/docs/handbook/kien-truc.md	6806	43	2026-11-20	4	-	Kiến trúc ứng dụng	fcdf2930ccca593de7439831b7d6e39c
+wattprint-agent	wattprint-agent/docs/handbook/modules/agent_package.md	9611	26	2026-11-20	4	-	Gói agent dùng chung (`backend/agent_package`)	7873497e4aa372e7044531bc0dfb65c5
+wattprint-agent	wattprint-agent/docs/handbook/modules/business_model/README.md	2488	22	2026-11-20	85	-	Module `business_model`	a507a17c877d14104910f4a2b5064a98
+wattprint-agent	wattprint-agent/docs/handbook/modules/business_model/api-canvas.md	888	5	2026-11-14	1	STALE	API lưu canvas	63b1745cfff68826ab5f5c4ae24eb6ee
+wattprint-agent	wattprint-agent/docs/handbook/modules/business_model/api-doc-mo-hinh.md	1686	9	2026-11-14	4	STALE	API đọc mô hình nghiệp vụ	9453975e9a3da61bf464e992f8769a3d
+wattprint-agent	wattprint-agent/docs/handbook/modules/business_model/api-lineage.md	1370	12	2026-11-14	1	STALE	API cạnh lineage	bcd6a1077eb8d4f7ee75cb12a08fb5b6
+wattprint-agent	wattprint-agent/docs/handbook/modules/business_model/api-mien-nghiep-vu.md	1353	12	2026-11-20	4	-	API miền nghiệp vụ	17061c559e7f4dd327f3713f881b76de
+wattprint-agent	wattprint-agent/docs/handbook/modules/business_model/api-tang-du-lieu.md	1592	16	2026-11-14	1	STALE	API tầng dữ liệu	b7cb1c5eb3340167ee2f3df58022e53a
+wattprint-agent	wattprint-agent/docs/handbook/modules/business_model/du-lieu.md	2308	18	2026-11-14	16	STALE	Mô hình dữ liệu của `business_model`	78fe02558ad5ad2b465c9241341a297d
+wattprint-agent	wattprint-agent/docs/handbook/modules/conversation/README.md	4946	39	2026-11-20	85	-	Conversation	021366c13b54ea3c860a77146d95a219
+wattprint-agent	wattprint-agent/docs/handbook/modules/conversation/api-danh-gia.md	1022	12	2026-11-16	1	STALE	API đánh giá lượt	7a362568ccfe988809205cdaf6c9f929
+wattprint-agent	wattprint-agent/docs/handbook/modules/conversation/api-hoi-thoai.md	2462	29	2026-11-16	1	STALE	API hội thoại	f74f411de83777ab61e2b1c92082039f
+wattprint-agent	wattprint-agent/docs/handbook/modules/conversation/api-luot-hoi-dap.md	4989	30	2026-11-20	6	-	API lượt hỏi đáp	648fa0ea251a0cd2b951648fe0de20d9
+wattprint-agent	wattprint-agent/docs/handbook/modules/conversation/du-lieu.md	5688	53	2026-11-20	16	-	Dữ liệu conversation	d8697016e82958ce53485c9a33d71926
+wattprint-agent	wattprint-agent/docs/handbook/modules/conversation/ghi-luot-tu-pipeline.md	9010	60	2026-11-20	7	-	Ghi lượt từ pipeline chat	142448429afd1ca504f4be0001165ce1
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_dictionary/README.md	2985	35	2026-11-14	85	STALE	Module `data_dictionary`	34369db3e1aa5e503a66ea11be38f3ba
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_dictionary/api-doc-tu-dien.md	3678	40	2026-11-14	4	STALE	API đọc từ điển của bảng	f5461c1614301ca34e3ab16933682a26
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_dictionary/api-luu-tu-dien-bang.md	3943	44	2026-11-13	1	STALE	API lưu từ điển mức bảng	d3926e160cb83c09cb696b906cfb0d3f
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_dictionary/api-luu-tu-dien-cot.md	3447	44	2026-11-13	1	STALE	API lưu từ điển mức cột	2a11b4ee454da929f04c78ef941c3d07
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_dictionary/api-thong-ke-ket-noi.md	2126	34	2026-11-14	2	STALE	API thống kê từ điển của một kết nối	1db2b0e5d96b1c7ab2417d23fc7ee073
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_dictionary/api-tong-quan-ket-noi.md	1627	23	2026-11-14	3	STALE	API tổng quan từ điển của một kết nối	a6d6119c3da1d9e15bf8f322439fffd2
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_dictionary/api-tu-dong-dien.md	5253	53	2026-11-13	4	STALE	API tự động điền từ điển bằng AI	20a0ff2186beb0e03b19139fc0d3360f
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_dictionary/du-lieu.md	9682	113	2026-11-14	16	STALE	Mô hình dữ liệu của `data_dictionary`	ef04c9e52ffb14df661af47b715cfcd4
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_lineage/README.md	1571	16	2026-11-14	85	STALE	Module `data_lineage`	a0834e0d34b2fa567ddfc11e92325655
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_lineage/api-do-thi.md	1002	7	2026-11-14	2	STALE	Đọc đồ thị Data Lineage	105daf24121490b4e4196b06681568ba
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_lineage/api-quan-ly.md	1703	15	2026-11-14	5	STALE	Quản lý phép biến đổi	307f393ba9f5bc4f033c9393d9a8b4ab
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_lineage/api-xem-truoc.md	1659	9	2026-11-14	2	STALE	Xem trước SQL và đọc SQL view	58a9c5d983931126fb525c268bfcabf2
+wattprint-agent	wattprint-agent/docs/handbook/modules/data_lineage/du-lieu.md	2104	15	2026-11-14	16	STALE	Dữ liệu Data Lineage	236c816a798ba0d3508fa82843380512
+wattprint-agent	wattprint-agent/docs/handbook/modules/database_connection/README.md	2274	23	2026-11-14	86	STALE	Module `database_connection`	d30151b23d43a0bf47caf92389771658
+wattprint-agent	wattprint-agent/docs/handbook/modules/database_connection/api-cap-nhat-xoa-ket-noi.md	1186	13	2026-11-14	1	STALE	API cập nhật hoặc xóa kết nối	a5a776f48672a45f97ae60ad4e746fe8
+wattprint-agent	wattprint-agent/docs/handbook/modules/database_connection/api-dang-ky-ket-noi.md	2202	27	2026-11-14	1	STALE	API đăng ký kết nối database nguồn	6583e55e67328b0d33b38777b79a85ae
+wattprint-agent	wattprint-agent/docs/handbook/modules/database_connection/api-doc-metadata.md	1673	22	2026-11-14	1	STALE	API đọc kết nối và metadata	63dcfab04690462145da91d3aad9648e
+wattprint-agent	wattprint-agent/docs/handbook/modules/database_connection/api-dong-bo-metadata.md	3259	25	2026-11-14	1	STALE	API đồng bộ schema, bảng và cột	54ac4ee50d8dc847d70a3bdde943e144
+wattprint-agent	wattprint-agent/docs/handbook/modules/database_connection/api-kiem-tra-ket-noi.md	1533	22	2026-11-13	1	STALE	API kiểm tra kết nối database nguồn	706b58c8879d8512b8e8925dbffd5657
+wattprint-agent	wattprint-agent/docs/handbook/modules/database_connection/api-pham-vi-metadata.md	2361	20	2026-11-14	6	STALE	Phạm vi metadata của kết nối	2318b02cdbeae1a6ccf8600df1db98fc
+wattprint-agent	wattprint-agent/docs/handbook/modules/database_connection/du-lieu.md	2656	23	2026-11-14	16	STALE	Mô hình dữ liệu của `database_connection`	c2898106c7e225a8535a588c4bfb94f2
+wattprint-agent	wattprint-agent/docs/handbook/modules/expert_rule_management/README.md	1297	9	2026-11-20	86	-	Expert Rule Management	b0fef97320334001d92f12d82b96402b
+wattprint-agent	wattprint-agent/docs/handbook/modules/expert_rule_management/api-quan-ly.md	2638	20	2026-11-20	5	-	API quản lý expert rule	a875ff93f1c24036f1fe55fd2337e74c
+wattprint-agent	wattprint-agent/docs/handbook/modules/expert_rule_management/du-lieu.md	2121	15	2026-11-20	16	-	Dữ liệu expert rule	d672e1d73f88e19ddb660d69c06b48a4
+wattprint-agent	wattprint-agent/docs/handbook/modules/glossary_management/README.md	1028	9	2026-11-20	86	-	Glossary Management	06af2c27288937b2d8abac7236d6f03a
+wattprint-agent	wattprint-agent/docs/handbook/modules/glossary_management/api-quan-ly.md	2610	21	2026-11-20	5	-	API quản lý thuật ngữ	6fdce012f96f98ec44de242318c4e7e2
+wattprint-agent	wattprint-agent/docs/handbook/modules/glossary_management/du-lieu.md	2779	18	2026-11-20	15	-	Dữ liệu glossary và quan hệ ngữ nghĩa	5a41133a50f4ebefdae3df98a637a0c2
+wattprint-agent	wattprint-agent/docs/handbook/modules/metric_management/README.md	1499	9	2026-11-14	85	STALE	Metric Management	d32fd834850e55ecb3b433e6e09ca1e2
+wattprint-agent	wattprint-agent/docs/handbook/modules/metric_management/api-dong-bo-superset.md	2189	16	2026-11-14	2	STALE	API đồng bộ Superset	40d97e6309dbfbce1aabc89da269614d
+wattprint-agent	wattprint-agent/docs/handbook/modules/metric_management/api-quan-ly.md	1526	15	2026-11-20	5	-	API quản lý metric	0036519a189cd8380246538cae2d9e0a
+wattprint-agent	wattprint-agent/docs/handbook/modules/metric_management/du-lieu.md	1753	12	2026-11-20	16	-	Dữ liệu và migration Metric Management	72ead3f211b5446fb0c5b06819187a6a
+wattprint-agent	wattprint-agent/docs/handbook/modules/own_knowledge/README.md	2115	11	2026-11-14	86	STALE	Own Knowledge	97f1ae1c5df25a5b1f9e5bdd55c603cd
+wattprint-agent	wattprint-agent/docs/handbook/modules/own_knowledge/api-admin.md	2148	16	2026-11-14	2	STALE	API admin review và chuyển thành hệ thống	08ddb668b6ec7584f5861fa3f1385bac
+wattprint-agent	wattprint-agent/docs/handbook/modules/own_knowledge/api-agent.md	2360	18	2026-11-14	1	STALE	API AI Agent push và đọc kho riêng	cd5398d5c714e7f3942b6b11905635d4
+wattprint-agent	wattprint-agent/docs/handbook/modules/own_knowledge/du-lieu.md	2394	15	2026-11-14	16	STALE	Dữ liệu own knowledge	6ec9c71bc897b0f4a0ebea53ad6c825c
+wattprint-agent	wattprint-agent/docs/handbook/modules/text2sql/README.md	5524	47	2026-11-20	85	-	Text2SQL: chỉ mục tri thức và truy hồi	1cadac469d7ff05f388fca0c1ba9de93
+wattprint-agent	wattprint-agent/docs/handbook/modules/text2sql/api-chat.md	53168	334	2026-11-20	11	-	Hỏi đáp: `POST /api/v1/text2sql/chat` và `POST /api/v1/text2sql/chat/stream`	dcce77d4f654fe136a92ad8fbe7f2c4e
+wattprint-agent	wattprint-agent/docs/handbook/modules/text2sql/api-ingestion-jobs.md	2044	43	2026-11-16	5	STALE	API job ingestion của Text2SQL	7ad4172ff2cc46e6915eb27e670069f3
+wattprint-agent	wattprint-agent/docs/handbook/modules/text2sql/api-ingestion-retrieve.md	2928	35	2026-11-16	4	STALE	API ingestion và retrieve của Text2SQL	d4fd47ac772babf23985c5b343b1956a
+wattprint-agent	wattprint-agent/docs/handbook/modules/text2sql/bieu-do.md	16545	113	2026-11-20	7	-	Biểu đồ của kết quả truy vấn	6497019020091e5f2b2ae2b4f84d9363
+wattprint-agent	wattprint-agent/docs/handbook/modules/text2sql/danh-gia-chay-that.md	9675	93	2026-11-20	6	-	Text2SQL: chạy đánh giá trên database nguồn và LLM thật	dbe34954cba27daa1b9f83e6d3695b34
+wattprint-agent	wattprint-agent/docs/handbook/modules/text2sql/du-lieu.md	5985	48	2026-11-20	16	-	Dữ liệu của text2sql	d05f649b5f716c4293b1ef3056e47b88
+wattprint-agent	wattprint-agent/docs/handbook/modules/text2sql/embed-retrieve.md	15850	115	2026-11-20	3	-	Embed và retrieve metric cho Text2SQL	74954ab5def4739d791ebbff439feee5
+wattprint-agent	wattprint-agent/docs/handbook/modules/text2sql/worker-ingestion.md	6264	74	2026-11-16	8	STALE	Worker và hàng đợi ingestion	52396c49eb4ce672fa1fa1b95daaeaac
+wattprint-agent	wattprint-agent/docs/handbook/quy-uoc-code.md	3249	28	2026-11-20	7	-	Quy ước code và tài liệu	2c89ac7bf4eaf12455b313515a1d3d58
+wattprint-agent	wattprint-agent/docs/reports/2026-11-19-ket-qua-chay-that-text2sql.md	27339	272	2026-11-20	2	-	Kết quả chạy thật route chat text2sql (database nguồn và LLM thật)	f883ee0b8075fa51734fa33668f7f16b
+wattprint-agent	wattprint-agent/docs/reports/2026-11-19-taxonomy-cau-hoi-benchmark.md	84394	942	2026-11-30	3	-	Taxonomy câu hỏi cho benchmark hỏi đáp số liệu (kho thời tiết)	2b66aee35fe9b9bbbad852130eb06256
+wattprint-agent	wattprint-agent/docs/reports/2026-11-20-nghien-cuu-tool-docs-bang-doc-va-context.md	107569	1180	2026-11-20	0	ORPHAN	Nghiên cứu: tài liệu công cụ, giải mã lỗi, bảng dọc và mở rộng context cho agent text2sql	66ca9e4f4e17f27ff85d6ae9dd505535
+wattprint-agent	wattprint-agent/docs/reports/2026-11-20-thiet-ke-tra-loi-stream-bieu-do.md	144817	1491	2026-11-30	6	-	Thiết kế: câu trả lời tự nhiên, stream câu trả lời và bộ biểu đồ cho agent (tab "Hỏi dữ liệu")	302e8a0e9a84a8b72711d2a17f1a92ed
+wattprint-agent	wattprint-agent/docs/reports/README.md	1122	9	2026-11-20	86	-	Báo cáo	414c7cc468e142612111c3d3764d98d7
+wattprint-agent	wattprint-agent/frontend/AGENTS.md	688	9	2026-11-13	55	DUPLICATE,STALE	This is NOT the Next.js you know	efb888862c9f94a087a633f105bfafb5
+wattprint-agent	wattprint-agent/frontend/README.md	1833	32	2026-11-27	85	DUPLICATE	Frontend	96168558b86970d8ad9da59c81a05447
+wattprint-agent	wattprint-agent/simulation/airflow/README.md	628	17	2026-11-13	86	STALE	Airflow weather warehouse	2f9b103008d6b121a3ff40f2bad47e57
+wattprint-document	wattprint-document/AI26C0062/final-review/AI26C0062 - WattPrint - Final.pdf	751272	-	no git	0	DUPLICATE,ORPHAN	AI26C0062 - WattPrint - Final	7b5251021fdc37232d800ea20fa4ccc4
+wattprint-document	wattprint-document/AI26C0062/final-review/AI26C0062 - WattPrint - Final.pptx	1570643	-	no git	0	DUPLICATE,ORPHAN	AI26C0062 - WattPrint - Final	283d7da1d14588c0a69d42c3fc3d7dda
+wattprint-document	wattprint-document/AI26C0062/wappi-assets/avatar-core-LICENSE.txt	1101	21	no git	0	ORPHAN	MIT License	185b1d0361f0b39504f08b890d2b802c
+wattprint-video	wattprint-video/KICH-BAN.md	17247	136	2026-11-29	1	STALE	WattPrint – Video giới thiệu sản phẩm (3:00) – KỊCH BẢN v1	5987edf588c8ecbd8b605b9fe87be1ec
+wattprint-video	wattprint-video/remotion/README.md	487	16	2026-11-29	86	STALE	Video giới thiệu WattPrint	a271fb3cad2dc07254de1c479ec13ec8

@@ -1,78 +1,107 @@
-# Keycloak auth (wattprint)
+# Keycloak auth
 
-## Architecture
-- Keycloak 26.2 runs in `docker-compose.yml` (`keycloak` + `keycloak-db`), realm `wattprint` imported from
-  `keycloak/realm/wattprint-realm.json`. Dev port 11095 (`KEYCLOAK_PORT`).
-- Clients: `wattprint-mobile` (public, PKCE S256, redirect `wattprint://auth`), `wattprint-web` (confidential, redirect
-  `http://localhost:11092|3000/auth/callback`), `wattprint-api` (bearer-only; audience mapper puts it in `aud`).
-- Sign-in: Keycloak's standard `browser` flow. Its login page (email + password, a Google button) uses the
-  `wattprint` login theme, built in `wattprint-web/apps/keycloak-theme` (Keycloakify, React) and mounted from
-  `keycloak/providers/` (jar not committed: `pnpm --filter keycloak-theme build:jar` there, then restart Keycloak).
-  Clients that pass `kc_idp_hint=google` skip the page. Languages: `vi` (default) and `en`, picked by `ui_locales`.
-  Sign-up (email as username), email verification and password reset are on; Keycloak mails through `SMTP_*`
-  (dev default: the `mailpit` service, inbox http://localhost:11099; emails use the theme's Vietnamese texts).
-  New users get `user` through `default-roles-wattprint`.
-- FastAPI is a resource server: verifies RS256 JWT via JWKS (`iss`, `aud`, `exp`, `sub`, `typ=Bearer`, `azp` in
-  `KEYCLOAK_CLIENT_IDS`), creates the `tb_users` row on first request with a local UUIDv7 `id` and stores `sub` in
-  `keycloak_sub`; roles come from `realm_access.roles`.
-  JWKS down -> 503, bad token -> 401, inactive user -> 403, email under another id -> 409.
-- Demo homes: public `GET /api/v1/demo/homes` (the seeded homes of `scripts/demo_homes.toml`, no emails). A visitor
-  signs in (or signs up) with their own account through the normal flow, then `POST /api/v1/demo/homes/{key}/view`
-  makes that account a read-only `viewer` of the home (409 for an owner/member of a real home; a viewer can move to
-  another demo home). Viewers get 403 `home_read_only` on every write to the home's shared state, Wappi's
-  `create_watch` refuses for them, and no alert or weekly mail goes to them.
-- Demo guests (one click on the sign-in page): `POST /api/v1/demo/homes/{key}/guest`, no token; only the dashboard
-  may ask (header `X-Demo-Secret` = the `wattprint-web` client secret, else 403) and it names the visitor's address
-  (`X-Demo-Visitor`; 5 a minute per address, 20 globally, per API process). The service account
-  `wattprint-demo-admin` (realm-management `manage-users`, `view-users`; `DEMO_ADMIN_CLIENT_SECRET`) creates a
-  Keycloak user `guest-<hex>@guest.wattprint.local` with a random password that is never stored, the API
-  password-grants it through `wattprint-web` (Direct Access Grants on that client only; every other client keeps them
-  off), provisions it as a `viewer` of the home and returns the tokens. Guests live 24 h (each call deletes up to 50
-  expired ones: Keycloak user, then `tb_users` row with its data), at most 500 at once (503 `demo_full`); a failure
-  after the account exists deletes it again. Keycloak or either secret missing → 503.
-- Deleting one's own account: `DELETE /api/v1/users/me` (204). The same service account deletes the Keycloak user
-  (so `DEMO_ADMIN_CLIENT_SECRET` is needed for real accounts too: unset → 503 `account_delete_unavailable`, checked
-  before anything is erased). Local data goes first, Keycloak last, so a refusal leaves an empty account that can ask
-  again. Profile and everything hanging on it cascade; a home's only member also erases the home, its `tb_reading` /
-  `tb_device_estimate` rows (no foreign keys, with the Timescale decompression limit lifted for that transaction) and
-  the stored rows of the six aggregates (by `series_id`: retention keeps hourly totals 400 days and daily totals 800, past their raw rows); the
-  home's meter is unlinked. An owner while others belong to the home gets 409
-  `home_has_members` and nothing is erased (spec docs/work/2026-11-25-delete-account).
-- Future AI service: another resource server with its own audience; it verifies the same JWKS.
+How WattPrint signs users in and checks who they are: the realm, the four clients, and what each of the backend, the web dashboard, the mobile app and the text2sql agent verifies. Database and home roles are in [design.md](../database/design.md).
+
+## Containers and clients
+
+Keycloak 26.2 runs in `docker-compose.yml` (`keycloak` and `keycloak-db`) with `start --import-realm`. It imports realm `wattprint` from `keycloak/realm/wattprint-realm.json`. Dev port is 11095 (`KEYCLOAK_PORT`).
+
+| Client | Type | Used by | Notes |
+|---|---|---|---|
+| `wattprint-web` | confidential, PKCE S256 | dashboard (`wattprint-nextjs`) | redirect `/auth/callback` on 11092, 11091 and `wattprint.ptitai.org`. The only client with Direct Access Grants on, for demo guests |
+| `wattprint-mobile` | public, PKCE S256 | Expo app | redirect `wattprint://auth`, `wattprint-dev://auth`, `wattprint-preview://auth` |
+| `wattprint-api` | bearer-only | FastAPI | its name is the token audience (`KEYCLOAK_AUDIENCE`) |
+| `wattprint-demo-admin` | service account | FastAPI | roles `manage-users` and `view-users` of `realm-management`. Secret is `DEMO_ADMIN_CLIENT_SECRET` |
+
+Realm settings that matter:
+
+| Setting | Value |
+|---|---|
+| Sign-up | on (`registrationAllowed`), email as username, email verification and password reset on |
+| Login theme | `wattprint` from `wattprint-nextjs/apps/keycloak-theme` (Keycloakify), mounted from `keycloak/providers/`. The jar is not committed: run `pnpm --filter keycloak-theme build:jar` there, then restart Keycloak |
+| Languages | `vi` (default) and `en`, picked by `ui_locales` |
+| Google | identity provider `google`. Clients that send `kc_idp_hint=google` skip the login page |
+| Default roles | `default-roles-wattprint` = `user`, `offline_access`, `uma_authorization`. The role `admin` exists for staff |
+| Password policy | 12 or more characters, an uppercase, a lowercase, a digit, a special character, not the username |
+| Brute force | lockout after 10 failures (`failureFactor`), wait grows by 60 s up to 900 s |
+| Tokens | access token 900 s, refresh-token rotation on (`revokeRefreshToken`, `refreshTokenMaxReuse` 0) |
+| Mail | `SMTP_*`. Dev default is the `mailpit` service, inbox http://localhost:11099 |
+
+![PKCE sign-in: the client sends a code_challenge, trades the code and code_verifier for tokens at Keycloak, then calls FastAPI, which checks the token with Keycloak's JWKS](../diagrams/keycloak-pkce-sequence.svg)
+
+*Figure 1. Sign-in with PKCE and the token check in FastAPI.*
+
+## What each side verifies
+
+| Side | Checks | Source |
+|---|---|---|
+| FastAPI | RS256 signature by JWKS, `iss`, `aud` = `KEYCLOAK_AUDIENCE`, `exp`, `sub`, `typ` = `Bearer`, `azp` in `KEYCLOAK_CLIENT_IDS` (default `wattprint-mobile,wattprint-web`) | `app/modules/auth/services/token.py` |
+| Web | `iss`, `exp`, `sub`, `typ`, `azp` = `KEYCLOAK_CLIENT_ID`. It does not check `aud` | `wattprint-nextjs/packages/auth/src/keycloak/jwks.ts` |
+| Mobile | does not verify tokens. It stores the refresh token in SecureStore and sends the access token to the API | `wattprint-expo/src/lib/auth-client.ts`, `auth-service.ts` |
+| text2sql agent | no JWT. FastAPI sends `X-Service-Key` (`TEXT2SQL_SERVICE_KEY`). The agent requires it only when its own `TEXT2SQL_SERVICE_KEY` is set | `app/modules/copilot/services/tools.py`, agent `router_chat.py:20-28` |
+
+FastAPI on the first valid request makes the `tb_users` row with a local UUIDv7 `id` and stores `sub` in `keycloak_sub` (`provision_user`). Errors: JWKS unreachable gives 503, a bad token gives 401, an inactive user gives 403 `inactive_user`, an email that belongs to another `sub` gives 409 `email_taken`.
+
+Roles come from `realm_access.roles`. The backend reads only `admin` (`GET /users`, 403 `admin_required`). Access inside a home is not a Keycloak role. It is the `tb_home_member` row: `owner`, `member` or `viewer`, and `detail` `full` or `daily` (`app/modules/home/dependencies.py`). The web maps any role it does not know to `customer` and uses only `account:view`.
+
+## Clients
+
+| Client | Sign-in | Session | Sign-out |
+|---|---|---|---|
+| Web | server actions `signInWithGoogleAction` and `signInWithEmailAction`, callback `web:apps/dashboard/app/auth/callback/route.ts` | httpOnly cookies `nmb-dashboard-auth.{access,refresh,id}`. `proxy.ts` refreshes when under 60 s is left | RP-initiated: `id_token_hint` and `post_logout_redirect_uri` (`/sign-in`, `/en/sign-in` on the client). Back-channel POST when the id cookie is missing |
+| Mobile | system browser, PKCE, always `kc_idp_hint=google` | refresh token in SecureStore, access token in memory | back-channel POST of the refresh token, best effort |
+
+The web verifies the access token locally. It never calls Keycloak to learn who the user is. A 401 from FastAPI sends the user to `/auth/expired`, which clears the cookies. Details: [authentication.md](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/authentication.md).
+
+## Demo access
+
+| Case | Call | Result |
+|---|---|---|
+| List | `GET /api/v1/demo/homes`, public | seeded homes of `scripts/demo_homes.toml`, no emails |
+| Real account views a home | `POST /api/v1/demo/homes/{key}/view` | the account becomes a read-only `viewer`. 409 `demo_not_for_members` for a member of a real home |
+| Guest | `POST /api/v1/demo/homes/{key}/guest`, no token | tokens of a new guest viewer |
+
+A viewer gets 403 `home_read_only` on every write to the home. No alert or weekly mail goes to a viewer.
+
+Guest flow, from `app/modules/auth/routes/demo.py` and `services/demo.py`:
+
+1. The dashboard sends `X-Demo-Secret` (the `wattprint-web` client secret). A wrong value gives 403 `demo_forbidden`. It also sends `X-Demo-Visitor`, the visitor address.
+2. FastAPI logs in as `wattprint-demo-admin` and creates the user `guest-<hex>@guest.wattprint.local` with a random password that is never stored.
+3. It password-grants the guest through `wattprint-web` and adds a `viewer` row on the home.
+4. Limits: 5 guests a minute per visitor, 20 a minute in all (429 `demo_rate_limited`), 500 at once (503 `demo_full`). The minute windows count per API process. A guest lives 24 h. Each call purges up to 50 expired guests.
+5. A failure after the Keycloak user exists deletes it again. A missing Keycloak or secret gives 503 `demo_unavailable`.
+
+## Account deletion
+
+`DELETE /api/v1/users/me` returns 204 (`app/modules/auth/services/account.py`). Local data goes first and the Keycloak user last, through the same service account. A refusal leaves an empty account that can ask again.
+
+| Case | Result |
+|---|---|
+| `DEMO_ADMIN_CLIENT_SECRET` unset | 503 `account_delete_unavailable`, checked before anything is erased |
+| Owner while others belong to the home | 409 `home_has_members`, nothing erased. Viewers count as others |
+| Only member of the home | the home, its readings and aggregates, and the AI dimension rows are erased. The meter is unlinked |
 
 ## Decisions
-- Google sign-in for an email that already has a password account links only after re-authentication
-  (flow `first broker login (re-auth)`, email-link verification disabled): otherwise someone could pre-register a
-  victim's address, wait for the victim to link Google, and keep a working password on the account. The victim uses
-  "Forgot password" instead, which replaces that password.
-- Password policy: 12+ characters, an uppercase, a lowercase, a digit, a special character, not the email
-  (`passwordPolicy`). The theme's sign-up checklist and meter read these rules from Keycloak, so change them
-  only in the realm.
-- Brute force: lockout after 10 failures, waits from 1 to 15 minutes (`failureFactor`, `waitIncrementSeconds`,
-  `maxFailureWaitSeconds`).
-- Never set `KEYCLOAKIFY_SPA_DEV_SERVER_PORT` outside local theme development: the theme would load its scripts from
-  `localhost` on the visitor's machine.
-- Refresh-token rotation ON (`revokeRefreshToken=true`, `refreshTokenMaxReuse=0`); clients serialize refreshes.
-- Web logout: RP-initiated. Expo logout: back-channel POST (server session is ended either way).
-- Custom scheme redirect for mobile is acceptable with PKCE; App Links would be stricter.
+
+- Google sign-in for an email that already has a password account links only after re-authentication (flow `first broker login (re-auth)`). Without it, someone could pre-register a victim's address, wait for the victim to link Google, and keep a working password. The victim uses "Forgot password", which replaces that password.
+- Change password rules only in the realm. The theme's sign-up checklist reads them from Keycloak.
+- Never set `KEYCLOAKIFY_SPA_DEV_SERVER_PORT` outside local theme work. The theme would load scripts from `localhost` on the visitor's machine.
+- A custom URL scheme for mobile is acceptable with PKCE. App Links would be stricter.
 
 ## Run
-- `docker compose up -d`; phone: `adb reverse tcp:11094 tcp:11094`, `tcp:11093`, `tcp:11095`.
-- Env: see `.env.example` (admin password >= 12 chars, `WATTPRINT_WEB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID/SECRET`).
-- Re-import the realm: `docker compose rm -sfv keycloak keycloak-db`, `docker volume rm wattprint_wattprint_keycloak_pg18data`,
-  `docker compose up -d`. New realm = new user `sub`: delete stale `tb_users` rows or they answer 409.
-- Google consent screen is in Testing mode: only listed test users can sign in.
 
-## Verified
-- API: 319 tests. Expo: `pnpm check` 501 tests. Web: `pnpm check` 15/15, `pnpm build`.
-- Web in Chrome with real Google login: parallel `/dashboard` requests after the access token expired (90 s test
-  value) all 200, no `REFRESH_TOKEN_ERROR`; sign-out returns to `/sign-in`. Lifespan restored to 900.
-- Phone (Pixel 8a): Google sign-in, sign-out, cold start; Settings > profile card reads GET /users/me from FastAPI, also after the 60 s test token expired (200, no 401 reached the API). Web: Bearer call to `/users/me` after the 60 s test token expired, 4 parallel requests all 200.
+| Task | Command |
+|---|---|
+| Start | `docker compose up -d` |
+| Phone | `adb reverse tcp:11094 tcp:11094`, `tcp:11093`, `tcp:11095` |
+| Env | `.env.example`: `KEYCLOAK_ADMIN_PASSWORD` (12 or more characters), `WATTPRINT_WEB_CLIENT_SECRET`, `DEMO_ADMIN_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+
+To re-import the realm, remove the `keycloak` and `keycloak-db` containers and the Keycloak database volume, then start again. A new realm gives users a new `sub`. Delete stale `tb_users` rows or they answer 409. The Google consent screen is in Testing mode: only listed test users can sign in.
 
 ## Open items
-- Before production: rate-limit `/login-actions/registration` and `/login-actions/reset-credentials` at the reverse
-  proxy and add a captcha (reCAPTCHA/Turnstile keys) to registration; set real `SMTP_*` (SPF/DKIM on the sender).
-- `default-roles-wattprint` keeps Keycloak's `offline_access` (offline tokens); drop it if no client needs them.
-- Production: domain, HTTPS, `start` mode, `sslRequired=all`, secrets store.
-- Access token stays valid until `exp` after logout (no revocation check).
-- Web calls FastAPI only from the Overview page (`features/profile`, GET /users/me); no other data path yet.
+
+- Before production: rate-limit `/login-actions/registration` and `/login-actions/reset-credentials` at the reverse proxy, add a captcha to sign-up, set real `SMTP_*` with SPF and DKIM.
+- `default-roles-wattprint` keeps `offline_access`. Drop it if no client needs offline tokens.
+- `sslRequired` is `external`. Production needs a domain, HTTPS and `sslRequired=all`.
+- An access token stays valid until `exp` after sign-out. There is no revocation check.
+- The agent's other routers (connections, metadata, conversations, knowledge) have no authentication. Only the text2sql chat router checks `X-Service-Key` (`wattprint-agent/backend/main.py:62-72`).

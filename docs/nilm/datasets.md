@@ -38,9 +38,9 @@ Honest limits: scores above are from each home's own last 20% of time, so they s
 transfer to a new home or to Vietnam. The House 2 → House 5 comparison only measures one source
 model's transfer and does not establish a need for per-home training; however, the first offline
 15 s edge-pair fleet experiment also failed promotion (`thresholds = {}`, full abstention on
-`Kettle` and `Toaster`; see [fleet report](work/2026-11-30-nilm-fleet/report.md)).
+`Kettle` and `Toaster`; see [fleet report](../work/2026-11-30-nilm-fleet/report.md)).
 
 The follow-up 15 s experiment tested bounded recurring signatures and one pooled fleet classifier on
 REFIT, with a frozen external Plegma holdout. No class passed the pilot criteria. See the
-[generalization report](work/2026-11-30-nilm-generalization/report.md) for the external metrics and
+[generalization report](../work/2026-11-30-nilm-generalization/report.md) for the external metrics and
 coverage limits.

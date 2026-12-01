@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import sys
 import time
 from dataclasses import asdict
@@ -272,6 +273,37 @@ def evaluate(pred, p_on, true, true_on, thresholds, labels):
     return table, summary
 
 
+def save_replacing(obj, path: Path) -> None:
+    """torch.save to a temp file next to `path`, then os.replace it.
+
+    Some bundles are hard-linked into research folders (see the docs rebuild deleted.md): saving
+    straight onto `path` rewrites every link; replacing breaks the link and the others keep the
+    old bytes.
+    """
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        torch.save(obj, tmp)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def selfcheck() -> None:
+    """Run with --selfcheck: after save_replacing the other hard link keeps the old bytes."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as d:
+        a, b = Path(d, "a.pt"), Path(d, "b.pt")
+        torch.save({"v": 1}, a)
+        os.link(a, b)
+        old = b.read_bytes()
+        save_replacing({"v": 2}, a)
+        assert b.read_bytes() == old, "the linked copy changed"
+        assert torch.load(a, weights_only=True)["v"] == 2 and not a.samefile(b)
+        assert not list(Path(d).glob("*.tmp"))
+    print("selfcheck ok")
+
+
 def main(house: int) -> None:
     t_start = time.time()
     labels = list(CHANNELS[house])
@@ -365,7 +397,7 @@ def main(house: int) -> None:
         ],
         "meta": meta,
     }
-    torch.save(bundle, out_dir / "nilm_pipeline.pt")
+    save_replacing(bundle, out_dir / "nilm_pipeline.pt")
     (out_dir / "nilm_pipeline.json").write_text(
         json.dumps(
             {k: v for k, v in bundle.items() if k != "members"}, indent=2, ensure_ascii=False
@@ -378,5 +410,12 @@ def main(house: int) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--house", type=int, required=True, choices=sorted(CHANNELS))
-    main(ap.parse_args().house)
+    ap.add_argument("--house", type=int, choices=sorted(CHANNELS))
+    ap.add_argument("--selfcheck", action="store_true")
+    args = ap.parse_args()
+    if args.selfcheck:
+        selfcheck()
+    elif args.house is None:
+        ap.error("--house is required")
+    else:
+        main(args.house)
