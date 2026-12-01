@@ -1,0 +1,215 @@
+{
+  "1": {
+    "test_coverage": 1.0,
+    "total": {
+      "fixed_0.5": {
+        "bins": 23040,
+        "positive_bins": 9221,
+        "estimated_on_bins": 10452,
+        "precision": 0.4869881362418676,
+        "recall": 0.5520008675848607,
+        "energy_f1": 0.5590451245645807,
+        "true_kwh": 3.840526805403895,
+        "estimated_kwh": 3.184720132729638
+      },
+      "confirmed_threshold": null,
+      "confirmed": null
+    },
+    "phase": {
+      "fixed_0.5": {
+        "bins": 23040,
+        "positive_bins": 9221,
+        "estimated_on_bins": 4867,
+        "precision": 0.5810560920484898,
+        "recall": 0.30669124823771826,
+        "energy_f1": 0.36779372710843916,
+        "true_kwh": 3.840526805403895,
+        "estimated_kwh": 1.5650378348672913
+      },
+      "confirmed_threshold": null,
+      "confirmed": null
+    }
+  },
+  "2": {
+    "test_coverage": 0.996875,
+    "total": {
+      "fixed_0.5": {
+        "bins": 22968,
+        "positive_bins": 16176,
+        "estimated_on_bins": 12757,
+        "precision": 0.8625852473151995,
+        "recall": 0.68026706231454,
+        "energy_f1": 0.5895679953736697,
+        "true_kwh": 5.214745346587035,
+        "estimated_kwh": 5.000654687747388
+      },
+      "confirmed_threshold": 0.35,
+      "confirmed": {
+        "bins": 22968,
+        "positive_bins": 16176,
+        "estimated_on_bins": 15674,
+        "precision": 0.8540895750925099,
+        "recall": 0.827584075173096,
+        "energy_f1": 0.6578544812392662,
+        "true_kwh": 5.214745346587035,
+        "estimated_kwh": 5.767468725324251
+      }
+    },
+    "phase": {
+      "fixed_0.5": {
+        "bins": 22968,
+        "positive_bins": 16176,
+        "estimated_on_bins": 13835,
+        "precision": 0.879942175641489,
+        "recall": 0.7525964391691394,
+        "energy_f1": 0.6650325762759868,
+        "true_kwh": 5.214745346587035,
+        "estimated_kwh": 4.718976962173497
+      },
+      "confirmed_threshold": 0.35,
+      "confirmed": {
+        "bins": 22968,
+        "positive_bins": 16176,
+        "estimated_on_bins": 16439,
+        "precision": 0.8812579840622909,
+        "recall": 0.8955860534124629,
+        "energy_f1": 0.7305593720611292,
+        "true_kwh": 5.214745346587035,
+        "estimated_kwh": 5.348065921934458
+      }
+    }
+  },
+  "3": {
+    "test_coverage": 0.9112847222222222,
+    "total": {
+      "fixed_0.5": {
+        "bins": 20996,
+        "positive_bins": 5412,
+        "estimated_on_bins": 9147,
+        "precision": 0.5476112386574833,
+        "recall": 0.9255358462675536,
+        "energy_f1": 0.5267721822408166,
+        "true_kwh": 2.1949295066550043,
+        "estimated_kwh": 3.67136710230629
+      },
+      "confirmed_threshold": null,
+      "confirmed": null
+    },
+    "phase": {
+      "fixed_0.5": {
+        "bins": 20996,
+        "positive_bins": 5412,
+        "estimated_on_bins": 9754,
+        "precision": 0.5307566126717245,
+        "recall": 0.9565779748706578,
+        "energy_f1": 0.5602709324961891,
+        "true_kwh": 2.1949295066550043,
+        "estimated_kwh": 3.7014707915897715
+      },
+      "confirmed_threshold": null,
+      "confirmed": null
+    }
+  },
+  "4": {
+    "test_coverage": 0.9895833333333334,
+    "total": {
+      "fixed_0.5": {
+        "bins": 22800,
+        "positive_bins": 22800,
+        "estimated_on_bins": 10670,
+        "precision": 1.0,
+        "recall": 0.4679824561403509,
+        "energy_f1": 0.24752369648431627,
+        "true_kwh": 21.771157512380416,
+        "estimated_kwh": 3.075610978159382
+      },
+      "confirmed_threshold": null,
+      "confirmed": null
+    },
+    "phase": {
+      "fixed_0.5": {
+        "bins": 22800,
+        "positive_bins": 22800,
+        "estimated_on_bins": 6682,
+        "precision": 1.0,
+        "recall": 0.2930701754385965,
+        "energy_f1": 0.14721557452496103,
+        "true_kwh": 21.771157512380416,
+        "estimated_kwh": 1.7298577304463008
+      },
+      "confirmed_threshold": null,
+      "confirmed": null
+    }
+  },
+  "5": {
+    "test_coverage": 1.0,
+    "total": {
+      "fixed_0.5": {
+        "bins": 23040,
+        "positive_bins": 8924,
+        "estimated_on_bins": 21611,
+        "precision": 0.40585812780528435,
+        "recall": 0.9828552218735993,
+        "energy_f1": 0.4797642765871153,
+        "true_kwh": 4.772378844189909,
+        "estimated_kwh": 13.54899401321927
+      },
+      "confirmed_threshold": null,
+      "confirmed": null
+    },
+    "phase": {
+      "fixed_0.5": {
+        "bins": 23040,
+        "positive_bins": 8924,
+        "estimated_on_bins": 19141,
+        "precision": 0.442819079462933,
+        "recall": 0.9497982967279247,
+        "energy_f1": 0.46293425053873516,
+        "true_kwh": 4.772378844189909,
+        "estimated_kwh": 11.382584695704812
+      },
+      "confirmed_threshold": null,
+      "confirmed": null
+    }
+  },
+  "6": {
+    "test_coverage": 1.0,
+    "total": {
+      "fixed_0.5": {
+        "bins": 23040,
+        "positive_bins": 5045,
+        "estimated_on_bins": 9993,
+        "precision": 0.4448113679575703,
+        "recall": 0.8810703666997026,
+        "energy_f1": 0.5169987656636768,
+        "true_kwh": 1.1614633414605589,
+        "estimated_kwh": 2.6305617585465955
+      },
+      "confirmed_threshold": 0.65,
+      "confirmed": {
+        "bins": 23040,
+        "positive_bins": 5045,
+        "estimated_on_bins": 4639,
+        "precision": 0.6395774951498168,
+        "recall": 0.5881070366699702,
+        "energy_f1": 0.5169839598376965,
+        "true_kwh": 1.1614633414605589,
+        "estimated_kwh": 1.3977974153737167
+      }
+    },
+    "phase": {
+      "fixed_0.5": {
+        "bins": 23040,
+        "positive_bins": 5045,
+        "estimated_on_bins": 9918,
+        "precision": 0.28907037709215566,
+        "recall": 0.5682854311199207,
+        "energy_f1": 0.35815600376441675,
+        "true_kwh": 1.1614633414605589,
+        "estimated_kwh": 2.262345649779332
+      },
+      "confirmed_threshold": null,
+      "confirmed": null
+    }
+  }
+}

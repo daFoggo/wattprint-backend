@@ -1,0 +1,177 @@
+{
+  "7": {
+    "sense_v2": {
+      "candidate_counts": {
+        "Unknown": 578,
+        "Fridge": 47,
+        "Dishwasher": 3,
+        "Kettle": 6,
+        "Washing Machine": 1
+      },
+      "bins": {
+        "Kettle": [
+          53,
+          355
+        ],
+        "Fridge": [
+          2008,
+          51795
+        ],
+        "Washing Machine": [
+          50,
+          1058
+        ],
+        "Dishwasher": [
+          51,
+          1603
+        ]
+      }
+    },
+    "paired": {
+      "candidate_counts": {
+        "Unknown": 2684,
+        "Fridge": 46,
+        "Washing Machine": 18,
+        "Dishwasher": 4,
+        "Kettle": 8
+      },
+      "bins": {
+        "Kettle": [
+          90,
+          355
+        ],
+        "Fridge": [
+          1978,
+          51795
+        ],
+        "Washing Machine": [
+          114,
+          1058
+        ],
+        "Dishwasher": [
+          127,
+          1603
+        ]
+      }
+    }
+  },
+  "18": {
+    "sense_v2": {
+      "candidate_counts": {
+        "Unknown": 483,
+        "Dishwasher": 4,
+        "Fridge": 25
+      },
+      "bins": {
+        "Microwave": [
+          0,
+          50
+        ],
+        "Fridge": [
+          1041,
+          57134
+        ],
+        "Washing Machine": [
+          0,
+          207
+        ],
+        "Dishwasher": [
+          131,
+          886
+        ]
+      }
+    },
+    "paired": {
+      "candidate_counts": {
+        "Unknown": 1203,
+        "Fridge": 40,
+        "Dishwasher": 4,
+        "Washing Machine": 3
+      },
+      "bins": {
+        "Microwave": [
+          0,
+          50
+        ],
+        "Fridge": [
+          2228,
+          57134
+        ],
+        "Washing Machine": [
+          37,
+          207
+        ],
+        "Dishwasher": [
+          69,
+          886
+        ]
+      }
+    }
+  },
+  "20": {
+    "sense_v2": {
+      "candidate_counts": {
+        "Unknown": 413,
+        "Fridge": 27,
+        "Washing Machine": 4,
+        "Kettle": 1,
+        "Dishwasher": 2,
+        "Microwave": 3
+      },
+      "bins": {
+        "Kettle": [
+          6,
+          305
+        ],
+        "Microwave": [
+          19,
+          229
+        ],
+        "Fridge": [
+          2379,
+          48532
+        ],
+        "Washing Machine": [
+          109,
+          231
+        ],
+        "Dishwasher": [
+          93,
+          373
+        ]
+      }
+    },
+    "paired": {
+      "candidate_counts": {
+        "Unknown": 758,
+        "Fridge": 30,
+        "Washing Machine": 7,
+        "Kettle": 2,
+        "Dishwasher": 6,
+        "Microwave": 2
+      },
+      "bins": {
+        "Kettle": [
+          13,
+          305
+        ],
+        "Microwave": [
+          14,
+          229
+        ],
+        "Fridge": [
+          2730,
+          48532
+        ],
+        "Washing Machine": [
+          127,
+          231
+        ],
+        "Dishwasher": [
+          136,
+          373
+        ]
+      }
+    }
+  }
+}

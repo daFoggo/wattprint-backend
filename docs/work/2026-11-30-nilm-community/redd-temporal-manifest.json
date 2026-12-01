@@ -1,0 +1,89 @@
+{
+  "1": {
+    "meters": {
+      "h1-mains": "Mains (both legs)",
+      "h1-c5": "refrigerator",
+      "h1-c6": "dishwaser",
+      "h1-c11": "microwave"
+    },
+    "days": [
+      "2011-04-24",
+      "2011-04-25",
+      "2011-04-26",
+      "2011-04-27",
+      "2011-04-28"
+    ],
+    "common_days": 24
+  },
+  "2": {
+    "meters": {
+      "h2-mains": "Mains (both legs)",
+      "h2-c6": "microwave",
+      "h2-c9": "refrigerator",
+      "h2-c10": "dishwaser"
+    },
+    "days": [
+      "2011-04-24",
+      "2011-04-25",
+      "2011-04-26",
+      "2011-04-27",
+      "2011-04-28"
+    ],
+    "common_days": 15
+  },
+  "3": {
+    "meters": {
+      "h3-mains": "Mains (both legs)",
+      "h3-c7": "refrigerator",
+      "h3-c9": "dishwaser",
+      "h3-c16": "microwave"
+    },
+    "days": [
+      "2011-04-22",
+      "2011-04-23",
+      "2011-04-24",
+      "2011-04-25",
+      "2011-04-26"
+    ],
+    "common_days": 23
+  },
+  "4": {
+    "meters": {
+      "h4-mains": "Mains (both legs)",
+      "h4-c15": "dishwaser"
+    },
+    "days": [
+      "2011-04-22",
+      "2011-04-23",
+      "2011-04-24",
+      "2011-04-25",
+      "2011-04-26"
+    ],
+    "common_days": 26
+  },
+  "5": {
+    "meters": {
+      "h5-mains": "Mains (both legs)",
+      "h5-c3": "microwave",
+      "h5-c18": "refrigerator",
+      "h5-c20": "dishwaser"
+    },
+    "days": [],
+    "common_days": 8
+  },
+  "6": {
+    "meters": {
+      "h6-mains": "Mains (both legs)",
+      "h6-c8": "refrigerator",
+      "h6-c9": "dishwaser"
+    },
+    "days": [
+      "2011-05-27",
+      "2011-05-28",
+      "2011-05-29",
+      "2011-05-30",
+      "2011-05-31"
+    ],
+    "common_days": 17
+  }
+}

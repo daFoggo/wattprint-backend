@@ -1,0 +1,1000 @@
+{
+  "donor_labels": {
+    "1": [
+      "Fridge"
+    ],
+    "2": [
+      "Fridge",
+      "Kettle",
+      "Dishwasher",
+      "Washing Machine",
+      "Microwave"
+    ],
+    "3": [
+      "Fridge",
+      "Washing Machine",
+      "Microwave",
+      "Kettle",
+      "Dishwasher"
+    ],
+    "4": [
+      "Kettle",
+      "Fridge",
+      "Microwave"
+    ],
+    "5": [
+      "Microwave",
+      "Fridge",
+      "Washing Machine",
+      "Kettle",
+      "Dishwasher"
+    ],
+    "6": [
+      "Kettle",
+      "Microwave",
+      "Washing Machine",
+      "Fridge",
+      "Dishwasher"
+    ],
+    "9": [
+      "Kettle",
+      "Dishwasher",
+      "Microwave",
+      "Fridge",
+      "Washing Machine"
+    ],
+    "10": [
+      "Washing Machine",
+      "Dishwasher",
+      "Microwave",
+      "Fridge"
+    ],
+    "11": [
+      "Kettle",
+      "Washing Machine",
+      "Dishwasher"
+    ],
+    "12": [
+      "Kettle"
+    ],
+    "13": [
+      "Kettle",
+      "Fridge",
+      "Washing Machine",
+      "Dishwasher"
+    ],
+    "15": [
+      "Fridge",
+      "Washing Machine",
+      "Dishwasher",
+      "Microwave"
+    ],
+    "16": [
+      "Washing Machine",
+      "Fridge",
+      "Dishwasher"
+    ],
+    "17": [
+      "Microwave",
+      "Fridge"
+    ]
+  },
+  "homes": {
+    "8": {
+      "isolated_plug_groups_with_future_repeat": 18,
+      "isolated_plug_predictions": {
+        "issued": 5,
+        "supported": 3,
+        "contradicted": 2
+      },
+      "nominations": 174,
+      "recurred_after_nomination": 135,
+      "pooled": {
+        "issued": 57,
+        "unverified": 57,
+        "labels": {
+          "Washing Machine": {
+            "unverified": 16
+          },
+          "Fridge": {
+            "unverified": 9
+          },
+          "Dishwasher": {
+            "unverified": 12
+          },
+          "Microwave": {
+            "unverified": 12
+          },
+          "Kettle": {
+            "unverified": 8
+          }
+        }
+      },
+      "rotated": [
+        {
+          "issued": 57,
+          "unverified": 57,
+          "labels": {
+            "Dishwasher": {
+              "unverified": 16
+            },
+            "Washing Machine": {
+              "unverified": 9
+            },
+            "Kettle": {
+              "unverified": 12
+            },
+            "Fridge": {
+              "unverified": 12
+            },
+            "Microwave": {
+              "unverified": 8
+            }
+          }
+        },
+        {
+          "issued": 57,
+          "unverified": 57,
+          "labels": {
+            "Kettle": {
+              "unverified": 16
+            },
+            "Dishwasher": {
+              "unverified": 9
+            },
+            "Microwave": {
+              "unverified": 12
+            },
+            "Washing Machine": {
+              "unverified": 12
+            },
+            "Fridge": {
+              "unverified": 8
+            }
+          }
+        },
+        {
+          "issued": 57,
+          "unverified": 57,
+          "labels": {
+            "Microwave": {
+              "unverified": 16
+            },
+            "Kettle": {
+              "unverified": 9
+            },
+            "Fridge": {
+              "unverified": 12
+            },
+            "Dishwasher": {
+              "unverified": 12
+            },
+            "Washing Machine": {
+              "unverified": 8
+            }
+          }
+        },
+        {
+          "issued": 57,
+          "unverified": 57,
+          "labels": {
+            "Fridge": {
+              "unverified": 16
+            },
+            "Microwave": {
+              "unverified": 9
+            },
+            "Washing Machine": {
+              "unverified": 12
+            },
+            "Kettle": {
+              "unverified": 12
+            },
+            "Dishwasher": {
+              "unverified": 8
+            }
+          }
+        }
+      ],
+      "one_donor": {
+        "1": {
+          "issued": 3,
+          "unverified": 3,
+          "labels": {
+            "Fridge": {
+              "unverified": 3
+            }
+          }
+        },
+        "2": {
+          "issued": 10,
+          "unverified": 10,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 3
+            },
+            "Dishwasher": {
+              "unverified": 2
+            },
+            "Microwave": {
+              "unverified": 4
+            },
+            "Fridge": {
+              "unverified": 1
+            }
+          }
+        },
+        "3": {
+          "issued": 8,
+          "unverified": 8,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 3
+            },
+            "Dishwasher": {
+              "unverified": 1
+            },
+            "Kettle": {
+              "unverified": 4
+            }
+          }
+        },
+        "4": {
+          "issued": 1,
+          "unverified": 1,
+          "labels": {
+            "Fridge": {
+              "unverified": 1
+            }
+          }
+        },
+        "5": {
+          "issued": 11,
+          "unverified": 11,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 3
+            },
+            "Microwave": {
+              "unverified": 4
+            },
+            "Dishwasher": {
+              "unverified": 3
+            },
+            "Kettle": {
+              "unverified": 1
+            }
+          }
+        },
+        "6": {
+          "issued": 4,
+          "unverified": 4,
+          "labels": {
+            "Fridge": {
+              "unverified": 3
+            },
+            "Microwave": {
+              "unverified": 1
+            }
+          }
+        },
+        "9": {
+          "issued": 9,
+          "unverified": 9,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 4
+            },
+            "Dishwasher": {
+              "unverified": 1
+            },
+            "Microwave": {
+              "unverified": 4
+            }
+          }
+        },
+        "10": {
+          "issued": 15,
+          "unverified": 15,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 6
+            },
+            "Dishwasher": {
+              "unverified": 4
+            },
+            "Microwave": {
+              "unverified": 4
+            },
+            "Fridge": {
+              "unverified": 1
+            }
+          }
+        },
+        "11": {
+          "issued": 8,
+          "unverified": 8,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 3
+            },
+            "Kettle": {
+              "unverified": 2
+            },
+            "Dishwasher": {
+              "unverified": 3
+            }
+          }
+        },
+        "12": {
+          "issued": 1,
+          "unverified": 1,
+          "labels": {
+            "Kettle": {
+              "unverified": 1
+            }
+          }
+        },
+        "13": {
+          "issued": 6,
+          "unverified": 6,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 5
+            },
+            "Dishwasher": {
+              "unverified": 1
+            }
+          }
+        },
+        "15": {
+          "issued": 6,
+          "unverified": 6,
+          "labels": {
+            "Microwave": {
+              "unverified": 2
+            },
+            "Dishwasher": {
+              "unverified": 3
+            },
+            "Washing Machine": {
+              "unverified": 1
+            }
+          }
+        },
+        "16": {
+          "issued": 1,
+          "unverified": 1,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 1
+            }
+          }
+        },
+        "17": {
+          "issued": 2,
+          "unverified": 2,
+          "labels": {
+            "Fridge": {
+              "unverified": 1
+            },
+            "Microwave": {
+              "unverified": 1
+            }
+          }
+        }
+      }
+    },
+    "19": {
+      "isolated_plug_groups_with_future_repeat": 5,
+      "isolated_plug_predictions": {
+        "issued": 4,
+        "supported": 2,
+        "contradicted": 2
+      },
+      "nominations": 107,
+      "recurred_after_nomination": 83,
+      "pooled": {
+        "issued": 37,
+        "unverified": 37,
+        "labels": {
+          "Washing Machine": {
+            "unverified": 12
+          },
+          "Dishwasher": {
+            "unverified": 7
+          },
+          "Fridge": {
+            "unverified": 10
+          },
+          "Kettle": {
+            "unverified": 4
+          },
+          "Microwave": {
+            "unverified": 4
+          }
+        }
+      },
+      "rotated": [
+        {
+          "issued": 37,
+          "unverified": 37,
+          "labels": {
+            "Dishwasher": {
+              "unverified": 12
+            },
+            "Kettle": {
+              "unverified": 7
+            },
+            "Washing Machine": {
+              "unverified": 10
+            },
+            "Microwave": {
+              "unverified": 4
+            },
+            "Fridge": {
+              "unverified": 4
+            }
+          }
+        },
+        {
+          "issued": 37,
+          "unverified": 37,
+          "labels": {
+            "Kettle": {
+              "unverified": 12
+            },
+            "Microwave": {
+              "unverified": 7
+            },
+            "Dishwasher": {
+              "unverified": 10
+            },
+            "Fridge": {
+              "unverified": 4
+            },
+            "Washing Machine": {
+              "unverified": 4
+            }
+          }
+        },
+        {
+          "issued": 37,
+          "unverified": 37,
+          "labels": {
+            "Microwave": {
+              "unverified": 12
+            },
+            "Fridge": {
+              "unverified": 7
+            },
+            "Kettle": {
+              "unverified": 10
+            },
+            "Washing Machine": {
+              "unverified": 4
+            },
+            "Dishwasher": {
+              "unverified": 4
+            }
+          }
+        },
+        {
+          "issued": 37,
+          "unverified": 37,
+          "labels": {
+            "Fridge": {
+              "unverified": 12
+            },
+            "Washing Machine": {
+              "unverified": 7
+            },
+            "Microwave": {
+              "unverified": 10
+            },
+            "Dishwasher": {
+              "unverified": 4
+            },
+            "Kettle": {
+              "unverified": 4
+            }
+          }
+        }
+      ],
+      "one_donor": {
+        "1": {
+          "issued": 3,
+          "unverified": 3,
+          "labels": {
+            "Fridge": {
+              "unverified": 3
+            }
+          }
+        },
+        "2": {
+          "issued": 4,
+          "unverified": 4,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 3
+            },
+            "Microwave": {
+              "unverified": 1
+            }
+          }
+        },
+        "3": {
+          "issued": 0,
+          "labels": {}
+        },
+        "4": {
+          "issued": 4,
+          "unverified": 4,
+          "labels": {
+            "Kettle": {
+              "unverified": 3
+            },
+            "Microwave": {
+              "unverified": 1
+            }
+          }
+        },
+        "5": {
+          "issued": 5,
+          "unverified": 5,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 4
+            },
+            "Dishwasher": {
+              "unverified": 1
+            }
+          }
+        },
+        "6": {
+          "issued": 8,
+          "unverified": 8,
+          "labels": {
+            "Fridge": {
+              "unverified": 5
+            },
+            "Microwave": {
+              "unverified": 2
+            },
+            "Dishwasher": {
+              "unverified": 1
+            }
+          }
+        },
+        "9": {
+          "issued": 5,
+          "unverified": 5,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 4
+            },
+            "Dishwasher": {
+              "unverified": 1
+            }
+          }
+        },
+        "10": {
+          "issued": 7,
+          "unverified": 7,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 5
+            },
+            "Dishwasher": {
+              "unverified": 1
+            },
+            "Fridge": {
+              "unverified": 1
+            }
+          }
+        },
+        "11": {
+          "issued": 8,
+          "unverified": 8,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 3
+            },
+            "Kettle": {
+              "unverified": 2
+            },
+            "Dishwasher": {
+              "unverified": 3
+            }
+          }
+        },
+        "12": {
+          "issued": 0,
+          "labels": {}
+        },
+        "13": {
+          "issued": 4,
+          "unverified": 4,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 3
+            },
+            "Fridge": {
+              "unverified": 1
+            }
+          }
+        },
+        "15": {
+          "issued": 1,
+          "unverified": 1,
+          "labels": {
+            "Dishwasher": {
+              "unverified": 1
+            }
+          }
+        },
+        "16": {
+          "issued": 2,
+          "unverified": 2,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 2
+            }
+          }
+        },
+        "17": {
+          "issued": 1,
+          "unverified": 1,
+          "labels": {
+            "Fridge": {
+              "unverified": 1
+            }
+          }
+        }
+      }
+    },
+    "21": {
+      "isolated_plug_groups_with_future_repeat": 11,
+      "isolated_plug_predictions": {
+        "issued": 5,
+        "contradicted": 3,
+        "supported": 2
+      },
+      "nominations": 257,
+      "recurred_after_nomination": 198,
+      "pooled": {
+        "issued": 84,
+        "unverified": 83,
+        "contradicted": 1,
+        "labels": {
+          "Washing Machine": {
+            "unverified": 18
+          },
+          "Fridge": {
+            "unverified": 28
+          },
+          "Dishwasher": {
+            "unverified": 15,
+            "contradicted": 1
+          },
+          "Kettle": {
+            "unverified": 11
+          },
+          "Microwave": {
+            "unverified": 11
+          }
+        }
+      },
+      "rotated": [
+        {
+          "issued": 84,
+          "unverified": 83,
+          "contradicted": 1,
+          "labels": {
+            "Dishwasher": {
+              "unverified": 18
+            },
+            "Washing Machine": {
+              "unverified": 28
+            },
+            "Kettle": {
+              "unverified": 15,
+              "contradicted": 1
+            },
+            "Microwave": {
+              "unverified": 11
+            },
+            "Fridge": {
+              "unverified": 11
+            }
+          }
+        },
+        {
+          "issued": 84,
+          "unverified": 83,
+          "contradicted": 1,
+          "labels": {
+            "Kettle": {
+              "unverified": 18
+            },
+            "Dishwasher": {
+              "unverified": 28
+            },
+            "Microwave": {
+              "unverified": 15,
+              "contradicted": 1
+            },
+            "Fridge": {
+              "unverified": 11
+            },
+            "Washing Machine": {
+              "unverified": 11
+            }
+          }
+        },
+        {
+          "issued": 84,
+          "unverified": 83,
+          "contradicted": 1,
+          "labels": {
+            "Microwave": {
+              "unverified": 18
+            },
+            "Kettle": {
+              "unverified": 28
+            },
+            "Fridge": {
+              "unverified": 15,
+              "contradicted": 1
+            },
+            "Washing Machine": {
+              "unverified": 11
+            },
+            "Dishwasher": {
+              "unverified": 11
+            }
+          }
+        },
+        {
+          "issued": 84,
+          "unverified": 83,
+          "supported": 1,
+          "labels": {
+            "Fridge": {
+              "unverified": 18
+            },
+            "Microwave": {
+              "unverified": 28
+            },
+            "Washing Machine": {
+              "unverified": 15,
+              "supported": 1
+            },
+            "Dishwasher": {
+              "unverified": 11
+            },
+            "Kettle": {
+              "unverified": 11
+            }
+          }
+        }
+      ],
+      "one_donor": {
+        "1": {
+          "issued": 5,
+          "unverified": 5,
+          "labels": {
+            "Fridge": {
+              "unverified": 5
+            }
+          }
+        },
+        "2": {
+          "issued": 10,
+          "unverified": 10,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 5
+            },
+            "Kettle": {
+              "unverified": 3
+            },
+            "Dishwasher": {
+              "unverified": 1
+            },
+            "Fridge": {
+              "unverified": 1
+            }
+          }
+        },
+        "3": {
+          "issued": 7,
+          "unverified": 7,
+          "labels": {
+            "Dishwasher": {
+              "unverified": 2
+            },
+            "Fridge": {
+              "unverified": 2
+            },
+            "Washing Machine": {
+              "unverified": 3
+            }
+          }
+        },
+        "4": {
+          "issued": 6,
+          "unverified": 6,
+          "labels": {
+            "Kettle": {
+              "unverified": 2
+            },
+            "Fridge": {
+              "unverified": 3
+            },
+            "Microwave": {
+              "unverified": 1
+            }
+          }
+        },
+        "5": {
+          "issued": 11,
+          "unverified": 11,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 4
+            },
+            "Kettle": {
+              "unverified": 2
+            },
+            "Dishwasher": {
+              "unverified": 1
+            },
+            "Fridge": {
+              "unverified": 1
+            },
+            "Microwave": {
+              "unverified": 3
+            }
+          }
+        },
+        "6": {
+          "issued": 14,
+          "unverified": 14,
+          "labels": {
+            "Fridge": {
+              "unverified": 4
+            },
+            "Kettle": {
+              "unverified": 2
+            },
+            "Microwave": {
+              "unverified": 3
+            },
+            "Dishwasher": {
+              "unverified": 5
+            }
+          }
+        },
+        "9": {
+          "issued": 7,
+          "unverified": 7,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 3
+            },
+            "Kettle": {
+              "unverified": 2
+            },
+            "Fridge": {
+              "unverified": 2
+            }
+          }
+        },
+        "10": {
+          "issued": 13,
+          "unverified": 13,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 4
+            },
+            "Fridge": {
+              "unverified": 5
+            },
+            "Dishwasher": {
+              "unverified": 3
+            },
+            "Microwave": {
+              "unverified": 1
+            }
+          }
+        },
+        "11": {
+          "issued": 10,
+          "unverified": 10,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 4
+            },
+            "Dishwasher": {
+              "unverified": 5
+            },
+            "Kettle": {
+              "unverified": 1
+            }
+          }
+        },
+        "12": {
+          "issued": 5,
+          "unverified": 5,
+          "labels": {
+            "Kettle": {
+              "unverified": 5
+            }
+          }
+        },
+        "13": {
+          "issued": 10,
+          "unverified": 9,
+          "contradicted": 1,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 4
+            },
+            "Kettle": {
+              "unverified": 4
+            },
+            "Dishwasher": {
+              "contradicted": 1
+            },
+            "Fridge": {
+              "unverified": 1
+            }
+          }
+        },
+        "15": {
+          "issued": 8,
+          "unverified": 8,
+          "labels": {
+            "Dishwasher": {
+              "unverified": 1
+            },
+            "Washing Machine": {
+              "unverified": 4
+            },
+            "Fridge": {
+              "unverified": 1
+            },
+            "Microwave": {
+              "unverified": 2
+            }
+          }
+        },
+        "16": {
+          "issued": 7,
+          "unverified": 7,
+          "labels": {
+            "Washing Machine": {
+              "unverified": 3
+            },
+            "Fridge": {
+              "unverified": 4
+            }
+          }
+        },
+        "17": {
+          "issued": 6,
+          "unverified": 6,
+          "labels": {
+            "Fridge": {
+              "unverified": 4
+            },
+            "Microwave": {
+              "unverified": 2
+            }
+          }
+        }
+      }
+    }
+  }
+}

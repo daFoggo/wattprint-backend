@@ -1,0 +1,18 @@
+{
+  "5": {
+    "meters": {
+      "h5-mains": "Mains (both legs)",
+      "h5-c3": "microwave",
+      "h5-c18": "refrigerator",
+      "h5-c20": "dishwaser"
+    },
+    "days": [
+      "2011-05-22",
+      "2011-05-23",
+      "2011-05-24",
+      "2011-05-30",
+      "2011-05-31"
+    ],
+    "common_days": 8
+  }
+}

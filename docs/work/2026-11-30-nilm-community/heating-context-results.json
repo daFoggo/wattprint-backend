@@ -1,0 +1,5347 @@
+{
+  "edge": {
+    "validation": {
+      "0.4": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 35,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 33,
+            "conservative_precision": 0.05714285714285714,
+            "recall": 0.06451612903225806,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 70,
+            "correct": 1,
+            "verified_wrong": 3,
+            "unverified": 66,
+            "conservative_precision": 0.014285714285714285,
+            "recall": 0.03571428571428571,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 50,
+            "correct": 21,
+            "verified_wrong": 6,
+            "unverified": 23,
+            "conservative_precision": 0.42,
+            "recall": 0.45652173913043476,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 39,
+            "correct": 0,
+            "verified_wrong": 14,
+            "unverified": 25,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 29,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 28,
+            "conservative_precision": 0.034482758620689655,
+            "recall": 0.14285714285714285,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 108,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 108,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 16,
+            "correct": 6,
+            "verified_wrong": 1,
+            "unverified": 9,
+            "conservative_precision": 0.375,
+            "recall": 0.8571428571428571,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 12,
+            "correct": 3,
+            "verified_wrong": 0,
+            "unverified": 9,
+            "conservative_precision": 0.25,
+            "recall": 0.2,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 235,
+            "correct": 6,
+            "verified_wrong": 3,
+            "unverified": 226,
+            "conservative_precision": 0.02553191489361702,
+            "recall": 1.0,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.55": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 14,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 14,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 56,
+            "correct": 0,
+            "verified_wrong": 3,
+            "unverified": 53,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 24,
+            "correct": 11,
+            "verified_wrong": 5,
+            "unverified": 8,
+            "conservative_precision": 0.4583333333333333,
+            "recall": 0.2391304347826087,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 23,
+            "correct": 0,
+            "verified_wrong": 11,
+            "unverified": 12,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 23,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 23,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 34,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 34,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 12,
+            "correct": 5,
+            "verified_wrong": 0,
+            "unverified": 7,
+            "conservative_precision": 0.4166666666666667,
+            "recall": 0.7142857142857143,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 6,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 5,
+            "conservative_precision": 0.16666666666666666,
+            "recall": 0.06666666666666667,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 93,
+            "correct": 4,
+            "verified_wrong": 2,
+            "unverified": 87,
+            "conservative_precision": 0.043010752688172046,
+            "recall": 0.6666666666666666,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.7": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 5,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 5,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 41,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 41,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 4,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.25,
+            "recall": 0.021739130434782608,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 15,
+            "correct": 0,
+            "verified_wrong": 9,
+            "unverified": 6,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 19,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 19,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 10,
+            "correct": 4,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.4,
+            "recall": 0.5714285714285714,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 5,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 5,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 29,
+            "correct": 1,
+            "verified_wrong": 2,
+            "unverified": 26,
+            "conservative_precision": 0.034482758620689655,
+            "recall": 0.16666666666666666,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.8": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 1,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 9,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 9,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 7,
+            "correct": 0,
+            "verified_wrong": 4,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 4,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 4,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 7,
+            "correct": 3,
+            "verified_wrong": 0,
+            "unverified": 4,
+            "conservative_precision": 0.42857142857142855,
+            "recall": 0.42857142857142855,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 2,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.9": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.95": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          }
+        }
+      }
+    },
+    "threshold": null,
+    "refit": {
+      "8": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 38,
+            "matchable_events": 27,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9651083002645503
+          },
+          "Washing Machine": {
+            "reference_events": 41,
+            "matchable_events": 16,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9651083002645503
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 38,
+            "matchable_events": 27,
+            "issued": 151,
+            "correct": 19,
+            "verified_wrong": 0,
+            "unverified": 132,
+            "conservative_precision": 0.12582781456953643,
+            "recall": 0.5,
+            "coverage": 0.9651083002645503
+          },
+          "Washing Machine": {
+            "reference_events": 41,
+            "matchable_events": 16,
+            "issued": 33,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 32,
+            "conservative_precision": 0.030303030303030304,
+            "recall": 0.024390243902439025,
+            "coverage": 0.9651083002645503
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 83,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 83,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "19": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 11,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9290963955026456
+          },
+          "Washing Machine": {
+            "reference_events": 16,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9290963955026456
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 11,
+            "issued": 9,
+            "correct": 6,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.6666666666666666,
+            "recall": 0.46153846153846156,
+            "coverage": 0.9290963955026456
+          },
+          "Washing Machine": {
+            "reference_events": 16,
+            "matchable_events": 6,
+            "issued": 26,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 25,
+            "conservative_precision": 0.038461538461538464,
+            "recall": 0.0625,
+            "coverage": 0.9290963955026456
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 11,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 11,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "21": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 9,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 14,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          },
+          "Dishwasher": {
+            "reference_events": 28,
+            "matchable_events": 24,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 9,
+            "issued": 17,
+            "correct": 4,
+            "verified_wrong": 0,
+            "unverified": 13,
+            "conservative_precision": 0.23529411764705882,
+            "recall": 0.3076923076923077,
+            "coverage": 0.9582467003691287
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 14,
+            "issued": 42,
+            "correct": 0,
+            "verified_wrong": 2,
+            "unverified": 40,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          },
+          "Dishwasher": {
+            "reference_events": 28,
+            "matchable_events": 24,
+            "issued": 17,
+            "correct": 10,
+            "verified_wrong": 0,
+            "unverified": 7,
+            "conservative_precision": 0.5882352941176471,
+            "recall": 0.35714285714285715,
+            "coverage": 0.9582467003691287
+          }
+        }
+      }
+    },
+    "plegma": {
+      "2": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 3,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.5728463955026455
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 2,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9936383928571428
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 3,
+            "matchable_events": 3,
+            "issued": 11,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 11,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.5728463955026455
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 2,
+            "issued": 5,
+            "correct": 2,
+            "verified_wrong": 1,
+            "unverified": 2,
+            "conservative_precision": 0.4,
+            "recall": 0.5,
+            "coverage": 0.9936383928571428
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 4,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 4,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "3": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 7,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.6211640211640211
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 25,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 25,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 7,
+            "issued": 142,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 141,
+            "conservative_precision": 0.007042253521126761,
+            "recall": 0.14285714285714285,
+            "coverage": 0.6211640211640211
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "4": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 10,
+            "matchable_events": 9,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.3865988756613757
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 21,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 21,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 10,
+            "matchable_events": 9,
+            "issued": 9,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 8,
+            "conservative_precision": 0.1111111111111111,
+            "recall": 0.1,
+            "coverage": 0.3865988756613757
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "5": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 31,
+            "matchable_events": 27,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.8583291997354497
+          },
+          "Dishwasher": {
+            "reference_events": 5,
+            "matchable_events": 4,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.8660796957671958
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 166,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 166,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 31,
+            "matchable_events": 27,
+            "issued": 9,
+            "correct": 3,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.3333333333333333,
+            "recall": 0.0967741935483871,
+            "coverage": 0.8583291997354497
+          },
+          "Dishwasher": {
+            "reference_events": 5,
+            "matchable_events": 4,
+            "issued": 60,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 60,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.8660796957671958
+          }
+        }
+      },
+      "6": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 22,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9878554894179894
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 11,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 11,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 22,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9878554894179894
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "7": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 12,
+            "matchable_events": 8,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.7232680224867725
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 46,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 46,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 12,
+            "matchable_events": 8,
+            "issued": 11,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 11,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.7232680224867725
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 11,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 11,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "8": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 290,
+            "matchable_events": 283,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9976314484126985
+          },
+          "Dishwasher": {
+            "reference_events": 33,
+            "matchable_events": 30,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9976107804232804
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 2,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 290,
+            "matchable_events": 283,
+            "issued": 17,
+            "correct": 16,
+            "verified_wrong": 1,
+            "unverified": 0,
+            "conservative_precision": 0.9411764705882353,
+            "recall": 0.05517241379310345,
+            "coverage": 0.9976314484126985
+          },
+          "Dishwasher": {
+            "reference_events": 33,
+            "matchable_events": 30,
+            "issued": 12,
+            "correct": 10,
+            "verified_wrong": 1,
+            "unverified": 1,
+            "conservative_precision": 0.8333333333333334,
+            "recall": 0.30303030303030304,
+            "coverage": 0.9976107804232804
+          }
+        }
+      },
+      "9": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 99,
+            "matchable_events": 93,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.876078869047619
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 18,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 18,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 99,
+            "matchable_events": 93,
+            "issued": 27,
+            "correct": 15,
+            "verified_wrong": 0,
+            "unverified": 12,
+            "conservative_precision": 0.5555555555555556,
+            "recall": 0.15151515151515152,
+            "coverage": 0.876078869047619
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "10": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9808986441798941
+          },
+          "Dishwasher": {
+            "reference_events": 103,
+            "matchable_events": 96,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9921792328042328
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 14,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 14,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 3,
+            "issued": 11,
+            "correct": 1,
+            "verified_wrong": 9,
+            "unverified": 1,
+            "conservative_precision": 0.09090909090909091,
+            "recall": 0.25,
+            "coverage": 0.9808986441798941
+          },
+          "Dishwasher": {
+            "reference_events": 103,
+            "matchable_events": 96,
+            "issued": 50,
+            "correct": 17,
+            "verified_wrong": 0,
+            "unverified": 33,
+            "conservative_precision": 0.34,
+            "recall": 0.1650485436893204,
+            "coverage": 0.9921792328042328
+          }
+        }
+      },
+      "11": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 47,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9831431878306879
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 43,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 43,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 47,
+            "matchable_events": 36,
+            "issued": 20,
+            "correct": 7,
+            "verified_wrong": 0,
+            "unverified": 13,
+            "conservative_precision": 0.35,
+            "recall": 0.14893617021276595,
+            "coverage": 0.9831431878306879
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 20,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 20,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "12": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 5,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9912161044973545
+          },
+          "Dishwasher": {
+            "reference_events": 27,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9818865740740741
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 20,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 20,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 5,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9912161044973545
+          },
+          "Dishwasher": {
+            "reference_events": 27,
+            "matchable_events": 0,
+            "issued": 7,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 7,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9818865740740741
+          }
+        }
+      },
+      "13": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 4,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.4136532738095238
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 65,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 65,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 4,
+            "issued": 115,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 115,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.4136532738095238
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 8,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 8,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      }
+    }
+  },
+  "context": {
+    "validation": {
+      "0.4": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 12,
+            "correct": 3,
+            "verified_wrong": 0,
+            "unverified": 9,
+            "conservative_precision": 0.25,
+            "recall": 0.0967741935483871,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 74,
+            "correct": 0,
+            "verified_wrong": 4,
+            "unverified": 70,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 20,
+            "correct": 12,
+            "verified_wrong": 1,
+            "unverified": 7,
+            "conservative_precision": 0.6,
+            "recall": 0.2608695652173913,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 20,
+            "correct": 0,
+            "verified_wrong": 5,
+            "unverified": 15,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 29,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 29,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 19,
+            "correct": 1,
+            "verified_wrong": 1,
+            "unverified": 17,
+            "conservative_precision": 0.05263157894736842,
+            "recall": 0.0625,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 11,
+            "correct": 5,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.45454545454545453,
+            "recall": 0.7142857142857143,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 6,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 4,
+            "conservative_precision": 0.3333333333333333,
+            "recall": 0.13333333333333333,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 19,
+            "correct": 6,
+            "verified_wrong": 3,
+            "unverified": 10,
+            "conservative_precision": 0.3157894736842105,
+            "recall": 1.0,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.55": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 4,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.5,
+            "recall": 0.06451612903225806,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 42,
+            "correct": 0,
+            "verified_wrong": 2,
+            "unverified": 40,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 8,
+            "correct": 5,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.625,
+            "recall": 0.10869565217391304,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 13,
+            "correct": 0,
+            "verified_wrong": 5,
+            "unverified": 8,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 16,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 16,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 7,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.14285714285714285,
+            "recall": 0.0625,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 7,
+            "correct": 4,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.5714285714285714,
+            "recall": 0.5714285714285714,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 13,
+            "correct": 5,
+            "verified_wrong": 2,
+            "unverified": 6,
+            "conservative_precision": 0.38461538461538464,
+            "recall": 0.8333333333333334,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.7": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 19,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 19,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 3,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.6666666666666666,
+            "recall": 0.043478260869565216,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 6,
+            "correct": 0,
+            "verified_wrong": 1,
+            "unverified": 5,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 4,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 4,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 6,
+            "correct": 4,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.6666666666666666,
+            "recall": 0.5714285714285714,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 1,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 7,
+            "correct": 3,
+            "verified_wrong": 1,
+            "unverified": 3,
+            "conservative_precision": 0.42857142857142855,
+            "recall": 0.5,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.8": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 6,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 1,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 5,
+            "correct": 4,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.8,
+            "recall": 0.5714285714285714,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 3,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.6666666666666666,
+            "recall": 0.3333333333333333,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.9": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 2,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.2857142857142857,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.95": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 1,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.14285714285714285,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          }
+        }
+      }
+    },
+    "threshold": null,
+    "refit": {
+      "8": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 38,
+            "matchable_events": 27,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9651083002645503
+          },
+          "Washing Machine": {
+            "reference_events": 41,
+            "matchable_events": 16,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9651083002645503
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 38,
+            "matchable_events": 27,
+            "issued": 19,
+            "correct": 13,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.6842105263157895,
+            "recall": 0.34210526315789475,
+            "coverage": 0.9651083002645503
+          },
+          "Washing Machine": {
+            "reference_events": 41,
+            "matchable_events": 16,
+            "issued": 11,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 10,
+            "conservative_precision": 0.09090909090909091,
+            "recall": 0.024390243902439025,
+            "coverage": 0.9651083002645503
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 55,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 55,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "19": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 11,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9290963955026456
+          },
+          "Washing Machine": {
+            "reference_events": 16,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9290963955026456
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 11,
+            "issued": 8,
+            "correct": 5,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.625,
+            "recall": 0.38461538461538464,
+            "coverage": 0.9290963955026456
+          },
+          "Washing Machine": {
+            "reference_events": 16,
+            "matchable_events": 6,
+            "issued": 51,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 49,
+            "conservative_precision": 0.0392156862745098,
+            "recall": 0.125,
+            "coverage": 0.9290963955026456
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 7,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 7,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "21": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 9,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 14,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          },
+          "Dishwasher": {
+            "reference_events": 28,
+            "matchable_events": 24,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 9,
+            "issued": 4,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.5,
+            "recall": 0.15384615384615385,
+            "coverage": 0.9582467003691287
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 14,
+            "issued": 23,
+            "correct": 0,
+            "verified_wrong": 2,
+            "unverified": 21,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          },
+          "Dishwasher": {
+            "reference_events": 28,
+            "matchable_events": 24,
+            "issued": 5,
+            "correct": 5,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.17857142857142858,
+            "coverage": 0.9582467003691287
+          }
+        }
+      }
+    },
+    "plegma": {
+      "2": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 3,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.5728463955026455
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 2,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9936383928571428
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 3,
+            "matchable_events": 3,
+            "issued": 10,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 10,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.5728463955026455
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 2,
+            "issued": 3,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.6666666666666666,
+            "recall": 0.5,
+            "coverage": 0.9936383928571428
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 1,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "3": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 7,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.6211640211640211
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 2,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 7,
+            "issued": 140,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 140,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.6211640211640211
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "4": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 10,
+            "matchable_events": 9,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.3865988756613757
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 1,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 10,
+            "matchable_events": 9,
+            "issued": 4,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.25,
+            "recall": 0.1,
+            "coverage": 0.3865988756613757
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 5,
+            "correct": 0,
+            "verified_wrong": 1,
+            "unverified": 4,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "5": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 31,
+            "matchable_events": 27,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.8583291997354497
+          },
+          "Dishwasher": {
+            "reference_events": 5,
+            "matchable_events": 4,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.8660796957671958
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 25,
+            "correct": 0,
+            "verified_wrong": 2,
+            "unverified": 23,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 31,
+            "matchable_events": 27,
+            "issued": 3,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.6666666666666666,
+            "recall": 0.06451612903225806,
+            "coverage": 0.8583291997354497
+          },
+          "Dishwasher": {
+            "reference_events": 5,
+            "matchable_events": 4,
+            "issued": 16,
+            "correct": 1,
+            "verified_wrong": 1,
+            "unverified": 14,
+            "conservative_precision": 0.0625,
+            "recall": 0.2,
+            "coverage": 0.8660796957671958
+          }
+        }
+      },
+      "6": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 22,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9878554894179894
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 5,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 5,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 22,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9878554894179894
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 4,
+            "correct": 0,
+            "verified_wrong": 3,
+            "unverified": 1,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "7": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 12,
+            "matchable_events": 8,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.7232680224867725
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 12,
+            "matchable_events": 8,
+            "issued": 2,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.7232680224867725
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 2,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "8": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 290,
+            "matchable_events": 283,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9976314484126985
+          },
+          "Dishwasher": {
+            "reference_events": 33,
+            "matchable_events": 30,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9976107804232804
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 39,
+            "correct": 0,
+            "verified_wrong": 3,
+            "unverified": 36,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 290,
+            "matchable_events": 283,
+            "issued": 11,
+            "correct": 11,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.03793103448275862,
+            "coverage": 0.9976314484126985
+          },
+          "Dishwasher": {
+            "reference_events": 33,
+            "matchable_events": 30,
+            "issued": 13,
+            "correct": 6,
+            "verified_wrong": 4,
+            "unverified": 3,
+            "conservative_precision": 0.46153846153846156,
+            "recall": 0.18181818181818182,
+            "coverage": 0.9976107804232804
+          }
+        }
+      },
+      "9": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 99,
+            "matchable_events": 93,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.876078869047619
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 99,
+            "matchable_events": 93,
+            "issued": 48,
+            "correct": 40,
+            "verified_wrong": 0,
+            "unverified": 8,
+            "conservative_precision": 0.8333333333333334,
+            "recall": 0.40404040404040403,
+            "coverage": 0.876078869047619
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "10": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9808986441798941
+          },
+          "Dishwasher": {
+            "reference_events": 103,
+            "matchable_events": 96,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9921792328042328
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 13,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 13,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 3,
+            "issued": 5,
+            "correct": 2,
+            "verified_wrong": 2,
+            "unverified": 1,
+            "conservative_precision": 0.4,
+            "recall": 0.5,
+            "coverage": 0.9808986441798941
+          },
+          "Dishwasher": {
+            "reference_events": 103,
+            "matchable_events": 96,
+            "issued": 13,
+            "correct": 5,
+            "verified_wrong": 0,
+            "unverified": 8,
+            "conservative_precision": 0.38461538461538464,
+            "recall": 0.04854368932038835,
+            "coverage": 0.9921792328042328
+          }
+        }
+      },
+      "11": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 47,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9831431878306879
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 8,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 8,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 47,
+            "matchable_events": 36,
+            "issued": 4,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.5,
+            "recall": 0.0425531914893617,
+            "coverage": 0.9831431878306879
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 9,
+            "correct": 0,
+            "verified_wrong": 2,
+            "unverified": 7,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "12": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 5,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9912161044973545
+          },
+          "Dishwasher": {
+            "reference_events": 27,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9818865740740741
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 5,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 5,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 5,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9912161044973545
+          },
+          "Dishwasher": {
+            "reference_events": 27,
+            "matchable_events": 0,
+            "issued": 6,
+            "correct": 0,
+            "verified_wrong": 1,
+            "unverified": 5,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9818865740740741
+          }
+        }
+      },
+      "13": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 4,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.4136532738095238
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 73,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 73,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 4,
+            "issued": 32,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 32,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.4136532738095238
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      }
+    }
+  },
+  "relative_context": {
+    "validation": {
+      "0.4": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 19,
+            "correct": 3,
+            "verified_wrong": 0,
+            "unverified": 16,
+            "conservative_precision": 0.15789473684210525,
+            "recall": 0.0967741935483871,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 81,
+            "correct": 0,
+            "verified_wrong": 4,
+            "unverified": 77,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 33,
+            "correct": 12,
+            "verified_wrong": 1,
+            "unverified": 20,
+            "conservative_precision": 0.36363636363636365,
+            "recall": 0.2608695652173913,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 24,
+            "correct": 0,
+            "verified_wrong": 5,
+            "unverified": 19,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 28,
+            "correct": 0,
+            "verified_wrong": 1,
+            "unverified": 27,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 34,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 32,
+            "conservative_precision": 0.058823529411764705,
+            "recall": 0.125,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 18,
+            "correct": 5,
+            "verified_wrong": 1,
+            "unverified": 12,
+            "conservative_precision": 0.2777777777777778,
+            "recall": 0.7142857142857143,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 9,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 7,
+            "conservative_precision": 0.2222222222222222,
+            "recall": 0.13333333333333333,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 18,
+            "correct": 5,
+            "verified_wrong": 2,
+            "unverified": 11,
+            "conservative_precision": 0.2777777777777778,
+            "recall": 0.8333333333333334,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.55": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 6,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 4,
+            "conservative_precision": 0.3333333333333333,
+            "recall": 0.06451612903225806,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 46,
+            "correct": 0,
+            "verified_wrong": 3,
+            "unverified": 43,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 8,
+            "correct": 4,
+            "verified_wrong": 0,
+            "unverified": 4,
+            "conservative_precision": 0.5,
+            "recall": 0.08695652173913043,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 14,
+            "correct": 0,
+            "verified_wrong": 4,
+            "unverified": 10,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 12,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 12,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 4,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.25,
+            "recall": 0.0625,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 6,
+            "correct": 5,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.8333333333333334,
+            "recall": 0.7142857142857143,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 5,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.4,
+            "recall": 0.13333333333333333,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 8,
+            "correct": 3,
+            "verified_wrong": 1,
+            "unverified": 4,
+            "conservative_precision": 0.375,
+            "recall": 0.5,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.7": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 2,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.5,
+            "recall": 0.03225806451612903,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 15,
+            "correct": 0,
+            "verified_wrong": 2,
+            "unverified": 13,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 3,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.6666666666666666,
+            "recall": 0.043478260869565216,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 6,
+            "correct": 0,
+            "verified_wrong": 2,
+            "unverified": 4,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 6,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 4,
+            "correct": 4,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.5714285714285714,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 1,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.06666666666666667,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 6,
+            "correct": 3,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.5,
+            "recall": 0.5,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.8": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 1,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.021739130434782608,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 3,
+            "correct": 3,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.42857142857142855,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 1,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.16666666666666666,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.9": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 3,
+            "correct": 3,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.42857142857142855,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          }
+        }
+      },
+      "0.95": {
+        "7": {
+          "Kettle": {
+            "reference_events": 31,
+            "matchable_events": 19,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Washing Machine": {
+            "reference_events": 28,
+            "matchable_events": 17,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          },
+          "Dishwasher": {
+            "reference_events": 46,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9232390873015873
+          }
+        },
+        "18": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          },
+          "Dishwasher": {
+            "reference_events": 16,
+            "matchable_events": 15,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9479662698412699
+          }
+        },
+        "20": {
+          "Kettle": {
+            "reference_events": 7,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Washing Machine": {
+            "reference_events": 15,
+            "matchable_events": 12,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          },
+          "Dishwasher": {
+            "reference_events": 6,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9902281746031746
+          }
+        }
+      }
+    },
+    "threshold": null,
+    "refit": {
+      "8": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 38,
+            "matchable_events": 27,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9651083002645503
+          },
+          "Washing Machine": {
+            "reference_events": 41,
+            "matchable_events": 16,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9651083002645503
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 38,
+            "matchable_events": 27,
+            "issued": 19,
+            "correct": 12,
+            "verified_wrong": 0,
+            "unverified": 7,
+            "conservative_precision": 0.631578947368421,
+            "recall": 0.3157894736842105,
+            "coverage": 0.9651083002645503
+          },
+          "Washing Machine": {
+            "reference_events": 41,
+            "matchable_events": 16,
+            "issued": 25,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 24,
+            "conservative_precision": 0.04,
+            "recall": 0.024390243902439025,
+            "coverage": 0.9651083002645503
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 33,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 33,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "19": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 11,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9290963955026456
+          },
+          "Washing Machine": {
+            "reference_events": 16,
+            "matchable_events": 6,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9290963955026456
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 11,
+            "issued": 12,
+            "correct": 5,
+            "verified_wrong": 0,
+            "unverified": 7,
+            "conservative_precision": 0.4166666666666667,
+            "recall": 0.38461538461538464,
+            "coverage": 0.9290963955026456
+          },
+          "Washing Machine": {
+            "reference_events": 16,
+            "matchable_events": 6,
+            "issued": 18,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 17,
+            "conservative_precision": 0.05555555555555555,
+            "recall": 0.0625,
+            "coverage": 0.9290963955026456
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 9,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 9,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "21": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 9,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 14,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          },
+          "Dishwasher": {
+            "reference_events": 28,
+            "matchable_events": 24,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9582467003691287
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 13,
+            "matchable_events": 9,
+            "issued": 8,
+            "correct": 3,
+            "verified_wrong": 1,
+            "unverified": 4,
+            "conservative_precision": 0.375,
+            "recall": 0.23076923076923078,
+            "coverage": 0.9582467003691287
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 14,
+            "issued": 25,
+            "correct": 1,
+            "verified_wrong": 2,
+            "unverified": 22,
+            "conservative_precision": 0.04,
+            "recall": 0.043478260869565216,
+            "coverage": 0.9582467003691287
+          },
+          "Dishwasher": {
+            "reference_events": 28,
+            "matchable_events": 24,
+            "issued": 4,
+            "correct": 4,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.14285714285714285,
+            "coverage": 0.9582467003691287
+          }
+        }
+      }
+    },
+    "plegma": {
+      "2": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 3,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.5728463955026455
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 2,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9936383928571428
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 3,
+            "matchable_events": 3,
+            "issued": 12,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 12,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.5728463955026455
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 2,
+            "issued": 3,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.6666666666666666,
+            "recall": 0.5,
+            "coverage": 0.9936383928571428
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 1,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "3": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 7,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.6211640211640211
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 8,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 8,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 7,
+            "issued": 126,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 126,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.6211640211640211
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 1,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 1,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "4": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 10,
+            "matchable_events": 9,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.3865988756613757
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 9,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 9,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 10,
+            "matchable_events": 9,
+            "issued": 8,
+            "correct": 1,
+            "verified_wrong": 0,
+            "unverified": 7,
+            "conservative_precision": 0.125,
+            "recall": 0.1,
+            "coverage": 0.3865988756613757
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "5": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 31,
+            "matchable_events": 27,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.8583291997354497
+          },
+          "Dishwasher": {
+            "reference_events": 5,
+            "matchable_events": 4,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.8660796957671958
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 26,
+            "correct": 0,
+            "verified_wrong": 2,
+            "unverified": 24,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 31,
+            "matchable_events": 27,
+            "issued": 9,
+            "correct": 3,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.3333333333333333,
+            "recall": 0.0967741935483871,
+            "coverage": 0.8583291997354497
+          },
+          "Dishwasher": {
+            "reference_events": 5,
+            "matchable_events": 4,
+            "issued": 12,
+            "correct": 1,
+            "verified_wrong": 3,
+            "unverified": 8,
+            "conservative_precision": 0.08333333333333333,
+            "recall": 0.2,
+            "coverage": 0.8660796957671958
+          }
+        }
+      },
+      "6": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 22,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9878554894179894
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 16,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 16,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 23,
+            "matchable_events": 22,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9878554894179894
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 3,
+            "correct": 0,
+            "verified_wrong": 2,
+            "unverified": 1,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "7": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 12,
+            "matchable_events": 8,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.7232680224867725
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 2,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 2,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 12,
+            "matchable_events": 8,
+            "issued": 9,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 9,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.7232680224867725
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "8": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 290,
+            "matchable_events": 283,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9976314484126985
+          },
+          "Dishwasher": {
+            "reference_events": 33,
+            "matchable_events": 30,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9976107804232804
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 48,
+            "correct": 0,
+            "verified_wrong": 3,
+            "unverified": 45,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 290,
+            "matchable_events": 283,
+            "issued": 32,
+            "correct": 32,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": 1.0,
+            "recall": 0.1103448275862069,
+            "coverage": 0.9976314484126985
+          },
+          "Dishwasher": {
+            "reference_events": 33,
+            "matchable_events": 30,
+            "issued": 8,
+            "correct": 2,
+            "verified_wrong": 3,
+            "unverified": 3,
+            "conservative_precision": 0.25,
+            "recall": 0.06060606060606061,
+            "coverage": 0.9976107804232804
+          }
+        }
+      },
+      "9": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 99,
+            "matchable_events": 93,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.876078869047619
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 4,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 4,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 99,
+            "matchable_events": 93,
+            "issued": 19,
+            "correct": 13,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.6842105263157895,
+            "recall": 0.13131313131313133,
+            "coverage": 0.876078869047619
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "10": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 3,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9808986441798941
+          },
+          "Dishwasher": {
+            "reference_events": 103,
+            "matchable_events": 96,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9921792328042328
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 37,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 37,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 3,
+            "issued": 9,
+            "correct": 1,
+            "verified_wrong": 7,
+            "unverified": 1,
+            "conservative_precision": 0.1111111111111111,
+            "recall": 0.25,
+            "coverage": 0.9808986441798941
+          },
+          "Dishwasher": {
+            "reference_events": 103,
+            "matchable_events": 96,
+            "issued": 7,
+            "correct": 4,
+            "verified_wrong": 0,
+            "unverified": 3,
+            "conservative_precision": 0.5714285714285714,
+            "recall": 0.038834951456310676,
+            "coverage": 0.9921792328042328
+          }
+        }
+      },
+      "11": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 47,
+            "matchable_events": 36,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9831431878306879
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 19,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 19,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 47,
+            "matchable_events": 36,
+            "issued": 8,
+            "correct": 2,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.25,
+            "recall": 0.0425531914893617,
+            "coverage": 0.9831431878306879
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 8,
+            "correct": 0,
+            "verified_wrong": 1,
+            "unverified": 7,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      },
+      "12": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 5,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9912161044973545
+          },
+          "Dishwasher": {
+            "reference_events": 27,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9818865740740741
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 4,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 4,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 7,
+            "matchable_events": 5,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.9912161044973545
+          },
+          "Dishwasher": {
+            "reference_events": 27,
+            "matchable_events": 0,
+            "issued": 10,
+            "correct": 0,
+            "verified_wrong": 1,
+            "unverified": 9,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.9818865740740741
+          }
+        }
+      },
+      "13": {
+        "frozen": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 4,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": 0.0,
+            "coverage": 0.4136532738095238
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 0,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 0,
+            "conservative_precision": null,
+            "recall": null,
+            "coverage": null
+          }
+        },
+        "shadow_0.55": {
+          "Kettle": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 113,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 113,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          },
+          "Washing Machine": {
+            "reference_events": 4,
+            "matchable_events": 4,
+            "issued": 56,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 56,
+            "conservative_precision": 0.0,
+            "recall": 0.0,
+            "coverage": 0.4136532738095238
+          },
+          "Dishwasher": {
+            "reference_events": 0,
+            "matchable_events": 0,
+            "issued": 6,
+            "correct": 0,
+            "verified_wrong": 0,
+            "unverified": 6,
+            "conservative_precision": 0.0,
+            "recall": null,
+            "coverage": null
+          }
+        }
+      }
+    }
+  },
+  "withheld": {
+    "Kettle": {
+      "2": {
+        "observable_matched": 3,
+        "named_as_other_known_class": 0
+      },
+      "3": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "4": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "5": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "6": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "7": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "8": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "9": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "10": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "11": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "12": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "13": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      }
+    },
+    "Washing Machine": {
+      "2": {
+        "observable_matched": 2,
+        "named_as_other_known_class": 0
+      },
+      "3": {
+        "observable_matched": 7,
+        "named_as_other_known_class": 0
+      },
+      "4": {
+        "observable_matched": 9,
+        "named_as_other_known_class": 1
+      },
+      "5": {
+        "observable_matched": 27,
+        "named_as_other_known_class": 3
+      },
+      "6": {
+        "observable_matched": 22,
+        "named_as_other_known_class": 10
+      },
+      "7": {
+        "observable_matched": 8,
+        "named_as_other_known_class": 0
+      },
+      "8": {
+        "observable_matched": 283,
+        "named_as_other_known_class": 6
+      },
+      "9": {
+        "observable_matched": 93,
+        "named_as_other_known_class": 0
+      },
+      "10": {
+        "observable_matched": 3,
+        "named_as_other_known_class": 0
+      },
+      "11": {
+        "observable_matched": 36,
+        "named_as_other_known_class": 2
+      },
+      "12": {
+        "observable_matched": 5,
+        "named_as_other_known_class": 2
+      },
+      "13": {
+        "observable_matched": 4,
+        "named_as_other_known_class": 0
+      }
+    },
+    "Dishwasher": {
+      "2": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "3": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "4": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "5": {
+        "observable_matched": 4,
+        "named_as_other_known_class": 0
+      },
+      "6": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "7": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "8": {
+        "observable_matched": 30,
+        "named_as_other_known_class": 0
+      },
+      "9": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "10": {
+        "observable_matched": 96,
+        "named_as_other_known_class": 2
+      },
+      "11": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "12": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      },
+      "13": {
+        "observable_matched": 0,
+        "named_as_other_known_class": 0
+      }
+    }
+  }
+}

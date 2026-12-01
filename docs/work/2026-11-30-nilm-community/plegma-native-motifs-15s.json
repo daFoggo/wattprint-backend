@@ -1,0 +1,1912 @@
+{
+  "2": {
+    "p": {
+      "nominations": 0,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 0,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "H2/Kettle": {
+          "class": "kettle",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.854944164786206
+        },
+        "H2/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 73,
+          "suffix_episodes": 101,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.997917028293699
+        },
+        "H2/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9979748886188741
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "11": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Washing Machine": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "kettle": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "3": {
+    "p": {
+      "nominations": 0,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 0,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "H3/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 51,
+          "suffix_episodes": 83,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9986113521957993
+        },
+        "H3/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9998264190244749,
+          "suffix_coverage": 0.9986113521957993
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "11": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Washing Machine": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "4": {
+    "p": {
+      "nominations": 19,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 145,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "H4/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        },
+        "H4/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.0
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 5,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 5,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 7,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 7,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 5,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 5,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 7,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 7,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "11": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 5,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 5,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 5,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 5,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Washing Machine": {
+            "named_ids": 5,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 5,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "5": {
+    "p": {
+      "nominations": 4,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 9,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "H5/Dishwasher": {
+          "class": "Dishwasher",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.22556847769484464,
+          "suffix_coverage": 0.6962911531562808
+        },
+        "H5/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 1,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.029248394375976393,
+          "suffix_coverage": 0.0
+        },
+        "H5/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 8,
+          "prefix_coverage": 0.03523693803159174,
+          "suffix_coverage": 0.32829948504310597
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "11": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Dishwasher": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "Washing Machine": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "6": {
+    "p": {
+      "nominations": 16,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 34,
+      "verified_meters": [
+        "H6/Fridge"
+      ],
+      "candidate_matches": [
+        {
+          "id": 7,
+          "meter": "H6/Fridge",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 10,
+          "meter": "H6/Fridge",
+          "prefix_matches": 8,
+          "prefix_predicted": 8,
+          "suffix_matches": 13,
+          "suffix_predicted": 14,
+          "verified": true
+        }
+      ],
+      "reference": {
+        "H6/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 25,
+          "suffix_episodes": 30,
+          "prefix_coverage": 0.9994792570734248,
+          "suffix_coverage": 0.9987270728461494
+        },
+        "H6/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 1,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9994792570734248,
+          "suffix_coverage": 0.9987270728461494
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "H6/Fridge"
+          ]
+        },
+        "level_duration": {
+          "named_ids": 1,
+          "supported_named_ids": 1,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [
+            "H6/Fridge"
+          ],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "H6/Fridge"
+          ]
+        },
+        "multiple_level_duration": {
+          "named_ids": 1,
+          "supported_named_ids": 1,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [
+            "H6/Fridge"
+          ],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H6/Fridge"
+            ]
+          },
+          "11": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H6/Fridge"
+            ]
+          },
+          "8": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H6/Fridge"
+            ]
+          }
+        },
+        "held_class": {
+          "Washing Machine": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H6/Fridge"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "7": {
+    "p": {
+      "nominations": 18,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 257,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 17,
+          "meter": "H7/Fridge",
+          "prefix_matches": 1,
+          "prefix_predicted": 2,
+          "suffix_matches": 0,
+          "suffix_predicted": 4,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "H7/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 7,
+          "suffix_episodes": 23,
+          "prefix_coverage": 0.1128276340913036,
+          "suffix_coverage": 0.21356246022102643
+        },
+        "H7/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 1,
+          "prefix_coverage": 0.9816004165943413,
+          "suffix_coverage": 0.5018226002430134
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 3,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 3,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 7,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 7,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 3,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 3,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 7,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 7,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "11": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Washing Machine": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "8": {
+    "p": {
+      "nominations": 29,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 141,
+      "verified_meters": [
+        "H8/Fridge"
+      ],
+      "candidate_matches": [
+        {
+          "id": 1,
+          "meter": "H8/Fridge",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 21,
+          "meter": "H8/Fridge",
+          "prefix_matches": 25,
+          "prefix_predicted": 26,
+          "suffix_matches": 22,
+          "suffix_predicted": 23,
+          "verified": true
+        }
+      ],
+      "reference": {
+        "H8/Dishwasher": {
+          "class": "Dishwasher",
+          "prefix_episodes": 2,
+          "suffix_episodes": 3,
+          "prefix_coverage": 0.9952265231730603,
+          "suffix_coverage": 0.9964126598391483
+        },
+        "H8/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 55,
+          "suffix_episodes": 85,
+          "prefix_coverage": 0.9952265231730603,
+          "suffix_coverage": 0.9964126598391483
+        },
+        "H8/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 102,
+          "prefix_coverage": 0.9952265231730603,
+          "suffix_coverage": 0.9964126598391483
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "H8/Fridge"
+          ]
+        },
+        "level_duration": {
+          "named_ids": 1,
+          "supported_named_ids": 1,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [
+            "H8/Fridge"
+          ],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": [
+            "H8/Fridge"
+          ]
+        },
+        "multiple_level_duration": {
+          "named_ids": 1,
+          "supported_named_ids": 1,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [
+            "H8/Fridge"
+          ],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H8/Fridge"
+            ]
+          },
+          "11": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H8/Fridge"
+            ]
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H8/Fridge"
+            ]
+          }
+        },
+        "held_class": {
+          "Dishwasher": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "Washing Machine": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H8/Fridge"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "9": {
+    "p": {
+      "nominations": 6,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 0,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "H9/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 0,
+          "suffix_episodes": 3,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.16727420008100446
+        },
+        "H9/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 4,
+          "prefix_coverage": 0.0,
+          "suffix_coverage": 0.8150784007406121
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "11": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Washing Machine": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "10": {
+    "p": {
+      "nominations": 16,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 62,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 0,
+          "meter": "H10/Fridge",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 1,
+          "meter": "H10/Fridge",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 2,
+          "meter": "H10/Fridge",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 9,
+          "meter": "H10/Fridge",
+          "prefix_matches": 4,
+          "prefix_predicted": 4,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 12,
+          "meter": "H10/Fridge",
+          "prefix_matches": 2,
+          "prefix_predicted": 14,
+          "suffix_matches": 0,
+          "suffix_predicted": 19,
+          "verified": false
+        },
+        {
+          "id": 13,
+          "meter": "H10/Fridge",
+          "prefix_matches": 1,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "H10/Dishwasher": {
+          "class": "Dishwasher",
+          "prefix_episodes": 0,
+          "suffix_episodes": 3,
+          "prefix_coverage": 0.9966151709772609,
+          "suffix_coverage": 0.9924781577272465
+        },
+        "H10/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 38,
+          "suffix_episodes": 58,
+          "prefix_coverage": 0.9614650234334317,
+          "suffix_coverage": 0.9927674593531216
+        },
+        "H10/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9966151709772609,
+          "suffix_coverage": 0.9799803274894405
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 6,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 6,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 7,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 7,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "11": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 6,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 6,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 6,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 6,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Dishwasher": {
+            "named_ids": 6,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 6,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "Washing Machine": {
+            "named_ids": 6,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 6,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "11": {
+    "p": {
+      "nominations": 10,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 49,
+      "verified_meters": [
+        "H11/Fridge"
+      ],
+      "candidate_matches": [
+        {
+          "id": 0,
+          "meter": "H11/Fridge",
+          "prefix_matches": 2,
+          "prefix_predicted": 2,
+          "suffix_matches": 0,
+          "suffix_predicted": 0,
+          "verified": false
+        },
+        {
+          "id": 1,
+          "meter": "H11/Fridge",
+          "prefix_matches": 3,
+          "prefix_predicted": 3,
+          "suffix_matches": 3,
+          "suffix_predicted": 3,
+          "verified": true
+        }
+      ],
+      "reference": {
+        "H11/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 28,
+          "suffix_episodes": 36,
+          "prefix_coverage": 0.9929699704912341,
+          "suffix_coverage": 0.9900480240698952
+        },
+        "H11/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 2,
+          "suffix_episodes": 1,
+          "prefix_coverage": 0.9929699704912341,
+          "suffix_coverage": 0.9900480240698952
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          }
+        },
+        "shape": {
+          "named_ids": 2,
+          "supported_named_ids": 1,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [
+            "H11/Fridge"
+          ],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 1,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [
+            "H11/Fridge"
+          ],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 2,
+          "supported_named_ids": 1,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [
+            "H11/Fridge"
+          ],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 2,
+          "supported_named_ids": 1,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 1,
+          "known_correct_meters": [
+            "H11/Fridge"
+          ],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H11/Fridge"
+            ]
+          },
+          "6": {
+            "named_ids": 2,
+            "supported_named_ids": 1,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [
+              "H11/Fridge"
+            ],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 2,
+            "supported_named_ids": 1,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 1,
+            "known_correct_meters": [
+              "H11/Fridge"
+            ],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Washing Machine": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": [
+              "H11/Fridge"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "12": {
+    "p": {
+      "nominations": 22,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 128,
+      "verified_meters": [],
+      "candidate_matches": [
+        {
+          "id": 20,
+          "meter": "H12/Dishwasher",
+          "prefix_matches": 0,
+          "prefix_predicted": 1,
+          "suffix_matches": 0,
+          "suffix_predicted": 5,
+          "verified": false
+        }
+      ],
+      "reference": {
+        "H12/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 2,
+          "prefix_coverage": 0.9934907134178094,
+          "suffix_coverage": 0.9933460626048718
+        },
+        "H12/Dishwasher": {
+          "class": "Dishwasher",
+          "prefix_episodes": 2,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.9932303419545218,
+          "suffix_coverage": 0.9897008621188451
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 10,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 10,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 4,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 4,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 10,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 10,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 3,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 3,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "11": {
+            "named_ids": 2,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 2,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Dishwasher": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "Washing Machine": {
+            "named_ids": 4,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 4,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  },
+  "13": {
+    "p": {
+      "nominations": 13,
+      "ambiguous_prefix_ids": [],
+      "suffix_predictions": 33,
+      "verified_meters": [],
+      "candidate_matches": [],
+      "reference": {
+        "H13/Fridge": {
+          "class": "cooling",
+          "prefix_episodes": 17,
+          "suffix_episodes": 17,
+          "prefix_coverage": 0.9983509807325117,
+          "suffix_coverage": 0.997801307643349
+        },
+        "H13/Washing Machine": {
+          "class": "Washing Machine",
+          "prefix_episodes": 0,
+          "suffix_episodes": 0,
+          "prefix_coverage": 0.01996181218538448,
+          "suffix_coverage": 0.16623271422785396
+        }
+      },
+      "community": {
+        "source_plugs": {
+          "H6/Fridge": {
+            "home": "6",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H8/Fridge": {
+            "home": "8",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H10/Fridge": {
+            "home": "10",
+            "class": "cooling",
+            "motifs": 1
+          },
+          "H11/Fridge": {
+            "home": "11",
+            "class": "cooling",
+            "motifs": 2
+          }
+        },
+        "shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_shape": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_level_duration": {
+          "named_ids": 0,
+          "supported_named_ids": 0,
+          "contradicted_named_ids": 0,
+          "unverified_named_ids": 0,
+          "known_correct_meters": [],
+          "known_wrong_meters": [],
+          "has_verified_unnamed_id": []
+        },
+        "multiple_leave_donor_out": {
+          "10": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "11": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "6": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "8": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        },
+        "held_class": {
+          "Washing Machine": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          },
+          "cooling": {
+            "named_ids": 0,
+            "supported_named_ids": 0,
+            "contradicted_named_ids": 0,
+            "unverified_named_ids": 0,
+            "known_correct_meters": [],
+            "known_wrong_meters": [],
+            "has_verified_unnamed_id": []
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Protocol
+
+FIRED apartment, aggregate three-phase mains, fridge 09 and kettle 16. Pick July 22/23/25 for fitting, July 26 for development, and July 28/29 for final scoring. This period follows the documented July 19 fridge replacement and precedes the documented L3 corruption. Evaluate all arms on the same complete 15-second target bins. Fit a single shared multioutput forest per arm with fixed settings and fixed ON thresholds of 30 W and 1000 W. Compare P at 15 seconds, P at one second, and P/Q/S at one second. Keep metrics separate by date and load. No claims about cross-home performance from this apartment.

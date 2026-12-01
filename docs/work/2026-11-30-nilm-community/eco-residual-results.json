@@ -1,0 +1,678 @@
+{
+  "1": {
+    "predicted_tracks": 0,
+    "unnamed_tracks": 75,
+    "credible_coverage": 0.9182870370370371,
+    "phase_coverage": 1.0,
+    "scored_bins_without_phase": 0,
+    "reference_above_mains_bins": 47,
+    "named_labels": [],
+    "named_labels_without_reference": [],
+    "max_balance_error_w": 0.0,
+    "residual_arms": {
+      "community": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 41.66108663663995,
+        "other_mae_w": 41.66108663663995,
+        "unassigned_kwh": 16.371155555555557
+      },
+      "empty": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 41.66108663663995,
+        "other_mae_w": 41.66108663663995,
+        "unassigned_kwh": 16.371155555555557
+      },
+      "forced_nearest": {
+        "overallocated_mae_w": 97.40611187690516,
+        "underallocated_mae_w": 21.952436035198907,
+        "other_mae_w": 119.35854791210404,
+        "unassigned_kwh": 8.6279178430289
+      }
+    },
+    "meters": {
+      "h1-p1": {
+        "class": "cooling",
+        "coverage": 1.0,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 6288,
+        "positive_runs": 31,
+        "all_measured_off_bins": 10123,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 5718,
+        "withheld_mean_named_w": 0.0
+      },
+      "h1-p7": {
+        "class": "cooling",
+        "coverage": 1.0,
+        "recall": null,
+        "precision": null,
+        "f1": 0,
+        "positive_bins": 0,
+        "positive_runs": 0,
+        "all_measured_off_bins": 10123,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 0,
+        "withheld_mean_named_w": null
+      },
+      "h1-p4": {
+        "class": "kettle",
+        "coverage": 0.9210069444444444,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 49,
+        "positive_runs": 8,
+        "all_measured_off_bins": 10123,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 18,
+        "withheld_mean_named_w": 0.0
+      }
+    },
+    "class_sum": {
+      "cooling": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 6531,
+        "positive_runs": 57,
+        "coverage": 1.0
+      },
+      "kettle": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 49,
+        "positive_runs": 8,
+        "coverage": 0.9210069444444444
+      }
+    },
+    "sources": [
+      [
+        "2",
+        "h2-p4",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p6",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p7",
+        "kettle"
+      ],
+      [
+        "6",
+        "h6-p6",
+        "cooling"
+      ]
+    ],
+    "unavailable": [
+      "h1-p3"
+    ],
+    "donations": []
+  },
+  "2": {
+    "predicted_tracks": 0,
+    "unnamed_tracks": 81,
+    "credible_coverage": 0.9974537037037037,
+    "phase_coverage": 1.0,
+    "scored_bins_without_phase": 0,
+    "reference_above_mains_bins": 44,
+    "named_labels": [],
+    "named_labels_without_reference": [],
+    "max_balance_error_w": 0.0,
+    "residual_arms": {
+      "community": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 60.24602206525093,
+        "other_mae_w": 60.24602206525093,
+        "unassigned_kwh": 19.481629831533432
+      },
+      "empty": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 60.24602206525093,
+        "other_mae_w": 60.24602206525093,
+        "unassigned_kwh": 19.481629831533432
+      },
+      "forced_nearest": {
+        "overallocated_mae_w": 76.55854107646864,
+        "underallocated_mae_w": 14.986018481397616,
+        "other_mae_w": 91.54455955786625,
+        "unassigned_kwh": 10.733028015844644
+      }
+    },
+    "meters": {
+      "h2-p4": {
+        "class": "cooling",
+        "coverage": 1.0,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 5304,
+        "positive_runs": 97,
+        "all_measured_off_bins": 5383,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 2409,
+        "withheld_mean_named_w": 0.0
+      },
+      "h2-p6": {
+        "class": "cooling",
+        "coverage": 1.0,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 9407,
+        "positive_runs": 133,
+        "all_measured_off_bins": 5383,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 6543,
+        "withheld_mean_named_w": 0.0
+      },
+      "h2-p7": {
+        "class": "kettle",
+        "coverage": 1.0,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 76,
+        "positive_runs": 5,
+        "all_measured_off_bins": 5383,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 33,
+        "withheld_mean_named_w": 0.0
+      }
+    },
+    "class_sum": {
+      "cooling": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 11864,
+        "positive_runs": 138,
+        "coverage": 1.0
+      },
+      "kettle": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 76,
+        "positive_runs": 5,
+        "coverage": 1.0
+      }
+    },
+    "sources": [
+      [
+        "6",
+        "h6-p6",
+        "cooling"
+      ]
+    ],
+    "unavailable": [],
+    "donations": [
+      "h2-p4",
+      "h2-p6",
+      "h2-p7"
+    ]
+  },
+  "3": {
+    "predicted_tracks": 0,
+    "unnamed_tracks": 61,
+    "credible_coverage": 0.9037615740740741,
+    "phase_coverage": 0.9991898148148148,
+    "scored_bins_without_phase": 0,
+    "reference_above_mains_bins": 10,
+    "named_labels": [],
+    "named_labels_without_reference": [],
+    "max_balance_error_w": 0.0,
+    "residual_arms": {
+      "community": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 24.599004213849305,
+        "other_mae_w": 24.599004213849305,
+        "unassigned_kwh": 22.78631605190489
+      },
+      "empty": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 24.599004213849305,
+        "other_mae_w": 24.599004213849305,
+        "unassigned_kwh": 22.78631605190489
+      },
+      "forced_nearest": {
+        "overallocated_mae_w": 141.39998487749835,
+        "underallocated_mae_w": 6.320793169409704,
+        "other_mae_w": 147.72077804690807,
+        "unassigned_kwh": 12.395922778101118
+      }
+    },
+    "meters": {
+      "h3-p5": {
+        "class": "cooling",
+        "coverage": 0.9043402777777778,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 3923,
+        "positive_runs": 70,
+        "all_measured_off_bins": 11704,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 3913,
+        "withheld_mean_named_w": 0.0
+      },
+      "h3-p2": {
+        "class": "cooling",
+        "coverage": 0.9991898148148148,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 9,
+        "positive_runs": 2,
+        "all_measured_off_bins": 11704,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 0,
+        "withheld_mean_named_w": null
+      }
+    },
+    "class_sum": {
+      "cooling": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 3931,
+        "positive_runs": 70,
+        "coverage": 0.9043402777777778
+      }
+    },
+    "sources": [
+      [
+        "2",
+        "h2-p4",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p6",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p7",
+        "kettle"
+      ],
+      [
+        "6",
+        "h6-p6",
+        "cooling"
+      ]
+    ],
+    "unavailable": [
+      "h3-p3",
+      "h3-p6"
+    ],
+    "donations": []
+  },
+  "4": {
+    "predicted_tracks": 6,
+    "unnamed_tracks": 58,
+    "credible_coverage": 0.9946759259259259,
+    "phase_coverage": 0.9994791666666667,
+    "scored_bins_without_phase": 0,
+    "reference_above_mains_bins": 0,
+    "named_labels": [
+      "cooling"
+    ],
+    "named_labels_without_reference": [],
+    "max_balance_error_w": 5.684341886080802e-14,
+    "residual_arms": {
+      "community": {
+        "overallocated_mae_w": 0.09468580033068026,
+        "underallocated_mae_w": 186.59472297930978,
+        "other_mae_w": 186.68940877964047,
+        "unassigned_kwh": 46.26105093295241
+      },
+      "empty": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 237.75142076910998,
+        "other_mae_w": 237.75142076910998,
+        "unassigned_kwh": 49.931504187732266
+      },
+      "forced_nearest": {
+        "overallocated_mae_w": 94.35185680187745,
+        "underallocated_mae_w": 144.4657245471628,
+        "other_mae_w": 238.81758134904027,
+        "unassigned_kwh": 36.49352809867602
+      }
+    },
+    "meters": {
+      "h4-p1": {
+        "class": "cooling",
+        "coverage": 0.9946759259259259,
+        "recall": 0.7384338073302623,
+        "precision": 0.43148039789350495,
+        "f1": 0.5446890234894372,
+        "positive_bins": 4993,
+        "positive_runs": 64,
+        "all_measured_off_bins": 0,
+        "withheld_mean_named_w_when_all_measured_off": null,
+        "isolated_on_bins": 0,
+        "withheld_mean_named_w": null
+      },
+      "h4-p5": {
+        "class": "cooling",
+        "coverage": 0.9965277777777778,
+        "recall": 0.49750290360046456,
+        "precision": 1.0,
+        "f1": 0.6644433241555823,
+        "positive_bins": 17220,
+        "positive_runs": 0,
+        "all_measured_off_bins": 0,
+        "withheld_mean_named_w_when_all_measured_off": null,
+        "isolated_on_bins": 12154,
+        "withheld_mean_named_w": 0.0
+      },
+      "h4-p8": {
+        "class": "microwave",
+        "coverage": 0.9965277777777778,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 88,
+        "positive_runs": 14,
+        "all_measured_off_bins": 0,
+        "withheld_mean_named_w_when_all_measured_off": null,
+        "isolated_on_bins": 0,
+        "withheld_mean_named_w": null
+      }
+    },
+    "class_sum": {
+      "cooling": {
+        "recall": 0.4971491738422155,
+        "precision": 1.0,
+        "f1": 0.6641277736758248,
+        "positive_bins": 17188,
+        "positive_runs": 0,
+        "coverage": 0.9946759259259259
+      },
+      "microwave": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 88,
+        "positive_runs": 14,
+        "coverage": 0.9965277777777778
+      }
+    },
+    "sources": [
+      [
+        "2",
+        "h2-p4",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p6",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p7",
+        "kettle"
+      ],
+      [
+        "6",
+        "h6-p6",
+        "cooling"
+      ]
+    ],
+    "unavailable": [],
+    "donations": []
+  },
+  "5": {
+    "predicted_tracks": 2,
+    "unnamed_tracks": 101,
+    "credible_coverage": 0.9998263888888889,
+    "phase_coverage": 1.0,
+    "scored_bins_without_phase": 0,
+    "reference_above_mains_bins": 3,
+    "named_labels": [
+      "cooling"
+    ],
+    "named_labels_without_reference": [],
+    "max_balance_error_w": 2.842170943040401e-14,
+    "residual_arms": {
+      "community": {
+        "overallocated_mae_w": 14.160126609575231,
+        "underallocated_mae_w": 44.070594268570034,
+        "other_mae_w": 58.230720878145256,
+        "unassigned_kwh": 39.94736005798766
+      },
+      "empty": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 60.6803374497426,
+        "other_mae_w": 60.6803374497426,
+        "unassigned_kwh": 42.16240605954913
+      },
+      "forced_nearest": {
+        "overallocated_mae_w": 215.30021496963963,
+        "underallocated_mae_w": 16.960660554111723,
+        "other_mae_w": 232.2608755237513,
+        "unassigned_kwh": 23.51621159389796
+      }
+    },
+    "meters": {
+      "h5-p5": {
+        "class": "cooling",
+        "coverage": 1.0,
+        "recall": 0.40021008403361347,
+        "precision": 0.46439143304892916,
+        "f1": 0.42991859434190377,
+        "positive_bins": 6664,
+        "positive_runs": 61,
+        "all_measured_off_bins": 10555,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 6622,
+        "withheld_mean_named_w": 0.0
+      },
+      "h5-p2": {
+        "class": "coffee",
+        "coverage": 1.0,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 102,
+        "positive_runs": 33,
+        "all_measured_off_bins": 10555,
+        "withheld_mean_named_w_when_all_measured_off": 26.242346788136306,
+        "isolated_on_bins": 60,
+        "withheld_mean_named_w": 25.4022264040725
+      },
+      "h5-p4": {
+        "class": "microwave",
+        "coverage": 1.0,
+        "recall": null,
+        "precision": null,
+        "f1": 0,
+        "positive_bins": 0,
+        "positive_runs": 0,
+        "all_measured_off_bins": 10555,
+        "withheld_mean_named_w_when_all_measured_off": 26.242346788136306,
+        "isolated_on_bins": 0,
+        "withheld_mean_named_w": null
+      }
+    },
+    "class_sum": {
+      "cooling": {
+        "recall": 0.40021008403361347,
+        "precision": 0.46439143304892916,
+        "f1": 0.42991859434190377,
+        "positive_bins": 6664,
+        "positive_runs": 61,
+        "coverage": 1.0
+      },
+      "coffee": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 102,
+        "positive_runs": 33,
+        "coverage": 1.0
+      },
+      "microwave": {
+        "recall": null,
+        "precision": null,
+        "f1": 0,
+        "positive_bins": 0,
+        "positive_runs": 0,
+        "coverage": 1.0
+      }
+    },
+    "sources": [
+      [
+        "2",
+        "h2-p4",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p6",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p7",
+        "kettle"
+      ],
+      [
+        "6",
+        "h6-p6",
+        "cooling"
+      ]
+    ],
+    "unavailable": [
+      "h5-p8"
+    ],
+    "donations": []
+  },
+  "6": {
+    "predicted_tracks": 0,
+    "unnamed_tracks": 25,
+    "credible_coverage": 0.999537037037037,
+    "phase_coverage": 1.0,
+    "scored_bins_without_phase": 0,
+    "reference_above_mains_bins": 8,
+    "named_labels": [],
+    "named_labels_without_reference": [],
+    "max_balance_error_w": 0.0,
+    "residual_arms": {
+      "community": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 20.304629071727476,
+        "other_mae_w": 20.304629071727476,
+        "unassigned_kwh": 12.865297431852552
+      },
+      "empty": {
+        "overallocated_mae_w": 0.0,
+        "underallocated_mae_w": 20.304629071727476,
+        "other_mae_w": 20.304629071727476,
+        "unassigned_kwh": 12.865297431852552
+      },
+      "forced_nearest": {
+        "overallocated_mae_w": 37.917608973033836,
+        "underallocated_mae_w": 3.907308420839665,
+        "other_mae_w": 41.8249173938735,
+        "unassigned_kwh": 8.956432996584324
+      }
+    },
+    "meters": {
+      "h6-p6": {
+        "class": "cooling",
+        "coverage": 1.0,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 3814,
+        "positive_runs": 230,
+        "all_measured_off_bins": 13370,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 3810,
+        "withheld_mean_named_w": 0.0
+      },
+      "h6-p4": {
+        "class": "coffee",
+        "coverage": 1.0,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 56,
+        "positive_runs": 13,
+        "all_measured_off_bins": 13370,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 50,
+        "withheld_mean_named_w": 0.0
+      },
+      "h6-p7": {
+        "class": "kettle",
+        "coverage": 1.0,
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 41,
+        "positive_runs": 3,
+        "all_measured_off_bins": 13370,
+        "withheld_mean_named_w_when_all_measured_off": 0.0,
+        "isolated_on_bins": 41,
+        "withheld_mean_named_w": 0.0
+      }
+    },
+    "class_sum": {
+      "cooling": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 3814,
+        "positive_runs": 230,
+        "coverage": 1.0
+      },
+      "coffee": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 56,
+        "positive_runs": 13,
+        "coverage": 1.0
+      },
+      "kettle": {
+        "recall": 0.0,
+        "precision": null,
+        "f1": 0.0,
+        "positive_bins": 41,
+        "positive_runs": 3,
+        "coverage": 1.0
+      }
+    },
+    "sources": [
+      [
+        "2",
+        "h2-p4",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p6",
+        "cooling"
+      ],
+      [
+        "2",
+        "h2-p7",
+        "kettle"
+      ]
+    ],
+    "unavailable": [],
+    "donations": [
+      "h6-p6"
+    ]
+  }
+}
