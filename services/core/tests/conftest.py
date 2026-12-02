@@ -248,8 +248,14 @@ def account_in_process(monkeypatch):
     monkeypatch.setattr(settings, "internal_service_key", "svc-key")
     monkeypatch.setattr(membership, "transport", httpx.MockTransport(_account_answers))
     membership.reset()
+    # copilot's calls to energy's /internal/tools run against this same app, in process
+    from app.modules.copilot.services import tool_client
+
+    monkeypatch.setattr(tool_client, "_transport", ASGITransport(app=app))
+    tool_client.reset()
     yield
     membership.reset()
+    tool_client.reset()
 
 
 @pytest.fixture
