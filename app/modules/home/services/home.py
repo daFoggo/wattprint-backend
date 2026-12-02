@@ -65,7 +65,7 @@ async def provinces(db: AsyncSession) -> list[Province]:
     return list(await db.scalars(select(Province).order_by(Province.name)))
 
 
-async def _is_demo_home(db: AsyncSession, home_id: uuid.UUID) -> bool:
+async def is_demo_home(db: AsyncSession, home_id: uuid.UUID) -> bool:
     owners = [h["owner"]["email"].lower() for h in demo_home_entries()]
     found = await db.scalar(
         select(HomeMember.home_id)
@@ -86,7 +86,7 @@ async def privacy_overview(db: AsyncSession, member: HomeMember) -> PrivacyOverv
             for level, days, oldest in await kept_history(db, home.id)
         ],
         erased_before=erased.astimezone(ICT).date() if erased else None,
-        can_erase=member.role == "owner" and not await _is_demo_home(db, home.id),
+        can_erase=member.role == "owner" and not await is_demo_home(db, home.id),
     )
 
 
@@ -95,7 +95,7 @@ async def erase_history(db: AsyncSession, member: HomeMember, before: date | Non
     from them. Bills follow the daily totals: a cycle wholly older goes, a cut one turns partial."""
     if member.role != "owner":
         raise HomeOwnerRequiredError
-    if await _is_demo_home(db, member.home_id):
+    if await is_demo_home(db, member.home_id):
         raise DemoHomeReadOnlyError
     # Lazy: energy and billing read homes through home.api, so a top-level import is a cycle.
     from app.modules.billing.api import forget_device_forecasts, refresh_bills

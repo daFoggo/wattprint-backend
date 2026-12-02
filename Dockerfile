@@ -18,4 +18,4 @@ RUN if [ "$WITH_NILM" = "1" ]; then \
     fi
 COPY . .
 EXPOSE 11093
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 11093 --timeout-graceful-shutdown 3"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --timeout-graceful-shutdown 3"]

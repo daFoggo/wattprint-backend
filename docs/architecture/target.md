@@ -1,6 +1,6 @@
 # Kiến trúc đích của WattPrint (bản chốt)
 
-Trạng thái: đề xuất đã soát, **chưa có dòng mã nào của kiến trúc này**. Mọi con số hiện trạng kiểm ngày 2026-12-02; bằng chứng file:line ở [research.md](../work/2026-12-02-soa-final/research.md). Mục 12 liệt kê điều chưa kiểm. Đề bài đòi: ≥3 service nghiệp vụ có mã và dữ liệu riêng, gateway, timeout/thử lại, luồng hoàn tác, Docker một lệnh, Postman, điểm cộng RabbitMQ/JWT/breaker/CI; ngôn ngữ và stack tự chọn. Mỗi quyết định dưới đây xuất phát từ một bài toán của sản phẩm, rồi mới đối chiếu với đề (mục 11).
+Trạng thái: đề xuất đã soát. **M0 và M1 đã làm** (CI, bộ kiểm sở hữu, Envoy, `/internal/authz`, `http.py`, request id); các mốc còn lại chưa có mã. Mọi con số hiện trạng kiểm ngày 2026-12-02; bằng chứng file:line ở [research.md](../work/2026-12-02-soa-final/research.md). Mục 12 liệt kê điều chưa kiểm. Đề bài đòi: ≥3 service nghiệp vụ có mã và dữ liệu riêng, gateway, timeout/thử lại, luồng hoàn tác, Docker một lệnh, Postman, điểm cộng RabbitMQ/JWT/breaker/CI; ngôn ngữ và stack tự chọn. Mỗi quyết định dưới đây xuất phát từ một bài toán của sản phẩm, rồi mới đối chiếu với đề (mục 11).
 
 ## 1. Những điều đã chốt
 
@@ -124,7 +124,7 @@ Envoy là điểm vào duy nhất (cổng 11093 giữ nguyên để web và Expo
 | Định tuyến (thứ tự khớp) | `/users/me/preferences` → notification; `/notifications` → notification; `/users`, `/demo`, `/homes/invites`, `/homes/current/{invites,members,membership}` → account; `/copilot` → copilot; **còn lại → energy**; `/internal/*` → 404 |
 | Timeout theo route | 2 s health, 5 s đọc nhẹ, 15 s mặc định, 30 s `/copilot`; SSE: không timeout tổng, `idle_timeout` 300 s (energy stream, tối đa 10 phút ở `dashboard.py:21`) và 150 s (chat: 4 vòng công cụ + 120 s của text2sql) |
 | Thử lại | chỉ GET, 1 lần ở Envoy; thử lại giữa service do `http.py` lo; không để hai tầng cùng thử (tối đa 9 lần) |
-| Breaker, bulkhead | `outlier_detection` (đẩy host lỗi ra) = breaker; `circuit_breakers.max_requests` = bulkhead (giới hạn đồng thời); gọi đúng tên khi vấn đáp |
+| Breaker, bulkhead | **Bulkhead**: `circuit_breakers` của Envoy (giới hạn đồng thời, hàng chờ). **Breaker**: ở `app/common/http.py` cho từng đích gọi. Không dùng `outlier_detection` của Envoy: mỗi cluster chỉ một host nên Envoy vào chế độ panic và vẫn gửi tới host đã bị đẩy ra, còn nếu ép tắt panic thì năm lỗi 503 liên tiếp (ví dụ `demo_full` ở route công khai) cắt cả API 30 s |
 | Giới hạn tốc độ | `local_ratelimit` chỉ là **trần tải tổng**. Không đặt hạn mức theo IP: web đi qua BFF nên mọi yêu cầu mang IP máy chủ Next, Expo chỉ gọi `/users/me` (`profile/api.ts:6`). Hạn mức theo người giữ ở service vì cần danh tính và DB: 20 tin/phút ở copilot (`conversations.py:14`), giọng nói, khách demo (`demo.py:44-67`, IP người xem đi trong `X-Demo-Visitor` do máy chủ Next gửi kèm `x-demo-secret`) |
 | Mã yêu cầu | Envoy sinh `X-Request-Id` (hôm nay chưa có); service ghi log và chuyển tiếp; uvicorn `--proxy-headers` |
 
@@ -308,7 +308,7 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 | M8 Postman ≥10, ≥2 lỗi trước/sau | mục 10 M7.2-M7.3 | M7 |
 | B1 RabbitMQ, idempotent, DLQ (+0,5) | luồng cảnh báo → thông báo, dọn dữ liệu cá nhân | M2 |
 | B2 JWT ở gateway (+0,25) | `jwt_authn` | M1 |
-| B3 breaker/bulkhead (+0,25) | `outlier_detection`, `circuit_breakers`; `http.py` phía service | M1 |
+| B3 breaker/bulkhead (+0,25) | breaker và bulkhead trong `http.py` phía service; `circuit_breakers` ở Envoy | M1 |
 | B4 CI hoặc log tập trung (+0,25) | CI pytest + newman | M0, M7 |
 
 Báo cáo ≥30 trang, slide ≤10 trang và vấn đáp không thuộc tài liệu này; làm sau khi kiến trúc chạy được.

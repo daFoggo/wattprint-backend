@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .common.exceptions import register_exception_handlers
+from .common.request_id import RequestIdMiddleware, install_logging
 from .config import settings
 from .modules.auth.routes import router as auth_router
 from .modules.billing.routes import router as billing_router
@@ -23,6 +24,8 @@ app = FastAPI(
 )
 
 register_exception_handlers(app)
+app.add_middleware(RequestIdMiddleware)
+install_logging()
 
 if settings.cors_origin_list:
     app.add_middleware(

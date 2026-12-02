@@ -1,0 +1,74 @@
+from pathlib import Path
+
+import pytest
+
+yaml = pytest.importorskip("yaml")
+
+CONFIG = Path(__file__).parents[1] / "envoy" / "envoy.yaml"
+
+
+def _routes():
+    cfg = yaml.safe_load(CONFIG.read_text())
+    hcm = cfg["static_resources"]["listeners"][0]["filter_chains"][0]["filters"][0]["typed_config"]
+    return hcm["route_config"]["virtual_hosts"][0]["routes"]
+
+
+def _open(route):  # no token check
+    return (
+        route.get("typed_per_filter_config", {})
+        .get("envoy.filters.http.jwt_authn", {})
+        .get("disabled")
+    )
+
+
+def test_only_the_named_routes_skip_the_token_check():
+    open_routes = [r["match"] for r in _routes() if _open(r)]
+    paths = [
+        m.get("path") or m.get("safe_regex", {}).get("regex") or m["prefix"] for m in open_routes
+    ]
+    assert paths == [
+        "/api/v1/health",
+        "/api/v1/homes/provinces",
+        "/api/v1/demo/homes",
+        "^/api/v1/demo/homes/[^/]+/guest$",
+        "/openapi.json",
+        "/",  # OPTIONS preflight only (checked below)
+        "^/(docs|redoc)(/oauth2-redirect)?$",
+        "/api/v1/internal",  # a 404, never forwarded
+    ]
+    options = next(m for m in open_routes if m.get("prefix") == "/")
+    assert options["headers"][0]["string_match"]["exact"] == "OPTIONS"
+
+
+def test_internal_routes_never_leave_the_gateway():
+    routes = _routes()
+    internal = next(
+        i for i, r in enumerate(routes) if r["match"].get("prefix") == "/api/v1/internal"
+    )
+    assert routes[internal]["direct_response"]["status"] == 404
+    # it comes before every route that could forward it (prefix "/" or a copilot prefix)
+    forwarding = [
+        i
+        for i, r in enumerate(routes)
+        if "route" in r
+        and r["match"].get("prefix") in ("/", "/api/v1/copilot")
+        and not r["match"].get("headers", [{}])[0].get("string_match", {}).get("exact") == "OPTIONS"
+    ]
+    assert all(internal < i for i in forwarding)
+
+
+def test_streams_match_before_the_general_copilot_and_default_routes():
+    routes = _routes()
+    at = {r["match"].get("path") or r["match"].get("prefix"): i for i, r in enumerate(routes)}
+    assert at["/api/v1/copilot/chat"] < at["/api/v1/copilot"]
+    for stream in ("/api/v1/energy/stream", "/api/v1/copilot/chat"):
+        assert routes[at[stream]]["route"]["timeout"] == "0s"
+        assert "idle_timeout" in routes[at[stream]]["route"]
+    assert routes[-1]["match"] == {"prefix": "/"} and "headers" not in routes[-1]["match"]
+
+
+def test_authz_receives_the_payload_envoy_verified():
+    cfg = CONFIG.read_text()
+    assert "forward_payload_header: x-jwt-payload" in cfg
+    assert "allowed_headers: { patterns: [{ exact: x-jwt-payload }] }" in cfg
+    assert "from_headers: [{ name: Authorization" in cfg  # not ?access_token=

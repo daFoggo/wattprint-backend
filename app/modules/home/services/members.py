@@ -24,7 +24,7 @@ from ..utils import (
     InviteRateLimitedError,
     MemberNotFoundError,
 )
-from .home import _is_demo_home
+from .home import is_demo_home
 
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I/L: it is read out and typed
 CODE_LENGTH = 10
@@ -45,7 +45,7 @@ def _owner(member: HomeMember) -> None:
 
 async def create_invite(db: AsyncSession, member: HomeMember) -> Invite:
     _owner(member)
-    if await _is_demo_home(db, member.home_id):
+    if await is_demo_home(db, member.home_id):
         raise DemoHomeReadOnlyError("A demo home takes no members")
     code = "".join(secrets.choice(ALPHABET) for _ in range(CODE_LENGTH))
     expires = datetime.now(UTC) + VALID

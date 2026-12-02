@@ -35,12 +35,13 @@ Realm settings that matter:
 
 | Side | Checks | Source |
 |---|---|---|
-| FastAPI | RS256 signature by JWKS, `iss`, `aud` = `KEYCLOAK_AUDIENCE`, `exp`, `sub`, `typ` = `Bearer`, `azp` in `KEYCLOAK_CLIENT_IDS` (default `wattprint-mobile,wattprint-web`) | `app/modules/auth/services/token.py` |
+| Envoy | RS256 signature by JWKS, `iss`, `aud`, `exp` (`jwt_authn`) | `envoy/envoy.yaml` |
+| FastAPI | `typ` = `Bearer`, `azp` in `KEYCLOAK_CLIENT_IDS` in `/internal/authz`; without the gateway (`TRUST_GATEWAY_HEADERS` off) the full check, signature included | `app/modules/auth/routes/internal.py`, `app/modules/auth/services/token.py` |
 | Web | `iss`, `exp`, `sub`, `typ`, `azp` = `KEYCLOAK_CLIENT_ID`. It does not check `aud` | `wattprint-nextjs/packages/auth/src/keycloak/jwks.ts` |
 | Mobile | does not verify tokens. It stores the refresh token in SecureStore and sends the access token to the API | `wattprint-expo/src/lib/auth-client.ts`, `auth-service.ts` |
 | text2sql agent | no JWT. FastAPI sends `X-Service-Key` (`TEXT2SQL_SERVICE_KEY`). The agent requires it only when its own `TEXT2SQL_SERVICE_KEY` is set | `app/modules/copilot/services/tools.py`, agent `router_chat.py:20-28` |
 
-FastAPI on the first valid request makes the `tb_users` row with a local UUIDv7 `id` and stores `sub` in `keycloak_sub` (`provision_user`). Errors: JWKS unreachable gives 503, a bad token gives 401, an inactive user gives 403 `inactive_user`, an email that belongs to another `sub` gives 409 `email_taken`.
+FastAPI on the first valid request makes the `tb_users` row with a local UUIDv7 `id` and stores `sub` in `keycloak_sub` (`provision_user`). Errors: behind Envoy a bad token or a JWKS that cannot be fetched gives 401 `invalid_credentials` from the gateway (a dead `/internal/authz` gives 503 `gateway_unavailable`); a bare api answers 503 for an unreachable JWKS and 401 for a bad token; an inactive user gives 403 `inactive_user`, an email that belongs to another `sub` gives 409 `email_taken`.
 
 Roles come from `realm_access.roles`. The backend reads only `admin` (`GET /users`, 403 `admin_required`). Access inside a home is not a Keycloak role. It is the `tb_home_member` row: `owner`, `member` or `viewer`, and `detail` `full` or `daily` (`app/modules/home/dependencies.py`). The web maps any role it does not know to `customer` and uses only `account:view`.
 

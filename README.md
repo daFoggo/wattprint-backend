@@ -17,7 +17,8 @@ Sơ đồ container, bảng tác vụ nền và các giới hạn đã biết: [
 
 | Dịch vụ | Công nghệ | Cổng | Vai trò |
 |---|---|---|---|
-| `api` | FastAPI, SQLAlchemy 2 async, Alembic | 11093 | API nghiệp vụ `/api/v1`, OpenAPI ở `/docs` |
+| `envoy` | Envoy 1.34 | 11093 | Cổng vào duy nhất: kiểm JWT, tra quyền theo nhà (`ext_authz` gọi `/internal/authz` của api), timeout theo route, breaker, `X-Request-Id`. Cấu hình `envoy/envoy.yaml` |
+| `api` | FastAPI, SQLAlchemy 2 async, Alembic | không mở ra ngoài | API nghiệp vụ `/api/v1`, OpenAPI ở `/docs` (qua envoy) |
 | `db` | TimescaleDB 2.31 trên PostgreSQL 18, pgvector | 11096 | Cơ sở dữ liệu ứng dụng |
 | `keycloak` + `keycloak-db` | Keycloak 26.2 và Postgres riêng | 11095 | Đăng nhập, người dùng, vai trò. Realm `wattprint` được nạp từ `keycloak/realm/` ở lần chạy đầu |
 | `mailpit` | Mailpit | 11099 | Hộp thư thử: thư xác nhận, đặt lại mật khẩu, cảnh báo |
@@ -192,8 +193,8 @@ Thêm mô-đun: tạo `app/modules/x/` như các mô-đun khác, `routes/__init_
 - Sessions: access token 15 min; the refresh token lives as long as the Keycloak SSO session (idle 30 days, max 90 days;
   Keycloak's default is 30 min idle, which would sign the mobile app out after half an hour unused). Refresh-token rotation
   is on (`revokeRefreshToken=true`, `refreshTokenMaxReuse=0`, RFC 9700): see `docs/auth/keycloak.md`. Login and admin events are kept 7 days.
-- The app signs users in with Keycloak and sends `Authorization: Bearer <access_token>`. The API verifies it locally with the
-  realm's JWKS (RS256; `iss`, `aud=wattprint-api`, `azp` in `KEYCLOAK_CLIENT_IDS` (default `wattprint-mobile,wattprint-web`), `exp`). No Keycloak call per request.
+- The app signs users in with Keycloak and sends `Authorization: Bearer <access_token>`. Envoy (`jwt_authn`) verifies it with the
+  realm's JWKS (RS256, `iss`, `aud=wattprint-api`, `exp`), then `/internal/authz` checks `typ` and `azp` in `KEYCLOAK_CLIENT_IDS` (default `wattprint-mobile,wattprint-web`) and answers with the `X-Account-Id` / `X-Home-*` headers the API trusts (only with `GATEWAY_KEY`). Without `TRUST_GATEWAY_HEADERS` (tests, a bare api) the API verifies the JWT itself as before. No Keycloak call per request.
 - `tb_users` is a local profile with a UUIDv7 `id` (`uuidv7()` server default, `uuid.uuid7` in the ORM); the first valid request stores the token's external `sub` in
   `keycloak_sub`. Business tables use the local UUID for foreign keys. A v7 id reveals its creation time (`uuid_extract_timestamp`), so ids are not secrets. A user whose email already exists under
   another account gets 409. Roles come from `realm_access.roles`.

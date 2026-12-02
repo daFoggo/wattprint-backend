@@ -1,0 +1,56 @@
+"""Who is calling, as the gateway's ext_authz decided (target.md, section 6).
+
+The headers are trusted only when settings.trust_gateway_headers is on and the request carries
+settings.gateway_key, which Envoy overwrites on every upstream request. A value of "none" is empty.
+"""
+
+import hmac
+import uuid
+from dataclasses import dataclass
+
+from fastapi import Request
+
+from app.config import settings
+
+NONE = "none"
+
+
+@dataclass(frozen=True)
+class GatewayIdentity:
+    account_id: uuid.UUID
+    home_id: uuid.UUID | None
+    role: str | None
+    detail: str | None
+    demo: bool
+    owner: bool
+    consents: frozenset[str]
+    roles: tuple[str, ...]
+
+
+def _opt(value: str | None) -> str | None:
+    return None if value in (None, "", NONE) else value
+
+
+def gateway_identity(request: Request) -> GatewayIdentity | None:
+    """The caller the gateway named, or None when the request did not come through it."""
+    if not (settings.trust_gateway_headers and settings.gateway_key):
+        return None
+    sent = request.headers.get("x-gateway-key", "")
+    if not hmac.compare_digest(sent.encode(), settings.gateway_key.encode()):
+        return None
+    h = request.headers
+    try:
+        account = uuid.UUID(h.get("x-account-id", ""))
+        home = _opt(h.get("x-home-id"))
+        return GatewayIdentity(
+            account_id=account,
+            home_id=uuid.UUID(home) if home else None,
+            role=_opt(h.get("x-home-role")),
+            detail=_opt(h.get("x-home-detail")),
+            demo=h.get("x-home-demo") == "true",
+            owner=h.get("x-home-owner") == "true",
+            consents=frozenset((_opt(h.get("x-consents")) or "").split(",")) - {""},
+            roles=tuple(r for r in (_opt(h.get("x-user-roles")) or "").split(",") if r),
+        )
+    except ValueError:
+        return None  # a malformed id from a request that has the key: fall back to the JWT path

@@ -1,10 +1,11 @@
 from typing import Annotated, Any
 
 import jwt
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import OAuth2AuthorizationCodeBearer
 from starlette.concurrency import run_in_threadpool
 
+from app.common.identity import gateway_identity
 from app.config import settings
 from app.dependencies import DbSession
 
@@ -18,12 +19,26 @@ from .utils.exceptions import (
 )
 
 _oidc = f"{settings.keycloak_issuer}/protocol/openid-connect"
-oauth2_scheme = OAuth2AuthorizationCodeBearer(
-    authorizationUrl=f"{_oidc}/auth", tokenUrl=f"{_oidc}/token"
+
+
+class _GatewayAwareScheme(OAuth2AuthorizationCodeBearer):
+    async def __call__(self, request: Request) -> str | None:
+        # Behind the gateway the JWT was checked there; no bearer token is needed here.
+        return "" if gateway_identity(request) else await super().__call__(request)
+
+
+oauth2_scheme = _GatewayAwareScheme(
+    authorizationUrl=f"{_oidc}/auth",
+    tokenUrl=f"{_oidc}/token",
+    scheme_name="OAuth2AuthorizationCodeBearer",  # the name clients and tests know
 )
 
 
-async def get_claims(token: Annotated[str, Depends(oauth2_scheme)]) -> dict[str, Any]:
+async def get_claims(
+    request: Request, token: Annotated[str, Depends(oauth2_scheme)]
+) -> dict[str, Any]:
+    if who := gateway_identity(request):
+        return {"gateway_account": who.account_id, "realm_access": {"roles": list(who.roles)}}
     try:
         # PyJWKClient does blocking I/O when it fetches the keys.
         return await run_in_threadpool(decode_access_token, token)
@@ -37,6 +52,13 @@ Claims = Annotated[dict[str, Any], Depends(get_claims)]
 
 
 async def get_current_user(claims: Claims, db: DbSession) -> User:
+    if "gateway_account" in claims:
+        user = await db.get(User, claims["gateway_account"])
+        if user is None:
+            raise InvalidCredentialsError
+        if not user.is_active:
+            raise InactiveUserError
+        return user
     try:
         user = await provision_user(db, claims)
     except KeyError, ValueError, AttributeError:  # no usable `email` or Keycloak `sub`
