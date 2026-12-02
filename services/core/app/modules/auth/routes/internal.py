@@ -103,3 +103,14 @@ async def recipient(user_id: uuid.UUID, db: DbSession) -> dict:
         "home_id": member.home_id if member else None,
         "home_name": (await read_home(db, member)).name if member else None,
     }
+
+
+@router.get("/users/{user_id}/membership", summary="A user's role and detail level in a home")
+async def membership(user_id: uuid.UUID, db: DbSession, home_id: uuid.UUID | None = None) -> dict:
+    query = select(HomeMember).where(HomeMember.user_id == user_id)
+    if home_id is not None:
+        query = query.where(HomeMember.home_id == home_id)
+    member = await db.scalar(query)
+    if member is None:
+        raise NotFoundError("Not a member", code="membership_not_found")
+    return {"role": member.role, "detail": member.detail, "home_id": member.home_id}

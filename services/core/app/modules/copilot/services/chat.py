@@ -306,9 +306,10 @@ def event(name: str, data: dict[str, Any]) -> str:
 
 
 async def answer(
-    home_id: uuid.UUID, conversation_id: uuid.UUID, question_id: uuid.UUID, lang: str
+    member: HomeMember, conversation_id: uuid.UUID, question_id: uuid.UUID, lang: str
 ) -> AsyncIterator[str]:
     """SSE of one answer: meta, step per tool, token per text delta, then done (stored) or error."""
+    home_id = member.home_id
     now = datetime.now(UTC)
     reply_id = uuid.uuid7()
     started = time.monotonic()
@@ -322,7 +323,6 @@ async def answer(
             user_id = await s.scalar(
                 select(Conversation.user_id).where(Conversation.id == conversation_id)
             )
-            member = await s.scalar(select(HomeMember).where(HomeMember.user_id == user_id))
             messages = [
                 _system(lang),
                 *await history(s, conversation_id, question_id),
@@ -338,7 +338,7 @@ async def answer(
                 lambda label, detail: progress.put_nowait((label, detail)),
                 user_id,
                 question,
-                read_only=member is not None and member.role == "viewer",
+                read_only=member.role == "viewer",
                 detail=ai_detail(await s.get(Home, home_id), member),
             )
             sent.user_id, sent.detail = user_id, ctx.detail

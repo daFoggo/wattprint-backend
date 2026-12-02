@@ -6,6 +6,7 @@ from wattprint_common.events import outbox_running
 from wattprint_common.exceptions import register_exception_handlers
 from wattprint_common.request_id import RequestIdMiddleware, install_logging
 
+from . import consumers
 from .config import settings
 from .database import SessionLocal
 from .modules.auth.routes import router as auth_router
@@ -13,6 +14,7 @@ from .modules.billing.routes import router as billing_router
 from .modules.copilot.routes import router as copilot_router
 from .modules.energy.routes import router as energy_router
 from .modules.expect.routes import router as expect_router
+from .modules.home.routes import internal_router as home_internal_router
 from .modules.home.routes import router as home_router
 from .modules.insight.routes import internal_router as insight_internal_router
 from .modules.insight.routes import router as insight_router
@@ -22,7 +24,7 @@ from .routers import health
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
-    async with outbox_running(SessionLocal, settings.rabbitmq_url):
+    async with outbox_running(SessionLocal, settings.rabbitmq_url), consumers.running():
         yield
 
 
@@ -53,6 +55,7 @@ for router in (
     health.router,
     auth_router,
     home_router,
+    home_internal_router,
     energy_router,
     expect_router,
     billing_router,

@@ -1,29 +1,33 @@
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy import select
-from wattprint_common.identity import gateway_identity
-
-from app.dependencies import DbSession
-from app.modules.auth.api import CurrentUser
+from wattprint_common.identity import GatewayIdentity, gateway_identity
 
 from .models import HomeMember
-from .utils import DetailRestrictedError, HomeNotFoundError, HomeReadOnlyError
+from .utils import (
+    DetailRestrictedError,
+    HomeNotFoundError,
+    HomeReadOnlyError,
+    NotAuthenticatedError,
+)
 
 
-async def get_membership(request: Request, user: CurrentUser, db: DbSession) -> HomeMember:
-    if who := gateway_identity(request):  # ext_authz already read the row: no query here
-        if who.home_id is None:
-            raise HomeNotFoundError
-        # Transient: never added to a session.
-        return HomeMember(
-            home_id=who.home_id, user_id=who.account_id, role=who.role, detail=who.detail
-        )
-    # One row at most: uq_home_member_user_id allows a single home per user.
-    member = await db.scalar(select(HomeMember).where(HomeMember.user_id == user.id))
-    if member is None:
+async def get_identity(request: Request) -> GatewayIdentity:
+    """Who the gateway named. No fallback to the database or the JWT: the account tables belong to
+    the account service (docs/architecture/target.md, section 6)."""
+    if (who := gateway_identity(request)) is None:
+        raise NotAuthenticatedError
+    return who
+
+
+Identity = Annotated[GatewayIdentity, Depends(get_identity)]
+
+
+async def get_membership(who: Identity) -> HomeMember:
+    if who.home_id is None:
         raise HomeNotFoundError
-    return member
+    # Transient: never added to a session.
+    return HomeMember(home_id=who.home_id, user_id=who.account_id, role=who.role, detail=who.detail)
 
 
 Membership = Annotated[HomeMember, Depends(get_membership)]

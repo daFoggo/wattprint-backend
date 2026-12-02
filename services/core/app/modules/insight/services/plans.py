@@ -14,6 +14,7 @@ from sqlalchemy import and_, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.common import membership
 from app.modules.billing.api import forecast_bill
 from app.modules.expect.api import (
     active_bundle,
@@ -24,7 +25,7 @@ from app.modules.expect.api import (
     predict,
     trusted_device,
 )
-from app.modules.home.api import Device, Home, HomeMember
+from app.modules.home.api import Device, Home
 
 from ..models import PLAN_KEYS, SavingsPlan
 from ..utils import PlanError
@@ -310,12 +311,6 @@ async def measure_devices(
 HISTORY_MAX = 12
 
 
-def _owners(home_id: uuid.UUID):
-    return select(HomeMember.user_id).where(
-        HomeMember.home_id == home_id, HomeMember.role == "owner"
-    )
-
-
 async def visible_plan(
     s: AsyncSession, user_id: uuid.UUID, home_id: uuid.UUID, plan_id: uuid.UUID
 ) -> SavingsPlan | None:
@@ -324,7 +319,10 @@ async def visible_plan(
         select(SavingsPlan).where(
             SavingsPlan.id == plan_id,
             SavingsPlan.home_id == home_id,
-            or_(SavingsPlan.user_id == user_id, SavingsPlan.user_id.in_(_owners(home_id))),
+            or_(
+                SavingsPlan.user_id == user_id,
+                SavingsPlan.user_id.in_(await membership.owners(home_id)),
+            ),
         )
     )
 
@@ -336,7 +334,7 @@ async def plan_history(
     past its cycle, is the current plan) and the owners' stopped or ended ones (a demo guest is a
     new account each visit, so the demo home's past plans are its owner's)."""
     today = now.astimezone(await _tz(s, home_id)).date()
-    owners = _owners(home_id)
+    owners = await membership.owners(home_id)
     return list(
         await s.scalars(
             select(SavingsPlan)

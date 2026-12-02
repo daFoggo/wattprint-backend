@@ -15,7 +15,7 @@ from wattprint_common.base_model import utcnow
 from wattprint_common.demo import GUEST_DOMAIN, demo_home_entries
 
 from app.config import settings
-from app.modules.home.api import HomeInvite, HomeMember, HomeRead, read_home
+from app.modules.home.api import HomeInvite, HomeMember, HomeRead
 
 from ..models import User
 from ..schemas.schema_demo import DemoDevice, DemoHome, DemoTokens
@@ -128,8 +128,9 @@ async def view_demo_home(db: AsyncSession, user: User, key: str) -> HomeRead:
     if moved.scalar() is None:
         raise DemoNotForMembersError()
     await db.commit()
-    member = HomeMember(home_id=home_id, user_id=user.id, role="viewer", detail="full")
-    return await read_home(db, member)
+    r = await clients.energy().request("GET", f"/internal/homes/{home_id}")
+    r.raise_for_status()
+    return HomeRead.model_validate(r.json())
 
 
 def _is_guest():

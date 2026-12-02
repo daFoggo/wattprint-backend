@@ -9,6 +9,7 @@ from .exceptions import (
     InviteInvalidError,
     InviteRateLimitedError,
     MemberNotFoundError,
+    NotAuthenticatedError,
     UnknownProvinceError,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "InviteInvalidError",
     "InviteRateLimitedError",
     "MemberNotFoundError",
+    "NotAuthenticatedError",
     "UnknownProvinceError",
 ]

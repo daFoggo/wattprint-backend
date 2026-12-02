@@ -6,9 +6,10 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import StreamingResponse
 from wattprint_common.exceptions import UnprocessableError
 
+from app.common import membership
 from app.database import SessionLocal
 from app.dependencies import DbSession
-from app.modules.home.api import DetailedMembership, HomeMember, Membership
+from app.modules.home.api import DetailedMembership, Membership
 
 from .. import services
 from ..schemas import Overview, Power, SeriesPoint, Today
@@ -76,8 +77,7 @@ async def stream(request: Request, member: DetailedMembership, db: DbSession) ->
             # shortcut: one poll per open stream every 3 s; use LISTEN/NOTIFY when many watch.
             async with SessionLocal() as session:
                 # Removed or cut to daily while the stream is open: it ends.
-                now_member = await session.get(HomeMember, (home_id, user_id))
-                if now_member is None or now_member.detail == "daily":
+                if await membership.detail(home_id, user_id) == "daily":
                     return
                 samples = await services.main_readings(session, home_id, last)
                 newest = await services.analyzed_until(session, home_id)

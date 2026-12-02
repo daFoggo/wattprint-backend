@@ -3,8 +3,17 @@ from wattprint_common.exceptions import (
     ConflictError,
     ForbiddenError,
     NotFoundError,
+    UnauthorizedError,
     UnprocessableError,
 )
+
+
+class NotAuthenticatedError(UnauthorizedError):
+    code = "invalid_credentials"
+    message = "Could not validate credentials"
+
+    def __init__(self, message: str | None = None) -> None:
+        super().__init__(message, headers={"WWW-Authenticate": "Bearer"})
 
 
 class HomeNotFoundError(NotFoundError):

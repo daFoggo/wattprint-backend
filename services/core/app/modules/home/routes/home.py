@@ -7,7 +7,7 @@ from app.dependencies import DbSession
 from app.modules.auth.api import CurrentUser
 
 from .. import services
-from ..dependencies import Membership, WritableMembership
+from ..dependencies import Identity, Membership, WritableMembership
 from ..schemas import (
     HomeRead,
     HomeUpdate,
@@ -28,8 +28,8 @@ async def read_current_home(member: Membership, db: DbSession) -> HomeRead:
 
 
 @router.get("/current/privacy", summary="What is kept of the home's use, for how long, since when")
-async def read_privacy(member: Membership, db: DbSession) -> PrivacyOverview:
-    return await services.privacy_overview(db, member)
+async def read_privacy(member: Membership, who: Identity, db: DbSession) -> PrivacyOverview:
+    return await services.privacy_overview(db, member, who.demo)
 
 
 @router.patch("/current", summary="Change the home's profile (owner only)")
@@ -45,14 +45,14 @@ async def update_current_home(
     summary="Erase the home's history before a day (all without one): owner only, not for demos",
 )
 async def erase_my_history(
-    member: WritableMembership, db: DbSession, before: date | None = None
+    member: WritableMembership, who: Identity, db: DbSession, before: date | None = None
 ) -> None:
-    await services.erase_history(db, member, before)
+    await services.erase_history(db, member, before, who.demo)
 
 
 @router.post("/current/invites", status_code=201, summary="A one-time code to invite someone")
-async def invite(member: Membership, db: DbSession) -> Invite:
-    return await services.create_invite(db, member)
+async def invite(member: Membership, who: Identity, db: DbSession) -> Invite:
+    return await services.create_invite(db, member, who.demo)
 
 
 @router.post("/invites/accept", summary="Join a home with its code (seeing days only at first)")

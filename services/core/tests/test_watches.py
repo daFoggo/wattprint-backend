@@ -242,7 +242,9 @@ def _text2sql(monkeypatch, out):
 
     real = httpx.AsyncClient
     monkeypatch.setattr(
-        tools.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(reply), **kw)
+        tools.httpx,
+        "AsyncClient",
+        lambda **kw: real(**{"transport": httpx.MockTransport(reply), **kw}),
     )
     monkeypatch.setattr(tools.settings, "text2sql_connection_id", str(uuid.uuid4()))
     return tools, sent
