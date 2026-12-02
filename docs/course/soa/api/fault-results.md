@@ -99,6 +99,7 @@ Chạy trên stack đang dùng (không có bản sao), ngừng 50 giây (dưới
 | `energy/overview` | 200×20 | 0.018 / 0.019 / 0.042 | 500×2 | 3.869 / 3.937 / 4.005 | 200×20 | 0.014 / 0.018 / 0.565 |
 | `users/me` (token) | | | 500×1 | 3.869 / 3.869 / 3.869 | | |
 
+- Đã sửa trong code (503 `database_unavailable`, thân JSON `{detail, code}`, có `Retry-After`), chưa đo lại.
 - Mọi lỗi là 500 với thân văn bản `Internal Server Error` (không phải JSON `{detail, code}`, không phải 503). `/health` cũng 500 sau khoảng 3,9 giây: nó chạy `SELECT 1` nên báo đúng. Route công khai `/demo/homes` và `/homes/provinces` cũng cần database nên cũng 500.
 - Log api trong cửa sổ đo: 2048 dòng không phải `INFO:` (chủ yếu traceback `ERROR:    Exception in ASGI application`).
 - Luồng SSE `GET /energy/stream` mở trước khi dừng: nhận 200 và các sự kiện `reading` cách 7 giây, rồi kết nối **đóng không có sự kiện lỗi** ở giây 9.88 của kết nối, đúng lúc db dừng.

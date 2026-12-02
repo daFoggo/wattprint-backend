@@ -1,7 +1,9 @@
+import socket
 from typing import Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 
 
 class AppError(Exception):
@@ -72,5 +74,29 @@ async def app_error_handler(_: Request, exc: Exception) -> JSONResponse:
     return JSONResponse(body, status_code=exc.status_code, headers=exc.headers)
 
 
+class DatabaseUnavailableError(ServiceUnavailableError):
+    code = "database_unavailable"
+    message = "Database unavailable"
+
+
+_DB_DOWN_RETRY_AFTER = "5"
+
+
+async def db_unavailable_handler(request: Request, exc: Exception) -> JSONResponse:
+    # DBAPIError covers OperationalError/InterfaceError; only a lost connection counts, not bad SQL.
+    # The raw OSError/TimeoutError cases are what a refused or unresolvable host raises at connect.
+    is_db_down = (
+        isinstance(exc, OperationalError | InterfaceError | TimeoutError | ConnectionError)
+        or isinstance(exc, socket.gaierror)
+        or (isinstance(exc, DBAPIError) and exc.connection_invalidated)
+    )
+    if not is_db_down:
+        raise exc
+    err = DatabaseUnavailableError(headers={"Retry-After": _DB_DOWN_RETRY_AFTER})
+    return await app_error_handler(request, err)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, app_error_handler)
+    for exc_type in (DBAPIError, TimeoutError, OSError):
+        app.add_exception_handler(exc_type, db_unavailable_handler)
