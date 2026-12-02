@@ -285,7 +285,7 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 - **7.1** OpenAPI mỗi service, route ném `AppError` khai `responses={4xx: ErrorBody}` (hôm nay chỉ 200/201/204/422).
 - **7.2** Postman tách theo service, ≥10 request mỗi bộ gồm lỗi nghiệp vụ; newman trong CI.
 - **7.3** Kịch bản lỗi, **đo trước và sau** (trước = các số K của `docs/course/soa/api/fault-results.md`): tắt account (mọi route đăng nhập 503, công khai sống); tắt db-copilot (chỉ copilot lỗi); tắt RabbitMQ (alert vào outbox, thư chậm, bật lại thì đủ và không trùng); tắt notification (queue giữ); SMTP lỗi (DEAD, UI không ảnh hưởng); tắt energy (text2sql vẫn trả lời); Keycloak chết khi xóa (202 rồi hoàn tất).
-- **7.4** Cập nhật README, `requirement-map.md`, `envoy-gateway-design.md` (cũ, tiền tố `/api/core` không khớp), `docs/architecture/README.md`.
+- **7.4** Cập nhật README, `requirement-map.md`, báo cáo cũ `report/07`, `08` (còn mô tả bản ba service), `docs/architecture/README.md`.
 
 **Điểm dừng nếu cạn thời gian:** sau M1 chỉ là monolith sau gateway (chưa đạt "3 service"). Đạt đủ bắt buộc cần **M0-M5 và M7**; M2 mang điểm cộng B1; M6 làm cho "dữ liệu riêng" đúng cả với text2sql (trước M6 text2sql còn đọc copilot_ro trên energy-db, và phải nói thẳng như vậy khi bảo vệ).
 
@@ -335,4 +335,4 @@ Báo cáo ≥30 trang, slide ≤10 trang và vấn đáp không thuộc tài li�
 | 1074 test được chọn (1070 xanh, 4 bỏ qua) giả định một process, một DB | bộ kiểm sở hữu từ M0; chạy đủ bộ sau mỗi bước; fixture đổi ở M5.5 |
 | M4.1 lớn nhất: công cụ dài mất tiến độ từng bước | `shortcut:` truyền NDJSON nếu thấy thiếu |
 | Dọn dữ liệu cá nhân thành bất đồng bộ | quyền truy cập cắt ngay; sự kiện không mất nhờ outbox và quorum |
-| Hai nguồn thiết kế gateway mâu thuẫn | M7.4 sửa `envoy-gateway-design.md` |
+| Hai nguồn thiết kế gateway mâu thuẫn | đã xóa `envoy-gateway-design.md`; M7.4 viết lại `report/07`, `08` |
