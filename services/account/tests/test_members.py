@@ -119,17 +119,25 @@ async def test_a_demo_guest_cannot_join_a_household(client, make_member, make_to
     assert (r.status_code, r.json()["code"]) == (403, "guest_cannot_join"), r.text
 
 
-async def test_old_guests_are_purged_even_with_an_invite_on_them(make_member):
+async def test_expired_guests_are_swept_even_with_an_invite_on_them(make_member, keycloak):
     from account_service.services import demo
 
     owner = await make_member("owner")
+    email = f"guest-{uuid.uuid4().hex[:12]}@{GUEST_DOMAIN}"
     async with SessionLocal() as s, s.begin():
         guest = await s.scalar(
             text(
                 "INSERT INTO public.tb_users (id, email, created_at) VALUES "
                 "(uuidv7(), :e, now() - interval '3 days') RETURNING id"
             ),
-            {"e": f"guest-{uuid.uuid4().hex[:12]}@{GUEST_DOMAIN}"},
+            {"e": email},
+        )
+        await s.execute(
+            text(
+                "INSERT INTO public.tb_guest_provision (username, user_id, state, expires_at) "
+                "VALUES (:e, :u, 'ACTIVE', now() - interval '2 days')"
+            ),
+            {"e": email, "u": guest},
         )
         await s.execute(
             text(
@@ -138,8 +146,7 @@ async def test_old_guests_are_purged_even_with_an_invite_on_them(make_member):
             ),
             {"h": owner.home_id, "c": uuid.uuid4().hex, "u": guest},
         )
-    async with SessionLocal() as s:
-        await demo._purge(s, None)  # no Keycloak account to delete: sub is NULL
+    await demo.sweep_guests()  # no Keycloak account to delete: the lookup finds none
     async with SessionLocal() as s:
         sql = text("SELECT count(*) FROM public.tb_users WHERE id = :u")
         assert await s.scalar(sql, {"u": guest}) == 0

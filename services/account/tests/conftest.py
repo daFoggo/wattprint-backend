@@ -324,3 +324,115 @@ async def make_member(client, make_token):
     async with SessionLocal() as s, s.begin():
         for h in homes_made:
             await s.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": h})
+
+
+@pytest.fixture
+async def seeded(tmp_path, monkeypatch, client, make_member):
+    """Houses 2 and 3 (their owners are in homes) and 5 (owner never seeded); answers the owners."""
+    owners = [await make_member(), await make_member()]
+    emails = [
+        (await client.get("/api/v1/users/me", headers=o.headers)).json()["email"] for o in owners
+    ]
+    toml = tmp_path / "demo_homes.toml"
+    toml.write_text(
+        f"""
+[[home]]
+house = 2
+owner = {{ email = "{emails[0]}", name = "REFIT House 2" }}
+devices = {{ Fridge = "Fridge-Freezer", Kettle = "Kettle", Other = "Other" }}
+
+[[home]]
+house = 3
+owner = {{ email = "{emails[1]}", name = "REFIT House 3" }}
+devices = {{ Kettle = "Kettle" }}
+
+[[home]]
+house = 5
+key = "5-heat"
+name = "REFIT House 5 heat"
+owner = {{ email = "nobody.{owners[0].user_id}@wattprint.local", name = "x" }}
+devices = {{ Kettle = "Kettle" }}
+"""
+    )
+    monkeypatch.setattr(settings, "demo_homes_file", str(toml))
+    return owners
+
+
+@pytest.fixture
+def keycloak(monkeypatch, make_token):
+    """Keycloak admin API and token endpoint, recorded; `refuse_grant` fails the password grant."""
+    import httpx
+
+    from account_service.services import demo
+
+    class Kc:
+        calls: list = []
+        created: list = []
+        deleted: list = []
+        refuse_grant = False
+        down = False  # every call fails to connect
+        delete_status = 204  # what Keycloak answers a delete: 404 is gone, 500 refuses
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        Kc.calls.append(request)
+        if Kc.down:
+            raise httpx.ConnectError("down")
+        url = str(request.url)
+        if url.endswith("/token"):
+            form = dict(x.split("=", 1) for x in request.content.decode().split("&"))
+            if form["grant_type"] == "client_credentials":
+                return httpx.Response(200, json={"access_token": "admin-token"})
+            if Kc.refuse_grant:
+                return httpx.Response(401, json={"error": "invalid_grant"})
+            sub, email = Kc.created[-1]
+            access = make_token(sub=sub, email=email, email_verified=True, name="Khách demo")
+            return httpx.Response(
+                200,
+                json={
+                    "access_token": access,
+                    "refresh_token": "ref",
+                    "id_token": "idt",
+                    "expires_in": 300,
+                    "refresh_expires_in": 1800,
+                },
+            )
+        if request.method == "POST" and url.endswith("/users"):
+            body = json.loads(request.content)
+            sub = str(uuid.uuid4())
+            Kc.created.append((sub, body["email"]))
+            return httpx.Response(201, headers={"Location": f"{url}/{sub}"})
+        if request.method == "DELETE" and "/users/" in url:
+            if Kc.delete_status in (204, 404):
+                Kc.deleted.append(url.rsplit("/", 1)[-1])
+            return httpx.Response(Kc.delete_status)
+        if request.method == "GET" and request.url.path.endswith("/users"):  # lookup by username
+            name = request.url.params["username"]
+            return httpx.Response(
+                200, json=[{"id": s} for s, e in Kc.created if e == name and s not in Kc.deleted]
+            )
+        return httpx.Response(404)
+
+    Kc.calls, Kc.created, Kc.deleted = [], [], []
+    monkeypatch.setattr(demo, "_transport", httpx.MockTransport(handle))
+    monkeypatch.setattr(settings, "wattprint_web_client_secret", "web-secret")
+    monkeypatch.setattr(settings, "demo_admin_client_secret", "admin-secret")
+    demo._sessions.clear()
+    yield Kc
+    demo._sessions.clear()
+
+
+async def _drop_guests():
+    from account_service.database import SessionLocal
+
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text("DELETE FROM public.tb_users WHERE email LIKE '%@guest.wattprint.local'")
+        )
+        await s.execute(text("DELETE FROM public.tb_guest_provision"))
+
+
+@pytest.fixture
+async def no_guests():
+    await _drop_guests()
+    yield
+    await _drop_guests()

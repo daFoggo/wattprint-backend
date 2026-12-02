@@ -1,4 +1,4 @@
-"""Background tasks of the notification service: sender, weekly scheduler, two consumers."""
+"""Background tasks of the notification service: sender, weekly scheduler, three consumers."""
 
 import asyncio
 import logging
@@ -33,6 +33,7 @@ def start() -> list[asyncio.Task]:
         for spec, handler in (
             (consumers.ALERTS, consumers.on_alert),
             (consumers.OPS, consumers.on_ops),
+            (consumers.GUEST, consumers.on_guest),
         ):
             tasks.append(asyncio.create_task(_consume_forever(spec, handler)))
     return tasks

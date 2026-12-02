@@ -588,3 +588,33 @@ async def test_prune_drops_outbound_rows_older_than_90_days(world):
     await sender.prune()
     async with SessionLocal() as s:
         assert await s.scalar(text("SELECT count(*) FROM tb_outbound_log")) == 1
+
+
+async def test_a_guest_expiry_erases_their_rows_once(world):
+    uid, other = uuid.uuid4(), uuid.uuid4()
+    for u in (uid, other):
+        await prefs(u)
+        async with SessionLocal() as s, s.begin():
+            await s.execute(
+                text(
+                    "INSERT INTO tb_outbound_log (user_id, party, purpose, data) "
+                    "VALUES (:u, 'smtp', 'email', ARRAY['x'])"
+                ),
+                {"u": u},
+            )
+    body = {"event_id": str(uuid.uuid4()), "user_id": str(uid)}
+    left = text(
+        "SELECT (SELECT count(*) FROM tb_preference WHERE user_id = :u) + "
+        "(SELECT count(*) FROM tb_outbound_log WHERE user_id = :u)"
+    )
+
+    async def count(u):
+        async with SessionLocal() as s:
+            return await s.scalar(left, {"u": u})
+
+    assert await receive(body, consumers.on_guest, "notification.guest") == "done"
+    assert await receive(body, consumers.on_guest, "notification.guest") == "duplicate"
+    assert (await count(uid), await count(other)) == (0, 2)
+    async with SessionLocal() as s, s.begin():
+        await s.execute(text("DELETE FROM tb_preference WHERE user_id = :u"), {"u": other})
+        await s.execute(text("DELETE FROM tb_outbound_log WHERE user_id = :u"), {"u": other})
