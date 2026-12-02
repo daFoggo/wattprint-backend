@@ -1,7 +1,5 @@
 """Environment of the copilot service: only what it reads (compose sets the same names)."""
 
-from typing import Literal
-
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,8 +23,6 @@ class Settings(BaseSettings):
     text2sql_url: str = "http://host.docker.internal:11101"
     text2sql_connection_id: str = ""
     text2sql_service_key: str = ""
-    # Used when the gateway sends no X-Home-Detail (fail closed): never finer than a day.
-    copilot_ai_detail_default: Literal["daily", "hourly"] = "daily"
     # Old tool calls out by age (privacy spec R1.2); off like core's switch of the same name.
     retention_tiers: bool = False
     upkeep_every_s: float = 86400.0

@@ -14,7 +14,7 @@ from account_service.settings import settings
 
 from ..models import DeletionSaga, HomeMember, User
 from ..models.model_deletion_saga import TERMINAL
-from ..services import consent
+from ..services import clients, consent
 from ..services import home as homes
 from ..services.token import realm_roles
 from ..services.user import provision_user
@@ -48,6 +48,20 @@ def _claims(request: Request) -> dict[str, Any]:
     return claims
 
 
+async def _detail(member: HomeMember | None, path: str) -> str:
+    """The member's level ('full'/'daily'). Toward copilot it is Wappi's effective level ('daily'
+    or 'hourly'): the home's `ai_detail` or the system default, capped by the member's."""
+    if member is None:
+        return NONE
+    if not path.startswith("api/v1/copilot"):
+        return member.detail
+    try:
+        home = await homes.read_home(member.home_id, member.role, member.detail)
+        return home.ai_detail_effective
+    except clients.UNAVAILABLE:
+        return "daily"
+
+
 # ext_authz appends the original path and keeps the method, so every method and path lands here.
 @router.api_route("/authz/{rest:path}", methods=ALL, summary="Gateway authorization")
 async def authz(request: Request, db: DbSession) -> Response:
@@ -72,7 +86,7 @@ async def authz(request: Request, db: DbSession) -> Response:
         "x-account-id": str(user.id),
         "x-home-id": str(member.home_id) if member else NONE,
         "x-home-role": member.role if member else NONE,
-        "x-home-detail": member.detail if member else NONE,
+        "x-home-detail": await _detail(member, request.path_params["rest"]),
         "x-home-demo": "true" if demo else "false",
         "x-home-owner": "true" if member and member.role == "owner" else "false",
         "x-consents": ",".join(granted) or NONE,

@@ -8,7 +8,6 @@ from typing import Annotated
 from fastapi import Depends, Request
 from wattprint_common.identity import GatewayIdentity, gateway_identity
 
-from copilot_service.settings import settings
 from copilot_service.utils.exceptions import HomeNotFoundError, NotAuthenticatedError
 
 
@@ -33,11 +32,9 @@ class Member:
 
 
 def ai_detail(header: str | None) -> str:
-    """X-Home-Detail to Wappi's level. Absent or unknown = 'daily' (fail closed); the member's
-    'full' follows the system default, as `home.ai_detail or default` did."""
-    if header in ("daily", "hourly"):
-        return header
-    return settings.copilot_ai_detail_default if header == "full" else "daily"
+    """X-Home-Detail to Wappi's level. The gateway sends the effective one (the home's `ai_detail`
+    capped by the member's); absent or anything else = 'daily' (fail closed)."""
+    return "hourly" if header == "hourly" else "daily"
 
 
 async def get_membership(who: Identity) -> Member:

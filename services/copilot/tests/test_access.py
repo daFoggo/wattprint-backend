@@ -72,7 +72,7 @@ async def test_another_homes_owner_sees_none_of_it(client, make_member):
 
 @pytest.mark.parametrize(
     ("header", "want"),
-    [(None, "daily"), ("daily", "daily"), ("hourly", "hourly"), ("full", "daily")],
+    [(None, "daily"), ("daily", "daily"), ("hourly", "hourly"), ("full", "daily"), ("x", "daily")],
 )
 def test_the_level_comes_from_the_gateway_and_fails_closed(header, want):
     from copilot_service.dependencies import ai_detail

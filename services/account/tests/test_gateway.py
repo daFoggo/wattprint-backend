@@ -92,3 +92,41 @@ async def test_the_admin_role_comes_from_the_gateway_header(client, make_member,
     assert (await client.get("/api/v1/users", headers=h)).status_code == 403
     r = await client.get("/api/v1/users", headers={**h, "x-user-roles": "user,admin"})
     assert r.status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("home_ai", "member_detail", "path", "want"),
+    [
+        ("hourly", "full", "copilot/chat", "hourly"),
+        ("hourly", "daily", "copilot/chat", "daily"),
+        ("daily", "full", "copilot/chat", "daily"),
+        (None, "full", "copilot/chat", "daily"),
+        ("hourly", "full", "homes/current", "full"),  # other services keep the member's level
+    ],
+)
+async def test_authz_sends_wappis_effective_level_toward_copilot(
+    client, make_member, gateway, home_ai, member_detail, path, want
+):
+    from sqlalchemy import text
+
+    from account_service.database import SessionLocal
+
+    me = await make_member(ai_detail=home_ai)
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text("UPDATE public.tb_home_member SET detail = :d WHERE user_id = :u"),
+            {"d": member_detail, "u": me.user_id},
+        )
+    svc = {"x-service-key": "svc-key", **_payload(me.token)}
+    r = await client.get(f"/api/v1/internal/authz/api/v1/{path}", headers=svc)
+    assert (r.status_code, r.headers["x-home-detail"]) == (200, want)
+
+
+async def test_authz_toward_copilot_fails_closed_when_energy_is_down(
+    client, make_member, gateway, energy
+):
+    me = await make_member(ai_detail="hourly")
+    energy.down = True
+    svc = {"x-service-key": "svc-key", **_payload(me.token)}
+    r = await client.get("/api/v1/internal/authz/api/v1/copilot/chat", headers=svc)
+    assert (r.status_code, r.headers["x-home-detail"]) == (200, "daily")

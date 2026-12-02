@@ -1,14 +1,10 @@
 name: wattprint
 
 x-copilot-env: &copilot-env
-  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-  OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-6-luna}
   TEXT2SQL_URL: ${TEXT2SQL_URL:-http://host.docker.internal:11101}
   TEXT2SQL_CONNECTION_ID: ${TEXT2SQL_CONNECTION_ID:-}
   TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-}
   OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
-  FEEDBACK_TELEGRAM_TOKEN: ${FEEDBACK_TELEGRAM_TOKEN:-}
-  FEEDBACK_TELEGRAM_CHAT: ${FEEDBACK_TELEGRAM_CHAT:-}
   CONSENT_ENFORCED: ${CONSENT_ENFORCED:-false}
   RETENTION_TIERS: ${RETENTION_TIERS:-false}
   COPILOT_DATABASE_URL: postgresql+asyncpg://wattprint_copilot_ro:${COPILOT_DB_PASSWORD:-}@db:11096/${POSTGRES_DB}
@@ -274,12 +270,54 @@ services:
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
       ENERGY_URL: http://api:11093/api/v1
-      COPILOT_URL: http://api:11093/api/v1
+      COPILOT_URL: http://copilot:11093/api/v1
       NOTIFICATION_URL: http://notification:11093/api/v1
       WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-}
       DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-}
     expose: ["11093"]
     depends_on:
+      api:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:11093/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  copilot:
+    # Wappi: LLM loop, conversations, documents. Numbers come from energy over HTTP. Own image; shares the
+    # physical database with core until M5 (alembic stays in core).
+    build:
+      context: .
+      dockerfile: services/copilot/Dockerfile
+    container_name: wattprint-copilot
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
+      TRUST_GATEWAY_HEADERS: "true"
+      GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      ENERGY_URL: http://api:11093/api/v1
+      ACCOUNT_URL: http://account:11093/api/v1
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-6-luna}
+      TEXT2SQL_URL: ${TEXT2SQL_URL:-http://host.docker.internal:11101}
+      TEXT2SQL_CONNECTION_ID: ${TEXT2SQL_CONNECTION_ID:-}
+      TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-}
+      FEEDBACK_TELEGRAM_TOKEN: ${FEEDBACK_TELEGRAM_TOKEN:-}
+      FEEDBACK_TELEGRAM_CHAT: ${FEEDBACK_TELEGRAM_CHAT:-}
+      CONSENT_ENFORCED: ${CONSENT_ENFORCED:-false}
+      RETENTION_TIERS: ${RETENTION_TIERS:-false}
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # text2sql runs in its own compose project
+    expose: ["11093"]
+    depends_on:
+      db:
+        condition: service_healthy
       api:
         condition: service_healthy
       rabbitmq:
@@ -317,6 +355,8 @@ services:
       notification:
         condition: service_healthy
       account:
+        condition: service_healthy
+      copilot:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/11093'"]
