@@ -85,6 +85,11 @@ class Settings(BaseSettings):
     # Wappi, voice and alert mail need the user's consent (R3.3). On in production (.env); off by
     # default so a deployment whose dashboard cannot ask is not cut off.
     consent_enforced: bool = False
+    # Behind the gateway (docs/architecture/target.md, section 6): trust the X-Account-Id/X-Home-*
+    # headers, but only on a request that carries gateway_key; else the JWT is read here as before.
+    trust_gateway_headers: bool = False
+    gateway_key: str = ""  # Envoy adds it to every upstream request; clients cannot set it
+    internal_service_key: str = ""  # X-Service-Key of /internal/*; empty = those routes refuse
     text2sql_url: str = "http://host.docker.internal:11101"
     text2sql_connection_id: str = ""
     text2sql_service_key: str = ""

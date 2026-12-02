@@ -222,7 +222,7 @@
             "exec": [
               "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
               "const b = pm.response.json();",
-              "pm.test(\"detail Not authenticated\", () => pm.expect(b.detail).to.eql(\"Not authenticated\"));"
+              "pm.test(\"code invalid_credentials\", () => pm.expect(b.code).to.eql(\"invalid_credentials\"));"
             ]
           }
         }

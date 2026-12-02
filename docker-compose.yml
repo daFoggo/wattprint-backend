@@ -134,6 +134,10 @@ services:
       COPILOT_DB_PASSWORD: ${COPILOT_DB_PASSWORD:-}
       AI_DB_PASSWORD: ${AI_DB_PASSWORD:-}
       REFIT_SEED_DIR: /data
+      # Behind Envoy: trust its X-Account-Id/X-Home-* headers (only with its key) and serve /internal/authz.
+      TRUST_GATEWAY_HEADERS: "true"
+      GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
       # The House 2 seed revision is opt-in: demo homes come from scripts/seed_demo_homes.py.
       SEED_REFIT: ${SEED_REFIT:-0}
       # Demo guests (POST /api/v1/demo/homes/{key}/guest): made through the web client and the
@@ -143,8 +147,8 @@ services:
       <<: *copilot-env
     extra_hosts:
       - "host.docker.internal:host-gateway" # text2sql runs in its own compose project
-    ports:
-      - "${API_BIND:-127.0.0.1}:${API_PORT:-11093}:11093"
+    # No published port: the gateway below is the only way in.
+    expose: ["11093"]
     depends_on:
       db:
         condition: service_healthy
@@ -162,8 +166,38 @@ services:
       - ./alembic:/code/alembic
       - ./tests:/code/tests
       - ./scripts:/code/scripts
+      - ./envoy:/code/envoy:ro # tests/test_envoy_config.py reads the routing table
       - ./dataset:/data:ro
-    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 11093 --reload --reload-dir /code/app --timeout-graceful-shutdown 3"
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --reload --reload-dir /code/app --timeout-graceful-shutdown 3"
+
+  envoy:
+    # The only published port: JWT check, home permissions (ext_authz to the API), timeouts, breaker.
+    image: envoyproxy/envoy:v1.34.1
+    container_name: wattprint-envoy
+    restart: unless-stopped
+    ports:
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-11093}:11093"
+    environment:
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:11095/realms/wattprint}
+      KEYCLOAK_AUDIENCE: wattprint-api
+      KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
+      GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+    volumes:
+      - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        sed -e "s|__KEYCLOAK_ISSUER__|$$KEYCLOAK_ISSUER|;s|__KEYCLOAK_AUDIENCE__|$$KEYCLOAK_AUDIENCE|;s|__KEYCLOAK_JWKS_URL__|$$KEYCLOAK_JWKS_URL|;s|__INTERNAL_SERVICE_KEY__|$$INTERNAL_SERVICE_KEY|;s|__GATEWAY_KEY__|$$GATEWAY_KEY|"
+        /etc/envoy/envoy.yaml > /tmp/envoy.yaml && exec envoy -c /tmp/envoy.yaml
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/11093'"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
 
   replay:
     # The demo homes' meters (REFIT played back at clock time). Its own container, so an api restart or a

@@ -1,4 +1,12 @@
-from .home import ai_detail, erase_history, privacy_overview, provinces, read_home, update_home
+from .home import (
+    ai_detail,
+    erase_history,
+    is_demo_home,
+    privacy_overview,
+    provinces,
+    read_home,
+    update_home,
+)
 from .members import (
     accept_invite,
     create_invite,
@@ -13,6 +21,7 @@ __all__ = [
     "ai_detail",
     "create_invite",
     "erase_history",
+    "is_demo_home",
     "leave",
     "list_members",
     "privacy_overview",

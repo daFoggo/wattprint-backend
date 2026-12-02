@@ -11,7 +11,7 @@ from .models import (
     Province,
 )
 from .schemas import HomeRead
-from .services import ai_detail, read_home
+from .services import ai_detail, is_demo_home, read_home
 from .utils import HomeNotFoundError
 
 __all__ = [
@@ -25,6 +25,7 @@ __all__ = [
     "HomeMember",
     "HomeNotFoundError",
     "HomeRead",
+    "is_demo_home",
     "Membership",
     "Meter",
     "Metric",
