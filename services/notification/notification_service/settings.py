@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     trust_gateway_headers: bool = False
     gateway_key: str = ""
     internal_service_key: str = ""  # X-Service-Key of /internal/* and of calls to account/energy
-    account_url: str = "http://api:11093/api/v1"
+    account_url: str = "http://account:11093/api/v1"
     energy_url: str = "http://api:11093/api/v1"
     dashboard_url: str = "http://localhost:11092"  # links in mails
     smtp_host: str = "mailpit"
