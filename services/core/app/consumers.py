@@ -1,8 +1,11 @@
-"""Core's consumers of the account service's member events (idempotent through the inbox).
+"""Core's consumers of the account service's member and guest events (idempotent through the inbox).
 
-Both events carry home_id and user_id; `account.member.changed` also carries the new detail and is
-only sent when it dropped to daily, so a body with "detail" is that event and one without it is
-`account.member.removed`.
+`account.guest.expired` carries user_id: the guest's data goes, as in an account erase (a guest has
+no home of their own, so owner_alone is false).
+
+The member events carry home_id and user_id; `account.member.changed` also carries the new detail
+and is only sent when it dropped to daily, so a body with "detail" is that event and one without
+it is `account.member.removed`.
 """
 
 import asyncio
@@ -10,17 +13,21 @@ import contextlib
 import logging
 import uuid
 
+from sqlalchemy import text
 from wattprint_common import events
 
 from .config import settings
 from .database import SessionLocal
 from .modules.copilot.api import delete_all_conversations
-from .modules.insight.api import forget_fine_watches, forget_member
+from .modules.insight.api import forget_fine_watches, forget_member, forget_user
 
 log = logging.getLogger("core.consumers")
 KEYS = ("account.member.changed", "account.member.removed")
+GUEST_KEYS = ("account.guest.expired",)
 ENERGY = "core.energy.member"
 COPILOT = "core.copilot.member"
+ENERGY_GUEST = "core.energy.guest"
+COPILOT_GUEST = "core.copilot.guest"
 MAX_BACKOFF_S = 30
 
 
@@ -34,12 +41,22 @@ async def copilot_member(s, body: dict) -> None:
     await delete_all_conversations(s, uuid.UUID(body["user_id"]), uuid.UUID(body["home_id"]))
 
 
-async def _forever(name: str, handler) -> None:
+async def energy_guest(s, body: dict) -> None:
+    await forget_user(s, uuid.UUID(body["user_id"]))
+
+
+async def copilot_guest(s, body: dict) -> None:
+    user_id = uuid.UUID(body["user_id"])
+    await s.execute(text("DELETE FROM public.tb_outbound_log WHERE user_id = :u"), {"u": user_id})
+    await delete_all_conversations(s, user_id)  # commits with the inbox row
+
+
+async def _forever(name: str, keys, handler) -> None:
     """A broker that is down delays the consumer, never the service."""
     delay = 1.0
     while True:
         try:
-            await events.consume(settings.rabbitmq_url, SessionLocal, name, KEYS, handler)
+            await events.consume(settings.rabbitmq_url, SessionLocal, name, keys, handler)
         except Exception as e:
             log.warning("consumer %s down (%s), retrying in %.0f s", name, type(e).__name__, delay)
         await asyncio.sleep(delay)
@@ -50,8 +67,13 @@ async def _forever(name: str, handler) -> None:
 async def running():
     tasks = (
         [
-            asyncio.create_task(_forever(name, handler))
-            for name, handler in ((ENERGY, energy_member), (COPILOT, copilot_member))
+            asyncio.create_task(_forever(name, keys, handler))
+            for name, keys, handler in (
+                (ENERGY, KEYS, energy_member),
+                (COPILOT, KEYS, copilot_member),
+                (ENERGY_GUEST, GUEST_KEYS, energy_guest),
+                (COPILOT_GUEST, GUEST_KEYS, copilot_guest),
+            )
         ]
         if settings.rabbitmq_url
         else []

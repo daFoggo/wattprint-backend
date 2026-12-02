@@ -13,10 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 from wattprint_common.base_model import utcnow
 from wattprint_common.demo import GUEST_DOMAIN, demo_home_entries
+from wattprint_common.events import emit
 
+from account_service.database import SessionLocal
 from account_service.settings import settings
 
-from ..models import HomeInvite, HomeMember, User
+from ..models import GuestProvision, HomeInvite, HomeMember, User
 from ..schemas.schema_demo import DemoDevice, DemoHome, DemoTokens
 from ..schemas.schema_home import HomeRead
 from ..utils.exceptions import (
@@ -27,7 +29,6 @@ from ..utils.exceptions import (
     DemoRateLimitedError,
     DemoUnavailableError,
 )
-from . import clients
 from .home import read_home
 from .token import decode_access_token
 from .user import provision_user
@@ -48,6 +49,7 @@ GUESTS_MAX = 500
 GUESTS_PER_MINUTE = 20
 GUESTS_PER_VISITOR = 5
 PURGE_BATCH = 50
+KEYCLOAK_BACKOFF_S = (60, 300, 900, 3600)  # 1 minute to 1 hour
 _ALL = ""  # the global window's key; a visitor's key is their address
 _sessions: defaultdict[str, deque[float]] = defaultdict(deque)
 
@@ -132,10 +134,6 @@ async def view_demo_home(db: AsyncSession, user: User, key: str) -> HomeRead:
     return await read_home(home_id, "viewer", "full")
 
 
-def _is_guest():
-    return User.email.like(f"%@{GUEST_DOMAIN}")
-
-
 class _Keycloak:
     """The realm's admin API as the service account, plus the web client's password grant."""
 
@@ -189,6 +187,20 @@ class _Keycloak:
         log.warning("demo guest: Keycloak refused deleting %s (%s)", sub, r.status_code)
         return False
 
+    async def remove(self, username: str, sub: str | None = None) -> bool:
+        """Deletes the account by sub, or by username when the sub is unknown (none found: gone)."""
+        subs = [sub] if sub else await self._find(username)
+        return all([await self.delete(s) for s in subs])
+
+    async def _find(self, username: str) -> list[str]:
+        r = await self.client.get(
+            self.users, params={"username": username, "exact": "true"}, headers=self.auth
+        )
+        if r.status_code != 200:
+            log.warning("demo guest: Keycloak lookup refused (%s)", r.status_code)
+            raise DemoUnavailableError()
+        return [u["id"] for u in r.json()]
+
     async def grant(self, email: str, password: str) -> DemoTokens:
         r = await self.client.post(
             settings.token_url,
@@ -207,31 +219,87 @@ class _Keycloak:
         return DemoTokens.model_validate(r.json())
 
 
-async def _purge(db: AsyncSession, kc: _Keycloak) -> None:
-    """Deletes guests older than a day: Keycloak account, then profile (cascades its data)."""
-    old = (
-        await db.execute(
-            select(User.id, User.keycloak_sub)
-            .where(_is_guest(), User.created_at < utcnow() - GUEST_TTL)
-            .limit(PURGE_BATCH)
-        )
-    ).all()
-    gone = []
-    for uid, sub in old:
-        try:  # temporary until the M3.3 saga calls erase on every service
-            await clients.erase_notifications(uid)
-        except clients.UNAVAILABLE as e:  # the guest stays; the next purge tries again
-            log.warning("guest purge: notification erase failed: %s", type(e).__name__)
-            continue
-        if sub is None or await kc.delete(sub):
-            gone.append(uid)
-    if gone:
-        # An invite a guest used (none can now) stays as a record, with nobody on it.
-        await db.execute(
-            update(HomeInvite).where(HomeInvite.used_by.in_(gone)).values(used_by=None)
-        )
-        await db.execute(delete(User).where(User.id.in_(gone)))
+async def _drop(db: AsyncSession, username: str) -> None:
+    """The guest's profile (cascades its data) and its provision row; the caller commits."""
+    # An invite a guest used (none can now) stays as a record, with nobody on it.
+    ids = select(User.id).where(User.email == username)
+    await db.execute(update(HomeInvite).where(HomeInvite.used_by.in_(ids)).values(used_by=None))
+    await db.execute(delete(User).where(User.email == username))
+    await db.execute(delete(GuestProvision).where(GuestProvision.username == username))
+
+
+async def _undo(db: AsyncSession, kc: _Keycloak, username: str, sub: str | None) -> None:
+    """Backwards out of a failed step 2-3. Never raises: the caller's error stays the outcome.
+    When Keycloak cannot be reached or refuses, the row becomes ORPHAN and the sweep finishes."""
+    try:
+        await db.rollback()
+        gone = await kc.remove(username, sub)
+    except Exception as e:
+        log.warning("demo guest: undo failed: %s", type(e).__name__)
+        gone = False
+    try:
+        if gone:
+            await _drop(db, username)
+        else:
+            await db.execute(
+                update(GuestProvision)
+                .where(GuestProvision.username == username)
+                .values(state="ORPHAN", sub=sub, updated_at=utcnow())
+            )
         await db.commit()
+    except Exception:
+        log.exception("demo guest: undo of %s not recorded", sub or "an account")
+
+
+async def sweep_guests() -> int:
+    """ORPHAN and EXPIRING guests: delete in Keycloak (404 is success), then the rows. Guests past
+    their day become EXPIRING with the account.guest.expired event in the same transaction.
+    A refusal keeps the row for a later try with backoff. Returns how many rows it settled."""
+    async with SessionLocal() as db:
+        late = GuestProvision.expires_at <= func.now()
+        expired = await db.scalars(
+            select(GuestProvision)
+            .where(GuestProvision.state == "ACTIVE", late)
+            .limit(PURGE_BATCH)
+            .with_for_update(skip_locked=True)
+        )
+        for row in expired.all():
+            row.state, row.next_at, row.updated_at = "EXPIRING", utcnow(), utcnow()
+            await emit(db, "account.guest.expired", {"user_id": row.user_id})
+        await db.commit()
+        due = (
+            await db.scalars(
+                select(GuestProvision)
+                .where(
+                    GuestProvision.state.in_(("ORPHAN", "EXPIRING")),
+                    GuestProvision.next_at <= func.now(),
+                )
+                .limit(PURGE_BATCH)
+                .with_for_update(skip_locked=True)
+            )
+        ).all()
+        done = 0
+        async with httpx.AsyncClient(transport=_transport, timeout=10) as client:
+            kc: _Keycloak | None = _Keycloak(client)
+            try:
+                await kc.login()
+            except httpx.HTTPError, DemoUnavailableError:
+                kc = None
+            for row in due:
+                try:
+                    gone = kc is not None and await kc.remove(row.username, row.sub)
+                except httpx.HTTPError, DemoUnavailableError:
+                    gone = False
+                if gone:
+                    await _drop(db, row.username)
+                    done += 1
+                    continue
+                delay = KEYCLOAK_BACKOFF_S[min(row.attempts, len(KEYCLOAK_BACKOFF_S) - 1)]
+                row.attempts += 1
+                row.updated_at = utcnow()
+                row.next_at = utcnow() + timedelta(seconds=delay)
+        await db.commit()
+        return done
 
 
 async def create_guest(db: AsyncSession, key: str, *, secret: str, visitor: str) -> DemoTokens:
@@ -250,18 +318,37 @@ async def create_guest(db: AsyncSession, key: str, *, secret: str, visitor: str)
         async with httpx.AsyncClient(transport=_transport, timeout=10) as client:
             kc = _Keycloak(client)
             await kc.login()
-            await _purge(db, kc)
-            active = await db.scalar(select(func.count()).select_from(User).where(_is_guest()))
+            active = await db.scalar(
+                select(func.count())
+                .select_from(GuestProvision)
+                .where(GuestProvision.state.in_(("PROVISIONING", "ACTIVE")))
+            )
             if active >= GUESTS_MAX:
                 raise DemoFullError()
-            sub = await kc.create(email, password)
+            db.add(GuestProvision(username=email))  # before Keycloak: a lost reply stays findable
+            await db.commit()
+            sub = None
             try:
+                sub = await kc.create(email, password)
                 tokens = await kc.grant(email, password)
                 claims = await run_in_threadpool(decode_access_token, tokens.access_token)
                 user = await provision_user(db, claims)
+                user_id = user.id
                 await view_demo_home(db, user, key)
+                await db.execute(
+                    update(GuestProvision)
+                    .where(GuestProvision.username == email)
+                    .values(
+                        state="ACTIVE",
+                        sub=sub,
+                        user_id=user_id,
+                        expires_at=utcnow() + GUEST_TTL,
+                        updated_at=utcnow(),
+                    )
+                )
+                await db.commit()
             except BaseException:
-                await kc.delete(sub)  # no account left behind that nobody can sign in to
+                await _undo(db, kc, email, sub)
                 raise
     except (httpx.HTTPError, jwt.PyJWTError) as e:  # Keycloak down, or its token or keys refused
         log.warning("demo guest: Keycloak failed: %s", e)

@@ -42,7 +42,7 @@ PATH = {
     "copilot": "/internal/copilot/users/{}/erase",
     "notification": "/internal/users/{}/erase",
 }
-KEYCLOAK_BACKOFF_S = (60, 300, 900, 3600)  # 1 minute to 1 hour
+KEYCLOAK_BACKOFF_S = demo.KEYCLOAK_BACKOFF_S
 GO, WAIT, STOP = "go", "wait", "stop"  # what a step tells the loop: next now / ask again / later
 
 
@@ -211,6 +211,10 @@ async def sweeper() -> None:
             await sweep()
         except Exception:
             log.exception("account delete sweep failed")
+        try:
+            await demo.sweep_guests()
+        except Exception:
+            log.exception("guest sweep failed")
 
 
 async def delete_account(db: AsyncSession, user: User) -> tuple[str, uuid.UUID]:

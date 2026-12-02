@@ -1,7 +1,9 @@
 """Phase 1: events become rows, nothing else. No call to another service happens here."""
 
+import uuid
 from datetime import UTC, datetime, timedelta, timezone
 
+from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,7 +12,18 @@ from ..models import Notification
 ICT = timezone(timedelta(hours=7))
 
 ALERTS = ("notification.alerts", ("energy.alert.opened",))
+GUEST = ("notification.guest", ("account.guest.expired",))
 OPS = ("notification.ops", ("energy.nilm.lagging", "copilot.feedback.negative"))
+
+
+async def forget_user(s: AsyncSession, user_id) -> None:
+    """This user's messages, choices and outbound log, in the caller's transaction."""
+    for table in ("tb_notification", "tb_preference", "tb_outbound_log"):
+        await s.execute(text(f"DELETE FROM {table} WHERE user_id = :u"), {"u": user_id})  # noqa: S608
+
+
+async def on_guest(s: AsyncSession, body: dict) -> None:
+    await forget_user(s, uuid.UUID(body["user_id"]))
 
 
 async def on_alert(s: AsyncSession, body: dict) -> None:

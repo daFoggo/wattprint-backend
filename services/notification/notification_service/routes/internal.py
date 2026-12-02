@@ -6,6 +6,7 @@ from sqlalchemy import text
 from wattprint_common.identity import require_service_key
 
 from ..database import DbSession
+from ..services.consumers import forget_user
 
 router = APIRouter(prefix="/internal", tags=["internal"], include_in_schema=False)
 
@@ -32,7 +33,6 @@ async def erase_user(
 ) -> dict:
     """Account deletion: this user's choices, messages and outbound log. Nothing to delete is 200.
     Temporary until the M3.3 saga calls erase on every service."""
-    for table in ("tb_notification", "tb_preference", "tb_outbound_log"):
-        await db.execute(text(f"DELETE FROM {table} WHERE user_id = :u"), {"u": user_id})  # noqa: S608
+    await forget_user(db, user_id)
     await db.commit()
     return {"erased": True}
