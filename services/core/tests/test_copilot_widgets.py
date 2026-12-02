@@ -1,8 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
-from app.modules.copilot.schemas import WIDGET
 from app.modules.copilot.services.tools import chart_widget
+from app.modules.tools.api import WIDGET
 
 # One widget of each kind, in the JSON shape the web's WidgetSchema reads (as stored answers).
 SAMPLES = [

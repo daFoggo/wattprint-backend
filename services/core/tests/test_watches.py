@@ -232,7 +232,7 @@ def _text2sql(monkeypatch, out):
 
     import httpx
 
-    from app.modules.copilot.services import tools
+    from app.modules.tools.services import tools
 
     sent = {}
 
@@ -424,7 +424,7 @@ async def test_device_event_watches_need_a_device_and_repeat(client, make_member
 
 
 async def test_wappi_sets_a_repeating_device_run_alert(make_member):
-    from app.modules.copilot.services import tools
+    from app.modules.tools.services import tools
 
     me = await make_member("owner")
     await _device(me.home_id, name="Máy giặt")

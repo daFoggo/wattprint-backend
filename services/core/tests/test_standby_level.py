@@ -1,4 +1,4 @@
-from app.modules.copilot.services.tools import standby_level
+from app.modules.tools.services.tools import standby_level
 
 
 def test_steady_nights_have_no_shift():

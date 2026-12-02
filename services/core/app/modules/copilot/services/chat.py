@@ -13,12 +13,12 @@ from wattprint_common import outbound
 
 from app.database import SessionLocal
 from app.modules.home.api import Home, Member, ai_detail
+from app.modules.tools.api import TIERS, Ctx, Link, LinksWidget, Outcome, Widget
 
 from ..models import Conversation, Message, ToolCall
-from ..schemas import Link, LinksWidget, Widget
 from ..utils import CopilotUnavailableError
 from . import guard, llm
-from .tools import DOC_SOURCES, SPECS, TIERS, Ctx, Outcome, run_tool
+from .tools import DOC_SOURCES, SPECS, run_tool
 
 log = logging.getLogger("copilot.chat")
 ICT = timezone(timedelta(hours=7))

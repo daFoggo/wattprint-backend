@@ -206,7 +206,7 @@ async def test_an_alert_id_does_not_tell_its_time(client, make_member):
 
 
 async def test_wappi_at_daily_does_not_compare_part_of_a_day(make_member):
-    from app.modules.copilot.services import tools
+    from app.modules.tools.services import tools
 
     me = await make_member("owner")
     at = datetime(2026, 11, 24, 15, 10, tzinfo=ICT).astimezone(UTC)

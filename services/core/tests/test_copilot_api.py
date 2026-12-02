@@ -291,7 +291,7 @@ async def test_questions_are_rate_limited_and_bounded(client, make_member, scrip
 
 
 async def test_a_proposed_plan_is_the_plan_page_s_actions(client, make_member, script, monkeypatch):
-    from app.modules.copilot.services import tools
+    from app.modules.tools.services import tools
     from tests.test_copilot_tools import _dev, _forecasts
 
     turns, _ = script
@@ -486,6 +486,7 @@ async def test_text2sql_calls_send_the_service_key_and_report_a_refusal(make_mem
     import httpx
 
     from app.modules.copilot.services import tools
+    from app.modules.tools.services import tools as energy
 
     me = await make_member("owner")
     keys = []
@@ -503,8 +504,8 @@ async def test_text2sql_calls_send_the_service_key_and_report_a_refusal(make_mem
     async with SessionLocal() as s:
         ctx = tools.Ctx(s, me.home_id, None, "vi", lambda *step: None)
         out = await tools.query_data(ctx, "Giờ nào?")
-        sql, why = await tools._one_number_sql(ctx, "kWh hôm nay?")
-    assert keys == [(tools.T2S_STREAM, "k" * 40), (tools.T2S_CHAT, "k" * 40)]
+        sql, why = await energy._one_number_sql(ctx, "kWh hôm nay?")
+    assert keys == [(tools.T2S_STREAM, "k" * 40), (energy.T2S_CHAT, "k" * 40)]
     assert out.data == {"error": "text2sql answered 401"}
     assert (sql, why) == (None, "text2sql answered 401")
 

@@ -1,6 +1,7 @@
 """What the energy and copilot erase endpoints share (until M4 splits them): the body, the
 required header and the Idempotency-Key bookkeeping in tb_idempotency."""
 
+import json
 import uuid
 from typing import Annotated
 
@@ -41,9 +42,13 @@ async def begin(db: AsyncSession, key: str, scope: str) -> str:
     )
 
 
-async def finish(db: AsyncSession, key: str, status: str) -> None:
+async def finish(db: AsyncSession, key: str, status: str, result: dict | None = None) -> None:
+    """Close the call; `result` (a tool call's answer) is kept to replay on the same key."""
     await db.execute(
-        text("UPDATE public.tb_idempotency SET status = :t, finished_at = now() WHERE key = :k"),
-        {"k": key, "t": status},
+        text(
+            "UPDATE public.tb_idempotency SET status = :t, finished_at = now(), "
+            "result = CAST(:r AS jsonb) WHERE key = :k"
+        ),
+        {"k": key, "t": status, "r": None if result is None else json.dumps(result)},
     )
     await db.commit()
