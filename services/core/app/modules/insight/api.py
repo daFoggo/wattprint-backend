@@ -5,6 +5,7 @@ from .services import (
     create_watch,
     forget_fine_watches,
     forget_member,
+    forget_user,
     list_alerts,
     list_watches,
 )
@@ -23,6 +24,7 @@ __all__ = [
     "create_watch",
     "forget_fine_watches",
     "forget_member",
+    "forget_user",
     "list_alerts",
     "list_watches",
 ]
