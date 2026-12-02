@@ -1,6 +1,6 @@
 # Bản đồ yêu cầu Web nâng cao
 
-Doc này đối chiếu đề cuối kỳ môn Lập trình Web nâng cao ([requirement-web.pdf](../soa/requirement-web.pdf)) với mã trong repo [wattprint-nextjs](https://github.com/daFoggo/wattprint-nextjs) và backend này. Kiểm ngày 2026-12-02. Đường dẫn có tiền tố `web:` nằm trong repo wattprint-nextjs.
+Doc này đối chiếu đề cuối kỳ môn Lập trình Web nâng cao (đề, bản gốc không giữ trong repo) với mã trong repo [wattprint-nextjs](https://github.com/daFoggo/wattprint-nextjs) và backend này. Kiểm ngày 2026-12-02. Đường dẫn có tiền tố `web:` nằm trong repo wattprint-nextjs.
 
 Hai chỗ lệch so với đề đã được chấp nhận: backend là FastAPI (không phải NestJS), đăng nhập qua Keycloak (không phải Auth.js). Vì vậy kiến trúc gần nhất là C (Next.js App Router cộng backend REST riêng), và các yêu cầu riêng của NestJS (Interceptor, Exception Filter, DI) không áp dụng.
 

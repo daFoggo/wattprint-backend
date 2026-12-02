@@ -79,7 +79,7 @@ Lời gọi core tới nilm trong luồng ingest: timeout 3 s, retry 2 lần, ci
 
 ## Đối chiếu đề bài
 
-Đề bài (`requirement-soa.docx`, mục 2 yêu cầu 4): "API Gateway: điểm vào duy nhất, chỉ định tuyến và áp chính sách; không chứa luật nghiệp vụ". Điểm cộng: "Xác thực JWT tại API Gateway: +0,25" và "Circuit Breaker hoặc Bulkhead: +0,25".
+Đề bài (mục 2 yêu cầu 4): "API Gateway: điểm vào duy nhất, chỉ định tuyến và áp chính sách; không chứa luật nghiệp vụ". Điểm cộng: "Xác thực JWT tại API Gateway: +0,25" và "Circuit Breaker hoặc Bulkhead: +0,25".
 
 | Mã | Yêu cầu | Phần Envoy trong thiết kế | Hiện trạng (`requirement-map.md`) |
 |---|---|---|---|
@@ -114,4 +114,4 @@ Các nguồn dưới đây đã gỡ khỏi cây thư mục khi dựng lại tà
 - Báo cáo SOA cũ, mã nguồn nội dung (dòng 48, 109, 117) và slide (dòng 220, chỉ một dòng đối chiếu)
 - Kế hoạch tách microservices ngày 2026-11-10 (dòng 9 đến 150)
 - Các sơ đồ Excalidraw `00` đến `07` và script sinh ra chúng
-- Còn trong cây: [requirement-map.md](requirement-map.md), [requirement-soa.docx](requirement-soa.docx), [keycloak.md](../../auth/keycloak.md)
+- Còn trong cây: [requirement-map.md](requirement-map.md), [keycloak.md](../../auth/keycloak.md)

@@ -1,6 +1,6 @@
 # Bản đồ yêu cầu SOA
 
-Doc này đối chiếu đề bài lớn môn SOA ([requirement-soa.docx](requirement-soa.docx)) với code đang chạy của WattPrint. Nhóm có 3 người, nên đề đòi 3 service nghiệp vụ. Envoy ([thiết kế](envoy-gateway-design.md)) và RabbitMQ là phương án, chưa có trong code. Mỗi ô dưới đây ghi hiện trạng thật (đang chạy), kiểm ngày 2026-12-02. Kiến trúc ba service là **đề xuất**, chưa triển khai: xem [chương 8](report/08-kien-truc-muc-tieu.md) và mục "Đề xuất kiến trúc mục tiêu" cuối doc này.
+Doc này đối chiếu đề bài lớn môn SOA (đề bài lớn, bản gốc không giữ trong repo) với code đang chạy của WattPrint. Nhóm có 3 người, nên đề đòi 3 service nghiệp vụ. Envoy ([thiết kế](envoy-gateway-design.md)) và RabbitMQ là phương án, chưa có trong code. Mỗi ô dưới đây ghi hiện trạng thật (đang chạy), kiểm ngày 2026-12-02. Kiến trúc ba service là **đề xuất**, chưa triển khai: xem [chương 8](report/08-kien-truc-muc-tieu.md) và mục "Đề xuất kiến trúc mục tiêu" cuối doc này.
 
 Trạng thái: **Có** (đủ theo chữ của đề), **Một phần**, **Chưa**.
 
