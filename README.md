@@ -55,7 +55,9 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 
 ### Mô-đun
 
-`services/core/app/modules/` có chín mô-đun (`auth`, `home`, `energy`, `billing`, `expect`, `insight`, `copilot`, `nilm`, `ops`); mô-đun này chỉ import mô-đun khác qua `api.py` của nó (`services/core/scripts/check_boundaries.py` kiểm tra). Vai trò và phụ thuộc từng mô-đun: [services/core/app/modules/README.md](services/core/app/modules/README.md).
+Service account (`services/account/account_service`) giữ người dùng, đồng ý, khách demo, lời mời và thành viên; core chỉ nhận danh tính từ header gateway.
+
+`services/core/app/modules/` có tám mô-đun (`home`, `energy`, `billing`, `expect`, `insight`, `copilot`, `nilm`, `ops`); mô-đun này chỉ import mô-đun khác qua `api.py` của nó (`services/core/scripts/check_boundaries.py` kiểm tra). Vai trò và phụ thuộc từng mô-đun: [services/core/app/modules/README.md](services/core/app/modules/README.md).
 
 ### Cơ sở dữ liệu
 

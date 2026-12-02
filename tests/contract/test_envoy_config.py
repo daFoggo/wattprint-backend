@@ -104,3 +104,22 @@ def test_authz_receives_the_payload_envoy_verified():
     assert "forward_payload_header: x-jwt-payload" in cfg
     assert "allowed_headers: { patterns: [{ exact: x-jwt-payload }] }" in cfg
     assert "from_headers: [{ name: Authorization" in cfg  # not ?access_token=
+
+
+def test_every_account_service_path_reaches_the_account_cluster():
+    """ext_authz and the account routes go to account; a path the regex misses falls to the api."""
+    import re
+
+    from account_service.main import app
+
+    routes = _routes()
+    rules = [
+        (re.compile(r["match"]["safe_regex"]["regex"]), r["route"]["cluster"])
+        for r in routes
+        if "safe_regex" in r["match"] and "route" in r
+    ]
+    exact = {r["match"]["path"]: r["route"]["cluster"] for r in routes if "path" in r["match"]}
+    for path in set(app.openapi()["paths"]) - {"/api/v1/health"}:
+        concrete = re.sub(r"\{[^}]+\}", "x", path)
+        got = exact.get(concrete) or next((c for rx, c in rules if rx.match(concrete)), None)
+        assert got == "account", (path, got)
