@@ -9,6 +9,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from wattprint_common.demo import GUEST_DOMAIN
+from wattprint_common.events import emit
 
 from app.modules.auth.api import User
 
@@ -24,7 +25,6 @@ from ..utils import (
     InviteRateLimitedError,
     MemberNotFoundError,
 )
-from .home import is_demo_home
 
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I/L: it is read out and typed
 CODE_LENGTH = 10
@@ -43,9 +43,9 @@ def _owner(member: HomeMember) -> None:
         raise HomeOwnerRequiredError
 
 
-async def create_invite(db: AsyncSession, member: HomeMember) -> Invite:
+async def create_invite(db: AsyncSession, member: HomeMember, demo: bool = False) -> Invite:
     _owner(member)
-    if await is_demo_home(db, member.home_id):
+    if demo:
         raise DemoHomeReadOnlyError("A demo home takes no members")
     code = "".join(secrets.choice(ALPHABET) for _ in range(CODE_LENGTH))
     expires = datetime.now(UTC) + VALID
@@ -133,27 +133,22 @@ async def set_member_detail(
     other = await _member_of(db, member.home_id, user_id)
     cut = detail == "daily" and other.detail != "daily"
     other.detail = detail
-    if cut:
-        # Lazy: insight reads homes through home.api, so a top-level import is a cycle.
-        from app.modules.copilot.api import delete_all_conversations
-        from app.modules.insight.api import forget_fine_watches
-
-        await forget_fine_watches(db, user_id, member.home_id)
-        # Their old answers here may name hours: they go, as on removal.
-        await delete_all_conversations(db, user_id, member.home_id)  # commits
+    if cut:  # energy forgets their fine watches, copilot their conversations (core consumers)
+        await emit(
+            db,
+            "account.member.changed",
+            {"home_id": member.home_id, "user_id": user_id, "detail": detail},
+        )
     await db.commit()
 
 
 async def _remove(db: AsyncSession, home_id: uuid.UUID, user_id: uuid.UUID) -> None:
     """The membership and what the person made of this home: nothing keeps sending it to them."""
-    from app.modules.copilot.api import delete_all_conversations  # lazy: see set_member_detail
-    from app.modules.insight.api import forget_member
-
-    await forget_member(db, user_id, home_id)
     await db.execute(
         delete(HomeMember).where(HomeMember.home_id == home_id, HomeMember.user_id == user_id)
     )
-    await delete_all_conversations(db, user_id, home_id)  # commits
+    await emit(db, "account.member.removed", {"home_id": home_id, "user_id": user_id})
+    await db.commit()
 
 
 async def remove_member(db: AsyncSession, member: HomeMember, user_id: uuid.UUID) -> None:

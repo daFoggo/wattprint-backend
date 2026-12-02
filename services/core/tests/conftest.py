@@ -130,9 +130,126 @@ def make_token():
     return make
 
 
+async def _as_gateway(request):
+    """What Envoy's ext_authz does: a request with a valid token of a known account goes on with the
+    account's X-* headers, computed from the rows now in the database (so a test that changes a
+    membership sees it on its next request). Anything else is sent as it is."""
+    from app.database import SessionLocal
+    from app.modules.auth.services import consent, provision_user, realm_roles
+    from app.modules.auth.services.token import decode_access_token
+    from app.modules.home.api import is_demo_home
+
+    auth = request.headers.get("authorization", "")
+    if not auth.startswith("Bearer ") or "x-gateway-key" in request.headers:
+        return
+    try:  # the same checks as the service's own: a token it refuses is sent on and refused there
+        claims = decode_access_token(auth[7:])
+    except Exception:
+        return
+    async with SessionLocal() as s:
+        try:  # ext_authz provisions the account on first sight
+            await provision_user(s, claims)
+        except Exception:  # an unusable token: the route answers it
+            await s.rollback()
+            return
+        row = (
+            await s.execute(
+                text(
+                    "SELECT u.id, m.home_id, m.role, m.detail FROM public.tb_users u "
+                    "LEFT JOIN public.tb_home_member m ON m.user_id = u.id "
+                    "WHERE u.keycloak_sub = :sub"
+                ),
+                {"sub": claims["sub"]},
+            )
+        ).first()
+        if row is None:
+            return
+        granted = [c.purpose for c in await consent.consents(s, row.id) if c.granted]
+        demo = row.home_id is not None and await is_demo_home(s, row.home_id)
+    none = "none"
+    del request.headers["authorization"]
+    request.headers.update(
+        {
+            "x-gateway-key": settings.gateway_key,
+            "x-account-id": str(row.id),
+            "x-home-id": str(row.home_id) if row.home_id else none,
+            "x-home-role": row.role or none,
+            "x-home-detail": row.detail or none,
+            "x-home-demo": "true" if demo else "false",
+            "x-home-owner": "true" if row.role == "owner" else "false",
+            "x-consents": ",".join(granted) or none,
+            "x-user-roles": ",".join(realm_roles(claims)) or none,
+        }
+    )
+
+
+@pytest.fixture(autouse=True)
+def gateway_trusted(monkeypatch):
+    """Core reads who calls from the gateway's headers only (home/dependencies.py)."""
+    monkeypatch.setattr(settings, "trust_gateway_headers", True)
+    monkeypatch.setattr(settings, "gateway_key", "gw-test-key")
+
+
+@pytest.fixture(autouse=True)
+def account_in_process(monkeypatch):
+    """Core's calls to the account and energy services land on this app, not on 'api'."""
+    from app.common import membership
+    from app.modules.auth.services import clients
+
+    monkeypatch.setattr(settings, "internal_service_key", "svc-key")
+    monkeypatch.setattr(membership, "transport", ASGITransport(app=app))
+    monkeypatch.setattr(clients, "_energy_transport", ASGITransport(app=app))
+    membership.reset()
+    yield
+    membership.reset()
+
+
+@pytest.fixture
+def deliver_events():
+    """The broker's job: hand the pending account.member.* outbox rows to core's two consumers
+    (through the inbox, so a row seen twice acts once). Also forgets the 30 s membership cache,
+    as if the time had passed. Returns how many rows it handed over."""
+
+    async def deliver() -> int:
+        import json
+
+        from wattprint_common import events
+
+        from app import consumers
+        from app.common import membership
+        from app.database import SessionLocal
+
+        async with SessionLocal() as s:
+            rows = (
+                await s.execute(
+                    text(
+                        "SELECT payload::text AS p FROM public.tb_outbox "
+                        "WHERE routing_key LIKE 'account.member.%' ORDER BY created_at"
+                    )
+                )
+            ).all()
+        for row in rows:
+            body = json.loads(row.p)
+            for name, handler in (
+                (consumers.ENERGY, consumers.energy_member),
+                (consumers.COPILOT, consumers.copilot_member),
+            ):
+                await events.handle_message(
+                    SessionLocal, name, uuid.UUID(body["event_id"]), body, handler
+                )
+        membership.reset()
+        return len(rows)
+
+    return deliver
+
+
 @pytest.fixture
 async def client():
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+        event_hooks={"request": [_as_gateway]},
+    ) as c:
         yield c
 
 
@@ -202,6 +319,8 @@ def notification_erase(monkeypatch):
         if Fake.down:
             raise httpx.ConnectError("down")
         Fake.seen.append(request)
+        if request.method == "GET":  # /internal/outbound: no rows
+            return httpx.Response(200, json=[])
         return httpx.Response(200, json={"erased": True})
 
     Fake.down, Fake.seen = False, []

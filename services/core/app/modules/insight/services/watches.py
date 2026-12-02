@@ -10,6 +10,7 @@ from sqlalchemy import case, delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
+from app.common import membership
 from app.config import settings
 from app.database import SessionLocal
 from app.modules.billing.api import current_bill, forecast_bill
@@ -22,7 +23,7 @@ from app.modules.energy.api import (
     runs,
     today_energy,
 )
-from app.modules.home.api import Device, HomeMember
+from app.modules.home.api import Device
 
 from ..models import DEVICE_RUNS, WATCH_METRICS, Alert, SavingsPlan, Watch
 from ..utils import WatchError
@@ -100,18 +101,17 @@ async def run_sql(home_id: uuid.UUID, sql: str, user_id: uuid.UUID | None = None
     if not settings.copilot_database_url:
         raise WatchError("custom_sql_disabled", "custom queries are not configured")
     body = sql.strip().rstrip(";")
+    owner_daily = user_id is not None and await membership.detail(home_id, user_id) == "daily"
     async with SessionLocal() as s, s.begin():
         token, detail = (  # the home's level, never finer than the watch owner may see
             await s.execute(
                 text(
                     "INSERT INTO public.tb_scope_token (home_id, detail) "
-                    "SELECT h.id, CASE WHEN EXISTS (SELECT 1 FROM public.tb_home_member m "
-                    "WHERE m.home_id = h.id AND m.user_id = CAST(:u AS uuid) "
-                    "AND m.detail = 'daily') THEN 'daily' ELSE coalesce(h.ai_detail, :d) END "
+                    "SELECT h.id, CASE WHEN :daily THEN 'daily' ELSE coalesce(h.ai_detail, :d) END "
                     "FROM public.tb_home h WHERE h.id = :h "
                     "RETURNING token, detail"
                 ),
-                {"h": home_id, "d": settings.copilot_ai_detail_default, "u": user_id},
+                {"h": home_id, "d": settings.copilot_ai_detail_default, "daily": owner_daily},
             )
         ).one()
     if detail != "hourly" and HOURLY_VIEW.search(body):
@@ -153,12 +153,7 @@ async def measure(
     """The metric's value now; None while there is no figure (no reading yet, no forecast).
     Today's running kWh of a member who sees days only is as of the last 6-hour block."""
     if metric in TODAY and user_id is not None:
-        detail = await s.scalar(
-            select(HomeMember.detail).where(
-                HomeMember.home_id == home_id, HomeMember.user_id == user_id
-            )
-        )
-        if detail == "daily":
+        if await membership.detail(home_id, user_id) == "daily":
             now = daily_now(now)
     match metric:
         case "bill_vnd" | "bill_kwh":
@@ -235,15 +230,7 @@ async def create_watch(
     if (metric == "sql") != bool(sql):
         raise WatchError("bad_metric", "a sql watch needs its query, and only it")
     fine = metric in FINE or (metric == "sql" and HOURLY_VIEW.search(sql or ""))
-    if (
-        fine
-        and await s.scalar(
-            select(HomeMember.detail).where(
-                HomeMember.home_id == home_id, HomeMember.user_id == user_id
-            )
-        )
-        == "daily"
-    ):
+    if fine and await membership.detail(home_id, user_id) == "daily":
         raise WatchError("needs_hourly", "you see this home by the day, not by the moment")
     if metric.startswith("device_"):
         kind = await s.scalar(

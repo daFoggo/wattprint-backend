@@ -108,7 +108,8 @@ async def test_a_deactivated_account_is_refused_by_the_header_path_and_by_authz(
         await s.execute(
             text("UPDATE public.tb_users SET is_active = false WHERE id = :u"), {"u": me.user_id}
         )
-    r = await client.get("/api/v1/homes/current", headers=_via_gateway(me))
+    # Home routes trust the header (ext_authz refuses an inactive account); user routes look.
+    r = await client.get("/api/v1/users/me", headers=_via_gateway(me))
     assert (r.status_code, r.json()["code"]) == (403, "inactive_user")
     svc = {"x-service-key": "svc-key", **_payload(me.token)}
     r = await client.get("/api/v1/internal/authz/x", headers=svc)

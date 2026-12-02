@@ -75,7 +75,9 @@ async def is_demo_home(db: AsyncSession, home_id: uuid.UUID) -> bool:
     return found is not None
 
 
-async def privacy_overview(db: AsyncSession, member: HomeMember) -> PrivacyOverview:
+async def privacy_overview(
+    db: AsyncSession, member: HomeMember, demo: bool = False
+) -> PrivacyOverview:
     from app.modules.energy.api import kept_history  # lazy: see erase_history
 
     home = await db.get(Home, member.home_id)
@@ -86,16 +88,18 @@ async def privacy_overview(db: AsyncSession, member: HomeMember) -> PrivacyOverv
             for level, days, oldest in await kept_history(db, home.id)
         ],
         erased_before=erased.astimezone(ICT).date() if erased else None,
-        can_erase=member.role == "owner" and not await is_demo_home(db, home.id),
+        can_erase=member.role == "owner" and not demo,
     )
 
 
-async def erase_history(db: AsyncSession, member: HomeMember, before: date | None) -> None:
+async def erase_history(
+    db: AsyncSession, member: HomeMember, before: date | None, demo: bool = False
+) -> None:
     """Owner only: the home's measurements before `before` (all when None), and what was derived
     from them. Bills follow the daily totals: a cycle wholly older goes, a cut one turns partial."""
     if member.role != "owner":
         raise HomeOwnerRequiredError
-    if await is_demo_home(db, member.home_id):
+    if demo:
         raise DemoHomeReadOnlyError
     # Lazy: energy and billing read homes through home.api, so a top-level import is a cycle.
     from app.modules.billing.api import forget_device_forecasts, refresh_bills

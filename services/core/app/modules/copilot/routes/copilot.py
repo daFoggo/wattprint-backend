@@ -60,7 +60,7 @@ async def chat(body: ChatIn, member: Membership, db: DbSession) -> StreamingResp
     )
     await db.close()  # the answer opens its own session; this one is done
     return StreamingResponse(
-        _guarded(services.answer(member.home_id, conversation_id, question_id, body.lang)),
+        _guarded(services.answer(member, conversation_id, question_id, body.lang)),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )

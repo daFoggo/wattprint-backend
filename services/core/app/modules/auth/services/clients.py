@@ -27,6 +27,21 @@ def notification() -> ServiceClient:
     return _made["notification"]
 
 
+_energy_transport = None  # tests put an ASGITransport here (and empty _made)
+
+
+def energy() -> ServiceClient:
+    """The home profile service: core itself until energy is split out (M4)."""
+    if "energy" not in _made:
+        _made["energy"] = ServiceClient(
+            "energy",
+            settings.energy_url,
+            headers={"X-Service-Key": settings.internal_service_key},
+            transport=_energy_transport,
+        )
+    return _made["energy"]
+
+
 async def erase_notifications(user_id: uuid.UUID) -> None:
     """Delete the user's notification data. Idempotent, so a retry after any failure is safe.
     Raises one of UNAVAILABLE when the service cannot be reached or refuses.

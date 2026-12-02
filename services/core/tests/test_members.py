@@ -153,7 +153,9 @@ async def own_things(home_id, user_id) -> int:
         )
 
 
-async def test_removing_or_leaving_takes_the_persons_things_with_it(client, make_member):
+async def test_removing_or_leaving_takes_the_persons_things_with_it(
+    client, make_member, deliver_events
+):
     owner = await make_member("owner")
     removed = await make_member("member", home_id=owner.home_id)
     leaving = await make_member("member", home_id=owner.home_id)
@@ -167,6 +169,7 @@ async def test_removing_or_leaving_takes_the_persons_things_with_it(client, make
     assert r.status_code == 204, r.text
     r = await client.delete("/api/v1/homes/current/membership", headers=leaving.headers)
     assert r.status_code == 204, r.text
+    assert await deliver_events() >= 2  # one event each: the consumers do the rest
 
     for m in (removed, leaving):
         assert await row(m.user_id) is None
@@ -183,7 +186,9 @@ async def chats(home_id, user_id) -> int:
         )
 
 
-async def test_cutting_a_member_to_daily_deletes_their_chats_here(client, make_member):
+async def test_cutting_a_member_to_daily_deletes_their_chats_here(
+    client, make_member, deliver_events
+):
     owner = await make_member("owner")
     member = await make_member("member", home_id=owner.home_id)
     one = f"/api/v1/homes/current/members/{member.user_id}"
@@ -191,6 +196,7 @@ async def test_cutting_a_member_to_daily_deletes_their_chats_here(client, make_m
     await seed_own_things(member)
 
     await set_daily(client, owner, member)  # old answers may name hours
+    await deliver_events()
 
     assert await chats(owner.home_id, member.user_id) == 0
     assert await own_things(owner.home_id, member.user_id) == 1  # the savings plan stays
@@ -199,7 +205,8 @@ async def test_cutting_a_member_to_daily_deletes_their_chats_here(client, make_m
             text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u)"),
             {"h": owner.home_id, "u": member.user_id},
         )
-    await set_daily(client, owner, member)  # already daily: chats made by day stay
+    await set_daily(client, owner, member)  # already daily: no event, chats made by day stay
+    await deliver_events()
     assert await chats(owner.home_id, member.user_id) == 1
 
 
@@ -243,7 +250,7 @@ async def test_a_daily_member_gets_no_figure_finer_than_a_day(client, make_membe
     assert (home["detail"], home["ai_detail_effective"]) == ("daily", "daily")
 
 
-async def test_a_daily_member_sets_no_watch_on_the_moment(client, make_member):
+async def test_a_daily_member_sets_no_watch_on_the_moment(client, make_member, deliver_events):
     owner = await make_member("owner", ai_detail="hourly")
     member = await make_member("member", home_id=owner.home_id)
     body = {"metric": "power_w", "op": "gt", "threshold": 99999, "label": "x"}
@@ -251,6 +258,7 @@ async def test_a_daily_member_sets_no_watch_on_the_moment(client, make_member):
     assert made.status_code == 201, made.text
     one = f"/api/v1/homes/current/members/{member.user_id}"
     await client.patch(one, json={"detail": "daily"}, headers=owner.headers)
+    await deliver_events()
     left = (await client.get("/api/v1/insights/watches", headers=member.headers)).json()
     assert [w for w in left if w["status"] == "active"] == []  # the old one stops
     r = await client.post("/api/v1/insights/watches", json=body, headers=member.headers)
@@ -373,6 +381,7 @@ async def test_a_daily_member_sees_devices_without_what_they_do_now(client, make
 async def test_an_open_stream_ends_when_the_member_is_cut_to_daily(
     client, make_member, monkeypatch
 ):
+    from app.common import membership
     from app.modules.energy.routes import dashboard
 
     owner = await make_member("owner")
@@ -383,6 +392,7 @@ async def test_an_open_stream_ends_when_the_member_is_cut_to_daily(
         polls.append(1)
         if len(polls) == 2:  # the first call after the stream's opening one
             await set_daily(client, owner, member)
+            membership.reset()  # the 30 s cache has run out
         return []
 
     monkeypatch.setattr(dashboard.services, "main_readings", readings)
