@@ -95,6 +95,8 @@ class Settings(BaseSettings):
     text2sql_service_key: str = ""
     # Logged in as wattprint_copilot_ro: runs the stored queries of custom watches. Empty = none.
     copilot_database_url: str = ""
+    # RabbitMQ (app/common/events.py). Empty = no broker: events pile up in tb_outbox.
+    rabbitmq_url: str = ""
     # BAAI bge-m3 (1024-d, Vietnamese and English): the vectors stored in tb_chunk.
     openrouter_embed_model: str = "baai/bge-m3"
 

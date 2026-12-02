@@ -99,7 +99,7 @@ Bộ đếm đang nằm trong bộ nhớ (khách demo, thử mã mời, giọng 
 
 ## 5. Sự kiện (RabbitMQ)
 
-Một exchange `wattprint.events` (topic, bền). Mỗi consumer có queue riêng kiểu **quorum**, `x-delivery-limit: 5`, `x-dead-letter-exchange: wattprint.dlx` → `<queue>.dlq`. Bên phát ghi `tb_outbox` **cùng giao dịch** với thay đổi nghiệp vụ; một vòng nền (`FOR UPDATE SKIP LOCKED`) phát với publisher confirm rồi đánh dấu đã gửi. Bên nhận ghi `(consumer, event_id)` vào `tb_processed_message` **cùng giao dịch** với tác dụng; trùng thì bỏ qua. Lỗi tạm: `nack` **có requeue**, sau 5 lần giao broker chuyển vào DLQ (nack không requeue sẽ vào DLQ ngay và không thấy được 5 lần).
+Một exchange `wattprint.events` (topic, bền). Mỗi consumer có queue riêng kiểu **quorum**, `x-delivery-limit: 5`, `x-dead-letter-exchange: wattprint.dlx` → `<queue>.dlq`. Bên phát ghi `tb_outbox` **cùng giao dịch** với thay đổi nghiệp vụ; một vòng nền (`FOR UPDATE SKIP LOCKED`) phát với publisher confirm rồi đánh dấu đã gửi. Bên nhận ghi `(consumer, event_id)` vào `tb_processed_message` **cùng giao dịch** với tác dụng; trùng thì bỏ qua. Lỗi tạm: `reject(requeue=True)`, sau 5 lần giao lại (tức 6 lần giao tất cả) broker chuyển vào DLQ. Đã đo trên RabbitMQ 4.4.1: `nack(requeue=True)` không được tính vào `x-delivery-limit` nên tin lặp mãi và không bao giờ vào DLQ; `reject` không requeue sẽ vào DLQ ngay.
 
 | Khóa định tuyến | Bên phát | Nội dung chính | Bên nhận | Tác dụng |
 |---|---|---|---|---|
