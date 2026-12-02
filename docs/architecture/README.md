@@ -2,7 +2,7 @@
 
 Tài liệu này mô tả kiến trúc đang chạy của backend WattPrint: các container, đường đi của dữ liệu và các tác vụ nền. Mọi câu đã đối chiếu với `docker-compose.yml`, `app/main.py` và các file `worker.py` ngày 02/12/2026.
 
-Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba container `replay`, `insight`, `nilm` chạy mã của cùng repo và dùng chung một TimescaleDB. Chỉ Text2SQL là dịch vụ độc lập, nằm ở repo `wattprint-agent`. Envoy là cổng vào duy nhất từ M1 (sơ đồ container bên dưới chưa vẽ lại: làm ở M5, khi các container chốt); chưa có message broker. Kiến trúc đích (năm service, năm database, Envoy, RabbitMQ) và lộ trình triển khai: [target.md](target.md).
+Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba container `replay`, `insight`, `nilm` chạy mã của cùng repo và dùng chung một TimescaleDB. Chỉ Text2SQL là dịch vụ độc lập, nằm ở repo `wattprint-agent`. Envoy là cổng vào duy nhất từ M1 (sơ đồ container bên dưới chưa vẽ lại: làm ở M5, khi các container chốt); RabbitMQ (từ M2) chuyển sự kiện tới service notification, nơi gửi mọi thư và tin Telegram. Kiến trúc đích (năm service, năm database, Envoy, RabbitMQ) và lộ trình triển khai: [target.md](target.md).
 
 ## Sơ đồ container
 
@@ -10,9 +10,9 @@ Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba cont
 
 *Hình 1. Client, api, Keycloak, Text2SQL, worker và database.*
 
-![Worker replay, nilm, insight và api cùng ghi vào một TimescaleDB, insight gọi thư và Telegram, api gọi Telegram khi người dùng chấm một câu trả lời kém, LLM và thời tiết](../diagrams/architecture-workers.svg)
+![Worker replay, nilm, insight và api cùng ghi vào một TimescaleDB, insight và api phát sự kiện (cảnh báo, NILM chậm, phản hồi xấu) qua outbox, service notification gửi thư và Telegram, LLM và thời tiết](../diagrams/architecture-workers.svg)
 
-*Hình 2. Ba worker và api dùng chung một database.*
+*Hình 2. Ba worker và api dùng chung một database (sơ đồ chưa vẽ lại cho service notification: làm ở M5).*
 
 | Khối | Việc làm | Nguồn |
 |---|---|---|
@@ -37,10 +37,9 @@ Worker `insight` kiểm tra mỗi `insight_poll_s` (60 giây) tác vụ nào đ�
 | `cohorts` | 24 giờ | Thống kê nhóm nhà tương tự |
 | `alerts` | 5 phút | Chạy các bộ phát hiện bất thường |
 | `watches` | 1 phút | Kiểm tra lệnh theo dõi của người dùng |
-| `mail` | 1 phút | Gửi thư cảnh báo và thư tuần |
 | `upkeep` | 1 giờ | Xóa token phạm vi, lệnh theo dõi, bản đọc và nhật ký gửi ra ngoài quá hạn |
 | `cleanup` | 24 giờ | Xóa dữ liệu theo bậc thời hạn, chỉ khi `RETENTION_TIERS=true` |
-| `nilm_lag` | 24 giờ | Báo Telegram cho người bảo trì khi NILM chậm hơn công tơ 20 ngày |
+| `nilm_lag` | 24 giờ | Phát sự kiện khi NILM chậm hơn công tơ 20 ngày; service notification báo Telegram cho người bảo trì |
 
 Nguồn: `app/modules/insight/worker.py:29-41`, `app/modules/insight/services/jobs.py`.
 

@@ -5,7 +5,7 @@ from httpx import ASGITransport, AsyncClient
 
 from app.config import settings
 
-# The notification database is optional for the monolith's test run (CI has none).
+# Skipped when NOTIFICATION_DATABASE_URL is unset (CI and the compose api container set it).
 if not settings.notification_database_url:
     collect_ignore_glob = ["test_*.py"]
 

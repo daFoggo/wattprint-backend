@@ -47,10 +47,12 @@ class World:
         self.summary_calls = 0
         self.sent: list[tuple[str, str, str]] = []
         self.mail_error: Exception | None = None
+        self.homeless: set[str] = set()  # users the account no longer has in this home
 
     def user(self, uid):
         m = next((m for m in self.members if m["user_id"] == str(uid)), None)
-        return m and {**m, "home_id": str(HOME), "home_name": "Nhà A"}
+        home = None if str(uid) in self.homeless else str(HOME)
+        return m and {**m, "home_id": home, "home_name": "Nhà A"}
 
     def handle(self, req: httpx.Request) -> httpx.Response:
         assert req.headers["x-service-key"] == "svc-key"
@@ -362,11 +364,59 @@ async def test_one_failing_weekly_user_does_not_stop_the_others(world):
     assert [r["user_id"] for r in await rows()] == [b]
 
 
+async def test_a_member_removed_after_the_expansion_gets_nothing_more(world):
+    """D9-1: a removed or departed member gets nothing more (checked at send time)."""
+    stay = await one_member(world)
+    gone = await one_member(world)
+    left = await one_member(world)
+    await receive(alert())
+    world.mail_error = ConnectionError("smtp down")
+    await sender.run_once(NOW)  # expanded for all three, every send fails
+    assert len(await rows("user_id IS NOT NULL")) == 3 and world.sent == []
+    world.mail_error = None
+    world.homeless |= {str(gone)}  # removed
+    world.members = [m for m in world.members if m["user_id"] != str(left)]  # departed: unknown
+    await sender.run_once(NOW + timedelta(minutes=2))
+    assert [to for to, *_ in world.sent] == [f"{stay}@example.com"]
+    by = {r["user_id"]: r["status"] for r in await rows("user_id IS NOT NULL")}
+    assert by == {stay: "SENT", gone: "SKIPPED", left: "SKIPPED"}
+
+
+async def test_a_weekly_member_without_a_home_is_skipped_before_energy(world):
+    uid = await one_member(world, pref={"weekly_summary": True})
+    world.homeless.add(str(uid))
+    await weekly.run_once(MONDAY_9)
+    assert world.summary_calls == 0 and await rows() == []
+
+
 # --- Telegram ----------------------------------------------------------------------------------
 
 
 def lagging():
     return {"event_id": str(uuid.uuid4()), "home_ids": ["h1", "h2"], "lag_days": 3}
+
+
+async def test_a_shared_thumbs_down_is_logged_for_the_user_who_gave_it(world, monkeypatch):
+    monkeypatch.setattr(settings, "feedback_telegram_token", "T")
+    monkeypatch.setattr(settings, "feedback_telegram_chat", "42")
+    monkeypatch.setattr(
+        sender, "_transport", httpx.MockTransport(lambda r: httpx.Response(200, json={}))
+    )
+    me = uuid.uuid4()
+    fb = {"event_id": str(uuid.uuid4()), "message_id": "m1", "share_content": True,
+          "question": "Q?", "answer": "A!", "user_id": str(me), "home_id": str(HOME),
+          "data": ["rating", "question", "answer"]}  # fmt: skip
+    await receive(fb, consumers.on_ops, "notification.ops")
+    await receive(lagging(), consumers.on_ops, "notification.ops")
+    await sender.run_once(NOW)
+    async with SessionLocal() as s:
+        out = (
+            await s.execute(text("SELECT user_id, party, purpose, data FROM tb_outbound_log"))
+        ).all()
+    assert sorted(map(tuple, out), key=lambda r: r[2]) == [
+        (me, "telegram", "feedback", ["rating", "question", "answer"]),
+        (None, "telegram", "nilm_lag", ["home_id"]),
+    ]
 
 
 async def test_telegram_unset_marks_the_row_skipped(world, monkeypatch):
@@ -484,6 +534,46 @@ async def test_internal_outbound_needs_the_service_key(world, client):
         f"/api/v1/internal/outbound?user_id={uuid.uuid4()}", headers={"X-Service-Key": "svc-key"}
     )
     assert other.json() == []
+
+
+async def _seed_user_rows(uid):
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO tb_notification (kind, channel, target, user_id, ref) "
+                "VALUES ('weekly', 'email', :t, :u, 'r')"
+            ),
+            {"t": f"user:{uid}", "u": uid},
+        )
+        await s.execute(
+            text("INSERT INTO tb_outbound_log (user_id, party, purpose, data) "
+                 "VALUES (:u, 'smtp', 'email', '{}')"),
+            {"u": uid},
+        )  # fmt: skip
+
+
+async def _counts(uid):
+    async with SessionLocal() as s:
+        return [
+            await s.scalar(text(f"SELECT count(*) FROM {t} WHERE user_id = :u"), {"u": uid})
+            for t in ("tb_preference", "tb_notification", "tb_outbound_log")
+        ]
+
+
+async def test_erase_removes_one_users_rows_and_twice_is_fine(world, client):
+    gone, kept = await one_member(world), await one_member(world)
+    for u in (gone, kept):
+        await _seed_user_rows(u)
+    url = f"/api/v1/internal/users/{gone}/erase"
+    for headers in ({}, {"X-Service-Key": "wrong"}):
+        r = await client.post(url, headers=headers)
+        assert r.status_code == 403 and r.json()["code"] == "service_key_invalid"
+    assert await _counts(gone) == [1, 1, 1]  # a refused call erased nothing
+    for key in ("k1", "k1", None):  # a repeat, and a call with nothing left to delete
+        h = {"X-Service-Key": "svc-key", **({"Idempotency-Key": key} if key else {})}
+        assert (await client.post(url, headers=h)).status_code == 200
+    assert await _counts(gone) == [0, 0, 0]
+    assert await _counts(kept) == [1, 1, 1]
 
 
 async def test_prune_drops_outbound_rows_older_than_90_days(world):

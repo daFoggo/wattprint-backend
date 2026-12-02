@@ -14,7 +14,7 @@ from ..utils.exceptions import (
     DemoUnavailableError,
     HomeHasMembersError,
 )
-from . import demo
+from . import clients, demo
 
 log = logging.getLogger(__name__)
 
@@ -30,7 +30,8 @@ async def delete_account(db: AsyncSession, user: User) -> None:
     if not settings.demo_admin_client_secret:  # checked before anything is erased
         raise AccountDeleteUnavailableError()
     member = await db.scalar(select(HomeMember).where(HomeMember.user_id == user.id))
-    if member is not None and member.role == "owner":
+    sole = member is not None and member.role == "owner"
+    if sole:
         others = await db.scalar(
             select(func.count())
             .select_from(HomeMember)
@@ -38,6 +39,14 @@ async def delete_account(db: AsyncSession, user: User) -> None:
         )
         if others:
             raise HomeHasMembersError()
+    # temporary until the M3.3 saga calls erase on every service. Before any local deletion: if
+    # the service is down nothing is erased, and the retry is safe (erase is idempotent).
+    try:
+        await clients.erase_notifications(user.id)
+    except clients.UNAVAILABLE as e:
+        log.warning("account delete: notification erase failed: %s", type(e).__name__)
+        raise AccountDeleteUnavailableError() from e
+    if sole:
         await erase_home_readings(db, member.home_id)
         # Rows with no cascade: the AI dimensions (a copy of the home) and the ingest history.
         for sql in (

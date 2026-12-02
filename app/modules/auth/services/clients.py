@@ -1,4 +1,6 @@
-"""The service account calls: notification, for the merged outbound log (target.md, section 4)."""
+"""The service account calls: notification, for the merged outbound log and erasure."""
+
+import uuid
 
 import httpx
 
@@ -23,3 +25,13 @@ def notification() -> ServiceClient:
             transport=_transport,
         )
     return _made["notification"]
+
+
+async def erase_notifications(user_id: uuid.UUID) -> None:
+    """Delete the user's notification data. Idempotent, so a retry after any failure is safe.
+    Raises one of UNAVAILABLE when the service cannot be reached or refuses.
+    Temporary until the M3.3 saga calls erase on every service."""
+    r = await notification().request(
+        "POST", f"/internal/users/{user_id}/erase", idempotency_key=f"erase-{user_id}"
+    )
+    r.raise_for_status()

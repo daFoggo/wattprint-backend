@@ -50,7 +50,7 @@ giờ 400 (nhà có mô hình); cảnh báo 400; chi tiết lần tra cứu củ
 | Đã làm | Minh chứng |
 |---|---|
 | Chủ nhà mời người thân bằng mã dùng một lần; mức mặc định là chỉ theo ngày; đổi mức, gỡ; thành viên tự rời | `tests/test_members.py` |
-| Người "chỉ theo ngày" bị từ chối số mịn hơn một ngày, kể cả khi hỏi Wappi, đặt nhắc, nhận mail cảnh báo | `tests/test_members.py::test_a_daily_member_gets_no_figure_finer_than_a_day`, `tests/test_energy_api.py::test_a_daily_member_gets_the_series_by_day_only` (biểu đồ chỉ theo ngày), `test_a_daily_member_sets_no_watch_on_the_moment`, `test_wappi_answers_a_daily_member_by_day`; `tests/test_insight_api.py::test_a_daily_members_alert_mail_names_nothing` |
+| Người "chỉ theo ngày" bị từ chối số mịn hơn một ngày, kể cả khi hỏi Wappi, đặt nhắc, nhận mail cảnh báo | `tests/test_members.py::test_a_daily_member_gets_no_figure_finer_than_a_day`, `tests/test_energy_api.py::test_a_daily_member_gets_the_series_by_day_only` (biểu đồ chỉ theo ngày), `test_a_daily_member_sets_no_watch_on_the_moment`, `test_wappi_answers_a_daily_member_by_day`; `tests/notification/test_sending.py::test_daily_member_gets_the_generic_text_without_device` |
 | Mỗi thao tác API có mã trả về mong đợi cho bảy chủ thể; thêm route mà thiếu dòng thì test đỏ | `tests/test_permissions.py` |
 | Vai database của AI chỉ thấy nhà trong token; không đọc bảng gốc, không ghi | `tests/db/test_roles.py` |
 | Dịch vụ text2sql đòi khóa ở mọi router (trừ own-knowledge, có khóa riêng) | `wattprint-agent/tests/test_text2sql_chat.py::test_service_key_is_required_once_set` |
@@ -66,7 +66,7 @@ Giới hạn: người vận hành có quyền máy chủ và database vẫn đ�
 | Công tơ gửi lại lô cũ không đưa dữ liệu đã xóa quay lại | `test_a_meter_cannot_send_the_erased_readings_again` |
 | Hóa đơn tính lại theo số còn giữ; dự đoán hằng đêm không dựng lại ngày đã xóa | `test_bills_follow_the_daily_totals`, `test_the_nightly_refresh_does_not_predict_erased_days_again` |
 | Mỗi người xóa mọi trò chuyện của mình kèm âm thanh | `test_all_my_chats_go_at_once` |
-| Xóa tài khoản | `tests/test_delete_account.py` |
+| Xóa tài khoản xóa cả lựa chọn, thư đã xếp và nhật ký gửi ra ngoài ở dịch vụ thông báo; dịch vụ đó ngừng thì không xóa gì và gọi lại được | `tests/test_delete_account.py`, `tests/notification/test_sending.py::test_erase_removes_one_users_rows_and_twice_is_fine` |
 
 Xóa lịch sử điện **không** xóa trò chuyện (câu trả lời cũ có thể còn chứa số liệu); đó là nút riêng. Dữ liệu đã gửi
 cho dịch vụ ngoài không xóa được từ WattPrint.
@@ -79,7 +79,7 @@ cho dịch vụ ngoài không xóa được từ WattPrint.
 | Nhật ký mỗi lần gửi (bên nhận, mục đích, loại dữ liệu, mức; không ghi nội dung), xem 30 ngày, giữ 90 ngày | `tests/test_consent.py::test_the_outbound_log_lists_my_last_30_days` |
 | Mỗi câu trả lời của Wappi kèm danh sách đã gửi | `tests/test_copilot_api.py::test_each_answer_lists_what_it_sent_out` |
 | Đồng ý theo mục đích (Wappi, giọng nói, email), mỗi lần đổi thêm một dòng; chưa đồng ý thì máy chủ từ chối (bật trên prod) | `tests/test_consent.py` (test tự bật việc chặn nếu cần) |
-| Bấm 👎 chỉ gửi đánh giá; nội dung đi Telegram khi người dùng tích chọn | `tests/test_consent.py::test_a_shared_thumbs_down_shows_in_my_log` |
+| Bấm 👎 chỉ gửi đánh giá; nội dung đi Telegram khi người dùng tích chọn | `tests/notification/test_outbound_merge.py::test_a_shared_thumbs_down_shows_in_my_outbound_log` |
 | API tóm tắt "đang giữ gì, từ ngày nào" | `GET /homes/current/privacy`; `tests/test_privacy_overview.py` |
 
 | Bên nhận | Nhận gì |

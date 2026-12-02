@@ -36,6 +36,8 @@ async def _queue(user_id: uuid.UUID, year: int, week: int, now: datetime) -> Non
     if not rec or not rec["active"] or not rec["email_consent"] or rec["role"] == "viewer":
         return
     home_id = rec["home_id"]
+    if home_id is None:  # no home, no summary (and no 422 from energy)
+        return
     r = await clients.energy().request(
         "GET", f"/internal/homes/{home_id}/weekly-summary", params={"week": f"{year}-W{week:02d}"}
     )

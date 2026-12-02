@@ -111,11 +111,13 @@ async def _expand(s: AsyncSession, n: Notification, now: datetime) -> None:
     }
     link = f"{settings.dashboard_url}/dashboard/alerts"
     subject, body = alert_text(ev["kind"], ev["payload"], ev.get("device_name") or "Một thiết bị")
+    home = {"home_id": ev["home_id"]}  # checked again at send time: a removed member gets nothing
     full = {
         "subject": f"WattPrint: {subject}",
         "body": body + f"\n\nXem và đánh giá trên WattPrint: {link}\n",
+        **home,
     }
-    generic = {"subject": f"WattPrint: {GENERIC_TITLE}", "body": generic_body(link)}
+    generic = {"subject": f"WattPrint: {GENERIC_TITLE}", "body": generic_body(link), **home}
     sent = 0
     for m in members:
         if not m["active"] or not m["email_consent"] or m["role"] == "viewer":
@@ -225,7 +227,8 @@ async def _deliver_one(n: Notification, now: datetime) -> None:
         if not (settings.feedback_telegram_token and settings.feedback_telegram_chat):
             await _finish(n, status="SKIPPED")
             return
-        await _record("telegram", "feedback" if n.kind == "feedback" else "ops", [n.kind], None)
+        p = n.payload
+        await _record("telegram", p.get("purpose", "ops"), p.get("data", [n.kind]), n.user_id)
         await send_telegram(n.payload["text"])
     else:
         try:
@@ -233,8 +236,14 @@ async def _deliver_one(n: Notification, now: datetime) -> None:
         except clients.UNAVAILABLE:
             await _finish(n, status="PENDING", next_attempt_at=now + UNAVAILABLE_RETRY)
             return
-        if rec is None or not rec["active"] or not rec["email_consent"]:
-            await _finish(n, status="SKIPPED")  # consent withdrawn since the event
+        if (
+            rec is None
+            or not rec["active"]
+            or not rec["email_consent"]
+            # an alert goes to members of its home: None (no home) differs too
+            or (n.kind == "alert" and rec["home_id"] != n.payload.get("home_id"))
+        ):
+            await _finish(n, status="SKIPPED")  # consent withdrawn or left the home since
             return
         data = ["weekly summary" if n.kind == "weekly" else n.kind]
         await _record("smtp", "email", ["email address", *data], n.user_id)

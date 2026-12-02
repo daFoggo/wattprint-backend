@@ -66,8 +66,9 @@ def test_notification_routes_come_after_the_internal_404_and_before_the_defaults
     assert {routes[i]["match"]["path"] for i in mine} == {
         "/api/v1/users/me/preferences",
         "/api/v1/notifications",
+        "/api/v1/notifications/test",
     }
-    assert len(mine) == 4  # GET (retried) and plain, per path
+    assert len(mine) == 5  # GET (retried) and plain, per path, plus the POST test route
     assert all(routes[i]["route"]["timeout"] == "5s" for i in mine)
     first_default = next(
         i
@@ -76,6 +77,16 @@ def test_notification_routes_come_after_the_internal_404_and_before_the_defaults
     )
     assert internal < min(mine) and max(mine) < first_default
     assert not any(_open(routes[i]) for i in mine)  # token and home check still apply
+
+
+def test_every_notification_service_path_has_a_route():
+    """Paths match exactly: a service path with no route falls to the api and 404s there."""
+    from app.services.notification.main import app
+
+    paths = set(app.openapi()["paths"]) - {"/api/v1/health"}
+    mine = [r for r in _routes() if r.get("route", {}).get("cluster") == "notification"]
+    routed = {r["match"]["path"] for r in mine}
+    assert paths and paths <= routed, paths - routed
 
 
 def test_streams_match_before_the_general_copilot_and_default_routes():

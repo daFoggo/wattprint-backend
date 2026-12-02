@@ -10,6 +10,8 @@ from app.database import SessionLocal, engine
 from app.modules.auth.services import demo
 from app.modules.energy.api import backfill_aggregates
 
+pytestmark = pytest.mark.usefixtures("notification_erase")
+
 
 @pytest.fixture
 def keycloak(monkeypatch):
@@ -257,3 +259,42 @@ async def test_a_new_account_without_a_home_can_delete_itself(client, make_token
 
     assert (await client.delete("/api/v1/users/me", headers=headers)).status_code == 204
     assert len(keycloak.deleted) == 1
+
+
+async def test_deleting_the_account_erases_its_notification_data_first(
+    client, make_member, keycloak, notification_erase
+):
+    owner = await make_member()
+
+    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 204
+
+    (req,) = notification_erase.seen
+    assert req.method == "POST" and req.url.path.endswith(f"/internal/users/{owner.user_id}/erase")
+    assert req.headers["x-service-key"] == "svc-key"
+
+
+async def test_without_the_notification_service_nothing_is_erased_and_a_retry_is_safe(
+    client, make_member, keycloak, notification_erase
+):
+    owner = await make_member()
+    notification_erase.down = True
+
+    r = await client.delete("/api/v1/users/me", headers=owner.headers)
+
+    assert r.status_code == 503 and r.json()["code"] == "account_delete_unavailable"
+    assert keycloak.deleted == []
+    assert await scalar("SELECT count(*) FROM public.tb_users WHERE id = :u", u=owner.user_id) == 1
+    assert await scalar("SELECT count(*) FROM public.tb_home WHERE id = :h", h=owner.home_id) == 1
+
+    notification_erase.down = False
+    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 204
+
+
+async def test_an_owner_who_cannot_leave_yet_loses_no_notification_data(
+    client, make_member, keycloak, notification_erase
+):
+    owner = await make_member()
+    await make_member("member", home_id=owner.home_id)
+
+    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 409
+    assert notification_erase.seen == []

@@ -164,6 +164,8 @@ static_resources:
                             retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 1 }
                         - match: { path: /api/v1/notifications }
                           route: { cluster: notification, timeout: 5s }
+                        - match: { path: /api/v1/notifications/test, headers: [{ name: ":method", string_match: { exact: POST } }] }
+                          route: { cluster: notification, timeout: 5s }
                         # Streams: no total timeout, an idle one (live power; chat = tool rounds + text2sql).
                         - match: { path: /api/v1/energy/stream }
                           route: { cluster: api, timeout: 0s, idle_timeout: 300s }

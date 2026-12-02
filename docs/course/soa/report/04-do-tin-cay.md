@@ -10,7 +10,7 @@ Chương này mô tả điều gì xảy ra khi một dịch vụ ngừng hoặc
 | Lỗi hạ tầng | Dịch vụ phía sau không trả lời, trả lỗi, hoặc hết chỗ | 503 kèm `code` riêng | Lớp con của `ServiceUnavailableError` hoặc `ProviderError`. Lỗi mạng (`httpx.HTTPError`) được bắt tại chỗ gọi và đổi thành 503 |
 | Lỗi giữa luồng SSE | Nhà cung cấp lỗi sau khi đã gửi một phần câu trả lời | Mã HTTP vẫn là 200, kết thúc bằng sự kiện `error` {code, message, reply} | `app/modules/copilot/services/chat.py`, mô tả ở mục 3.6 |
 
-Một nguyên tắc dùng thống nhất: lỗi của người dùng không bao giờ thành 5xx, và lỗi hạ tầng không bao giờ thành 4xx. Bộ kiểm thử có các ca cho từng mã nghiệp vụ (`tests/test_members.py`, `tests/test_demo_api.py`, `tests/test_delete_account.py`, `tests/test_permissions.py`) và cho nhánh lỗi của dịch vụ ngoài (`tests/test_copilot_llm.py`, `tests/test_weather_api.py`, `tests/test_notify.py`).
+Một nguyên tắc dùng thống nhất: lỗi của người dùng không bao giờ thành 5xx, và lỗi hạ tầng không bao giờ thành 4xx. Bộ kiểm thử có các ca cho từng mã nghiệp vụ (`tests/test_members.py`, `tests/test_demo_api.py`, `tests/test_delete_account.py`, `tests/test_permissions.py`) và cho nhánh lỗi của dịch vụ ngoài (`tests/test_copilot_llm.py`, `tests/test_weather_api.py`, `tests/notification/test_sending.py`).
 
 Điểm lệch so với đề bài: đề bài phân biệt 503 và 504. Hệ thống **không bao giờ trả 504**. Một lời gọi hết thời gian (timeout) cũng trả 503. Nguyên nhân là chưa có gateway, và api là bên gọi cuối cùng, nên api tự quyết mã. Việc đổi timeout thành 504 là thay đổi nhỏ ở các điểm bắt lỗi trong mục 4.2, chưa làm.
 
@@ -28,8 +28,8 @@ Một nguyên tắc dùng thống nhất: lỗi của người dùng không bao 
 | OpenWeather | 5 giây | 503 `weather_unavailable` | `app/modules/energy/services/weather.py:25,102` |
 | Keycloak, lấy JWKS | 5 giây | 503 `identity_provider_unavailable` | `app/modules/auth/services/token.py:9`, `app/modules/auth/dependencies.py:26` |
 | Keycloak quản trị (khách demo, xóa tài khoản) | 10 giây | 503 `demo_unavailable`, 503 `account_delete_unavailable` | `app/modules/auth/services/demo.py:241,259`, `app/modules/auth/services/account.py:66-73` |
-| Telegram | 5 giây | Bỏ qua, không báo lỗi cho người dùng | `app/common/notify.py:30` |
-| SMTP (worker insight) | 20 giây | Ghi log. Lần chạy kế tiếp gửi lại thư chưa gửi | `app/modules/insight/services/mail.py:29,254` |
+| Telegram | 5 giây | Hàng gửi thử lại, không báo lỗi cho người dùng | `app/modules/notification/services/sender.py` |
+| SMTP (service notification) | 20 giây | Ghi log. Gửi lại sau 1, 5, 30 phút rồi dừng (DEAD) | `app/modules/notification/services/sender.py` |
 
 Lời gọi từ máy chủ web (Next.js) tới api đi qua hàm `apiFetch` ở `wattprint-nextjs/apps/dashboard/lib/http.ts`. Hàm này không đặt timeout (không có `AbortSignal` hay tham số timeout, kiểm bằng `grep`). Khi api không nối được, hàm ném `ApiError(503, ...)`. Khi api nhận kết nối nhưng không trả lời, yêu cầu treo theo mặc định của runtime. Đây là một lỗ hổng độ tin cậy ở phía client, ghi ở mục 4.9.
 
@@ -42,7 +42,7 @@ Lời gọi từ máy chủ web (Next.js) tới api đi qua hàm `apiFetch` ở 
 | Chuyển provider LLM | Provider lỗi trước chữ đầu tiên thì thử provider kế tiếp theo thứ tự `COPILOT_LLM_ORDER` | Hiện chỉ cấu hình một provider (`openrouter`), nên chưa có nơi để chuyển | `app/modules/copilot/services/llm.py:92-125` |
 | Nghỉ 60 giây cho provider lỗi cứng | Mã 401, 402, 403, 404, 408, 429 và 5xx đặt provider vào trạng thái nghỉ `copilot_llm_cooldown_s` = 60 giây. Các câu hỏi sau bỏ qua nó khi còn provider khác. Lỗi mềm (4xx khác) chỉ nghỉ khi provider khác trả lời được cùng yêu cầu | Trạng thái nằm trong từng tiến trình (`_down`). Nếu tất cả đều nghỉ thì vẫn thử lại tất cả. K5 đo đúng trường hợp này với một provider: mỗi lượt sau vẫn gọi OpenRouter và nhận 401, nên trạng thái nghỉ không rút ngắn gì (0,12 đến 0,34 giây là thời gian LLM từ chối) | `llm.py:28,70,102`, `app/config.py:80` |
 | Lùi dần ở worker nilm | Nhà lỗi bị bỏ qua 60, 120, 240 giây, tối đa 600 giây. Các nhà khác không bị chậm | Chỉ ở worker, không ở đường yêu cầu | `app/modules/nilm/worker.py:17,42` |
-| Thư gửi lại ở lượt chạy sau | Worker insight chạy lại tác vụ `mail` mỗi phút, gửi các thư chưa gửi | Không có giới hạn số lần | `app/modules/insight/services/mail.py:254` |
+| Thư gửi lại sau lỗi | Service notification thử lại sau 1, 5, 30 phút, tối đa 5 lần | Hàng chuyển DEAD sau lần thứ 5 | `app/modules/notification/services/sender.py` |
 
 Cơ chế nghỉ 60 giây thực chất là một circuit breaker đơn giản (mở khi lỗi cứng, tự đóng sau thời gian nghỉ), nhưng không có trạng thái nửa mở và không dùng chung giữa các tiến trình. Hệ thống không có bulkhead.
 
@@ -135,7 +135,7 @@ Cột "Dự kiến" là hành vi suy ra từ mã. Cột "Thử" liên kết tớ
 | OpenRouter lỗi hoặc khóa sai | 503 `copilot_unavailable`, các câu sau 60 giây trả 503 ngay | K5 | Sai ở hai điểm: mã là 200 kèm sự kiện `error` chứ không phải 503, và các lượt sau vẫn gọi LLM (không nhanh hơn nhờ trạng thái nghỉ) |
 | TimescaleDB dừng | Hầu hết route lỗi. Hành vi chính xác của `/api/v1/health` và của luồng SSE khi database mất chưa biết | K6 | Mọi route 500 với thân `Internal Server Error` (không phải 503, không phải JSON), mất khoảng 3,9 giây mỗi lần. `/health` cũng 500. Luồng SSE đóng im lặng. Api tự hồi phục sau 1,3 giây, ba worker thoát rồi được khởi động lại |
 | OpenWeather lỗi | 503 `weather_unavailable` ở `/energy/weather`. Các route khác không ảnh hưởng | Kiểm thử đơn vị | Chưa đo: không có cách làm lỗi OpenWeather mà không đổi khóa của stack đang chạy |
-| Telegram lỗi | Bỏ qua, không ảnh hưởng người dùng | Kiểm thử đơn vị (`tests/test_notify.py`) | Chưa đo |
+| Telegram lỗi | Bỏ qua, không ảnh hưởng người dùng | Kiểm thử đơn vị (`tests/notification/test_sending.py`) | Chưa đo |
 | SMTP lỗi | Thư gửi lại ở lượt chạy sau | Kiểm thử đơn vị | Chưa đo |
 | replay dừng | Số đo của nhà demo ngừng. Màn hình hiển thị dữ liệu cũ, `stale_series` nhận ra series ngừng | Không thử trong đề này | Chưa đo |
 | insight dừng | Hóa đơn, cảnh báo, thư không cập nhật. Các route đọc vẫn trả dữ liệu cũ | Không thử trong đề này | Chưa đo |
