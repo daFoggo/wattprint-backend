@@ -2,7 +2,7 @@
 
 Kiến trúc đích đáp ứng từng mục dưới đây: [target.md](../../architecture/target.md) mục 11.
 
-Doc này đối chiếu đề bài lớn môn SOA (đề bài lớn, bản gốc không giữ trong repo) với code đang chạy của WattPrint. Nhóm có 3 người, nên đề đòi 3 service nghiệp vụ. Envoy ([thiết kế](../../architecture/target.md)) và RabbitMQ là phương án, chưa có trong code. Mỗi ô dưới đây ghi hiện trạng thật (đang chạy), kiểm ngày 2026-12-02. Kiến trúc ba service là **đề xuất**, chưa triển khai: xem [chương 8](report/08-kien-truc-muc-tieu.md) và mục "Đề xuất kiến trúc mục tiêu" cuối doc này.
+Doc này đối chiếu đề bài lớn môn SOA (đề bài lớn, bản gốc không giữ trong repo) với code đang chạy của WattPrint. Nhóm có 3 người, nên đề đòi 3 service nghiệp vụ. Envoy và RabbitMQ là phương án trong [target.md](../../architecture/target.md), chưa có trong code. Mỗi ô dưới đây ghi hiện trạng thật (đang chạy), kiểm ngày 2026-12-02. Kiến trúc năm service là **đề xuất chốt**, chưa triển khai: xem [target.md](../../architecture/target.md) và mục "Đề xuất kiến trúc mục tiêu" cuối doc này (chương 8 của báo cáo là bản cũ).
 
 Trạng thái: **Có** (đủ theo chữ của đề), **Một phần**, **Chưa**.
 
@@ -72,20 +72,21 @@ Mã lỗi nghiệp vụ và hạ tầng cùng một dạng thân `{"detail", "co
 
 ## Đề xuất kiến trúc mục tiêu
 
-Cột "Đang chạy" lấy từ các bảng trên. Cột "Đề xuất" là kế hoạch ở [chương 8](report/08-kien-truc-muc-tieu.md) (mục 8.9). Chưa bước nào được làm, nên không ô nào ở cột này được tính là đạt.
+Cột "Đang chạy" lấy từ các bảng trên. Cột "Đề xuất" là mốc trong [target.md](../../architecture/target.md) mục 10-11. Chưa bước nào được triển khai.
 
-| # | Đang chạy | Đề xuất (bước, cỡ) |
+| # | Đang chạy | Đề xuất (mốc) |
 |---|---|---|
-| M2 | Một phần | Bước 10 (chuyển schema, M) và 11 (ba điểm vào, ba Dockerfile, M). Nền: bước 1, 2, 8, 9 |
-| M3 | Một phần | Bước 12 (OpenAPI mỗi service khai 4xx, S) |
-| M4 | Chưa | Bước 3 (`ext_authz`, M) và 4 (Envoy trước monolith, M) |
-| M5 | Một phần | Bước 5 (`app/common/http.py`: timeout, thử lại, 503/504, `/health`, S) |
-| M6 | Có | Bước 7 (saga xóa tài khoản có trạng thái chờ và hoàn tác, M) |
-| M7 | Một phần | Bước 11 (compose một lệnh, gồm agent bằng `include:`, M) |
-| B1 | Chưa | Bước 6 (RabbitMQ, outbox, consumer idempotent, DLQ, L) |
-| B2 | Chưa | Bước 3 và 4 (`jwt_authn` ở Envoy) |
-| B3 | Một phần | Bước 5 (breaker và bulkhead dùng chung, S) |
-| B4 | Một phần | Bước 13 (job pytest với container TimescaleDB, M) |
+| M2 | Một phần | M3 (account), M4 (copilot), M2 (notification), M5 (tách database) |
+| M3 | Một phần | M7.1 (OpenAPI mỗi service khai 4xx) |
+| M4 | Chưa | M1 (Envoy, `ext_authz`) |
+| M5 | Một phần | M1.3 (`app/common/http.py`: timeout, thử lại, 503/504, `/health`) |
+| M6 | Có | M3.3 (saga xóa tài khoản), M3.4 (khách demo, `ORPHAN`) |
+| M7 | Một phần | M5.4 (compose một lệnh, gồm agent) |
+| M8 | Có | M7.2-7.3 (Postman tách theo service, kịch bản lỗi trước/sau) |
+| B1 | Chưa | M2.1-2.3 (RabbitMQ, outbox, inbox, DLQ) |
+| B2 | Chưa | M1.2 (`jwt_authn` ở Envoy) |
+| B3 | Một phần | M1.2 (`outlier_detection`, `circuit_breakers`), M1.3 |
+| B4 | Một phần | M0.4 (CI pytest), M7.2 (newman) |
 
 ## Kiểm lại
 

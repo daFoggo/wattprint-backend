@@ -19,7 +19,7 @@ Mục lục này chỉ dẫn tới các tài liệu của repo `wattprint-fastap
 | Wappi: tìm kiếm văn bản (RAG) | [wappi/rag.md](wappi/rag.md) | Tham chiếu |
 | Sơ đồ SVG | [diagrams/](diagrams/) | Hình |
 | Spec, kế hoạch, kết quả từng thay đổi | [work/](work/) | Lịch sử |
-| Môn SOA: báo cáo, slide, Postman, thiết kế Envoy | [course/soa/README.md](course/soa/README.md) | Bàn giao |
+| Môn SOA: báo cáo, slide, Postman | [course/soa/README.md](course/soa/README.md) | Bàn giao |
 | Môn Lập trình Web nâng cao: đối chiếu đề với code | [course/web/requirement-map.md](course/web/requirement-map.md) | Bàn giao |
 | Môn BA: luồng nghiệp vụ | [course/ba/business-flows.md](course/ba/business-flows.md) | Bàn giao |
 | Slide cuối kỳ AI26C0062, tài nguyên Wappi, ảnh tham khảo Sense | [course/deliverables/](course/deliverables/) | Bàn giao |
