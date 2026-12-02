@@ -80,23 +80,9 @@ def consented_sql(user_col: str, purpose: str) -> str:
     )
 
 
-async def granted(user_id: uuid.UUID, purpose: str) -> bool:
-    """The latest choice for this purpose, and only if it was made on the current wording."""
-    async with runtime.session_factory() as s:
-        row = (
-            await s.execute(
-                text(
-                    "SELECT granted, version FROM public.tb_consent "
-                    "WHERE user_id = :u AND purpose = :p ORDER BY created_at DESC, id DESC LIMIT 1"
-                ),
-                {"u": user_id, "p": purpose},
-            )
-        ).first()
-    return bool(row and row.granted and row.version == CONSENT_VERSION)
-
-
-async def require(user_id: uuid.UUID, purpose: str) -> None:
-    if runtime.settings.consent_enforced and not await granted(user_id, purpose):
+def require(consents: frozenset[str], purpose: str) -> None:
+    """The gateway's X-Consents (the account service computed them on the current wording)."""
+    if runtime.settings.consent_enforced and purpose not in consents:
         raise ConsentRequiredError(extra={"purpose": purpose})
 
 
