@@ -1,12 +1,12 @@
 """Tiered retention (spec R1.1-R1.6). Policies are applied to the test database only."""
 
 import asyncio
+import json
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from app.common import notify
 from app.config import settings
 from app.database import SessionLocal, engine
 from app.modules.billing.services import device_forecast
@@ -209,7 +209,7 @@ async def test_a_window_older_than_the_minutes_kept_comes_back_hourly(client, ma
     assert await series(recent) == [(recent + timedelta(minutes=1), False)]
 
 
-async def test_maintainers_hear_of_a_home_whose_nilm_lags(make_member, monkeypatch):
+async def test_a_home_whose_nilm_lags_is_emitted_for_the_maintainers(make_member):
     now = datetime.now(UTC)
     homes = []
     async with SessionLocal() as s, s.begin():
@@ -242,19 +242,28 @@ async def test_maintainers_hear_of_a_home_whose_nilm_lags(make_member, monkeypat
                 ),
                 {"s": sid, "t": now - timedelta(days=behind)},
             )
-    told = []
-
-    async def tell(message, data=None, **_):
-        told.append(message)
-
-    monkeypatch.setattr(notify, "tell_maintainers", tell)
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text("DELETE FROM public.tb_outbox WHERE routing_key = 'energy.nilm.lagging'")
+        )
     try:
         await jobs.nilm_lag(now)
     finally:
         async with SessionLocal() as s, s.begin():
             await s.execute(text("DELETE FROM public.tb_nilm_model WHERE name = 'tiers'"))
-    assert len(told) == 1
-    assert str(homes[0]) in told[0] and str(homes[1]) not in told[0]
+    async with SessionLocal() as s:
+        rows = (
+            await s.scalars(
+                text(
+                    "SELECT payload::text FROM public.tb_outbox "
+                    "WHERE routing_key = 'energy.nilm.lagging'"
+                )
+            )
+        ).all()
+    assert len(rows) == 1
+    body = json.loads(rows[0])
+    assert str(homes[0]) in body["home_ids"] and str(homes[1]) not in body["home_ids"]
+    assert body["lag_days"] >= 20
 
 
 def test_rebuild_and_detectors_read_no_further_than_the_runs_are_kept():

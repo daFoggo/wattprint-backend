@@ -1,0 +1,500 @@
+"""Both phases of target.md 7.1 against the real notification test database. Account and energy
+are MockTransport behind ServiceClient; send_email and Telegram are fakes."""
+
+import json
+import logging
+import sys
+import uuid
+from datetime import UTC, datetime, timedelta
+
+import httpx
+import pytest
+from sqlalchemy import text
+
+from app.common import events
+from app.config import settings
+from app.modules.notification.database import SessionLocal
+from app.modules.notification.services import clients, consumers, sender, weekly
+
+HOME = uuid.uuid4()
+NOW = datetime.now(UTC) + timedelta(minutes=1)  # replaced for each test by fresh_now below
+MONDAY_9 = datetime(2026, 11, 30, 2, 0, tzinfo=UTC)  # 09:00 in Vietnam
+SUMMARY = {
+    "kwh_last": 50.0,
+    "kwh_before": 40.0,
+    "bill_kwh": None,
+    "bill_amount_vnd": None,
+    "open_alerts": 1,
+}
+
+
+def member(uid, *, role="owner", detail="hourly", consent=True, active=True):
+    return {
+        "user_id": str(uid),
+        "email": f"{uid}@example.com",
+        "role": role,
+        "detail": detail,
+        "email_consent": consent,
+        "active": active,
+    }
+
+
+class World:
+    def __init__(self):
+        self.members: list[dict] = []
+        self.alert_status: str | None = "open"
+        self.down = False
+        self.summary_calls = 0
+        self.sent: list[tuple[str, str, str]] = []
+        self.mail_error: Exception | None = None
+
+    def user(self, uid):
+        m = next((m for m in self.members if m["user_id"] == str(uid)), None)
+        return m and {**m, "home_id": str(HOME), "home_name": "Nhà A"}
+
+    def handle(self, req: httpx.Request) -> httpx.Response:
+        assert req.headers["x-service-key"] == "svc-key"
+        path = req.url.path
+        if self.down:
+            raise httpx.ConnectError("down")
+        if path.endswith("/recipients"):
+            return httpx.Response(200, json={"members": self.members})
+        if path.endswith("/recipient"):
+            u = self.user(path.split("/")[-2])
+            return httpx.Response(200, json=u) if u else httpx.Response(404)
+        if path.endswith("/status"):
+            if self.alert_status is None:
+                return httpx.Response(404)
+            return httpx.Response(200, json={"status": self.alert_status})
+        if path.endswith("/weekly-summary"):
+            self.summary_calls += 1
+            assert req.url.params["week"] == "2026-W49"
+            return httpx.Response(200, json=SUMMARY)
+        return httpx.Response(500)
+
+
+@pytest.fixture(autouse=True)
+def fresh_now(monkeypatch):
+    """Rows are due at the real now(); the sender's clock must be later than that at test time,
+    not at import (a long run before this file made the import-time value stale)."""
+    monkeypatch.setattr(sys.modules[__name__], "NOW", datetime.now(UTC) + timedelta(minutes=1))
+
+
+@pytest.fixture
+def world(monkeypatch):
+    w = World()
+    monkeypatch.setattr(settings, "internal_service_key", "svc-key")
+
+    monkeypatch.setattr(clients, "_made", {})
+    monkeypatch.setattr(clients, "_transport", httpx.MockTransport(w.handle))
+
+    async def fake_send(to, subject, body):
+        if w.mail_error:
+            raise w.mail_error
+        w.sent.append((to, subject, body))
+
+    monkeypatch.setattr(sender, "send_email", fake_send)
+    return w
+
+
+async def prefs(uid, **kw):
+    cols = {"notify_anomaly": False, "notify_tier": False, "weekly_summary": False, **kw}
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO tb_preference (user_id, notify_anomaly, notify_tier, weekly_summary) "
+                "VALUES (:u, :notify_anomaly, :notify_tier, :weekly_summary)"
+            ),
+            {"u": uid, **cols},
+        )
+
+
+async def rows(where="true"):
+    async with SessionLocal() as s:
+        r = await s.execute(text(f"SELECT * FROM tb_notification WHERE {where} ORDER BY id"))
+        return [dict(x._mapping) for x in r]
+
+
+def alert(
+    *, kind="usage_anomaly", payload=None, owner=None, age=timedelta(0), dedup="d1", eid=None
+):
+    payload = payload or {
+        "start": "x",
+        "excess_kwh": 2.0,
+        "excess_vnd": 6000,
+        "activity_ratio": 1,
+    }
+    return {
+        "event_id": str(eid or uuid.uuid4()),
+        "alert_id": str(uuid.uuid4()),
+        "home_id": str(HOME),
+        "kind": kind,
+        "severity": "warning",
+        "ts": (NOW - age).isoformat(),
+        "device_name": "Ấm",
+        "payload": payload,
+        "dedup_key": dedup,
+        "watch_owner_id": owner and str(owner),
+    }
+
+
+async def receive(body, handler=consumers.on_alert, consumer="notification.alerts"):
+    return await events.handle_message(
+        SessionLocal, consumer, uuid.UUID(body["event_id"]), body, handler
+    )
+
+
+async def one_member(world, **kw):
+    uid = uuid.uuid4()
+    world.members.append(member(uid, **{k: v for k, v in kw.items() if k != "pref"}))
+    await prefs(uid, **kw.get("pref", {"notify_anomaly": True}))
+    return uid
+
+
+async def test_the_same_event_twice_makes_one_parent_and_one_mail(world):
+    await one_member(world)
+    first = alert(eid=uuid.uuid4())
+    assert await receive(first) == "done"
+    assert await receive(first) == "duplicate"
+    assert await receive(alert()) == "done"  # another event, same alert today: same ref
+    parents = await rows("parent_id IS NULL")
+    assert len(parents) == 1 and parents[0]["target"] == f"home:{HOME}"
+    assert parents[0]["status"] == "PENDING"
+    await sender.run_once(NOW)
+    await sender.run_once(NOW + timedelta(seconds=10))
+    assert len(world.sent) == 1
+    assert (await rows("parent_id IS NULL"))[0]["status"] == "SENT"
+    log = await rows("kind = 'alert' AND user_id IS NOT NULL")
+    assert [r["status"] for r in log] == ["SENT"]
+    async with SessionLocal() as s:
+        out = (await s.execute(text("SELECT party, purpose, data FROM tb_outbound_log"))).all()
+    assert [tuple(r) for r in out] == [("smtp", "email", ["email address", "alert"])]
+
+
+async def test_smtp_failure_retries_at_1_5_30_minutes_then_dead(world, caplog):
+    await one_member(world)
+    await receive(alert())
+    world.mail_error = ConnectionError("smtp down")
+    t = NOW
+    await sender.run_once(t)  # expands, first failure
+    child = lambda: rows("user_id IS NOT NULL")  # noqa: E731
+    (c,) = await child()
+    assert (c["status"], c["attempts"], c["last_error"]) == ("PENDING", 1, "ConnectionError")
+    assert c["next_attempt_at"] == t + timedelta(minutes=1)
+    await sender.run_once(t + timedelta(seconds=30))
+    assert (await child())[0]["attempts"] == 1  # not due yet
+    for _ in range(4):  # +5, +30, +30 minutes, then DEAD
+        t = (await child())[0]["next_attempt_at"]
+        await sender.run_once(t)
+    (c,) = await child()
+    assert (c["status"], c["attempts"]) == ("DEAD", 5)
+    assert str(c["id"]) in caplog.text
+    await sender.run_once(t + timedelta(days=1))
+    world.mail_error = None
+    await sender.run_once(t + timedelta(days=2))
+    assert world.sent == []
+
+
+async def test_consent_withdrawn_between_event_and_send_sends_nothing(world):
+    uid = await one_member(world)
+    await receive(alert())
+    await sender.expand_parents(NOW)
+    assert len(await rows("user_id IS NOT NULL")) == 1
+    world.members[0]["email_consent"] = False
+    await sender.deliver(NOW)
+    assert world.sent == []
+    assert (await rows("user_id = :u".replace(":u", f"'{uid}'")))[0]["status"] == "SKIPPED"
+
+
+async def test_daily_member_gets_the_generic_text_without_device(world):
+    await one_member(world, detail="daily")
+    await one_member(world, detail="hourly")
+    await receive(alert())
+    await sender.run_once(NOW)
+    by = {to.split("@")[0]: (s, b) for to, s, b in world.sent}
+    texts = sorted(world.sent, key=lambda m: "Ấm" in m[2])
+    generic, full = texts
+    assert generic[1] == "WattPrint: Nhà bạn có cảnh báo mới" and "Ấm" not in generic[2]
+    assert "Ấm" in full[2] and "/dashboard/alerts" in full[2] and by
+
+
+async def test_a_watch_alert_reaches_only_its_owner(world):
+    a = await one_member(world)
+    await one_member(world)
+    w = {"watch_id": "w1", "label": "Điện", "op": "gt", "threshold": 5, "unit": "kwh", "value": 6}
+    await receive(alert(kind="watch_hit", payload=w, owner=a))
+    await sender.run_once(NOW)
+    assert [to for to, *_ in world.sent] == [f"{a}@example.com"]
+
+
+async def test_viewer_inactive_no_consent_and_no_preference_are_excluded(world):
+    await one_member(world, role="viewer")
+    await one_member(world, active=False)
+    await one_member(world, consent=False)
+    await one_member(world, pref={})  # row with everything off
+    nopref = uuid.uuid4()
+    world.members.append(member(nopref))  # never saved a choice: off
+    await receive(alert())
+    await sender.run_once(NOW)
+    assert world.sent == []
+    assert (await rows("parent_id IS NULL"))[0]["status"] == "SKIPPED"
+
+
+async def test_tier_near_needs_notify_tier(world):
+    await one_member(world, pref={"notify_anomaly": True})
+    t = await one_member(world, pref={"notify_tier": True})
+    tier = {"days": 2, "tier_no": 4, "from_kwh": 200, "price_per_kwh": 2900}
+    await receive(alert(kind="tier_near", payload=tier))
+    await sender.run_once(NOW)
+    assert [to for to, *_ in world.sent] == [f"{t}@example.com"]
+
+
+async def test_account_down_reschedules_without_counting_then_succeeds(world):
+    await one_member(world)
+    await receive(alert())
+    world.down = True
+    await sender.run_once(NOW)
+    (p,) = await rows("parent_id IS NULL")
+    assert (p["status"], p["attempts"]) == ("PENDING", 0)
+    assert p["next_attempt_at"] == NOW + timedelta(seconds=30)
+    world.down = False
+    await sender.run_once(NOW + timedelta(seconds=10))
+    assert world.sent == []  # not due yet
+    await sender.run_once(NOW + timedelta(seconds=31))
+    assert len(world.sent) == 1
+
+
+async def test_account_down_at_send_time_does_not_count_either(world):
+    await one_member(world)
+    await receive(alert())
+    await sender.expand_parents(NOW)
+    world.down = True
+    await sender.deliver(NOW)
+    (c,) = await rows("user_id IS NOT NULL")
+    assert (c["status"], c["attempts"], c["lease_token"]) == ("PENDING", 0, None)
+    world.down = False
+    await sender.deliver(NOW + timedelta(seconds=31))
+    assert len(world.sent) == 1
+
+
+@pytest.mark.parametrize("status", ["resolved", None])
+async def test_a_closed_or_gone_alert_is_skipped(world, status):
+    await one_member(world)
+    world.alert_status = status
+    await receive(alert())
+    await sender.run_once(NOW)
+    assert world.sent == [] and (await rows())[0]["status"] == "SKIPPED"
+
+
+async def test_a_stale_alert_is_skipped(world):
+    await one_member(world)
+    await receive(alert(age=timedelta(days=1, hours=1)))
+    await sender.run_once(NOW)
+    assert world.sent == [] and (await rows())[0]["status"] == "SKIPPED"
+
+
+async def test_an_expired_lease_is_claimed_again_and_counts(world):
+    uid = await one_member(world)
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO tb_notification (kind, channel, target, user_id, ref, payload, "
+                "status, lease_token, lease_until, attempts) VALUES ('test', 'email', :t, :u, "
+                '\'r\', \'{"subject": "s", "body": "b"}\', \'SENDING\', gen_random_uuid(), '
+                ":until, 1)"
+            ),
+            {"t": f"user:{uid}", "u": uid, "until": NOW - timedelta(seconds=1)},
+        )
+    await sender.run_once(NOW)
+    assert len(world.sent) == 1
+    (c,) = await rows()
+    assert (c["status"], c["attempts"]) == ("SENT", 2)
+
+
+async def test_a_live_lease_is_left_alone(world):
+    uid = await one_member(world)
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO tb_notification (kind, channel, target, user_id, ref, status, "
+                "lease_token, lease_until) VALUES ('test', 'email', :t, :u, 'r', 'SENDING', "
+                "gen_random_uuid(), :until)"
+            ),
+            {"t": f"user:{uid}", "u": uid, "until": NOW + timedelta(seconds=30)},
+        )
+    await sender.run_once(NOW)
+    assert world.sent == []
+
+
+async def test_weekly_is_queued_once_per_week_on_monday_from_eight(world):
+    uid = await one_member(world, pref={"weekly_summary": True})
+    viewer = await one_member(world, role="viewer", pref={"weekly_summary": True})
+    await one_member(world, pref={})  # did not ask
+    await weekly.run_once(MONDAY_9 - timedelta(hours=2))  # 07:00
+    await weekly.run_once(MONDAY_9 + timedelta(days=1))  # Tuesday
+    assert await rows() == []
+    await weekly.run_once(MONDAY_9)
+    await weekly.run_once(MONDAY_9 + timedelta(minutes=5))
+    (r,) = await rows()
+    assert (r["kind"], r["ref"], r["user_id"]) == ("weekly", f"2026-W49:{HOME}", uid)
+    assert world.summary_calls == 1 and viewer != uid
+    await sender.run_once(MONDAY_9)
+    to, subject, body = world.sent[0]
+    assert to == f"{uid}@example.com" and subject == "WattPrint: tóm tắt tuần của Nhà A"
+    assert "50,0 kWh, nhiều hơn tuần trước 25%." in body
+    async with SessionLocal() as s:
+        data = await s.scalar(text("SELECT data FROM tb_outbound_log"))
+    assert data == ["email address", "weekly summary"]
+
+
+async def test_one_failing_weekly_user_does_not_stop_the_others(world):
+    a = await one_member(world, pref={"weekly_summary": True})
+    b = await one_member(world, pref={"weekly_summary": True})
+    original = world.user
+
+    def flaky(uid):
+        if str(uid) == str(a):
+            raise httpx.ConnectError("boom")
+        return original(uid)
+
+    world.user = flaky
+    await weekly.run_once(MONDAY_9)
+    assert [r["user_id"] for r in await rows()] == [b]
+
+
+# --- Telegram ----------------------------------------------------------------------------------
+
+
+def lagging():
+    return {"event_id": str(uuid.uuid4()), "home_ids": ["h1", "h2"], "lag_days": 3}
+
+
+async def test_telegram_unset_marks_the_row_skipped(world, monkeypatch):
+    monkeypatch.setattr(settings, "feedback_telegram_token", "")
+    await receive(lagging(), consumers.on_ops, "notification.ops")
+    await sender.run_once(NOW)
+    (r,) = await rows()
+    assert (r["channel"], r["kind"], r["status"]) == ("telegram", "nilm_lag", "SKIPPED")
+
+
+async def test_telegram_set_posts_once_and_never_logs_the_token(world, monkeypatch, caplog):
+    monkeypatch.setattr(settings, "feedback_telegram_token", "SECRET-TOKEN")
+    monkeypatch.setattr(settings, "feedback_telegram_chat", "42")
+    posts = []
+
+    def ok(req):
+        posts.append(req)
+        return httpx.Response(200, json={"ok": True})
+
+    monkeypatch.setattr(sender, "_transport", httpx.MockTransport(ok))
+    fb = {"event_id": str(uuid.uuid4()), "message_id": "m1", "share_content": True,
+          "question": "Q?", "answer": "A!"}  # fmt: skip
+    private = {"event_id": str(uuid.uuid4()), "message_id": "m2", "share_content": False}
+    await receive(fb, consumers.on_ops, "notification.ops")
+    await receive(private, consumers.on_ops, "notification.ops")
+    await sender.run_once(NOW)
+    await sender.run_once(NOW + timedelta(seconds=10))
+    assert len(posts) == 2 and posts[0].url.path == "/botSECRET-TOKEN/sendMessage"
+    assert b"Q?" in posts[0].content and b"Q?" not in posts[1].content
+    assert {r["status"] for r in await rows()} == {"SENT"}
+
+    def boom(req):
+        raise httpx.ConnectError(f"cannot reach {req.url}")
+
+    monkeypatch.setattr(sender, "_transport", httpx.MockTransport(boom))
+    with caplog.at_level(logging.DEBUG):
+        await receive(lagging(), consumers.on_ops, "notification.ops")
+        await sender.run_once(NOW)
+    (r,) = await rows("kind = 'nilm_lag'")
+    assert (r["status"], r["last_error"]) == ("PENDING", "ConnectError")
+    assert "SECRET-TOKEN" not in caplog.text
+
+
+async def test_telegram_text_is_cut_to_what_telegram_accepts(world, monkeypatch):
+    monkeypatch.setattr(settings, "feedback_telegram_token", "T")
+    monkeypatch.setattr(settings, "feedback_telegram_chat", "42")
+    posts = []
+
+    def ok(req):
+        posts.append(json.loads(req.content))
+        return httpx.Response(200, json={"ok": True})
+
+    monkeypatch.setattr(sender, "_transport", httpx.MockTransport(ok))
+    long = {"event_id": str(uuid.uuid4()), "message_id": "m", "share_content": True,
+            "question": "q" * 5000, "answer": "a"}  # fmt: skip
+    await receive(long, consumers.on_ops, "notification.ops")
+    await sender.run_once(NOW)
+    assert len(posts) == 1 and len(posts[0]["text"]) <= 3500
+
+
+async def test_a_malformed_token_retries_without_raising_or_leaking(world, monkeypatch, caplog):
+    monkeypatch.setattr(settings, "feedback_telegram_token", "bad token\n")
+    monkeypatch.setattr(settings, "feedback_telegram_chat", "-100")
+    with caplog.at_level(logging.DEBUG):
+        await receive(lagging(), consumers.on_ops, "notification.ops")
+        await sender.run_once(NOW)  # httpx.InvalidURL is not an HTTPError: must not escape
+    (r,) = await rows()
+    assert r["status"] == "PENDING" and "bad token" not in caplog.text
+
+
+# --- routes ------------------------------------------------------------------------------------
+
+
+async def test_test_endpoint_is_idempotent_and_needs_the_key(world, client, as_user):
+    uid = await one_member(world)
+    h = as_user(uid)
+    assert (await client.post("/api/v1/notifications/test", headers=h)).status_code == 422
+    r1 = await client.post("/api/v1/notifications/test", headers={**h, "Idempotency-Key": "k1"})
+    world.down = True  # a repeat answers from the store, with no call
+    r2 = await client.post("/api/v1/notifications/test", headers={**h, "Idempotency-Key": "k1"})
+    assert r1.status_code == r2.status_code == 202 and r1.json() == r2.json()
+    assert r1.json()["status"] == "PENDING"
+    world.down = False
+    assert len(await rows("kind = 'test'")) == 1
+    await sender.run_once(NOW)
+    assert world.sent[0][0] == f"{uid}@example.com"
+
+
+async def test_test_endpoint_refuses_without_email_consent(world, client, as_user):
+    uid = await one_member(world, consent=False)
+    r = await client.post(
+        "/api/v1/notifications/test", headers={**as_user(uid), "Idempotency-Key": "k"}
+    )
+    assert r.status_code == 409 and r.json()["code"] == "no_email_consent"
+    assert await rows() == []
+
+
+async def test_internal_outbound_needs_the_service_key(world, client):
+    uid = await one_member(world)
+    await receive(alert())
+    await sender.run_once(NOW)
+    url = f"/api/v1/internal/outbound?user_id={uid}"
+    for headers in ({}, {"X-Service-Key": "wrong"}):
+        r = await client.get(url, headers=headers)
+        assert r.status_code == 403 and r.json()["code"] == "service_key_invalid"
+    r = await client.get(url, headers={"X-Service-Key": "svc-key"})
+    (row,) = r.json()
+    assert (row["party"], row["purpose"], row["data"]) == (
+        "smtp",
+        "email",
+        ["email address", "alert"],
+    )
+    assert set(row) == {"created_at", "party", "purpose", "data", "detail"}
+    other = await client.get(
+        f"/api/v1/internal/outbound?user_id={uuid.uuid4()}", headers={"X-Service-Key": "svc-key"}
+    )
+    assert other.json() == []
+
+
+async def test_prune_drops_outbound_rows_older_than_90_days(world):
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO tb_outbound_log (party, purpose, data, created_at) VALUES "
+                "('smtp', 'email', '{}', now() - interval '91 days'), "
+                "('smtp', 'email', '{}', now())"
+            )
+        )
+    await sender.prune()
+    async with SessionLocal() as s:
+        assert await s.scalar(text("SELECT count(*) FROM tb_outbound_log")) == 1

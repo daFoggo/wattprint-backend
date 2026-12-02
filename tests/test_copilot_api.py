@@ -154,6 +154,45 @@ async def test_conversations_are_private_and_editable(client, make_member, scrip
     assert (await client.get(f"{base}/{conv}", headers=me.headers)).status_code == 404
 
 
+async def _feedback_events(reply_id) -> list[dict]:
+    async with SessionLocal() as s:
+        rows = await s.scalars(
+            text(
+                "SELECT payload::text FROM public.tb_outbox WHERE "
+                "routing_key = 'copilot.feedback.negative' AND payload->>'message_id' = :m"
+            ),
+            {"m": str(reply_id)},
+        )
+        return [json.loads(r) for r in rows]
+
+
+async def test_a_thumbs_down_emits_one_event_with_content_only_when_shared(
+    client, make_member, script
+):
+    turns, _ = script
+    me = await make_member("owner")
+    turns += [["Chào."], ["Chào lại."]]
+    _, events = await ask(client, me, "Xin chào" + "x" * 700)
+    reply_id = events[-1][1]["message_id"]
+    fb = f"/api/v1/copilot/messages/{reply_id}/feedback"
+    assert (await client.put(fb, json={"value": "up"}, headers=me.headers)).status_code == 204
+    assert await _feedback_events(reply_id) == []
+    for _ in range(2):  # a double click is one complaint
+        r = await client.put(fb, json={"value": "down"}, headers=me.headers)
+        assert r.status_code == 204
+    (ev,) = await _feedback_events(reply_id)
+    assert ev["share_content"] is False and "question" not in ev and "answer" not in ev
+
+    _, events = await ask(client, me, "Hỏi tiếp" + "y" * 700)
+    second = events[-1][1]["message_id"]
+    fb = f"/api/v1/copilot/messages/{second}/feedback"
+    body = {"value": "down", "share_content": True}
+    assert (await client.put(fb, json=body, headers=me.headers)).status_code == 204
+    (ev,) = await _feedback_events(second)
+    assert ev["share_content"] is True and ev["question"].startswith("Hỏi tiếp")
+    assert len(ev["question"]) == 600 and ev["answer"]
+
+
 async def test_personal_data_never_reaches_the_model_or_the_database(client, make_member, script):
     turns, seen = script
     me = await make_member("owner")

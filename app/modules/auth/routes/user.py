@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from app.common import outbound
 from app.dependencies import DbSession
@@ -9,6 +9,7 @@ from ..schemas import Me, UserRead
 from ..schemas.schema_consent import Consent, ConsentUpdate, OutboundRow, Purpose
 from ..services import (
     account,  # not re-exported by services: it imports home.api (cycle)
+    clients,
     consent,
 )
 
@@ -33,8 +34,18 @@ async def set_my_consent(
 
 
 @router.get("/me/outbound", summary="What was sent outside WattPrint in the last 30 days")
-async def read_my_outbound(user: CurrentUser) -> list[OutboundRow]:
-    return [OutboundRow(**r) for r in await outbound.recent(user.id)]
+async def read_my_outbound(user: CurrentUser, response: Response) -> list[OutboundRow]:
+    """Our rows plus the notification service's, newest first. When that service cannot answer
+    the list is ours alone and X-Missing-Services names it."""
+    rows = [OutboundRow(**r) for r in await outbound.recent(user.id)]
+    try:
+        r = await clients.notification().request(
+            "GET", "/internal/outbound", params={"user_id": str(user.id)}
+        )
+        rows += [OutboundRow(**x) for x in r.raise_for_status().json()]
+    except clients.UNAVAILABLE:
+        response.headers["X-Missing-Services"] = "notification"
+    return sorted(rows, key=lambda x: x.created_at, reverse=True)
 
 
 @router.delete(

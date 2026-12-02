@@ -1,28 +1,30 @@
 import base64
-import hmac
 import json
+import uuid
 from typing import Any
 
 from fastapi import APIRouter, Request, Response
-from sqlalchemy import select
+from sqlalchemy import select, text
 
-from app.common.exceptions import ForbiddenError
-from app.common.identity import NONE
+from app.common.exceptions import NotFoundError
+from app.common.identity import NONE, require_service_key
+from app.common.outbound import consented_sql
 from app.config import settings
 from app.dependencies import DbSession
-from app.modules.home.api import HomeMember, is_demo_home
+from app.modules.home.api import HomeMember, is_demo_home, read_home
 
+from ..models import User
 from ..services import consent, provision_user, realm_roles
 from ..utils.exceptions import InactiveUserError, InvalidCredentialsError
 
-router = APIRouter(prefix="/internal", tags=["internal"], include_in_schema=False)
+router = APIRouter(
+    prefix="/internal",
+    tags=["internal"],
+    include_in_schema=False,
+    dependencies=[require_service_key],
+)
 
 ALL = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
-
-
-class ServiceKeyError(ForbiddenError):
-    code = "service_key_invalid"
-    message = "Internal route"
 
 
 def _claims(request: Request) -> dict[str, Any]:
@@ -46,11 +48,6 @@ def _claims(request: Request) -> dict[str, Any]:
 # ext_authz appends the original path and keeps the method, so every method and path lands here.
 @router.api_route("/authz/{rest:path}", methods=ALL, summary="Gateway authorization")
 async def authz(request: Request, db: DbSession) -> Response:
-    key = request.headers.get("x-service-key", "")
-    if not settings.internal_service_key or not hmac.compare_digest(
-        key.encode(), settings.internal_service_key.encode()
-    ):
-        raise ServiceKeyError
     claims = _claims(request)
     try:
         user = await provision_user(db, claims)
@@ -74,3 +71,35 @@ async def authz(request: Request, db: DbSession) -> Response:
         "x-user-roles": ",".join(realm_roles(claims)) or NONE,
     }
     return Response(status_code=200, headers=headers)
+
+
+@router.get("/homes/{home_id}/recipients", summary="Members of a home and who may be mailed")
+async def recipients(home_id: uuid.UUID, db: DbSession) -> dict:
+    rows = await db.execute(
+        text(
+            "SELECT u.id AS user_id, u.email, m.role, m.detail, u.is_active AS active, "
+            f"{consented_sql('u.id', 'email')} AS email_consent "
+            "FROM public.tb_home_member m JOIN public.tb_users u ON u.id = m.user_id "
+            "WHERE m.home_id = :h ORDER BY u.id"
+        ),
+        {"h": home_id},
+    )
+    return {"members": [dict(r._mapping) for r in rows]}
+
+
+@router.get("/users/{user_id}/recipient", summary="One user as a mail recipient")
+async def recipient(user_id: uuid.UUID, db: DbSession) -> dict:
+    user = await db.get(User, user_id)
+    if user is None:
+        raise NotFoundError("User not found", code="user_not_found")
+    member = await db.scalar(select(HomeMember).where(HomeMember.user_id == user_id))
+    consented = await db.scalar(text(f"SELECT {consented_sql(':u', 'email')}"), {"u": user_id})
+    return {
+        "user_id": user.id,
+        "email": user.email,
+        "active": user.is_active,
+        "role": member.role if member else None,
+        "email_consent": bool(consented),
+        "home_id": member.home_id if member else None,
+        "home_name": (await read_home(db, member)).name if member else None,
+    }

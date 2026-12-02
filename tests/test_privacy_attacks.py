@@ -3,11 +3,9 @@
 
 import ast
 import logging
-import re
 import uuid
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
-from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -218,108 +216,6 @@ async def test_wappi_at_daily_does_not_compare_part_of_a_day(make_member):
         # Asked each hour, "today so far against yesterday at this hour" rebuilds the hours.
         out = await tools.explain_usage(tools.Ctx(s, me.home_id, at, "vi"), "today")
     assert "daily" in out.data["error"]
-
-
-# --- D9-1: a removed or departed member -------------------------------------------------------
-
-
-async def _wants_mail(user_id):
-    async with SessionLocal() as s, s.begin():
-        await s.execute(
-            text(
-                "INSERT INTO public.tb_user_preference (user_id, notify_anomaly, weekly_summary) "
-                "VALUES (:u, true, true) ON CONFLICT (user_id) DO UPDATE "
-                "SET notify_anomaly = true, weekly_summary = true"
-            ),
-            {"u": user_id},
-        )
-
-
-async def _email(user_id):
-    async with SessionLocal() as s:
-        return await s.scalar(
-            text("SELECT email FROM public.tb_users WHERE id = :u"), {"u": user_id}
-        )
-
-
-async def test_a_removed_or_departed_member_gets_nothing_more(client, make_member, monkeypatch):
-    from app.modules.insight.services import mail
-
-    sent = []
-
-    async def fake_send(to, subject, body):
-        sent.append(to)
-
-    monkeypatch.setattr(mail, "send", fake_send)
-    email = ("wappi", "voice", "email")
-    owner = await make_member("owner", consent=email)
-    removed = await make_member("member", home_id=owner.home_id, consent=email)
-    left = await make_member("member", home_id=owner.home_id, consent=email)
-    for m in (owner, removed, left):
-        await _wants_mail(m.user_id)
-    one = f"/api/v1/homes/current/members/{removed.user_id}"
-    assert (await client.delete(one, headers=owner.headers)).status_code == 204
-    r = await client.delete("/api/v1/homes/current/membership", headers=left.headers)
-    assert r.status_code == 204
-
-    for m in (removed, left):  # their old token still signs in, but reaches no home
-        for path in ("/energy/overview", "/insights/alerts", "/billing/current"):
-            r = await client.get(f"/api/v1{path}", headers=m.headers)
-            assert r.status_code == 404, path
-    now = datetime.now(UTC)
-    async with SessionLocal() as s, s.begin():
-        await s.execute(
-            text(
-                "INSERT INTO public.tb_alert (home_id, kind, severity, ts, payload, dedup_key) "
-                "VALUES (:h, 'standby_high', 'warning', :t, CAST(:p AS jsonb), :k)"
-            ),
-            {
-                "h": owner.home_id,
-                "t": now,
-                "p": '{"nights": 3, "recent_w": 90, "usual_w": 40}',
-                "k": f"attack:{uuid.uuid4()}",
-            },
-        )
-    await mail.mail_alerts(now)
-    monday = datetime(2026, 11, 30, 9, tzinfo=ICT).astimezone(UTC)
-    await mail.mail_weekly(monday)
-    owner_email = await _email(owner.user_id)
-    assert sent.count(owner_email) == 2  # the alert and the week: mail does go out
-    for m in (removed, left):
-        assert await _email(m.user_id) not in sent
-
-
-# --- D9-4: an alert's mail names no clock time, for anyone ------------------------------------
-
-CLOCK = re.compile(r"\d{1,2}[:h]\d{2}|\d{1,2} ?giờ|\bAM\b|\bPM\b")
-AT = "2026-11-21T23:42:00+00:00"  # 06:42 local
-MAILS = [
-    ("device_on", {"device": "Ấm", "at": AT, "watch_id": "w", "label": "Ấm"}),
-    ("device_off", {"device": "Ấm", "at": AT, "watch_id": "w", "label": "Ấm"}),
-    ("device_long_run", {"device": "Ấm", "threshold": 30, "value": 45, "at": AT}),
-    ("device_high_power", {"device": "Ấm", "threshold": 2000, "value": 2400, "at": AT}),
-    ("watch_hit", {"label": "Điện hôm nay", "op": "gt", "threshold": 5, "unit": "kwh", "value": 6}),
-    ("watch_broken", {"label": "Điện hôm nay"}),
-    ("longer_than_usual", {"days": 3, "recent_min": 50, "usual_min": 30}),
-    ("usage_anomaly", {"start": AT, "excess_kwh": 2.0, "excess_vnd": 6000, "activity_ratio": 2}),
-    ("unexplained_load", {"minutes": 40, "watts": 300, "usual_w": 100}),
-    ("standby_high", {"nights": 3, "recent_w": 90, "usual_w": 40}),
-    ("tier_near", {"days": 2, "tier_no": 4, "from_kwh": 200, "price_per_kwh": 2900}),
-    *[
-        ("device_anomaly", {"signal": sig, "value": 6, "usual": 1.5, "excess_vnd": 900, "at": AT})
-        for sig in ("long_run", "odd_hour", "denser", "daily")
-    ],
-]
-
-
-@pytest.mark.parametrize(
-    ("kind", "payload"), MAILS, ids=[f"{k}-{p.get('signal', '')}" for k, p in MAILS]
-)
-def test_an_alert_mail_names_no_clock_time(kind, payload):
-    from app.modules.insight.services.mail import alert_text
-
-    subject, body = alert_text(SimpleNamespace(kind=kind, payload=payload), "Ấm")
-    assert not CLOCK.search(subject + " " + body), (subject, body)
 
 
 # --- D9-5: no token or personal data in a log line --------------------------------------------

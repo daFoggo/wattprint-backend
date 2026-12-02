@@ -113,27 +113,6 @@ async def test_default_end(make_member, monkeypatch, repeat, days):
     assert w.ends_at == T0 + timedelta(days=days)
 
 
-def _alert_row(kind, **payload):
-    return Alert(kind=kind, payload={"watch_id": "w", "label": "Máy giặt", **payload})
-
-
-def test_mail_text_for_device_runs_and_repeats():
-    from app.modules.insight.services.mail import alert_text
-
-    on = alert_text(
-        _alert_row("device_on", device="Máy giặt", at="2026-11-21T03:30:00+00:00"), None
-    )
-    assert "Máy giặt" in on[0] and "bật" in on[0]
-    long = alert_text(
-        _alert_row("device_long_run", device="Máy giặt", value=95.0, threshold=90), None
-    )
-    assert "95" in long[1] and "90" in long[0]
-    again = alert_text(
-        _alert_row("watch_hit", op="gt", threshold=10, unit="kwh", value=12, repeat=True), None
-    )
-    assert "đã tắt" not in again[1]
-
-
 def test_a_rewritten_first_minute_is_the_same_run():
     run = minutes(T0 + timedelta(minutes=30), 10)
     earlier = minutes(T0 + timedelta(minutes=29), 11)  # NILM lifted the minute before over on_w
@@ -199,13 +178,3 @@ def test_the_window_edge_holds_off_the_minute():
         run_alerts("device_on", 0, always, 100, T0 - timedelta(hours=1), later, window_start=since)
         == []
     )
-
-
-def test_mail_repeat_text_follows_the_direction():
-    from app.modules.insight.services.mail import alert_text
-
-    below = alert_text(
-        _alert_row("watch_hit", op="lt", threshold=500000, unit="vnd", value=400000, repeat=True),
-        None,
-    )
-    assert "vượt" not in below[1] and "dưới" in below[1]

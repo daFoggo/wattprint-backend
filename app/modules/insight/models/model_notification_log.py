@@ -8,7 +8,8 @@ from app.common.base_model import NOW, Base, IdMixin, utcnow
 
 
 class NotificationLog(IdMixin, Base):
-    """One row per mail sent, so a job re-run never mails the same thing twice."""
+    """Old mail dedup log; table dropped at M5.4. No query reads it (the notification service has
+    tb_notification)."""
 
     __tablename__ = "tb_notification_log"
     __table_args__ = (

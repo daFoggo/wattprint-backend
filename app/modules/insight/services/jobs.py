@@ -7,7 +7,8 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.common import notify, outbound
+from app.common import outbound
+from app.common.events import emit
 from app.config import settings
 from app.database import SessionLocal
 from app.modules.billing.api import forecast_bill, refresh_bills
@@ -19,7 +20,6 @@ from app.modules.nilm.api import lagging
 from ..models import ForecastSnapshot
 from .cohort import refresh_cohorts
 from .detectors import detect
-from .mail import mail_alerts, mail_weekly
 from .plans import freeze_plans
 from .watches import check_due, prune_watches
 
@@ -149,11 +149,6 @@ async def watches(now: datetime) -> None:
         log.info("%d watches checked", n)
 
 
-async def mail(now: datetime) -> None:
-    await mail_alerts(now)
-    await mail_weekly(now)
-
-
 async def cleanup(now: datetime) -> None:
     """Old rows of ordinary tables out; does nothing unless settings.retention_tiers."""
     if not settings.retention_tiers:
@@ -164,14 +159,17 @@ async def cleanup(now: datetime) -> None:
 
 
 async def nilm_lag(now: datetime) -> None:
-    """Tell the maintainers of homes whose NILM is far behind their meter (daily, until fixed)."""
-    async with SessionLocal() as s:
+    """Emit energy.nilm.lagging for homes whose NILM is far behind their meter (daily)."""
+    async with SessionLocal() as s, s.begin():
         late = await lagging(s, NILM_LAG)
-    if not late:
-        return
-    message = "NILM is behind the meter: " + ", ".join(f"home {h} by {d} days" for h, d in late)
-    log.warning(message)
-    await notify.tell_maintainers(message, ["home_id"], purpose="nilm_lag")
+        if not late:
+            return
+        log.warning("NILM is behind the meter: %s", late)
+        await emit(
+            s,
+            "energy.nilm.lagging",
+            {"home_ids": [h for h, _ in late], "lag_days": max(d for _, d in late)},
+        )
 
 
 async def upkeep(now: datetime) -> None:

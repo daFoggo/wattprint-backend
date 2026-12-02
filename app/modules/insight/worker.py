@@ -7,8 +7,9 @@ from datetime import UTC, datetime
 
 from sqlalchemy import text
 
+from app.common.events import outbox_running
 from app.config import settings
-from app.database import engine
+from app.database import SessionLocal, engine
 
 from .services import jobs
 
@@ -34,7 +35,6 @@ JOBS = [
     Job("cohorts", 86_400, jobs.cohorts),
     Job("alerts", 300, jobs.alerts),
     Job("watches", 60, jobs.watches),
-    Job("mail", 60, jobs.mail),  # a watch the user set is mailed within a minute of firing
     Job("upkeep", 3600, jobs.upkeep),
     Job("cleanup", 86_400, jobs.cleanup),
     Job("nilm_lag", 86_400, jobs.nilm_lag),
@@ -60,12 +60,13 @@ async def run_due(job: Job) -> None:
 
 
 async def main() -> None:
-    while True:
-        for job in JOBS:
-            if time.monotonic() >= job.next_at:
-                job.next_at = time.monotonic() + job.every_s
-                await run_due(job)
-        await asyncio.sleep(settings.insight_poll_s)
+    async with outbox_running(SessionLocal, settings.rabbitmq_url):  # alerts and lag events
+        while True:
+            for job in JOBS:
+                if time.monotonic() >= job.next_at:
+                    job.next_at = time.monotonic() + job.every_s
+                    await run_due(job)
+            await asyncio.sleep(settings.insight_poll_s)
 
 
 if __name__ == "__main__":

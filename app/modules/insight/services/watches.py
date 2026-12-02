@@ -26,6 +26,7 @@ from app.modules.home.api import Device, HomeMember
 
 from ..models import DEVICE_RUNS, WATCH_METRICS, Alert, SavingsPlan, Watch
 from ..utils import WatchError
+from .alerts import announce
 
 log = logging.getLogger("insight.watches")
 ICT = timezone(timedelta(hours=7))
@@ -447,6 +448,7 @@ async def _alert(
     if w.last_value is not None:
         payload["value"] = float(w.last_value)
     payload.update({k: v for k, v in (extra or {}).items() if v is not None})
+    dedup_key = f"watch:{w.id}" if key is None else f"watch:{w.id}:{key}"
     await s.execute(
         insert(Alert)
         .values(
@@ -456,10 +458,11 @@ async def _alert(
             ts=now,
             payload=payload,
             # one alert per watch, or per period / device run for a repeating one
-            dedup_key=f"watch:{w.id}" if key is None else f"watch:{w.id}:{key}",
+            dedup_key=dedup_key,
         )
         .on_conflict_do_nothing()
     )
+    await announce(s, w.home_id, dedup_key)
 
 
 async def _check(s: AsyncSession, w: Watch, now: datetime) -> None:

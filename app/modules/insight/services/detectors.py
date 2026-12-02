@@ -22,6 +22,7 @@ from app.modules.expect.api import (
 from app.modules.ops.api import scenarios_between
 
 from ..models import Alert
+from .alerts import announce
 from .cycles import refresh_cycles
 from .device_signals import (
     MIN_DAYS,
@@ -345,6 +346,7 @@ async def _upsert(s: AsyncSession, home_id: uuid.UUID, f: Finding, now: datetime
             ),
         )
     )
+    await announce(s, home_id, f.dedup_key)
 
 
 DEVICE = "device_anomaly"
