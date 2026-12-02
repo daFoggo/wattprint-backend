@@ -248,19 +248,13 @@ def account_in_process(monkeypatch):
     monkeypatch.setattr(settings, "internal_service_key", "svc-key")
     monkeypatch.setattr(membership, "transport", httpx.MockTransport(_account_answers))
     membership.reset()
-    # copilot's calls to energy's /internal/tools run against this same app, in process
-    from app.modules.copilot.services import tool_client
-
-    monkeypatch.setattr(tool_client, "_transport", ASGITransport(app=app))
-    tool_client.reset()
     yield
     membership.reset()
-    tool_client.reset()
 
 
 @pytest.fixture
 def deliver_events():
-    """The broker's job: hand the pending account.member.* outbox rows to core's two consumers
+    """The broker's job: hand the pending account.member.* outbox rows to core's consumer
     (through the inbox, so a row seen twice acts once). Also forgets the 30 s membership cache,
     as if the time had passed. Returns how many rows it handed over."""
 
@@ -284,13 +278,13 @@ def deliver_events():
             ).all()
         for row in rows:
             body = json.loads(row.p)
-            for name, handler in (
-                (consumers.ENERGY, consumers.energy_member),
-                (consumers.COPILOT, consumers.copilot_member),
-            ):
-                await events.handle_message(
-                    SessionLocal, name, uuid.UUID(body["event_id"]), body, handler
-                )
+            await events.handle_message(
+                SessionLocal,
+                consumers.ENERGY,
+                uuid.UUID(body["event_id"]),
+                body,
+                consumers.energy_member,
+            )
         membership.reset()
         return len(rows)
 

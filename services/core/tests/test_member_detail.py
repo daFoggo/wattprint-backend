@@ -50,9 +50,6 @@ async def seed_own_things(member):
     async with SessionLocal() as s, s.begin():
         p = {"h": member.home_id, "u": member.user_id}
         await s.execute(
-            text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u)"), p
-        )
-        await s.execute(
             text(
                 "INSERT INTO public.tb_savings_plan (user_id, home_id, start_on, end_on, "
                 "model_version, forecast_kwh, actions) VALUES (:u, :h, current_date, "
@@ -65,11 +62,7 @@ async def seed_own_things(member):
 async def own_things(home_id, user_id) -> int:
     async with SessionLocal() as s:
         return await s.scalar(
-            text(
-                "SELECT (SELECT count(*) FROM ai.ai_conversation WHERE home_id = :h AND "
-                "user_id = :u) + (SELECT count(*) FROM public.tb_savings_plan WHERE "
-                "home_id = :h AND user_id = :u)"
-            ),
+            text("SELECT count(*) FROM public.tb_savings_plan WHERE home_id = :h AND user_id = :u"),
             {"h": home_id, "u": user_id},
         )
 
@@ -82,25 +75,17 @@ async def test_removing_or_leaving_takes_the_persons_things_with_it(
     leaving = await make_member("member", home_id=owner.home_id)
     for m in (removed, leaving):
         await seed_own_things(m)
-        assert await own_things(owner.home_id, m.user_id) == 2
+        assert await own_things(owner.home_id, m.user_id) == 1
 
     await remove(owner.home_id, removed.user_id)
     await remove(owner.home_id, leaving.user_id)
-    assert await deliver_events() >= 2  # one event each: the consumers do the rest
+    assert await deliver_events() >= 2  # one event each: the consumer does the rest
 
     for m in (removed, leaving):
         assert await own_things(owner.home_id, m.user_id) == 0
 
 
-async def chats(home_id, user_id) -> int:
-    async with SessionLocal() as s:
-        return await s.scalar(
-            text("SELECT count(*) FROM ai.ai_conversation WHERE home_id = :h AND user_id = :u"),
-            {"h": home_id, "u": user_id},
-        )
-
-
-async def test_cutting_a_member_to_daily_deletes_their_chats_here(
+async def test_cutting_a_member_to_daily_keeps_their_savings_plan(
     client, make_member, deliver_events
 ):
     owner = await make_member("owner")
@@ -108,19 +93,10 @@ async def test_cutting_a_member_to_daily_deletes_their_chats_here(
     await set_detail(member, "full")
     await seed_own_things(member)
 
-    await set_daily(client, owner, member)  # old answers may name hours
+    await set_daily(client, owner, member)
     await deliver_events()
 
-    assert await chats(owner.home_id, member.user_id) == 0
-    assert await own_things(owner.home_id, member.user_id) == 1  # the savings plan stays
-    async with SessionLocal() as s, s.begin():
-        await s.execute(
-            text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u)"),
-            {"h": owner.home_id, "u": member.user_id},
-        )
-    await set_daily(client, owner, member)  # already daily: no event, chats made by day stay
-    await deliver_events()
-    assert await chats(owner.home_id, member.user_id) == 1
+    assert await own_things(owner.home_id, member.user_id) == 1  # their chats go in copilot
 
 
 async def test_a_daily_member_gets_no_figure_finer_than_a_day(client, make_member):

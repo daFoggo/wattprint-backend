@@ -39,7 +39,7 @@ STEPS = {
 }
 PATH = {
     "energy": "/internal/energy/users/{}/erase",
-    "copilot": "/internal/copilot/users/{}/erase",
+    "copilot": "/internal/users/{}/erase",
     "notification": "/internal/users/{}/erase",
 }
 KEYCLOAK_BACKOFF_S = demo.KEYCLOAK_BACKOFF_S

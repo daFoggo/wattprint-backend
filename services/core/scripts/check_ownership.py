@@ -5,7 +5,8 @@ Targets are the services of the final architecture. Three counters, each a set o
   sql     a table name of another service inside a string of a file (raw SQL, text(...))
   import  `app.modules.<m>` imported by a file of another service
 
-Covers services/core/app and services/account/account_service (all of it is account's).
+Covers services/core/app, services/account/account_service (all account's) and
+services/copilot/copilot_service (all copilot's).
 
 Usage: python scripts/check_ownership.py [--write-baseline] [root]
 Fails when a counter is above scripts/ownership_baseline.json; the goal is 0 at M5.
@@ -47,17 +48,15 @@ MODULE_SERVICE = {
     "ops": "energy",
     "nilm": "energy",
     "insight": "energy",
-    "copilot": "copilot",
     "notification": "notification",
+    "copilot": "copilot",  # no such module in core now; the checker's test still uses it
 }
 FILE_SERVICE = {
     "modules/insight/models/model_notification_log.py": "notification",
-    "modules/copilot/models/model_copilot.py": "copilot",
 }
-# app/models/knowledge.py is copilot data; privacy.py (the outbound log) is account's;
+# privacy.py (the outbound log) is account's;
 # user_preference.py is the legacy copy of notification's preferences.
 SHARED_FILE_SERVICE = {
-    "models/knowledge.py": "copilot",
     "models/privacy.py": "account",
     "models/user_preference.py": "notification",
 }
@@ -100,7 +99,11 @@ if __name__ == "__main__":
     roots = (
         [(Path(args[0]), None)]
         if args
-        else [(here / "app", None), (here.parent / "account" / "account_service", "account")]
+        else [
+            (here / "app", None),
+            (here.parent / "account" / "account_service", "account"),
+            (here.parent / "copilot" / "copilot_service", "copilot"),
+        ]
     )
     for root, _ in roots:
         if not root.is_dir():

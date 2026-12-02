@@ -138,42 +138,6 @@ async def test_the_nightly_cleanup_is_off_until_asked(make_member, monkeypatch):
     assert await _left(home) == [1, 1, 1]  # the last good run stays: it says how far NILM got
 
 
-async def test_old_tool_calls_go_and_the_messages_stay(make_member, monkeypatch):
-    m = await make_member("owner")
-    now = datetime.now(UTC)
-    async with SessionLocal() as s, s.begin():
-        conv = await s.scalar(
-            text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u) RETURNING id"),
-            {"h": m.home_id, "u": m.user_id},
-        )
-        for days in (40, 1):
-            msg = await s.scalar(
-                text(
-                    "INSERT INTO ai.ai_message (conversation_id, role, content, created_at) "
-                    "VALUES (:c, 'assistant', 'a', :t) RETURNING id"
-                ),
-                {"c": conv, "t": now - timedelta(days=days)},
-            )
-            await s.execute(
-                text("INSERT INTO ai.ai_tool_call (message_id, tool, ok) VALUES (:m, 't', true)"),
-                {"m": msg},
-            )
-    monkeypatch.setattr(settings, "retention_tiers", True)
-    await jobs.cleanup(now)
-    async with SessionLocal() as s:
-        row = (
-            await s.execute(
-                text(
-                    "SELECT count(*) AS messages, count(t.id) AS calls FROM ai.ai_message m "
-                    "LEFT JOIN ai.ai_tool_call t ON t.message_id = m.id "
-                    "WHERE m.conversation_id = :c"
-                ),
-                {"c": conv},
-            )
-        ).one()
-    assert (row.messages, row.calls) == (2, 1)
-
-
 async def test_a_window_older_than_the_minutes_kept_comes_back_hourly(client, make_member):
     m = await make_member("owner")
     now = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)

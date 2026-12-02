@@ -57,18 +57,6 @@ REQUESTS: dict[tuple[str, str], dict] = {
         "json": {"metric": "today_kwh", "op": "gt", "threshold": 5, "label": "Thử quyền"}
     },
     ("DELETE", "/api/v1/insights/watches/{watch_id}"): {},
-    ("POST", "/api/v1/copilot/chat"): {"json": {"question": "Xin chào"}},
-    ("GET", "/api/v1/copilot/conversations"): {},
-    ("DELETE", "/api/v1/copilot/conversations"): {},
-    ("GET", "/api/v1/copilot/conversations/{conversation_id}"): {},
-    ("PATCH", "/api/v1/copilot/conversations/{conversation_id}"): {"json": {"title": "Đổi"}},
-    ("DELETE", "/api/v1/copilot/conversations/{conversation_id}"): {},
-    ("PUT", "/api/v1/copilot/messages/{message_id}/feedback"): {"json": {"value": "up"}},
-    ("POST", "/api/v1/copilot/voice/transcribe"): {
-        "content": b"opus",
-        "headers": {"Content-Type": "audio/webm;codecs=opus"},
-    },
-    ("GET", "/api/v1/copilot/messages/{message_id}/speech"): {},
 }
 
 # Expected status per actor, in ACTORS order. The owner's 404 on forecast, basis and cohort means
@@ -79,30 +67,6 @@ EXPECTED: dict[tuple[str, str], tuple[int, ...]] = {
     ("GET", "/api/v1/billing/devices/forecast"): (401, 404, 404, 404, 404, 404, 404),
     ("GET", "/api/v1/billing/forecast"): (401, 404, 404, 404, 404, 404, 404),
     ("GET", "/api/v1/billing/history"): (401, 200, 200, 200, 200, 200, 404),
-    ("POST", "/api/v1/copilot/chat"): (401, 200, 200, 200, 200, 200, 404),
-    ("GET", "/api/v1/copilot/conversations"): (401, 200, 200, 200, 200, 200, 404),
-    ("DELETE", "/api/v1/copilot/conversations/{conversation_id}"): (
-        401,
-        404,
-        404,
-        404,
-        404,
-        204,
-        404,
-    ),
-    ("GET", "/api/v1/copilot/conversations/{conversation_id}"): (401, 404, 404, 404, 404, 200, 404),
-    ("PATCH", "/api/v1/copilot/conversations/{conversation_id}"): (
-        401,
-        404,
-        404,
-        404,
-        404,
-        200,
-        404,
-    ),
-    ("PUT", "/api/v1/copilot/messages/{message_id}/feedback"): (401, 404, 404, 404, 404, 204, 404),
-    ("GET", "/api/v1/copilot/messages/{message_id}/speech"): (401, 404, 404, 404, 404, 503, 404),
-    ("POST", "/api/v1/copilot/voice/transcribe"): (401, 503, 503, 503, 503, 503, 404),
     ("GET", "/api/v1/energy/activity"): (401, 200, 200, 403, 200, 200, 404),
     ("GET", "/api/v1/energy/devices"): (401, 200, 200, 200, 200, 200, 404),
     ("GET", "/api/v1/energy/devices/{device_id}"): (401, 404, 200, 200, 200, 200, 404),
@@ -130,24 +94,15 @@ EXPECTED: dict[tuple[str, str], tuple[int, ...]] = {
     ("POST", "/api/v1/insights/watches"): (401, 201, 403, 201, 201, 201, 404),
     ("DELETE", "/api/v1/insights/watches/{watch_id}"): (401, 404, 403, 404, 404, 204, 404),
     ("DELETE", "/api/v1/homes/current/history"): (401, 204, 403, 403, 403, 204, 404),
-    ("DELETE", "/api/v1/copilot/conversations"): (401, 204, 204, 204, 204, 204, 404),
 }
 
 
 @pytest.fixture
 def stubs(monkeypatch):
-    """No call leaves the test: the LLM, the guard and the weather answer locally (voice is off)."""
-    from app.modules.copilot.services import guard, llm
+    """No call leaves the test: the weather answers locally."""
+
     from app.modules.energy.routes import dashboard
     from app.modules.energy.services import weather
-
-    async def stream(messages, tools, turn):
-        turn.usage = {"prompt_tokens": 1, "completion_tokens": 1, "cost": 0}
-        turn.text += "Chào."
-        yield "Chào."
-
-    async def safe(question):
-        return None
 
     async def forecast(lat, lon, lang):
         now = {"dt": 1_763_500_000, "main": {"temp": 27, "feels_like": 30, "humidity": 70}}
@@ -155,8 +110,6 @@ def stubs(monkeypatch):
         slot = {"dt": now["dt"], "main": {"temp": 27}, "pop": 0.1, "weather": sky}
         return weather.parse({**now, "wind": {"speed": 2}, "weather": sky}, {"list": [slot]})
 
-    monkeypatch.setattr(llm, "stream", stream)
-    monkeypatch.setattr(guard, "unsafe", safe)
     monkeypatch.setattr(dashboard, "STREAM_POLL_S", 0)
     monkeypatch.setattr(dashboard, "STREAM_MAX", timedelta(milliseconds=50))
     monkeypatch.setattr(settings, "openweather_api_key", "k")
@@ -206,9 +159,6 @@ async def world(client, make_member, make_token, stubs):
                 "every_s, ends_at) VALUES (:u, :h, 'today_kwh', 'gt', 5, 'Thử', 300, "
                 "now() + interval '1 day') RETURNING id"
             ),
-            "conversation_id": await one(
-                "INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u) RETURNING id"
-            ),
         }
         await one(  # what NILM found: device detail lists only devices with an estimated series
             "INSERT INTO public.tb_series (home_id, kind, device_id, metric, unit) "
@@ -226,11 +176,6 @@ async def world(client, make_member, make_token, stubs):
                 "current_date + 29, 'holdout-x', 400, '[]') RETURNING id",
                 p=person.user_id,
             )
-        ids["message_id"] = await one(
-            "INSERT INTO ai.ai_message (conversation_id, role, content) "
-            "VALUES (:c, 'assistant', 'Hôm qua nhà bạn dùng 9 kWh.') RETURNING id",
-            c=ids["conversation_id"],
-        )
     ids["key"] = "not-a-demo-home"
     ids["purpose"] = "wappi"
     ids["user_id"] = member.user_id

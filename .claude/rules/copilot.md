@@ -1,6 +1,6 @@
 ---
 paths:
-  - "services/core/app/modules/copilot/**"
+  - "services/copilot/**"
 ---
 
 # Copilot (Wappi): rules an agent must not miss

@@ -11,16 +11,11 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from app.database import Base
 from app.models import (
     Alert,
-    Chunk,
     CohortStat,
-    Conversation,
     DeviceCycle,
-    Document,
     ForecastSnapshot,
     IngestBatch,
     IngestCheckpoint,
-    Message,
-    ToolCall,
 )
 from app.modules.energy.services.aggregates import backfill_aggregates as backfill
 from app.modules.insight.models import (
@@ -464,9 +459,6 @@ async def test_delete_home_cascades(conn):
     await conn.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": h})
     for table in (
         "public.tb_alert",
-        "ai.ai_conversation",
-        "ai.ai_message",
-        "ai.ai_tool_call",
         "public.tb_suggestion",
         "public.tb_suggestion_feedback",
         "public.tb_savings_measure",
@@ -571,10 +563,8 @@ async def test_orm_round_trip_every_model(session):
         p90_w=Decimal("4.5"),
         n_homes=12,
     )
-    conv = Conversation(home_id=h, user_id=u, title="hi")
-    session.add_all([alert, cycle, forecast, cohort, conv])
+    session.add_all([alert, cycle, forecast, cohort])
     await session.flush()
-    msg = Message(conversation_id=conv.id, role="assistant", content="hello")
     sug = Suggestion(
         home_id=h,
         device_id=d,
@@ -585,33 +575,15 @@ async def test_orm_round_trip_every_model(session):
         expected_kwh=Decimal("1.5"),
         expected_amount=Decimal("4500"),
     )
-    doc = Document(title="Guide", doc_type="guide", published_at=date(2026, 1, 1))
     batch = IngestBatch(source="csv", home_id=h, rows_in=3)
     ckpt = IngestCheckpoint(source="csv", series_id=s, last_ts=t0)
-    session.add_all([msg, sug, doc, batch, ckpt])
+    session.add_all([sug, batch, ckpt])
     await session.flush()
-    call = ToolCall(
-        message_id=msg.id,
-        tool="sql",
-        input={"q": 1},
-        sql_text="select 1",
-        unit="kWh",
-        duration_ms=5,
-        ok=True,
-    )
     fb = SuggestionFeedback(suggestion_id=sug.id, user_id=u, action="accept", note="n")
     sm = SavingsMeasure(
         suggestion_id=sug.id, baseline_kwh=Decimal("10"), actual_kwh=Decimal("8"), measured_at=t0
     )
-    chunk = Chunk(
-        document_id=doc.id,
-        ord=1,
-        body="Tiết kiệm điện",
-        embedding=vec(7),
-        embedding_model="m",
-        token_count=4,
-    )
-    session.add_all([call, fb, sm, chunk])
+    session.add_all([fb, sm])
     await session.flush()
     session.expire_all()
 
@@ -620,16 +592,9 @@ async def test_orm_round_trip_every_model(session):
     assert (await session.execute(select(DeviceCycle))).scalar_one().energy_wh == 42.5
     assert (await session.execute(select(ForecastSnapshot))).scalar_one().kwh == Decimal("123.456")
     assert (await session.execute(select(CohortStat))).scalar_one().n_homes == 12
-    assert (await session.execute(select(Conversation))).scalar_one().created_at is not None
-    assert (await session.execute(select(Message))).scalar_one().content == "hello"
-    assert (await session.execute(select(ToolCall))).scalar_one().input == {"q": 1}
     assert (await session.execute(select(Suggestion))).scalar_one().status == "proposed"
     assert (await session.execute(select(SuggestionFeedback))).scalar_one().action == "accept"
     assert (await session.execute(select(SavingsMeasure))).scalar_one().method == "M&V"
-    assert (await session.execute(select(Document))).scalar_one().lang == "vi"
-    chunk_row = (await session.execute(select(Chunk))).scalar_one()
-    assert chunk_row.tsv == "'dien':3 'kiem':2 'tiet':1"
-    assert list(chunk_row.embedding)[7] == 1.0
     assert (await session.execute(select(IngestBatch))).scalar_one().status == "running"
     assert (await session.execute(select(IngestCheckpoint))).scalar_one().updated_at is not None
 
@@ -647,8 +612,6 @@ def test_metadata_sorted_tables_resolve():
         "public.tb_suggestion",
         "public.tb_suggestion_feedback",
         "public.tb_savings_measure",
-        "public.tb_document",
-        "public.tb_chunk",
         "public.tb_ingest_batch",
         "public.tb_ingest_checkpoint",
     }
@@ -823,7 +786,9 @@ async def test_model_and_migration_indexes_agree(vdb):
     }
     # create_hypertable's default time index, not declared on the plain Table models
     hypertable_default = {("public", "tb_reading_ts_idx"), ("public", "tb_device_estimate_ts_idx")}
-    assert in_db - declared - backing - hypertable_default == set()
+    # copilot's document indexes: its models are compared in tests/contract/test_copilot_tables.py
+    copilot = {("public", "ix_chunk_tsv"), ("public", "ix_chunk_embedding")}
+    assert in_db - declared - backing - hypertable_default - copilot == set()
 
 
 # --- migration round trip ---

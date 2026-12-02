@@ -3,7 +3,9 @@
 - libs/wattprint_common imports neither `app` nor `notification_service`;
 - services/notification imports no `app`; services/core imports no `notification_service`;
 - services/account imports no `app` or `notification_service`; core and notification import no
-  `account_service`.
+  `account_service`;
+- services/copilot imports no `app`, `notification_service` or `account_service`; the other trees
+  import no `copilot_service`.
 tests/contract may import both services.
 
 Usage: python services/core/scripts/check_boundaries.py [file ...]   (no files: every tree)
@@ -17,11 +19,15 @@ IMPORT = re.compile(r"^\s*(?:from|import)\s+app\.modules(?:\.(\w+))?(?:\.(\w+))?
 ROOT = Path(__file__).resolve().parents[3]
 # tree (relative to repo root) -> top-level packages it must not import
 FORBIDDEN = {
-    "libs/wattprint_common": ("app", "notification_service", "account_service"),
-    "services/notification": ("app", "account_service"),
-    "services/core": ("notification_service", "account_service"),
-    "services/account": ("app", "notification_service"),
+    "libs/wattprint_common": ("app", "notification_service", "account_service", "copilot_service"),
+    "services/notification": ("app", "account_service", "copilot_service"),
+    "services/core": ("notification_service", "account_service", "copilot_service"),
+    "services/account": ("app", "notification_service", "copilot_service"),
+    "services/copilot": ("app", "notification_service", "account_service"),
 }
+# shortcut: the manual Wappi eval harness reads both services (ground truth from energy's modules,
+# answers from copilot's); rebuild it over HTTP, then drop this exemption.
+EXEMPT = {"services/core/scripts/eval_wappi.py", "services/core/scripts/wappi_eval.py"}
 
 
 def owner(path: Path) -> str | None:
@@ -31,6 +37,8 @@ def owner(path: Path) -> str | None:
 
 def cross_service(path: Path) -> list[str]:
     rel = path.resolve().relative_to(ROOT).as_posix()
+    if rel in EXEMPT:
+        return []
     banned = next((b for tree, b in FORBIDDEN.items() if rel.startswith(tree + "/")), ())
     found = []
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

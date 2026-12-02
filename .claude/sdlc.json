@@ -51,7 +51,7 @@
     "services/core/alembic/**",
     "services/core/app/modules/auth/**",
     "services/core/app/modules/billing/**",
-    "services/core/app/modules/copilot/**",
+    "services/copilot/**",
     "services/core/app/core/**",
     "keycloak/realm/**"
   ],

@@ -178,26 +178,6 @@ async def test_a_meter_cannot_send_the_erased_readings_again(client, make_member
             await s.execute(text("DELETE FROM public.tb_meter WHERE id = :m"), {"m": meter})
 
 
-async def test_all_my_chats_go_at_once(client, make_member):
-    me = await make_member("owner")
-    other = await make_member("member", home_id=me.home_id)
-    async with SessionLocal() as s, s.begin():
-        for user in (me, me, other):
-            await s.execute(
-                text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u)"),
-                {"h": me.home_id, "u": user.user_id},
-            )
-    r = await client.delete("/api/v1/copilot/conversations", headers=me.headers)
-    assert r.status_code == 204
-    async with SessionLocal() as s:
-        left = (
-            await s.execute(
-                text("SELECT user_id FROM ai.ai_conversation WHERE home_id = :h"), {"h": me.home_id}
-            )
-        ).scalars()
-        assert list(left) == [other.user_id]
-
-
 async def test_bills_follow_the_daily_totals(client, make_member):
     owner = await make_member("owner", tariff_plan_code="vn_residential")
     await seed(owner.home_id)

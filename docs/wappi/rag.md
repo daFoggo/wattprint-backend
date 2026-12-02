@@ -76,4 +76,4 @@ chung: biên chỉ +0,016, nghĩa là câu Anh hỏi tài liệu Việt gần ng
   điện đổi mỗi vài tháng: cần nhắc kiểm tra mỗi khi `tb_tariff_version` thêm phiên bản.
 - Mã văn bản chỉ nằm trong tiêu đề (bảng `Document` không có cột mã): lọc theo số hiệu dựa vào tiêu đề.
 - Tài liệu không có trang riêng (nghị quyết VAT, luật dữ liệu cá nhân) dẫn về cổng `vanban.chinhphu.vn` ở danh sách Nguồn.
-- Chạy lại (thư mục là cả kho: file đổi tên hoặc bị xóa thì tài liệu cũ bị xóa theo): `docker compose exec -T api rm -rf /tmp/sources && docker compose cp docs/legal/sources api:/tmp/sources && docker compose exec -T api python -m scripts.ingest_documents /tmp/sources`.
+- Chạy lại (thư mục là cả kho: file đổi tên hoặc bị xóa thì tài liệu cũ bị xóa theo): `docker compose exec -T api rm -rf /tmp/sources && docker compose cp docs/legal/sources api:/tmp/sources && docker compose exec -T -w /code/services/copilot -e PYTHONPATH=. api python -m scripts.ingest_documents /tmp/sources`.

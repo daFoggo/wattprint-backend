@@ -1,4 +1,4 @@
-"""Energy and copilot erase (M3.2): idempotent through the Idempotency-Key, service key only."""
+"""Energy erase (M3.2): idempotent through the Idempotency-Key, service key only."""
 
 import asyncio
 import uuid
@@ -10,7 +10,6 @@ from app.modules.energy.routes import internal as energy_internal
 
 SVC = {"x-service-key": "svc-key"}
 ENERGY = "/api/v1/internal/energy/users/{}/erase"
-COPILOT = "/api/v1/internal/copilot/users/{}/erase"
 HOME = "SELECT count(*) FROM public.tb_home WHERE id = :h"
 MARK = "SELECT count(*) FROM public.tb_erased_home WHERE home_id = :h AND before IS NULL"
 STATUS = "SELECT status FROM public.tb_idempotency WHERE key = :k"
@@ -90,9 +89,8 @@ async def _user_rows(user_id, home_id):
 
 async def test_a_call_needs_the_service_key_and_an_idempotency_key(client):
     user = uuid.uuid4()
-    for url in (ENERGY, COPILOT):
-        assert (await erase(client, url, user, "k", headers={})).status_code == 403
-        assert (await erase(client, url, user, None)).status_code == 422
+    assert (await erase(client, ENERGY, user, "k", headers={})).status_code == 403
+    assert (await erase(client, ENERGY, user, None)).status_code == 422
 
 
 async def test_energy_erase_removes_the_users_rows_once(client, make_member):
@@ -179,55 +177,3 @@ async def test_a_failed_run_is_retried_by_the_same_key(client, make_member, monk
     assert (await erase(client, ENERGY, me.user_id, key)).status_code == 202
     assert await scalar(COUNTS, u=me.user_id) == 0
     assert (await erase(client, ENERGY, me.user_id, key)).status_code == 200
-
-
-async def _conversation(user_id, home_id):
-    async with SessionLocal() as s, s.begin():
-        c = await s.scalar(
-            text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u) RETURNING id"),
-            {"h": home_id, "u": user_id},
-        )
-        await s.execute(
-            text(
-                "INSERT INTO ai.ai_message (conversation_id, role, content) "
-                "VALUES (:c, 'user', 'hi')"
-            ),
-            {"c": c},
-        )
-
-
-async def test_copilot_erase_takes_every_home_of_the_user_and_their_outbound_log(
-    client, make_member
-):
-    me, other = await make_member(), await make_member()
-    async with SessionLocal() as s, s.begin():
-        second_home = await s.scalar(
-            text("INSERT INTO public.tb_home (name) VALUES ('2') RETURNING id")
-        )
-    for h in (me.home_id, second_home):
-        await _conversation(me.user_id, h)
-    await _conversation(other.user_id, other.home_id)
-    for u in (me.user_id, other.user_id):
-        await run(
-            "INSERT INTO public.tb_outbound_log (user_id, party, purpose, data) "
-            "VALUES (:u, 'llm', 'wappi', ARRAY['x'])",
-            u=u,
-        )
-    key = f"{uuid.uuid4()}:copilot"
-
-    r = await erase(client, COPILOT, me.user_id, key)
-    assert (r.status_code, r.json()) == (200, {"status": "done"})
-    mine = "SELECT count(*) FROM ai.ai_conversation WHERE user_id = :u"
-    assert (await scalar(mine, u=me.user_id), await scalar(mine, u=other.user_id)) == (0, 1)
-    msgs = (
-        "SELECT count(*) FROM ai.ai_message m JOIN ai.ai_conversation c "
-        "ON c.id = m.conversation_id WHERE c.user_id = :u"
-    )
-    assert await scalar(msgs, u=other.user_id) == 1
-    log = "SELECT count(*) FROM public.tb_outbound_log WHERE user_id = :u"
-    assert (await scalar(log, u=me.user_id), await scalar(log, u=other.user_id)) == (0, 1)
-
-    again = await erase(client, COPILOT, me.user_id, key)
-    assert (again.status_code, again.json()) == (200, {"status": "done"})
-    await run("DELETE FROM public.tb_home WHERE name = '2'")
-    await run("DELETE FROM public.tb_outbound_log WHERE user_id = :u", u=other.user_id)
