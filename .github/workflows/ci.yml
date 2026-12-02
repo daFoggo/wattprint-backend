@@ -36,6 +36,9 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint
+      # tests/test_api.py and test_permissions.py reach the guest route's 403 only when these are set
+      WATTPRINT_WEB_CLIENT_SECRET: ci-web-secret-not-real
+      DEMO_ADMIN_CLIENT_SECRET: ci-admin-secret-not-real
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
