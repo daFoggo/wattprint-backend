@@ -48,7 +48,7 @@ Cơ chế nghỉ 60 giây thực chất là một circuit breaker đơn giản (
 
 ## 4.4 Chat Wappi khi LLM hoặc Text2SQL lỗi
 
-Tham khảo Hình 2.6. Trình tự thất bại của một lượt chat như sau.
+Tham khảo Hình 2.5. Trình tự thất bại của một lượt chat như sau.
 
 | Điểm lỗi | Hệ thống làm gì | Người dùng thấy |
 |---|---|---|

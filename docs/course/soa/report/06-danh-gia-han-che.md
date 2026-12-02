@@ -1,6 +1,6 @@
 # Chương 6. Đánh giá và hạn chế
 
-Chương này đối chiếu từng yêu cầu của đề bài với hệ thống, ghi trạng thái **Có**, **Một phần** hoặc **Chưa**, kèm đường dẫn tệp và số dòng làm bằng chứng. Sau đó đánh giá chất lượng, liệt kê hạn chế và nêu việc cần làm để đóng từng khoảng cách. Trạng thái dựa trên chữ của đề bài, không dựa trên ý định của nhóm.
+Chương này đối chiếu từng yêu cầu của đề bài với hệ thống, ghi trạng thái **Có**, **Một phần** hoặc **Chưa**, kèm đường dẫn tệp và số dòng làm bằng chứng. Sau đó đánh giá chất lượng, liệt kê hạn chế và nêu việc cần làm để đóng từng khoảng cách. Trạng thái dựa trên chữ của đề bài, không dựa trên ý định của nhóm. Mọi trạng thái trong chương là của hệ thống **đang chạy**. Điều nhóm **đề xuất** làm thêm nằm ở chương 8 và không được tính vào bảng nào ở đây.
 
 ## 6.1 Tóm tắt
 
@@ -75,15 +75,15 @@ Các mục L7 đến L10 và L15 trích từ audit ngày 02/12/2026. Nhóm đã 
 
 | Khoảng cách | Việc cần làm | Đóng yêu cầu |
 |---|---|---|
-| Gateway | Thêm service `envoy` vào compose theo chương 7, đổi cổng công khai, kiểm JWT bằng `jwt_authn` | #4, B2 |
+| Gateway | Thêm service `envoy` vào compose theo chương 7, đổi cổng công khai, kiểm JWT bằng `jwt_authn`. Đề xuất: bước 3 và 4 ở mục 8.9 | #4, B2 |
 | Tệp OpenAPI | Đã xuất vào `docs/course/soa/api/`. Còn lại: bổ sung `responses` cho `AppError`, commit | #3 |
 | Postman | Đã dựng và chạy (14/14). Còn lại: commit, đưa vào CI nếu cần | #8 |
 | Phép thử lỗi | Đã chạy K1 đến K6. Còn lại: đăng ký kết nối Text2SQL để K1 đo một câu `query_data` thành công, sửa các điểm yếu 9 đến 12 ở mục 4.10 | #8 |
-| Thử lại, 504 | Thêm bộ thử lại cho lời gọi đọc, bắt timeout riêng đổi thành 504 | #5 |
+| Thử lại, 504 | Thêm bộ thử lại cho lời gọi đọc, bắt timeout riêng đổi thành 504. Đề xuất: bước 5 ở mục 8.9 (cũng thêm breaker và bulkhead cho B3) | #5, B3 |
 | Health của agent | Thêm `GET /health` ở agent | #5 |
-| Một lệnh | Đưa service agent vào compose backend bằng `include:` | #7 |
-| Dữ liệu riêng | Cắt database theo mô-đun, bỏ phép nối chéo giữa insight và api, đổi thành gọi qua `api.py` | #2 |
-| Hàng đợi | Thêm broker cho luồng phụ (thư cảnh báo là ứng viên: đã có thử lại ở lượt chạy sau) | B1 |
-| CI chạy pytest | Thêm job có service container TimescaleDB | B4 |
+| Một lệnh | Đưa service agent vào compose backend bằng `include:`. Đề xuất: bước 11 ở mục 8.9 | #7 |
+| Dữ liệu riêng | Cắt database theo mô-đun, bỏ phép nối chéo giữa insight và api, đổi thành gọi qua `api.py`. Đề xuất: ba service với ba schema và ba role, bước 10 và 11 ở mục 8.9 | #2 |
+| Hàng đợi | Thêm broker cho luồng phụ (thư cảnh báo là ứng viên: đã có thử lại ở lượt chạy sau). Đề xuất: RabbitMQ cho sự kiện thành viên và saga xóa tài khoản, bước 6 và 7 ở mục 8.9 | B1, M6 |
+| CI chạy pytest | Thêm job có service container TimescaleDB. Đề xuất: bước 13 ở mục 8.9 | B4 |
 
-Thứ tự nhóm đề nghị: commit tệp OpenAPI, Postman và kết quả phép thử lỗi trước (không đổi mã), rồi gateway, rồi một lệnh, rồi thử lại và 504. Hàng đợi và tách dữ liệu là các thay đổi lớn, chỉ làm nếu thời gian cho phép.
+Thứ tự nhóm đề nghị: commit tệp OpenAPI, Postman và kết quả phép thử lỗi trước (không đổi mã), rồi gateway, rồi một lệnh, rồi thử lại và 504. Hàng đợi và tách dữ liệu là các thay đổi lớn, chỉ làm nếu thời gian cho phép. Chương 8 là kế hoạch cho các thay đổi lớn đó; cho tới khi bước nào chạy và có số liệu, khoảng cách tương ứng ở bảng 6.2 và 6.3 vẫn giữ nguyên.

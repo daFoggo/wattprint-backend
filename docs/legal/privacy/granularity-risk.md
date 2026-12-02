@@ -1,9 +1,9 @@
 # Công tơ tổng để lộ nếp sinh hoạt đến đâu
 
-![Mức khớp theo độ mịn dữ liệu](granularity-risk.svg)
+![Mức khớp của giờ thức dậy, giờ đi ngủ và ngày vắng nhà theo độ mịn dữ liệu và từng nhà REFIT; dữ liệu từng ngày vẫn đoán được ngày vắng](granularity-risk.svg)
 
 Số đếm nằm trong [granularity-risk.csv](granularity-risk.csv). Chạy lại:
-`uv run python scripts/privacy_risk_by_granularity.py`.
+`uv run python scripts/privacy_risk_by_granularity.py` (ghi lại file csv; hình vẽ từ csv trong [granularity-risk.html](../../diagrams/granularity-risk.html), vẽ lại khi số đếm đổi).
 
 ## Đọc kết quả
 

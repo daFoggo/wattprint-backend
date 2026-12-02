@@ -80,7 +80,7 @@ Nguồn: `app/modules/copilot/routes/copilot.py:53-67`, `app/modules/copilot/ser
 
 ### B18: chia sẻ nhà
 
-![Chia sẻ nhà: chủ nhà tạo mã, thành viên nhập mã và vào nhà, bị giới hạn 10 lần mỗi 15 phút hoặc bị từ chối nếu đã có nhà](../../diagrams/ba-b18-home-share.svg)
+![Chia sẻ nhà: chủ nhà tạo mã, thành viên nhập mã và vào nhà, bị từ chối nếu quá 10 lần mỗi 15 phút, mã sai hoặc đã có nhà](../../diagrams/ba-b18-home-share.svg)
 
 *Hình 5. B18, chia sẻ nhà bằng mã mời.*
 
@@ -88,7 +88,7 @@ Nguồn: `app/modules/home/services/members.py:31-95,129`.
 
 ### B20: xóa tài khoản
 
-![Xóa tài khoản: bị từ chối nếu chủ nhà còn thành viên, ngược lại xóa dữ liệu cục bộ rồi Keycloak, trả 204 hoặc 503 nếu Keycloak lỗi](../../diagrams/ba-b20-account-delete.svg)
+![Xóa tài khoản: bị từ chối nếu thiếu khóa Keycloak hoặc chủ nhà còn thành viên, ngược lại xóa dữ liệu cục bộ rồi Keycloak, trả 204 hoặc 503 nếu Keycloak lỗi](../../diagrams/ba-b20-account-delete.svg)
 
 *Hình 6. B20, xóa tài khoản.*
 

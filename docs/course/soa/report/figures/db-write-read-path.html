@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đường ghi và đường đọc số đo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --color-paper: #ffffff; --color-ink: #16392c; --color-muted: #526b5e; --font-sans: 'Geist', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1180px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-sans); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 1.75rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 940px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Cơ sở dữ liệu · Luồng dữ liệu</p>
+    <h1>Đường ghi và đường đọc số đo</h1>
+
+    <div class="diagram-container">
+<svg viewBox="0 0 940 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="db-write-read-path-title db-write-read-path-desc">
+<title id="db-write-read-path-title">Đường ghi và đường đọc số đo</title>
+<desc id="db-write-read-path-desc">Số đo và ước tính NILM vào bảng gốc qua hàm nạp, xếp tầng aggregate 1m, 1h, 1d; biểu đồ và hóa đơn đọc aggregate, còn điểm mới nhất và luồng SSE đọc thẳng bảng gốc.</desc>
+<defs><marker id="db-write-read-path-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker><marker id="db-write-read-path-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker><marker id="db-write-read-path-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+
+<path d="M 208,172 L 272,172" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#db-write-read-path-arrow)"/>
+<path d="M 432,172 L 496,172" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#db-write-read-path-arrow)"/>
+<path d="M 208,292 L 272,292" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#db-write-read-path-arrow)"/>
+<path d="M 432,292 L 496,292" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#db-write-read-path-arrow)"/>
+<path d="M 352,136 L 352,96" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#db-write-read-path-arrow-link)"/>
+<path d="M 708,172 L 724,172 Q 732,172 732,180 L 732,208 Q 732,216 740,216 L 756,216" fill="none" stroke="#155737" stroke-width="1.4" marker-end="url(#db-write-read-path-arrow-accent)"/>
+<path d="M 708,292 L 724,292 Q 732,292 732,284 L 732,252 Q 732,244 740,244 L 756,244" fill="none" stroke="#155737" stroke-width="1.4" marker-end="url(#db-write-read-path-arrow-accent)"/>
+<rect x="214" y="154" width="52" height="12" rx="2" fill="#ffffff"/><text x="240" y="163" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">BỎ TRÙNG</text>
+<rect x="438" y="154" width="52" height="12" rx="2" fill="#ffffff"/><text x="464" y="163" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TỔNG HỢP</text>
+<rect x="220" y="274" width="40" height="12" rx="2" fill="#ffffff"/><text x="240" y="283" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">UPSERT</text>
+<rect x="438" y="274" width="52" height="12" rx="2" fill="#ffffff"/><text x="464" y="283" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TỔNG HỢP</text>
+<rect x="368" y="110" width="48" height="12" rx="2" fill="#ffffff"/><text x="392" y="119" fill="#0f6b62" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ĐỌC THÔ</text>
+<rect x="732" y="198" width="24" height="12" rx="2" fill="#ffffff"/><text x="744" y="207" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ĐỌC</text>
+<rect x="732" y="262" width="24" height="12" rx="2" fill="#ffffff"/><text x="744" y="271" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ĐỌC</text>
+<rect x="40" y="136" width="168" height="72" rx="6" fill="#ffffff"/><rect x="40" y="136" width="168" height="72" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="124" y="163" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ingest_readings</text><text x="124" y="179" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">replay_refit</text><text x="124" y="192" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">seed_demo_homes</text>
+<rect x="272" y="136" width="160" height="72" rx="6" fill="#ffffff"/><rect x="272" y="136" width="160" height="72" rx="6" fill="rgba(22,57,44,0.05)" stroke="#526b5e" stroke-width="1"/><text x="352" y="163" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">tb_reading</text><text x="352" y="179" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">hypertable</text><text x="352" y="192" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">số đo công tơ</text>
+<rect x="496" y="136" width="212" height="72" rx="6" fill="#ffffff"/><rect x="496" y="136" width="212" height="72" rx="6" fill="rgba(22,57,44,0.05)" stroke="#526b5e" stroke-width="1"/><text x="602" y="163" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">reading_1m → 1h → 1d</text><text x="602" y="179" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">continuous aggregate</text><text x="602" y="192" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tầng trên cộng energy_wh</text>
+<rect x="40" y="256" width="168" height="72" rx="6" fill="#ffffff"/><rect x="40" y="256" width="168" height="72" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="124" y="289.5" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ingest_estimates</text><text x="124" y="305.5" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">nilm runner</text>
+<rect x="272" y="256" width="160" height="72" rx="6" fill="#ffffff"/><rect x="272" y="256" width="160" height="72" rx="6" fill="rgba(22,57,44,0.05)" stroke="#526b5e" stroke-width="1"/><text x="352" y="289.5" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">tb_device_estimate</text><text x="352" y="305.5" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ước tính từng thiết bị</text>
+<rect x="496" y="256" width="212" height="72" rx="6" fill="#ffffff"/><rect x="496" y="256" width="212" height="72" rx="6" fill="rgba(22,57,44,0.05)" stroke="#526b5e" stroke-width="1"/><text x="602" y="289.5" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">device_estimate_1m → 1h → 1d</text><text x="602" y="305.5" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">continuous aggregate</text>
+<rect x="272" y="40" width="160" height="56" rx="6" fill="#ffffff"/><rect x="272" y="40" width="160" height="56" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="352" y="65.5" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Mới nhất, SSE</text><text x="352" y="81.5" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GET /energy/stream</text>
+<rect x="756" y="196" width="144" height="72" rx="6" fill="#ffffff"/><rect x="756" y="196" width="144" height="72" rx="6" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.2"/><text x="828" y="223" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Biểu đồ, hóa đơn</text><text x="828" y="239" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">meter_series</text><text x="828" y="252" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">compute_bill</text>
+<text x="40" y="56" fill="#16392c" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Màn hình đọc aggregate,</text>
+<text x="40" y="80" fill="#16392c" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">không quét bảng gốc.</text>
+<line x1="40" y1="364" x2="900" y2="364" stroke="rgba(22,57,44,0.10)" stroke-width="0.8"/><text x="40" y="384" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">CHÚ GIẢI</text><rect x="120" y="373" width="16" height="10" rx="2" fill="rgba(22,57,44,0.05)" stroke="#526b5e" stroke-width="1"/><text x="144" y="381" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">bảng hoặc aggregate</text><line x1="260" y1="378" x2="288" y2="378" stroke="#526b5e" stroke-width="1.2" marker-end="url(#db-write-read-path-arrow)"/><text x="296" y="381" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">ghi, tổng hợp</text><line x1="382" y1="378" x2="410" y2="378" stroke="#155737" stroke-width="1.2" marker-end="url(#db-write-read-path-arrow-accent)"/><text x="418" y="381" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">đọc aggregate</text><line x1="504" y1="378" x2="532" y2="378" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#db-write-read-path-arrow-link)"/><text x="540" y="381" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">đọc thẳng bảng gốc</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

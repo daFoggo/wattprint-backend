@@ -17,7 +17,7 @@ OUT = SOA / "BaoCao-SOA-WattPrint.docx"
 CHROME = next(p for p in [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                           r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"] if Path(p).exists())
 FILES = ["01-bai-toan", "02-kien-truc", "03-api", "04-do-tin-cay", "05-trien-khai-kiem-thu",
-         "06-danh-gia-han-che", "07-gateway-envoy", "99-phu-luc"]
+         "06-danh-gia-han-che", "07-gateway-envoy", "08-kien-truc-muc-tieu", "99-phu-luc"]
 TEXT_W = 9071            # twips between margins, portrait
 # every figure gets its own landscape page (A4 landscape, 1 cm side margins) so the 8-9 unit labels stay >= ~6.5 pt
 LAND_W_CM, LAND_H_CM = 27.7, 15.2   # figure box on a landscape page (page minus margins, heading and caption)

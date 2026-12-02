@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đường đi của một yêu cầu qua Envoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --color-paper: #ffffff; --color-ink: #16392c; --color-muted: #526b5e; --color-accent: #155737; --font-sans: 'Geist', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.frame { max-width: 1280px; width: 100%; }
+.diagram-container { width: 100%; overflow-x: auto; }
+svg { width: 100%; min-width: 1280px; display: block; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="slide-gateway-title slide-gateway-desc">
+<title id="slide-gateway-title">Đường đi của một yêu cầu qua Envoy</title>
+<desc id="slide-gateway-desc">Envoy kiểm JWT bằng JWKS của Keycloak, hỏi account qua ext_authz để lấy quyền theo nhà, gắn tiêu đề X-Home và chuyển tới service đích; token sai bị từ chối ngay tại Envoy.</desc>
+<defs><marker id="slide-gateway-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker><marker id="slide-gateway-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker><marker id="slide-gateway-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+
+<path d="M240,340 H400" fill="none" stroke="#155737" stroke-width="1.4" marker-end="url(#slide-gateway-arrow-accent)"/>
+<path d="M400,380 H240" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#slide-gateway-arrow)"/>
+<path d="M540,296 V144" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-gateway-arrow-link)"/>
+<path d="M470,424 V544" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-gateway-arrow)"/>
+<path d="M610,544 V424" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#slide-gateway-arrow)"/>
+<path d="M680,360 H900" fill="none" stroke="#155737" stroke-width="1.4" marker-end="url(#slide-gateway-arrow-accent)"/>
+<rect x="273" y="314" width="94" height="18" rx="2" fill="#ffffff"/><text x="320" y="327" fill="#155737" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">BEARER JWT</text>
+<rect x="281" y="388" width="77" height="18" rx="2" fill="#ffffff"/><text x="320" y="401" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">401, 403</text>
+<rect x="550" y="211" width="45" height="18" rx="2" fill="#ffffff"/><text x="572" y="224" fill="#0f6b62" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">JWKS</text>
+<rect x="375" y="475" width="85" height="18" rx="2" fill="#ffffff"/><text x="417" y="488" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">EXT_AUTHZ</text>
+<rect x="620" y="475" width="77" height="18" rx="2" fill="#ffffff"/><text x="659" y="488" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">X-HOME-*</text>
+<rect x="743" y="334" width="94" height="18" rx="2" fill="#ffffff"/><text x="790" y="347" fill="#155737" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ĐỊNH TUYẾN</text>
+<rect x="40" y="312" width="200" height="96" rx="6" fill="#ffffff"/><rect x="40" y="312" width="200" height="96" rx="6" fill="#526b5e" fill-opacity="0.1" stroke="#5b6b63" stroke-opacity="1" stroke-width="1"/><text x="140.0" y="357.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dashboard</text><text x="140.0" y="373.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Next.js</text>
+<rect x="400" y="296" width="280" height="128" rx="6" fill="#ffffff"/><rect x="400" y="296" width="280" height="128" rx="6" fill="#155737" fill-opacity="0.08" stroke="#155737" stroke-opacity="1" stroke-width="1.2"/><text x="540.0" y="341.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Envoy</text><text x="540.0" y="357.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">cổng 11093</text><text x="540.0" y="373.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">jwt_authn, ext_authz</text><text x="540.0" y="389.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">x-request-id</text>
+<rect x="400" y="64" width="280" height="80" rx="6" fill="#ffffff"/><rect x="400" y="64" width="280" height="80" rx="6" fill="#16392c" fill-opacity="0.03" stroke="#16392c" stroke-opacity="0.3" stroke-width="1"/><text x="540.0" y="101.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Keycloak</text><text x="540.0" y="117.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">khóa công khai JWKS</text>
+<rect x="400" y="544" width="280" height="80" rx="6" fill="#ffffff"/><rect x="400" y="544" width="280" height="80" rx="6" fill="#ffffff" fill-opacity="1" stroke="#16392c" stroke-opacity="1" stroke-width="1"/><text x="540.0" y="581.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">account</text><text x="540.0" y="597.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GET /internal/authz</text>
+<rect x="900" y="312" width="340" height="96" rx="6" fill="#ffffff"/><rect x="900" y="312" width="340" height="96" rx="6" fill="#ffffff" fill-opacity="1" stroke="#16392c" stroke-opacity="1" stroke-width="1"/><text x="1070.0" y="349.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Service đích</text><text x="1070.0" y="365.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">energy, copilot hoặc account</text><text x="1070.0" y="381.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">đọc quyền từ X-Home-*</text>
+<text x="40" y="44" fill="#155737" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">ĐỀ XUẤT · CHƯA TRIỂN KHAI</text>
+<line x1="40" y1="664" x2="1240" y2="664" stroke="#16392c" stroke-opacity="0.10" stroke-width="0.8"/><text x="40" y="692" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">CHÚ GIẢI</text><line x1="130" y1="688" x2="158" y2="688" stroke="#155737" stroke-width="1.2" marker-end="url(#slide-gateway-arrow-accent)"/><text x="166" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">yêu cầu của người dùng</text><line x1="334.0" y1="688" x2="362.0" y2="688" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-gateway-arrow-link)"/><text x="370.0" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">lấy khóa</text><line x1="454.0" y1="688" x2="482.0" y2="688" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-gateway-arrow)"/><text x="490.0" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">ext_authz</text><line x1="580.0" y1="688" x2="608.0" y2="688" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-gateway-arrow)"/><text x="616.0" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">từ chối, trả quyền</text>
+</svg>
+</div>
+</div>
+</body>
+</html>

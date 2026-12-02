@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saga xóa tài khoản qua RabbitMQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --color-paper: #ffffff; --color-ink: #16392c; --color-muted: #526b5e; --color-accent: #155737; --font-sans: 'Geist', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.frame { max-width: 1280px; width: 100%; }
+.diagram-container { width: 100%; overflow-x: auto; }
+svg { width: 100%; min-width: 1280px; display: block; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="slide-saga-title slide-saga-desc">
+<title id="slide-saga-title">Saga xóa tài khoản qua RabbitMQ</title>
+<desc id="slide-saga-desc">Account điều phối: gửi lệnh xóa qua RabbitMQ tới energy và copilot, nhận kết quả, rồi xóa người dùng ở Keycloak; tin lỗi quá năm lần giao chuyển sang hàng đợi DLQ.</desc>
+<defs><marker id="slide-saga-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker><marker id="slide-saga-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker><marker id="slide-saga-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+
+<path d="M320,312 H480" fill="none" stroke="#155737" stroke-width="1.4" marker-end="url(#slide-saga-arrow-accent)"/>
+<path d="M480,360 H320" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#slide-saga-arrow)"/>
+<path d="M720,312 H840 Q848,312 848,304 V160 Q848,152 856,152 H960" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-saga-arrow)"/>
+<path d="M720,360 H840 Q848,360 848,368 V512 Q848,520 856,520 H960" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-saga-arrow)"/>
+<path d="M180,392 V544" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-saga-arrow)"/>
+<path d="M600,392 V544" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#slide-saga-arrow)"/>
+<rect x="353" y="286" width="94" height="18" rx="2" fill="#ffffff"/><text x="400" y="299" fill="#155737" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">1 LỆNH XÓA</text>
+<rect x="357" y="368" width="85" height="18" rx="2" fill="#ffffff"/><text x="400" y="381" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">XONG, LỖI</text>
+<rect x="728" y="223" width="110" height="18" rx="2" fill="#ffffff"/><text x="783" y="236" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">2 XÓA ENERGY</text>
+<rect x="720" y="431" width="118" height="18" rx="2" fill="#ffffff"/><text x="779" y="444" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">3 XÓA COPILOT</text>
+<rect x="190" y="459" width="94" height="18" rx="2" fill="#ffffff"/><text x="237" y="472" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">4 XÓA USER</text>
+<rect x="610" y="459" width="85" height="18" rx="2" fill="#ffffff"/><text x="653" y="472" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">QUÁ 5 LẦN</text>
+<rect x="40" y="280" width="280" height="112" rx="6" fill="#ffffff"/><rect x="40" y="280" width="280" height="112" rx="6" fill="#155737" fill-opacity="0.08" stroke="#155737" stroke-opacity="1" stroke-width="1.2"/><text x="180.0" y="325.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">account</text><text x="180.0" y="341.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">điều phối saga</text><text x="180.0" y="357.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">outbox</text>
+<rect x="480" y="280" width="240" height="112" rx="6" fill="#ffffff"/><rect x="480" y="280" width="240" height="112" rx="6" fill="#155737" fill-opacity="0.08" stroke="#155737" stroke-opacity="1" stroke-width="1.2"/><text x="600.0" y="325.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">RabbitMQ</text><text x="600.0" y="341.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">quorum · giao lại 5 lần</text><text x="600.0" y="357.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">idempotent theo event_id</text>
+<rect x="960" y="104" width="280" height="96" rx="6" fill="#ffffff"/><rect x="960" y="104" width="280" height="96" rx="6" fill="#ffffff" fill-opacity="1" stroke="#16392c" stroke-opacity="1" stroke-width="1"/><text x="1100.0" y="141.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">energy</text><text x="1100.0" y="157.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">xóa số đo, watch</text><text x="1100.0" y="173.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">kế hoạch tiết kiệm</text>
+<rect x="960" y="472" width="280" height="96" rx="6" fill="#ffffff"/><rect x="960" y="472" width="280" height="96" rx="6" fill="#ffffff" fill-opacity="1" stroke="#16392c" stroke-opacity="1" stroke-width="1"/><text x="1100.0" y="509.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">copilot</text><text x="1100.0" y="525.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">xóa hội thoại</text><text x="1100.0" y="541.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">và lần gọi công cụ</text>
+<rect x="40" y="544" width="280" height="80" rx="6" fill="#ffffff"/><rect x="40" y="544" width="280" height="80" rx="6" fill="#16392c" fill-opacity="0.03" stroke="#16392c" stroke-opacity="0.3" stroke-width="1"/><text x="180.0" y="581.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Keycloak</text><text x="180.0" y="597.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">DELETE /users/{sub}</text>
+<rect x="480" y="544" width="240" height="80" rx="6" fill="#ffffff"/><rect x="480" y="544" width="240" height="80" rx="6" fill="#16392c" fill-opacity="0.02" stroke="#16392c" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="4,3"/><text x="600.0" y="581.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">DLQ</text><text x="600.0" y="597.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">báo người vận hành</text>
+<text x="40" y="44" fill="#155737" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">ĐỀ XUẤT · CHƯA TRIỂN KHAI</text>
+<line x1="40" y1="664" x2="1240" y2="664" stroke="#16392c" stroke-opacity="0.10" stroke-width="0.8"/><text x="40" y="692" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">CHÚ GIẢI</text><rect x="130" y="682" width="16" height="12" rx="2" fill="#155737" fill-opacity="0.08" stroke="#155737" stroke-width="1.2"/><text x="154" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">điều phối và hàng đợi</text><line x1="316.0" y1="688" x2="344.0" y2="688" stroke="#155737" stroke-width="1.2" marker-end="url(#slide-saga-arrow-accent)"/><text x="352.0" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">lệnh của saga</text><line x1="466.0" y1="688" x2="494.0" y2="688" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-saga-arrow)"/><text x="502.0" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">bước tiếp theo</text><line x1="622.0" y1="688" x2="650.0" y2="688" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-saga-arrow)"/><text x="658.0" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">kết quả, tin lỗi</text>
+</svg>
+</div>
+</div>
+</body>
+</html>

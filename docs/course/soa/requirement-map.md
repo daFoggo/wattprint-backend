@@ -1,6 +1,6 @@
 # Bản đồ yêu cầu SOA
 
-Doc này đối chiếu đề bài lớn môn SOA ([requirement-soa.docx](requirement-soa.docx)) với code đang chạy của WattPrint. Nhóm có 3 người, nên đề đòi 3 service nghiệp vụ. Envoy ([thiết kế](envoy-gateway-design.md)) và RabbitMQ là phương án, chưa có trong code. Mỗi ô dưới đây ghi hiện trạng thật, kiểm ngày 2026-12-02.
+Doc này đối chiếu đề bài lớn môn SOA ([requirement-soa.docx](requirement-soa.docx)) với code đang chạy của WattPrint. Nhóm có 3 người, nên đề đòi 3 service nghiệp vụ. Envoy ([thiết kế](envoy-gateway-design.md)) và RabbitMQ là phương án, chưa có trong code. Mỗi ô dưới đây ghi hiện trạng thật (đang chạy), kiểm ngày 2026-12-02. Kiến trúc ba service là **đề xuất**, chưa triển khai: xem [chương 8](report/08-kien-truc-muc-tieu.md) và mục "Đề xuất kiến trúc mục tiêu" cuối doc này.
 
 Trạng thái: **Có** (đủ theo chữ của đề), **Một phần**, **Chưa**.
 
@@ -67,6 +67,23 @@ Mã lỗi nghiệp vụ và hạ tầng cùng một dạng thân `{"detail", "co
 | M5 | Đường `GET /health` | Đường thật là `/api/v1/health`; chỉ API có |
 | M7 | Có | Đề đòi một lệnh; agent chạy ở compose riêng. Đổi thành Một phần |
 | B4 | Có (hẹp) | Đề đòi CI chạy test. Backend không chạy test; web có. Đổi thành Một phần |
+
+## Đề xuất kiến trúc mục tiêu
+
+Cột "Đang chạy" lấy từ các bảng trên. Cột "Đề xuất" là kế hoạch ở [chương 8](report/08-kien-truc-muc-tieu.md) (mục 8.9). Chưa bước nào được làm, nên không ô nào ở cột này được tính là đạt.
+
+| # | Đang chạy | Đề xuất (bước, cỡ) |
+|---|---|---|
+| M2 | Một phần | Bước 10 (chuyển schema, M) và 11 (ba điểm vào, ba Dockerfile, M). Nền: bước 1, 2, 8, 9 |
+| M3 | Một phần | Bước 12 (OpenAPI mỗi service khai 4xx, S) |
+| M4 | Chưa | Bước 3 (`ext_authz`, M) và 4 (Envoy trước monolith, M) |
+| M5 | Một phần | Bước 5 (`app/common/http.py`: timeout, thử lại, 503/504, `/health`, S) |
+| M6 | Có | Bước 7 (saga xóa tài khoản có trạng thái chờ và hoàn tác, M) |
+| M7 | Một phần | Bước 11 (compose một lệnh, gồm agent bằng `include:`, M) |
+| B1 | Chưa | Bước 6 (RabbitMQ, outbox, consumer idempotent, DLQ, L) |
+| B2 | Chưa | Bước 3 và 4 (`jwt_authn` ở Envoy) |
+| B3 | Một phần | Bước 5 (breaker và bulkhead dùng chung, S) |
+| B4 | Một phần | Bước 13 (job pytest với container TimescaleDB, M) |
 
 ## Kiểm lại
 

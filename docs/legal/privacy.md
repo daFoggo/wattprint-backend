@@ -14,7 +14,7 @@ vẫn là tắt: máy mới phải đặt hai biến này. Phần còn lại ở
 
 | Minh chứng | Ở đâu |
 |---|---|
-| Sơ đồ luồng dữ liệu | [Sơ đồ tổng quan](../diagrams/privacy-data-flow.svg); [bộ chi tiết](../diagrams/privacy/index.html): tác nhân, chức năng, hai ma trận, DFD |
+| Sơ đồ luồng dữ liệu | [Sơ đồ tổng quan](../diagrams/privacy-data-flow.svg); bộ chi tiết (tác nhân, chức năng, hai ma trận, DFD) đang được vẽ lại |
 | Màn hình quyền riêng tư | [ảnh](privacy/anh/0-man-hinh-01-quyen-rieng-tu-chu-nha.png); toàn bộ ảnh ở [privacy/anh](privacy/anh/README.md) |
 | Thử phân quyền | [Trước khi sửa](privacy/permission-matrix-before.md); [sau khi sửa](privacy/permission-matrix-after.md) (chạy thật 28/11, 57 thao tác khớp, 6 ca database đạt); test `tests/test_permissions.py` |
 

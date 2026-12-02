@@ -6,9 +6,9 @@ Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba cont
 
 ## Sơ đồ container
 
-![Web và app Expo đăng nhập qua Keycloak rồi gọi api; api xác thực bằng JWKS, ghi TimescaleDB, gọi Text2SQL bằng token phạm vi và gọi dịch vụ ngoài](../diagrams/architecture-containers.svg)
+![Web và app Expo đăng nhập qua Keycloak rồi gọi api; api xác thực bằng JWKS, ghi TimescaleDB, gọi Text2SQL bằng token phạm vi và gọi dịch vụ ngoài; ba worker ghi cùng database](../diagrams/architecture-containers.svg)
 
-*Hình 1. Client, api, Keycloak, Text2SQL và database.*
+*Hình 1. Client, api, Keycloak, Text2SQL, worker và database.*
 
 ![Worker replay, nilm, insight và api cùng ghi vào một TimescaleDB, insight gọi thư và Telegram, api gọi Telegram khi người dùng chấm một câu trả lời kém, LLM và thời tiết](../diagrams/architecture-workers.svg)
 

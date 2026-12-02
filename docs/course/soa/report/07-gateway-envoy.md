@@ -1,6 +1,6 @@
 # Chương 7. API Gateway Envoy (phương án đề xuất)
 
-Chương này tóm tắt thiết kế gateway trong tệp [envoy-gateway-design.md](../envoy-gateway-design.md). Tệp đó là phần duy nhất của phương án SOA ban đầu mà nhóm giữ lại. Mọi nội dung trong chương là thiết kế, chưa triển khai.
+Chương này tóm tắt thiết kế gateway trong tệp [envoy-gateway-design.md](../envoy-gateway-design.md). Tệp đó là phần duy nhất của phương án SOA ban đầu mà nhóm giữ lại. Mọi nội dung trong chương là thiết kế, chưa triển khai. Chương 8 đặt Envoy vào kiến trúc ba service.
 
 ## 7.1 Trạng thái
 
@@ -107,18 +107,18 @@ Yêu cầu #5 liên quan gián tiếp: gateway chỉ lo lời gọi từ ngoài 
 
 Nhóm không điền các giá trị này, vì nguồn không có.
 
-## 7.9 Cách áp vào hệ thống hiện tại (đề xuất bổ sung của báo cáo)
+## 7.9 Cách áp vào hệ thống hiện tại (đề xuất, chưa triển khai)
 
-Mục này không nằm trong tệp thiết kế gốc. Nó là đề xuất của nhóm để thiết kế đóng khoảng cách ở yêu cầu #4 với ít thay đổi mã nhất.
+Mục này không nằm trong tệp thiết kế gốc. Nó khớp với bảng định tuyến ở mục 8.8 và thay cho bản nháp trước. Thiết kế giữ Envoy như mô tả ở trên, cộng hai thay đổi: dùng đường dẫn `/api/v1/*` đang chạy thay cho `/api/core/*`, và thêm bộ lọc `ext_authz` gọi account để lấy quyền theo nhà.
 
 | Hạng mục | Đề xuất | Lý do |
 |---|---|---|
-| Định tuyến | Một route `/api/v1/*` tới `api` cổng nội bộ 11093. Không mở route tới Text2SQL ra ngoài | Hệ thống có một tiền tố công khai, và agent chỉ do api gọi |
-| Cổng | Gateway giữ 11093 ra máy chủ. Container `api` bỏ phần mở cổng, chỉ nghe trong mạng compose | Khớp với thiết kế gốc và tránh trùng cổng |
-| JWT | `jwt_authn` ở Envoy. FastAPI vẫn kiểm token (giữ nguyên), vì api cần các claim để tạo hồ sơ người dùng | Hai lớp kiểm. Gỡ lớp của api là việc sau |
-| Route công khai | Cho qua không JWT: `/api/v1/health`, `/api/v1/homes/provinces`, `/api/v1/demo/homes`, `/api/v1/demo/homes/{key}/guest` | Đúng danh sách route công khai ở mục 3.2 |
-| Giới hạn tốc độ | `local_ratelimit` cho `POST /api/v1/copilot/chat` ở mức 20 mỗi phút, ngang giới hạn của mã | Chuyển hạn mức từ tiến trình api ra gateway, bỏ vấn đề hạn mức tính theo từng tiến trình |
-| SSE | Tắt đệm phản hồi cho `/energy/stream` và `/copilot/chat`, đặt timeout luồng không ngắn hơn 10 phút | Hai luồng SSE sống lâu |
-| Phép nghiệm thu | Chạy lại ba phép thử ở mục 7.5 với đường dẫn `/api/v1/health` đổi sang một route có token, ví dụ `/api/v1/users/me` | `/api/v1/health` công khai nên không chứng minh được 401 |
+| Định tuyến | Theo tiền tố `/api/v1/*` tới ba cụm: account (`/users`, `/demo`, các route mời và thành viên của `/homes`), energy (`/homes`, `/energy`, `/expected`, `/billing`, `/insights`), copilot (`/copilot`). Tiền tố `/internal/` trả 404 tại gateway. Không mở route tới Text2SQL | Hệ thống có một tiền tố công khai, agent chỉ do energy gọi |
+| Cổng | Gateway giữ 11093 ra máy chủ. Các service chỉ nghe trong mạng compose | Khớp thiết kế gốc, tránh trùng cổng |
+| JWT | `jwt_authn` ở Envoy kiểm chữ ký, `iss`, `aud`. `ext_authz` gọi account `/internal/authz` rồi gắn `X-Account-Id`, `X-Home-*`, `X-Consents`, `X-User-Roles` | Service sau gateway đọc quyền từ tiêu đề, không tra database. Account luôn trả đủ các tiêu đề này (giá trị `none` khi rỗng) nên giá trị client tự gửi bị ghi đè |
+| Route công khai (không JWT, không `ext_authz`) | `/api/v1/health`, `/api/v1/homes/provinces`, `GET /api/v1/demo/homes`, `/api/v1/demo/homes/{key}/guest` | Đúng danh sách route công khai ở mục 3.2 |
+| Giới hạn tốc độ | `local_ratelimit` chỉ làm chốt chặn chung cho `POST /api/v1/copilot/chat`. Giới hạn 20 tin mỗi phút mỗi người vẫn do copilot giữ | `local_ratelimit` tính theo bản sao Envoy, không theo người dùng |
+| SSE | `/api/v1/energy/stream`: timeout route 0, `idle_timeout` 300 s. `/api/v1/copilot/chat`: timeout 0, `idle_timeout` 150 s (lớn hơn 120 s của Text2SQL) | Hai luồng SSE sống lâu |
+| Phép nghiệm thu | Không token: 401. Token thật: 200. Token sửa một ký tự: 401. `X-Home-Id` giả: không tác dụng. Dùng một route có token như `/api/v1/users/me`, vì `/api/v1/health` công khai nên không chứng minh được 401 | Bước 4 ở mục 8.9 |
 
-Chưa có giá trị cụ thể nào được đo hay thử cho đề xuất này.
+Một khác biệt hành vi cần đo: hôm nay JWKS mất cho 503 `identity_provider_unavailable` (K3), sau Envoy thì lỗi lấy JWKS khi chưa có cache cho 401 từ `jwt_authn`. Timeout và số lần thử lại từng route: xem bảng ở mục 8.8. Chưa có giá trị nào được đo hay thử.
