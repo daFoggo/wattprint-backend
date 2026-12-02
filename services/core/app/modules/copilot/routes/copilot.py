@@ -11,7 +11,7 @@ from wattprint_common import outbound
 from wattprint_common.exceptions import UnprocessableError
 
 from app.dependencies import DbSession
-from app.modules.home.api import Membership
+from app.modules.home.api import Identity, Membership
 
 from .. import services
 from ..schemas import (
@@ -49,8 +49,8 @@ async def _guarded(events: AsyncIterator[str]) -> AsyncIterator[str]:
     ),
     response_class=StreamingResponse,
 )
-async def chat(body: ChatIn, member: Membership, db: DbSession) -> StreamingResponse:
-    await outbound.require(member.user_id, "wappi")  # before anything is stored or sent
+async def chat(body: ChatIn, member: Membership, who: Identity, db: DbSession) -> StreamingResponse:
+    outbound.require(who.consents, "wappi")  # before anything is stored or sent
     # Personal data is replaced before it is stored or reaches the model (kinds logged, not values).
     question, found = services.redact(body.question, body.lang)
     if found:
@@ -140,10 +140,11 @@ def _voice_quota(user_id: uuid.UUID) -> None:
 async def transcribe(
     request: Request,
     member: Membership,
+    who: Identity,
     content_type: Annotated[str, Header()],
     lang: Annotated[Literal["vi", "en"], Query()] = "vi",
 ) -> Transcript:
-    await outbound.require(member.user_id, "voice")
+    outbound.require(who.consents, "voice")
     _voice_quota(member.user_id)
     kind = content_type.split(";")[0].strip().lower()  # "audio/webm;codecs=opus"
     if kind not in services.EXT:
@@ -169,10 +170,11 @@ async def transcribe(
 async def speech(
     message_id: uuid.UUID,
     member: Membership,
+    who: Identity,
     db: DbSession,
     lang: Annotated[Literal["vi", "en"], Query()] = "vi",
 ) -> StreamingResponse:
-    await outbound.require(member.user_id, "voice")
+    outbound.require(who.consents, "voice")
     text = await services.answer_text(db, member.user_id, member.home_id, message_id)
     kept = await services.kept_speech(db, message_id, lang)
     await db.close()

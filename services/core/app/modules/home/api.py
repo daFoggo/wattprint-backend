@@ -1,4 +1,4 @@
-from .dependencies import DetailedMembership, Member, Membership, WritableMembership
+from .dependencies import DetailedMembership, Identity, Member, Membership, WritableMembership
 from .models import (
     Device,
     DeviceAlertRule,
@@ -22,6 +22,7 @@ __all__ = [
     "Home",
     "HomeNotFoundError",
     "HomeRead",
+    "Identity",
     "Member",
     "Membership",
     "Meter",
