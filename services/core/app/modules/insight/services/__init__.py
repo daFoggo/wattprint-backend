@@ -16,6 +16,7 @@ from .watches import (
     create_watch,
     forget_fine_watches,
     forget_member,
+    forget_user,
     list_watches,
     prune_watches,
 )
@@ -24,6 +25,7 @@ __all__ = [
     "create_plan",
     "forget_fine_watches",
     "forget_member",
+    "forget_user",
     "current_plan",
     "freeze_plans",
     "plan_history",

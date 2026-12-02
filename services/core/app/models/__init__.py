@@ -8,7 +8,7 @@ from ..modules.copilot.models import (
     SuggestionFeedback,
     ToolCall,
 )
-from ..modules.energy.models import InferenceRun, Series, WeatherHourly
+from ..modules.energy.models import ErasedHome, InferenceRun, Series, WeatherHourly
 from ..modules.home.models import (
     Device,
     DeviceAlertRule,
@@ -21,6 +21,7 @@ from ..modules.insight.models import Alert, CohortStat, DeviceCycle, ForecastSna
 from ..modules.nilm.models import NilmModel
 from ..modules.ops.models import IngestBatch, IngestCheckpoint
 from .events import Outbox, ProcessedMessage
+from .idempotency import Idempotency
 from .knowledge import Chunk, Document
 from .privacy import OutboundLog
 from .user_preference import UserPreference
@@ -37,7 +38,9 @@ __all__ = [
     "DeviceCycle",
     "DeviceType",
     "Document",
+    "ErasedHome",
     "ForecastSnapshot",
+    "Idempotency",
     "Home",
     "IngestBatch",
     "IngestCheckpoint",

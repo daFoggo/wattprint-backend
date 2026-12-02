@@ -97,11 +97,11 @@ async def delete_conversation(s, user_id, home_id, conversation_id) -> None:
     await s.commit()
 
 
-async def delete_all_conversations(s, user_id, home_id) -> None:
-    """Every conversation of this user in this home; messages and read-aloud audio cascade."""
-    await s.execute(
-        delete(Conversation).where(Conversation.user_id == user_id, Conversation.home_id == home_id)
-    )
+async def delete_all_conversations(s, user_id, home_id=None) -> None:
+    """Every conversation of this user in this home (every home when None); messages, tool calls
+    and read-aloud audio cascade."""
+    gone = delete(Conversation).where(Conversation.user_id == user_id)
+    await s.execute(gone if home_id is None else gone.where(Conversation.home_id == home_id))
     await s.commit()
 
 

@@ -9,11 +9,12 @@ from .models import (
     Province,
 )
 from .schemas import HomeRead
-from .services import ai_detail, read_home
+from .services import ai_detail, erase_home, read_home
 from .utils import HomeNotFoundError
 
 __all__ = [
     "ai_detail",
+    "erase_home",
     "DetailedMembership",
     "Device",
     "DeviceAlertRule",

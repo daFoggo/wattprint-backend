@@ -25,7 +25,7 @@ from app.modules.energy.api import (
 )
 from app.modules.home.api import Device
 
-from ..models import DEVICE_RUNS, WATCH_METRICS, Alert, SavingsPlan, Watch
+from ..models import DEVICE_RUNS, WATCH_METRICS, Alert, AlertFeedback, SavingsPlan, Watch
 from ..utils import WatchError
 from .alerts import announce
 
@@ -544,6 +544,15 @@ async def forget_fine_watches(s: AsyncSession, user_id: uuid.UUID, home_id: uuid
             Watch.metric.in_((*FINE, "sql")),
         )
     )
+
+
+async def forget_user(s: AsyncSession, user_id: uuid.UUID) -> None:
+    """Everything of this user in every home: alerts, savings plans, and their verdicts on alerts
+    and suggestions, in the caller's transaction (account deletion)."""
+    for model in (Watch, SavingsPlan, AlertFeedback):
+        await s.execute(delete(model).where(model.user_id == user_id))
+    sql = "DELETE FROM public.tb_suggestion_feedback WHERE user_id = :u"
+    await s.execute(text(sql), {"u": user_id})
 
 
 async def forget_member(s: AsyncSession, user_id: uuid.UUID, home_id: uuid.UUID) -> None:
