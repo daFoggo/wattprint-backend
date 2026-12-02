@@ -74,7 +74,7 @@ def pytest_configure(config):
     _migrate(["alembic", "upgrade", "head"], env)
     if settings.notification_database_url:
         asyncio.run(_ensure_test_database(settings.notification_database_url))
-        _migrate(["alembic", "-c", "alembic/notification.ini", "upgrade", "head"], env)
+        _migrate(["alembic", "-c", "services/notification/alembic.ini", "upgrade", "head"], env)
 
 
 def _migrate(args: list[str], env: dict[str, str]) -> None:

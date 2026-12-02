@@ -5,7 +5,7 @@ import logging
 
 from wattprint_common import events
 
-from app.config import settings
+from notification_service.settings import settings
 
 from .database import SessionLocal
 from .services import consumers, sender, weekly

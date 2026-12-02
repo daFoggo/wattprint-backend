@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import DeclarativeBase
 from wattprint_common.base_model import NAMING
 
-from app.config import settings
+from notification_service.settings import settings
 
 
 class Base(DeclarativeBase):

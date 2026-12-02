@@ -4,9 +4,9 @@ import asyncio
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
-from app.config import settings
-from app.modules.notification import models  # noqa: F401
-from app.modules.notification.database import Base
+from notification_service import models  # noqa: F401
+from notification_service.database import Base
+from notification_service.settings import settings
 
 target_metadata = Base.metadata
 

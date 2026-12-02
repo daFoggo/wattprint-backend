@@ -12,9 +12,9 @@ import pytest
 from sqlalchemy import text
 from wattprint_common import events
 
-from app.config import settings
-from app.modules.notification.database import SessionLocal
-from app.modules.notification.services import clients, consumers, sender, weekly
+from notification_service.database import SessionLocal
+from notification_service.services import clients, consumers, sender, weekly
+from notification_service.settings import settings
 
 HOME = uuid.uuid4()
 NOW = datetime.now(UTC) + timedelta(minutes=1)  # replaced for each test by fresh_now below

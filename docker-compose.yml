@@ -209,6 +209,7 @@ services:
     volumes:
       - ./app:/code/app
       - ./libs:/code/libs
+      - ./services:/code/services
       - ./alembic:/code/alembic
       - ./tests:/code/tests
       - ./scripts:/code/scripts
@@ -220,7 +221,7 @@ services:
     # Preferences, notification list, mail and Telegram sending (two phases, target.md 7.1). Own image, own database.
     build:
       context: .
-      dockerfile: docker/notification.Dockerfile
+      dockerfile: services/notification/Dockerfile
     container_name: wattprint-notification
     restart: unless-stopped
     environment:

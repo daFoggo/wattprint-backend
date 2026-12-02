@@ -11,8 +11,9 @@ from wattprint_common import events
 from app.config import settings
 from app.main import app as monolith
 from app.modules.auth.services import clients as auth_clients
-from app.modules.notification.database import SessionLocal
-from app.modules.notification.services import consumers, sender
+from notification_service.database import SessionLocal
+from notification_service.services import consumers, sender
+from notification_service.settings import settings as notification_settings
 
 
 @pytest.fixture
@@ -22,11 +23,12 @@ async def client():  # the monolith, not the notification service this folder's 
 
 
 async def test_a_shared_thumbs_down_shows_in_my_outbound_log(client, make_member, monkeypatch):
-    from app.services.notification.main import app as notification
+    from notification_service.main import app as notification
 
-    monkeypatch.setattr(settings, "internal_service_key", "svc-key")
-    monkeypatch.setattr(settings, "feedback_telegram_token", "T")
-    monkeypatch.setattr(settings, "feedback_telegram_chat", "42")
+    for s in (settings, notification_settings):  # two processes in production, one here
+        monkeypatch.setattr(s, "internal_service_key", "svc-key")
+    monkeypatch.setattr(notification_settings, "feedback_telegram_token", "T")
+    monkeypatch.setattr(notification_settings, "feedback_telegram_chat", "42")
     monkeypatch.setattr(
         sender, "_transport", httpx.MockTransport(lambda r: httpx.Response(200, json={}))
     )

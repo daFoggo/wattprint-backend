@@ -81,7 +81,7 @@ def test_notification_routes_come_after_the_internal_404_and_before_the_defaults
 
 def test_every_notification_service_path_has_a_route():
     """Paths match exactly: a service path with no route falls to the api and 404s there."""
-    from app.services.notification.main import app
+    from notification_service.main import app
 
     paths = set(app.openapi()["paths"]) - {"/api/v1/health"}
     mine = [r for r in _routes() if r.get("route", {}).get("cluster") == "notification"]

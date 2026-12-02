@@ -2,7 +2,7 @@ import re
 
 import pytest
 
-from app.modules.notification.services.templates import alert_text, weekly_text
+from notification_service.services.templates import alert_text, weekly_text
 
 CLOCK = re.compile(r"\d{1,2}[:h]\d{2}|\d{1,2} ?giờ|\bAM\b|\bPM\b")
 AT = "2026-11-21T03:30:00+00:00"
