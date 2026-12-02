@@ -1,6 +1,9 @@
 # Chương 7. API Gateway Envoy (phương án đề xuất)
 
-Chương này tóm tắt thiết kế gateway trong tệp [envoy-gateway-design.md](../envoy-gateway-design.md). Tệp đó là phần duy nhất của phương án SOA ban đầu mà nhóm giữ lại. Mọi nội dung trong chương là thiết kế, chưa triển khai. Chương 8 đặt Envoy vào kiến trúc ba service.
+> **Chương cũ, chưa viết lại.** Thiết kế hiện hành: [target.md](../../architecture/target.md) (mục 6 gateway). Nội dung dưới đây mô tả bản ba service và không còn đúng.
+
+
+Chương này tóm tắt thiết kế gateway trong tệp [target.md](../../architecture/target.md). Tệp đó là phần duy nhất của phương án SOA ban đầu mà nhóm giữ lại. Mọi nội dung trong chương là thiết kế, chưa triển khai. Chương 8 đặt Envoy vào kiến trúc ba service.
 
 ## 7.1 Trạng thái
 

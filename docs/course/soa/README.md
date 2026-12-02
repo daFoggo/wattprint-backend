@@ -5,7 +5,6 @@ Báo cáo và slide môn SOA, viết lại từ hệ thống đang chạy. Chỉ
 | Tệp | Nội dung |
 |---|---|
 | [requirement-map.md](requirement-map.md) | Đối chiếu từng yêu cầu với code (Có, Một phần, Chưa) |
-| [envoy-gateway-design.md](envoy-gateway-design.md) | Thiết kế API Gateway bằng Envoy (đề xuất, chưa triển khai) |
 | [report/](report/) | Nguồn báo cáo (markdown), hình trong `report/figures/` |
 | [template/](template/) | Mẫu Word của báo cáo |
 | [slide-build/](slide-build/) | Nguồn dựng slide bảo vệ: `build_slides.py` (python-pptx), 4 sơ đồ HTML, `export_pdf.ps1`. Lệnh dựng ở [slide-build/README.md](slide-build/README.md) |
