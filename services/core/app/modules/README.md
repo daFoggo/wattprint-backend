@@ -5,8 +5,7 @@ Danh sách xuất khẩu và phụ thuộc dưới đây đọc từ `api.py` v�
 
 | Mô-đun | Tiền tố route | Vai trò | Import qua api.py của |
 |---|---|---|---|
-| `auth` | `/users`, `/demo` | Người dùng, tùy chọn cá nhân, kiểm tra token Keycloak (JWKS), tài khoản khách demo | `home`, `energy` |
-| `home` | `/homes` | Nhà, thành viên, thiết bị, công tơ, tỉnh thành | `auth`, `billing`, `copilot`, `energy`, `insight` |
+| `home` | `/homes` | Nhà (hồ sơ), thiết bị, công tơ, tỉnh thành | `billing`, `copilot`, `energy`, `insight` |
 | `energy` | `/energy` | Chuỗi công suất, tổng hợp theo thiết bị, thời tiết, tổng quan, luồng SSE `/energy/stream` | `home`, `nilm`, `ops` |
 | `billing` | `/billing` | Biểu giá bậc thang, hóa đơn kỳ này và lịch sử, dự báo cuối kỳ, dự báo theo thiết bị | `energy`, `expect`, `home`, `ops` |
 | `expect` | `/expected` | Mô hình mức dùng kỳ vọng theo giờ (LightGBM), khoảng P10–P90 | `energy`, `ops` |
@@ -15,7 +14,7 @@ Danh sách xuất khẩu và phụ thuộc dưới đây đọc từ `api.py` v�
 | `nilm` | không có | Mô hình tách tải từng thiết bị, điểm số từng loại thiết bị; có worker nền (PyTorch) | `energy`, `ops` |
 | `ops` | không có (router đăng ký nhưng rỗng) | Nạp số đo và ước tính (`ingest_readings`, `ingest_estimates`), kịch bản demo | không import mô-đun nào |
 
-Các cặp import lẫn nhau qua `api.py`: `auth`↔`home`, `home`↔`billing`, `home`↔`copilot`, `home`↔`energy`, `home`↔`insight`, `copilot`↔`insight`, `energy`↔`nilm`. Một chiều của cặp `home`↔`billing`, `home`↔`copilot`, `home`↔`energy`, `home`↔`insight`, `energy`↔`nilm` import trong thân hàm (lazy).
+Các cặp import lẫn nhau qua `api.py`: `home`↔`billing`, `home`↔`copilot`, `home`↔`energy`, `home`↔`insight`, `copilot`↔`insight`, `energy`↔`nilm`. Một chiều của cặp `home`↔`billing`, `home`↔`copilot`, `home`↔`energy`, `home`↔`insight`, `energy`↔`nilm` import trong thân hàm (lazy).
 
 ## Worker nền
 

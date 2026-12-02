@@ -76,7 +76,7 @@ static_resources:
                       allowed_headers: { patterns: [{ exact: x-jwt-payload }] }
                       status_on_error: { code: ServiceUnavailable }
                       http_service:
-                        server_uri: { uri: "http://api:11093", cluster: api, timeout: 2s }
+                        server_uri: { uri: "http://account:11093", cluster: account, timeout: 2s }
                         path_prefix: /api/v1/internal/authz
                         authorization_request: # Authorization, Method, Path and Host always go along
                           headers_to_add: [{ key: x-service-key, value: "__INTERNAL_SERVICE_KEY__" }]
@@ -125,11 +125,11 @@ static_resources:
                           typed_per_filter_config: *public
                           request_headers_to_remove: *forged
                         - match: { path: /api/v1/demo/homes, headers: [{ name: ":method", string_match: { exact: GET } }] }
-                          route: { cluster: api, timeout: 5s }
+                          route: { cluster: account, timeout: 5s }
                           typed_per_filter_config: *public
                           request_headers_to_remove: *forged
                         - match: { safe_regex: { regex: "^/api/v1/demo/homes/[^/]+/guest$" }, headers: [{ name: ":method", string_match: { exact: POST } }] }
-                          route: { cluster: api, timeout: 20s }
+                          route: { cluster: account, timeout: 20s }
                           typed_per_filter_config: *public
                           request_headers_to_remove: *forged
                         - match: { path: /openapi.json }
@@ -166,6 +166,14 @@ static_resources:
                           route: { cluster: notification, timeout: 5s }
                         - match: { path: /api/v1/notifications/test, headers: [{ name: ":method", string_match: { exact: POST } }] }
                           route: { cluster: notification, timeout: 5s }
+                        # The account service: users, demo, invites, members (GET retried once, like the default).
+                        - match: { safe_regex: { regex: "^/api/v1/(users|demo|homes/invites|homes/current/(invites|members|membership))(/.*)?$" }, headers: [{ name: ":method", string_match: { exact: GET } }] }
+                          route:
+                            cluster: account
+                            timeout: 15s
+                            retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 1 }
+                        - match: { safe_regex: { regex: "^/api/v1/(users|demo|homes/invites|homes/current/(invites|members|membership))(/.*)?$" } }
+                          route: { cluster: account, timeout: 15s }
                         # Streams: no total timeout, an idle one (live power; chat = tool rounds + text2sql).
                         - match: { path: /api/v1/energy/stream }
                           route: { cluster: api, timeout: 0s, idle_timeout: 300s }
@@ -194,6 +202,14 @@ static_resources:
       # No outlier_detection: with one host per cluster Envoy goes into panic mode and keeps sending to
       # an ejected host, and ejecting it would cut off the whole API for 30 s. The breaker is the
       # per-callee one in libs/wattprint_common/wattprint_common/http.py.
+    - name: account
+      type: STRICT_DNS
+      connect_timeout: 1s
+      load_assignment:
+        cluster_name: account
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: account, port_value: 11093 } } } }] }]
+      circuit_breakers:
+        thresholds: [{ max_connections: 256, max_pending_requests: 128, max_requests: 256 }]
     - name: notification
       type: STRICT_DNS
       connect_timeout: 1s
