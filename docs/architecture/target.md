@@ -17,7 +17,7 @@ Mục tiêu: đưa WattPrint từ một FastAPI theo mô-đun (modular monolith)
 
 ## 2. Kiến trúc đích
 
-![Envoy trước ba service account, energy, copilot; RabbitMQ cho sự kiện; một TimescaleDB ba schema ba role](../course/soa/report/figures/target-architecture.svg)
+![Envoy trước ba service account, energy, copilot; RabbitMQ cho sự kiện; một TimescaleDB ba schema ba role](../diagrams/target-architecture.svg)
 
 *Hình 1. Kiến trúc đích. Cổng 11093 chỉ còn Envoy mở ra ngoài.*
 
