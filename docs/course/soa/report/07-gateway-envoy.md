@@ -17,9 +17,9 @@ Vì vậy yêu cầu #4 (API gateway) và điểm cộng B2 (JWT kiểm ở gate
 
 ## 7.2 Sơ đồ
 
-![Client vào Envoy. Envoy lấy khóa JWKS từ Keycloak rồi định tuyến theo tiền tố tới các service](figures/envoy-gateway.svg)
+![Kiến trúc đích: Envoy trước năm service](figures/target-architecture.svg)
 
-*Hình 7.1. Envoy làm điểm vào duy nhất. Nguồn: [envoy-gateway.html](figures/envoy-gateway.html).*
+*Hình 7.1. Envoy làm điểm vào duy nhất. Nguồn: [target-architecture.html](figures/target-architecture.html).*
 
 ## 7.3 Gateway làm gì
 
