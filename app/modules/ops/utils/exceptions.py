@@ -1,4 +1,4 @@
-from app.common.exceptions import NotFoundError
+from wattprint_common.exceptions import NotFoundError
 
 
 # LookupError kept so existing callers that catch it still work.

@@ -83,7 +83,7 @@ async def test_withdrawing_blocks_at_once(client, make_member):
 
 
 async def test_the_outbound_log_lists_my_last_30_days(client, make_member):
-    from app.common import outbound
+    from wattprint_common import outbound
 
     me = await make_member("owner")
     other = await make_member("owner")
@@ -130,7 +130,7 @@ def notification(monkeypatch):
 async def test_outbound_merges_the_notification_rows_newest_first(
     client, make_member, notification
 ):
-    from app.common import outbound
+    from wattprint_common import outbound
 
     me = await make_member("owner")
     await outbound.record("openrouter", "wappi", ["question"], "daily", user_id=me.user_id)
@@ -153,7 +153,7 @@ async def test_outbound_merges_the_notification_rows_newest_first(
 async def test_outbound_without_the_notification_service_is_ours_and_says_so(
     client, make_member, notification
 ):
-    from app.common import outbound
+    from wattprint_common import outbound
 
     me = await make_member("owner")
     await outbound.record("openrouter", "wappi", ["question"], "daily", user_id=me.user_id)

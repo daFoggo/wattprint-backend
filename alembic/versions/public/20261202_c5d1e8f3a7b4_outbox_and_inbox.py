@@ -43,7 +43,7 @@ def upgrade() -> None:
         schema="public",
     )
     op.execute("REVOKE ALL ON public.tb_outbox, public.tb_processed_message FROM PUBLIC")
-    # UPDATE: published_at; DELETE: pruning old rows (no job yet, see app/common/events.py).
+    # UPDATE: published_at; DELETE: pruning old rows (no job yet, see wattprint_common/events.py).
     op.execute(
         f"GRANT SELECT, INSERT, UPDATE, DELETE ON public.tb_outbox, "
         f"public.tb_processed_message TO {APP}"

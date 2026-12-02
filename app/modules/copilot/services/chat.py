@@ -9,8 +9,8 @@ from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy import func, select, update
+from wattprint_common import outbound
 
-from app.common import outbound
 from app.database import SessionLocal
 from app.modules.home.api import Home, HomeMember, ai_detail
 

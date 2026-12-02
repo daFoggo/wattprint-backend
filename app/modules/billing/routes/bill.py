@@ -1,6 +1,6 @@
 from fastapi import APIRouter
+from wattprint_common.exceptions import NotFoundError
 
-from app.common.exceptions import NotFoundError
 from app.dependencies import DbSession
 from app.modules.energy.api import CurrentHome
 

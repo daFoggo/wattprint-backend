@@ -6,8 +6,8 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 from httpx import ASGITransport, AsyncClient
+from wattprint_common import events
 
-from app.common import events
 from app.config import settings
 from app.main import app as monolith
 from app.modules.auth.services import clients as auth_clients

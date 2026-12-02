@@ -7,6 +7,7 @@ WORKDIR /code
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml uv.lock* ./
+COPY libs libs
 RUN uv sync --locked --no-install-project
 # The NILM worker image (compose service `nilm`) adds CPU-only torch; the API image stays without it.
 # shortcut: torch comes from the PyTorch CPU index, outside uv.lock (which pins the CUDA build used

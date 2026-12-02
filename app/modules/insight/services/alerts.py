@@ -2,8 +2,8 @@ import uuid
 
 from sqlalchemy import case, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common.events import emit
 
-from app.common.events import emit
 from app.modules.home.api import Device
 
 from ..models import Alert, AlertFeedback

@@ -10,8 +10,8 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 from sqlalchemy import text
+from wattprint_common import events
 
-from app.common import events
 from app.config import settings
 from app.modules.notification.database import SessionLocal
 from app.modules.notification.services import clients, consumers, sender, weekly

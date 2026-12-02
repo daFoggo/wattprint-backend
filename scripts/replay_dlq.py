@@ -9,8 +9,8 @@ import asyncio
 import sys
 
 import aio_pika
+from wattprint_common.events import EXCHANGE, declare_queue
 
-from app.common.events import EXCHANGE, declare_queue
 from app.config import settings
 
 

@@ -16,8 +16,8 @@ import httpx
 import pandas as pd
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common import outbound
 
-from app.common import outbound
 from app.config import settings
 from app.modules.billing.api import (
     bill_history,

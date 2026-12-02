@@ -3,8 +3,7 @@ from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, false
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import NOW, Base, utcnow
+from wattprint_common.base_model import NOW, Base, utcnow
 
 
 class UserPreference(Base):

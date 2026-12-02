@@ -1,4 +1,4 @@
-from app.common.exceptions import (
+from wattprint_common.exceptions import (
     AppError,
     ConflictError,
     ForbiddenError,

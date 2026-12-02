@@ -4,8 +4,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import StreamingResponse
+from wattprint_common.exceptions import UnprocessableError
 
-from app.common.exceptions import UnprocessableError
 from app.database import SessionLocal
 from app.dependencies import DbSession
 from app.modules.home.api import DetailedMembership, HomeMember, Membership

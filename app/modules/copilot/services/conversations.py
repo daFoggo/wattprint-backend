@@ -3,8 +3,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.common.events import emit
+from wattprint_common.events import emit
 
 from ..models import Conversation, Message
 from ..utils import (

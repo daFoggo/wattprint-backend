@@ -3,9 +3,9 @@
 import uuid
 
 import httpx
+from wattprint_common.exceptions import ServiceUnavailableError
+from wattprint_common.http import GatewayTimeoutError, ServiceClient
 
-from app.common.exceptions import ServiceUnavailableError
-from app.common.http import GatewayTimeoutError, ServiceClient
 from app.config import settings
 
 # A callee that is down, slow or refusing: the caller answers with what it has.

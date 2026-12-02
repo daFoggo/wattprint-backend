@@ -3,8 +3,8 @@ from datetime import UTC, date, datetime, time, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common.demo import demo_home_entries
 
-from app.common.demo import demo_home_entries
 from app.config import settings
 from app.modules.auth.api import User
 

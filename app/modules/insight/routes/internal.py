@@ -3,9 +3,9 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter
 from sqlalchemy import select
+from wattprint_common.exceptions import NotFoundError, UnprocessableError
+from wattprint_common.identity import require_service_key
 
-from app.common.exceptions import NotFoundError, UnprocessableError
-from app.common.identity import require_service_key
 from app.dependencies import DbSession
 
 from ..models import Alert

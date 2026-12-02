@@ -2485,6 +2485,7 @@ dependencies = [
     { name = "pyjwt", extra = ["crypto"] },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "uvicorn", extra = ["standard"] },
+    { name = "wattprint-common" },
 ]
 
 [package.dev-dependencies]
@@ -2518,6 +2519,7 @@ requires-dist = [
     { name = "pyjwt", extras = ["crypto"], specifier = ">=2.15" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
+    { name = "wattprint-common", editable = "libs/wattprint_common" },
 ]
 
 [package.metadata.requires-dev]
@@ -2535,6 +2537,25 @@ nilm = [
     { name = "torch", specifier = ">=2.15.0" },
     { name = "tqdm", specifier = ">=4.66" },
     { name = "xformers", specifier = ">=0.0.35" },
+]
+
+[[package]]
+name = "wattprint-common"
+version = "0.1.0"
+source = { editable = "libs/wattprint_common" }
+dependencies = [
+    { name = "aio-pika" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aio-pika", specifier = ">=10.2.3" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0" },
 ]
 
 [[package]]

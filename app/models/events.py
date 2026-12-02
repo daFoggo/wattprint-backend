@@ -4,11 +4,10 @@ from datetime import datetime
 from sqlalchemy import DateTime, Index, Text, Uuid, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+from wattprint_common.base_model import NOW, Base
 
-from app.common.base_model import NOW, Base
-
-# Written through app.common.events (plain SQL); declared here so the schema, its index included,
-# matches the migration.
+# Written through wattprint_common.events (plain SQL); declared here so the
+# schema, its index included, matches the migration.
 
 
 class Outbox(Base):

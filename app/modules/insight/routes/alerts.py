@@ -3,8 +3,8 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Query
+from wattprint_common.exceptions import NotFoundError
 
-from app.common.exceptions import NotFoundError
 from app.dependencies import DbSession
 from app.modules.home.api import Membership, WritableMembership
 

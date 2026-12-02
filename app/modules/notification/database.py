@@ -7,8 +7,8 @@ from fastapi import Depends
 from sqlalchemy import MetaData
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
+from wattprint_common.base_model import NAMING
 
-from app.common.base_model import NAMING
 from app.config import settings
 
 

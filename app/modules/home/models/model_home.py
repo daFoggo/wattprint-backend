@@ -10,8 +10,7 @@ from sqlalchemy import (
     String,
 )
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import BaseModel
+from wattprint_common.base_model import BaseModel
 
 
 class Home(BaseModel):

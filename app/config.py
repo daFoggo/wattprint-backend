@@ -95,7 +95,7 @@ class Settings(BaseSettings):
     text2sql_service_key: str = ""
     # Logged in as wattprint_copilot_ro: runs the stored queries of custom watches. Empty = none.
     copilot_database_url: str = ""
-    # RabbitMQ (app/common/events.py). Empty = no broker: events pile up in tb_outbox.
+    # RabbitMQ (libs/wattprint_common/events.py). Empty = no broker: events pile up in tb_outbox.
     rabbitmq_url: str = ""
     # The notification service's own database (app/modules/notification); empty = not configured.
     notification_database_url: str = ""

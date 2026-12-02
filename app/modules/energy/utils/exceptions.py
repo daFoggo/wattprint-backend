@@ -1,4 +1,4 @@
-from app.common.exceptions import NotFoundError, ServiceUnavailableError
+from wattprint_common.exceptions import NotFoundError, ServiceUnavailableError
 
 
 class DeviceNotFoundError(NotFoundError):

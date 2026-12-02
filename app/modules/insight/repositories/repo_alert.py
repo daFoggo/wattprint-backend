@@ -1,4 +1,4 @@
-from app.common.base_repository import BaseRepository
+from wattprint_common.base_repository import BaseRepository
 
 from ..models import Alert
 

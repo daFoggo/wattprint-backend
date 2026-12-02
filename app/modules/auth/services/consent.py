@@ -2,8 +2,7 @@ import uuid
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.common.outbound import CONSENT_VERSION, PURPOSES
+from wattprint_common.outbound import CONSENT_VERSION, PURPOSES
 
 from ..schemas.schema_consent import Consent
 

@@ -11,8 +11,8 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common import outbound
 
-from app.common import outbound
 from app.config import settings
 from app.modules.ops.api import scenarios_between
 

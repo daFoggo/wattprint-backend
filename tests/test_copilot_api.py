@@ -545,7 +545,8 @@ async def test_the_guard_reads_the_redacted_question(client, make_member, script
 
 
 async def test_each_answer_lists_what_it_sent_out(client, make_member, script, monkeypatch):
-    from app.common import outbound
+    from wattprint_common import outbound
+
     from app.modules.copilot.services import tools
 
     turns, _ = script

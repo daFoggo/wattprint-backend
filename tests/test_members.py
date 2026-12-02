@@ -4,8 +4,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import text
+from wattprint_common.demo import GUEST_DOMAIN
 
-from app.common.demo import GUEST_DOMAIN
 from app.config import settings
 from app.database import SessionLocal
 

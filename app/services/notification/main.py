@@ -3,10 +3,15 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from wattprint_common import runtime
+from wattprint_common.exceptions import register_exception_handlers
+from wattprint_common.request_id import RequestIdMiddleware, install_logging
 
-from app.common.exceptions import register_exception_handlers
-from app.common.request_id import RequestIdMiddleware, install_logging
+from app.config import settings
+from app.database import SessionLocal
 from app.modules.notification.api import router, start_workers, stop_workers
+
+runtime.configure(settings=settings, session_factory=SessionLocal)
 
 
 @asynccontextmanager

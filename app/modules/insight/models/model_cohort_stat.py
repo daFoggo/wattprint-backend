@@ -9,8 +9,7 @@ from sqlalchemy import (
     Text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import Base
+from wattprint_common.base_model import Base
 
 # A cohort smaller than this is never published (percentiles of a handful of homes identify
 # them). Mirrored by the `ck_cohort_stat_min_size` CHECK in the database.

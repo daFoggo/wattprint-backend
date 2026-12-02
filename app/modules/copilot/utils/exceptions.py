@@ -1,4 +1,4 @@
-from app.common.exceptions import AppError, NotFoundError, ServiceUnavailableError
+from wattprint_common.exceptions import AppError, NotFoundError, ServiceUnavailableError
 
 
 class CopilotUnavailableError(ServiceUnavailableError):

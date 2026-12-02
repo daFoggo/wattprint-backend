@@ -8,8 +8,8 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common.demo import GUEST_DOMAIN
 
-from app.common.demo import GUEST_DOMAIN
 from app.modules.auth.api import User
 
 from ..models import HomeInvite, HomeMember

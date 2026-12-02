@@ -10,8 +10,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import Base, IdMixin
+from wattprint_common.base_model import Base, IdMixin
 
 
 class Meter(IdMixin, Base):

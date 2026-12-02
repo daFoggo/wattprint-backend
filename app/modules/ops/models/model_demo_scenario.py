@@ -5,8 +5,7 @@ from typing import Any
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Text, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import Base, IdMixin
+from wattprint_common.base_model import Base, IdMixin
 
 SCENARIOS = ("heater", "forgotten_load", "base_up", "away", "cold_spell", "echo_run")
 

@@ -208,12 +208,13 @@ services:
       start_period: 60s
     volumes:
       - ./app:/code/app
+      - ./libs:/code/libs
       - ./alembic:/code/alembic
       - ./tests:/code/tests
       - ./scripts:/code/scripts
       - ./envoy:/code/envoy:ro # tests/test_envoy_config.py reads the routing table
       - ./dataset:/data:ro
-    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --reload --reload-dir /code/app --timeout-graceful-shutdown 3"
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --reload --reload-dir /code/app --reload-dir /code/libs --timeout-graceful-shutdown 3"
 
   notification:
     # Preferences, notification list, mail and Telegram sending (two phases, target.md 7.1). Own image, own database.
@@ -299,6 +300,7 @@ services:
         condition: service_healthy
     volumes:
       - ./app:/code/app
+      - ./libs:/code/libs
       - ./scripts:/code/scripts
       - ./dataset:/data:ro
     command: python -m scripts.replay_refit
@@ -320,6 +322,7 @@ services:
         condition: service_healthy
     volumes:
       - ./app:/code/app
+      - ./libs:/code/libs
     restart: unless-stopped
     command: python -m app.modules.insight.worker
 
@@ -343,6 +346,7 @@ services:
         condition: service_healthy # runs the migrations
     volumes:
       - ./app:/code/app
+      - ./libs:/code/libs
       - ./scripts:/code/scripts # scripts.backfill_nilm needs torch, which only this image has
       - ./dataset:/data:ro
     restart: unless-stopped

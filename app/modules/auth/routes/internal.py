@@ -5,10 +5,10 @@ from typing import Any
 
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import select, text
+from wattprint_common.exceptions import NotFoundError
+from wattprint_common.identity import NONE, require_service_key
+from wattprint_common.outbound import consented_sql
 
-from app.common.exceptions import NotFoundError
-from app.common.identity import NONE, require_service_key
-from app.common.outbound import consented_sql
 from app.config import settings
 from app.dependencies import DbSession
 from app.modules.home.api import HomeMember, is_demo_home, read_home

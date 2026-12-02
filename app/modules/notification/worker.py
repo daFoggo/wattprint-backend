@@ -3,7 +3,8 @@
 import asyncio
 import logging
 
-from app.common import events
+from wattprint_common import events
+
 from app.config import settings
 
 from .database import SessionLocal
