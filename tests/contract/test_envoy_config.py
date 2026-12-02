@@ -4,7 +4,7 @@ import pytest
 
 yaml = pytest.importorskip("yaml")
 
-CONFIG = Path(__file__).parents[1] / "envoy" / "envoy.yaml"
+CONFIG = Path(__file__).parents[2] / "envoy" / "envoy.yaml"
 
 
 def _routes():

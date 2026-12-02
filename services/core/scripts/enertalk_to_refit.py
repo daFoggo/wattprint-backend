@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 DEVICES = {  # file name after the number -> trainer label
     "fridge": "Fridge",
     "kimchi-fridge": "Kimchi",

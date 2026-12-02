@@ -1,6 +1,6 @@
 # scripts/
 
-Chạy từ gốc repo, trong container `api` (`docker compose exec -T api python -m scripts.<tên>`) hoặc trên máy bằng `uv run python -m scripts.<tên>` khi script cần `.env`.
+Trong container `api` (PYTHONPATH=/code/services/core) (`docker compose exec -T api python -m scripts.<tên>`) hoặc trên máy: `cd services/core && uv run python -m scripts.<tên>` khi script cần `.env`.
 
 | Script | Việc làm |
 |---|---|

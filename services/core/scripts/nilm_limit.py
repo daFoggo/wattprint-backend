@@ -30,12 +30,12 @@ from scripts import nilm_e0 as e0
 DEV_HOMES = (2, 6, 11, 15, 18)
 # the 15 locked homes; lock.json may list a subset, never 00 and 05 (used) or a development home
 LOCKED_ALLOWED = (1, 3, 4, 7, 8, 9, 10, 12, 13, 14, 16, 17, 19, 20, 21)
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[3]
 MANIFEST = "dataset/external/enertalk/manifest.json"
 LOCK_FILES = (  # every file the locked run reads for code, rules or constants
     "docs/work/2026-12-02-nilm-limit/spec.md",
-    "scripts/nilm_limit.py",
-    "scripts/nilm_e0.py",
+    "services/core/scripts/nilm_limit.py",
+    "services/core/scripts/nilm_e0.py",
     MANIFEST,
 )
 DAY = e0.DAY

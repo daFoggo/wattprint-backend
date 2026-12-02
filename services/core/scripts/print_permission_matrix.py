@@ -1,5 +1,5 @@
 # Runs the permission matrix and the database role cases for real, then prints them as Markdown.
-# docker compose exec -T api python scripts/print_permission_matrix.py > <file>.md
+# docker compose exec -T api python services/core/scripts/print_permission_matrix.py > <file>.md
 
 import json
 import os
@@ -37,7 +37,10 @@ def main() -> None:
     with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as f:
         out = f.name
     try:
-        api = run("tests/test_permissions.py", env={**os.environ, "PERMISSION_MATRIX_OUT": out})
+        api = run(
+            "services/core/tests/test_permissions.py",
+            env={**os.environ, "PERMISSION_MATRIX_OUT": out},
+        )
         with open(out) as f:
             rows = sorted((json.loads(line) for line in f), key=lambda r: (r["path"], r["method"]))
     finally:
@@ -47,9 +50,9 @@ def main() -> None:
         not rows or len(rows) != expected
     ):  # an errored cell writes no row: never print a short table
         sys.exit(f"only {len(rows)} of {expected} operations ran; see pytest:\n{api[-2000:]}")
-    cell = r"FAILED tests/test_permissions.py::test_permission_matrix\[(.+?)\]"
+    cell = r"FAILED \S*test_permissions.py::test_permission_matrix\[(.+?)\]"
     failed = set(re.findall(cell, api))
-    db = run("tests/db/test_roles.py", "-k", " or ".join(DB_CASES))
+    db = run("services/core/tests/db/test_roles.py", "-k", " or ".join(DB_CASES))
 
     print(f"Chạy lúc {datetime.now(UTC):%Y-%m-%d %H:%M} UTC, {len(rows)} thao tác API.\n")
     print("| Thao tác | " + " | ".join(ACTORS.values()) + " | Khớp mong đợi |")

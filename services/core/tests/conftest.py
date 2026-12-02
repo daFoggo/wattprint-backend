@@ -20,8 +20,10 @@ from app.config import settings
 # Tests that go through the app's own engine (API tests) must never write to the dev database:
 # point the settings at "<db>_test" (or TEST_DATABASE_URL) before app.database builds its engine.
 _dev = make_url(settings.database_url)
-settings.database_url = os.environ.get("TEST_DATABASE_URL") or _dev.set(
-    database=f"{_dev.database}_test"
+settings.database_url = os.environ.get("TEST_DATABASE_URL") or (
+    _dev
+    if _dev.database.endswith("_test")  # tests/contract/conftest.py loads this file a second time
+    else _dev.set(database=f"{_dev.database}_test")
 ).render_as_string(hide_password=False)
 os.environ["DATABASE_URL"] = settings.database_url  # alembic subprocesses read it
 if settings.copilot_database_url:  # custom watch queries: the same test database
@@ -33,9 +35,9 @@ if settings.copilot_database_url:  # custom watch queries: the same test databas
 
 if settings.notification_database_url:  # the notification service's database: also <db>_test
     _n = make_url(settings.notification_database_url)
-    settings.notification_database_url = _n.set(database=f"{_n.database}_test").render_as_string(
-        hide_password=False
-    )
+    if not _n.database.endswith("_test"):
+        _n = _n.set(database=f"{_n.database}_test")
+    settings.notification_database_url = _n.render_as_string(hide_password=False)
     os.environ["NOTIFICATION_DATABASE_URL"] = settings.notification_database_url
 
 from app.database import engine as _app_engine  # noqa: E402
@@ -72,15 +74,12 @@ def pytest_configure(config):
     env = {k: v for k, v in os.environ.items() if not k.endswith("_DB_PASSWORD")}
     env["SEED_REFIT"] = "0"
     _migrate(["alembic", "upgrade", "head"], env)
-    if settings.notification_database_url:
-        asyncio.run(_ensure_test_database(settings.notification_database_url))
-        _migrate(["alembic", "-c", "services/notification/alembic.ini", "upgrade", "head"], env)
 
 
-def _migrate(args: list[str], env: dict[str, str]) -> None:
+def _migrate(args: list[str], env: dict[str, str], cwd: Path | None = None) -> None:
     proc = subprocess.run(
         [sys.executable, "-m", *args],
-        cwd=Path(__file__).resolve().parents[1],
+        cwd=cwd or Path(__file__).resolve().parents[1],
         env=env,
         capture_output=True,
         text=True,

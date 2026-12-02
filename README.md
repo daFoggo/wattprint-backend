@@ -34,35 +34,35 @@ Sơ đồ container, bảng tác vụ nền và các giới hạn đã biết: [
 
 Dữ liệu đo vào bảng `tb_reading` (hypertable của TimescaleDB) duy nhất qua `ops.ingest_readings`. Worker `nilm` đọc `tb_reading`, không bao giờ sửa nó, và ghi `tb_device_estimate`.
 Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục `reading_1m`, `reading_1h`, `reading_1d` và `device_estimate_1m`, `device_estimate_1h`, `device_estimate_1d`. API chỉ đọc `tb_reading` thô cho giá trị mới nhất và luồng `/energy/stream`
-(`app/modules/energy/services/meter.py`).
+(`services/core/app/modules/energy/services/meter.py`).
 
 ### Trợ lý Wappi
 
 ![Một lượt chat Wappi: api kiểm tra đồng ý, hỏi LLM, lặp tối đa 4 lượt gọi công cụ, gọi Text2SQL khi dùng query_data, rồi stream SSE về web](docs/diagrams/wappi-copilot-sequence.svg)
 
-`POST /api/v1/copilot/chat` trả luồng SSE với các sự kiện `meta`, `step`, `token`, `done` và `error` (`app/modules/copilot/services/chat.py`).
+`POST /api/v1/copilot/chat` trả luồng SSE với các sự kiện `meta`, `step`, `token`, `done` và `error` (`services/core/app/modules/copilot/services/chat.py`).
 
-- **Công cụ trước, mô hình sau**: mọi con số đến từ 17 công cụ xác định (`app/modules/copilot/services/tools.py`): `devices_breakdown`, `current_bill`, `bill_forecast`, `bill_history`, `device_forecast`, `explain_usage`, `compare_periods`, `weather`, `cohort`, `alerts`, `standby`, `query_data`, `search_documents`, `propose_plan`, `create_watch`, `list_watches`, `cancel_watch`. Mô hình chỉ lập kế hoạch và diễn đạt.
+- **Công cụ trước, mô hình sau**: mọi con số đến từ 17 công cụ xác định (`services/core/app/modules/copilot/services/tools.py`): `devices_breakdown`, `current_bill`, `bill_forecast`, `bill_history`, `device_forecast`, `explain_usage`, `compare_periods`, `weather`, `cohort`, `alerts`, `standby`, `query_data`, `search_documents`, `propose_plan`, `create_watch`, `list_watches`, `cancel_watch`. Mô hình chỉ lập kế hoạch và diễn đạt.
 - **Vòng lặp**: tối đa 4 lần gọi công cụ, rồi một lượt trả lời không có công cụ. Lịch sử giữ 12 tin nhắn, kết quả công cụ cắt ở 6.000 ký tự.
 - **Nhà cung cấp LLM** theo thứ tự `COPILOT_LLM_ORDER` (mặc định `openrouter`, tên lạ bị bỏ qua): nhà cung cấp lỗi cứng được nghỉ 60 giây; lỗi trước chữ đầu tiên thì chuyển sang nhà tiếp theo.
 - **An toàn**: dữ liệu cá nhân (email, thẻ, CCCD, số điện thoại, số tài khoản) trong câu hỏi gõ vào được thay bằng nhãn theo mẫu trước khi lưu hay gửi (`services/privacy.py`; không áp cho âm thanh gốc, không nhận ra tên và địa chỉ, câu trả lời cũ và kết quả công cụ gửi lại không che); regex chặn prompt injection chạy trước, Llama Guard (`COPILOT_GUARD_MODEL`) chạy song song với lượt LLM đầu và không chữ nào hiện ra trước khi guard trả lời (`services/guard.py`). Công cụ chỉ đọc nhà đang hỏi.
 - **Câu hỏi dữ liệu tự do** (`query_data`): tạo token phạm vi 5 phút rồi gọi dịch vụ text2sql (header `X-Service-Key`); dữ liệu đi qua role `wattprint_copilot_ro` và view `copilot_ro` chỉ thấy đúng một nhà, không có số theo phút; số theo giờ chỉ khi nhà đặt "theo giờ" (`ai_detail`, mặc định `COPILOT_AI_DETAIL_DEFAULT=daily`).
-- **Đồng ý và gửi ra ngoài**: lời gọi tới OpenRouter, OpenWeather, Telegram, text2sql đi qua `app/common/outbound.py` (ghi `tb_outbound_log`, không ghi nội dung); thư và Telegram do service notification gửi và tự ghi nhật ký (`/users/me/outbound` ghép hai nguồn); đăng nhập và mail tài khoản của Keycloak/Google không ghi. Lời gọi OpenRouter yêu cầu không lưu, không huấn luyện. Trước 02/12/2026 chat dự phòng và giọng nói đi qua AstralX, không kèm yêu cầu đó; nhật ký cũ vẫn ghi `astralx`. Đồng ý theo mục đích `wappi`, `voice`, `email` (`/users/me/consents`; chặn khi `CONSENT_ENFORCED=true`, đang bật trên prod; mặc định tắt); người dùng xem 30 ngày nhật ký ở `/users/me/outbound`, hệ thống giữ 90 ngày.
+- **Đồng ý và gửi ra ngoài**: lời gọi tới OpenRouter, OpenWeather, Telegram, text2sql đi qua `libs/wattprint_common/wattprint_common/outbound.py` (ghi `tb_outbound_log`, không ghi nội dung); thư và Telegram do service notification gửi và tự ghi nhật ký (`/users/me/outbound` ghép hai nguồn); đăng nhập và mail tài khoản của Keycloak/Google không ghi. Lời gọi OpenRouter yêu cầu không lưu, không huấn luyện. Trước 02/12/2026 chat dự phòng và giọng nói đi qua AstralX, không kèm yêu cầu đó; nhật ký cũ vẫn ghi `astralx`. Đồng ý theo mục đích `wappi`, `voice`, `email` (`/users/me/consents`; chặn khi `CONSENT_ENFORCED=true`, đang bật trên prod; mặc định tắt); người dùng xem 30 ngày nhật ký ở `/users/me/outbound`, hệ thống giữ 90 ngày.
 - **Xóa lịch sử**: `DELETE /homes/current/history?before=YYYY-MM-DD` (chủ nhà, không áp cho nhà demo), `DELETE /copilot/conversations` (trò chuyện của người gọi).
 - **Quyền riêng tư**: thời hạn theo bậc đã áp ngày 28/11/2026 (số thô 30 ngày, phút 90, giờ 400, ngày 800, lượt bật/tắt 90); việc dọn hằng đêm cho bảng thường bật bằng `RETENTION_TIERS=true` (đang bật trên prod, mặc định tắt). Hiện trạng và giới hạn: [docs/legal/privacy.md](docs/legal/privacy.md).
-- **Hỏi đáp văn bản pháp luật** (`search_documents`): tìm kết hợp từ khóa và vector trong `tb_chunk` (embedding `baai/bge-m3` qua OpenRouter), luôn ưu tiên biểu giá mới nhất. Chi tiết: `docs/wappi/rag.md`. Nạp văn bản: `scripts/ingest_documents.py` từ `docs/legal/sources/`.
+- **Hỏi đáp văn bản pháp luật** (`search_documents`): tìm kết hợp từ khóa và vector trong `tb_chunk` (embedding `baai/bge-m3` qua OpenRouter), luôn ưu tiên biểu giá mới nhất. Chi tiết: `docs/wappi/rag.md`. Nạp văn bản: `services/core/scripts/ingest_documents.py` từ `docs/legal/sources/`.
 - Mỗi câu trả lời mang một mức nguồn gốc số liệu (`measured`, `document`, `estimated`, `inferred`) để giao diện hiện nhãn "Đo trực tiếp", "Theo văn bản", "Ước tính", "Suy luận bối cảnh". Đánh giá chất lượng: `docs/wappi/eval.md`.
 
 ### Mô-đun
 
-`app/modules/` có chín mô-đun (`auth`, `home`, `energy`, `billing`, `expect`, `insight`, `copilot`, `nilm`, `ops`); mô-đun này chỉ import mô-đun khác qua `api.py` của nó (`scripts/check_boundaries.py` kiểm tra). Vai trò và phụ thuộc từng mô-đun: [app/modules/README.md](app/modules/README.md).
+`services/core/app/modules/` có chín mô-đun (`auth`, `home`, `energy`, `billing`, `expect`, `insight`, `copilot`, `nilm`, `ops`); mô-đun này chỉ import mô-đun khác qua `api.py` của nó (`services/core/scripts/check_boundaries.py` kiểm tra). Vai trò và phụ thuộc từng mô-đun: [services/core/app/modules/README.md](services/core/app/modules/README.md).
 
 ### Cơ sở dữ liệu
 
 - Extension: `timescaledb`, `vector`, `unaccent`, `pg_trgm`. Schema: `public` (nghiệp vụ), `ai` (hội thoại, tin nhắn, lệnh gọi công cụ, giọng nói), `etl` (mốc nạp dữ liệu), `copilot_ro` (view chỉ đọc cho Wappi).
 - Hypertable `tb_reading`, `tb_device_estimate`, `tb_device_cycle`; bảng tổng hợp liên tục nói ở trên.
 - Role: `wattprint_app`, `wattprint_ingest`, `wattprint_copilot_ro` (`statement_timeout` 5 giây), `wattprint_ai` (chỉ đọc dữ liệu tham chiếu). Thiết kế: [docs/database/design.md](docs/database/design.md).
-- Migration viết tay (hypertable, bảng tổng hợp, quyền và view cần DDL tường minh): 3 revision nền ở `alembic/versions/` và các revision còn lại ở `alembic/versions/{public,ai,updates}`, cùng một chuỗi, một head. Đếm: `find alembic/versions -name "*.py" | wc -l`.
+- Migration viết tay (hypertable, bảng tổng hợp, quyền và view cần DDL tường minh): 3 revision nền ở `services/core/alembic/versions/` và các revision còn lại ở `services/core/alembic/versions/{public,ai,updates}`, cùng một chuỗi, một head. Đếm: `find services/core/alembic/versions -name "*.py" | wc -l`.
 
 ## Cài đặt và chạy
 
@@ -100,10 +100,10 @@ Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (c
 
 ### Nạp nhà demo
 
-Cần `dataset/CLEAN_House<n>.csv` (REFIT đã làm sạch; không nằm trong git, xem `docs/nilm/datasets.md`; `scripts/unpack_dataset.py` giải nén `dataset/archive.zip` chứa nhà 2), các mô hình ở `dataset/models/nilm/` và `DEMO_PASSWORD`:
+Cần `dataset/CLEAN_House<n>.csv` (REFIT đã làm sạch; không nằm trong git, xem `docs/nilm/datasets.md`; `services/core/scripts/unpack_dataset.py` giải nén `dataset/archive.zip` chứa nhà 2), các mô hình ở `dataset/models/nilm/` và `DEMO_PASSWORD`:
 
 ```bash
-uv run python -m scripts.seed_demo_homes   # các nhà trong scripts/demo_homes.toml, mỗi nhà một năm dữ liệu
+(cd services/core && uv run python -m scripts.seed_demo_homes)   # các nhà trong services/core/scripts/demo_homes.toml, mỗi nhà một năm dữ liệu
 docker compose up -d replay nilm           # công tơ chạy tiếp, ước tính thiết bị theo sau khoảng 1 phút
 ```
 
@@ -132,11 +132,11 @@ Dọn hằng đêm cho bảng thường (cảnh báo, kết quả công cụ...)
 docker compose exec -T api pytest -q                                   # dùng cơ sở dữ liệu <db>_test, không đụng dữ liệu dev
 uv run ruff check app tests alembic scripts
 uv run ruff format --check app tests alembic scripts
-uv run python scripts/check_boundaries.py                              # ranh giới mô-đun
-uv run python scripts/check_ownership.py                              # FK, SQL, import chéo service (mục tiêu 0 ở M5)
+uv run python services/core/scripts/check_boundaries.py                              # ranh giới mô-đun
+uv run python services/core/scripts/check_ownership.py                              # FK, SQL, import chéo service (mục tiêu 0 ở M5)
 ```
 
-`.github/workflows/ci.yml` chạy bốn lệnh kiểm (ruff check, ruff format, ranh giới, sở hữu dữ liệu) và một job `test` chạy pytest trên container TimescaleDB, trên mỗi push và pull request. Cục bộ vẫn chạy bộ test trong container `api`. Lưu ý: `alembic/versions/**` không được format lại.
+`.github/workflows/ci.yml` chạy bốn lệnh kiểm (ruff check, ruff format, ranh giới, sở hữu dữ liệu) và một job `test` chạy pytest trên container TimescaleDB, trên mỗi push và pull request. Cục bộ vẫn chạy bộ test trong container `api`. Lưu ý: `services/core/alembic/versions/**` không được format lại.
 
 ## Cấu trúc thư mục
 
@@ -152,16 +152,16 @@ app/
   ml/nilm/           mã suy luận NILM (mô hình GRU, NILMFormer)
   routers/           health
   core/              ba file rỗng, không ai import
-alembic/             migration viết tay (3 revision nền ở gốc, versions/public, ai, updates)
+services/core/alembic/             migration viết tay (3 revision nền ở gốc, versions/public, ai, updates)
 keycloak/realm/      realm xuất sẵn, nạp ở lần chạy đầu
 keycloak/providers/  jar giao diện đăng nhập, build từ wattprint-web, không commit
-scripts/             nạp demo, replay, đánh giá NILM và Wappi (xem scripts/README.md)
+services/core/scripts/             nạp demo, replay, đánh giá NILM và Wappi (xem services/core/scripts/README.md)
 dataset/             mô hình NILM, mã huấn luyện, kết quả nghiên cứu; CSV thô không nằm trong git
 docs/                thiết kế, đánh giá, nguồn văn bản pháp luật, sơ đồ (docs/diagrams)
-tests/
+services/core/tests/ + tests/contract/
 ```
 
-Thêm mô-đun: tạo `app/modules/x/` như các mô-đun khác, `routes/__init__.py` xuất `router = APIRouter(prefix="/x", tags=["x"])`, thêm vào danh sách router ở `app/main.py`.
+Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `routes/__init__.py` xuất `router = APIRouter(prefix="/x", tags=["x"])`, thêm vào danh sách router ở `services/core/app/main.py`.
 
 ## Tài liệu
 
@@ -223,12 +223,12 @@ Known deviations from Keycloak/OAuth best practice, kept on purpose for developm
 Revisions are hand-written (not autogenerate), because hypertables, continuous aggregates, grants and
 cross-schema views need explicit DDL. Put new public business objects in `versions/public/`, new AI
 objects in `versions/ai/`, and changes to existing objects or the shared linear migration flow in
-`versions/updates/`. The three folders and the three base revisions in `alembic/versions/` feed the same Alembic revision chain.
+`versions/updates/`. The three folders and the three base revisions in `services/core/alembic/versions/` feed the same Alembic revision chain.
 
 ```bash
-docker compose exec api alembic revision -m "initial module" --version-path alembic/versions/public
-# Use --version-path alembic/versions/ai for AI schema revisions.
-# Use --version-path alembic/versions/updates for changes to existing objects or shared flow.
+docker compose exec api alembic revision -m "initial module" --version-path services/core/alembic/versions/public
+# Use --version-path services/core/alembic/versions/ai for AI schema revisions.
+# Use --version-path services/core/alembic/versions/updates for changes to existing objects or shared flow.
 docker compose exec api alembic upgrade head
 docker compose exec api pytest
 docker compose exec api ruff check app tests alembic

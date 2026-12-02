@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 PLEGMA = ROOT / "dataset" / "external" / "plegma" / "Clean_Dataset"
 ACS = [
     "ac_1",

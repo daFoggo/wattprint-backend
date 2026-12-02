@@ -155,7 +155,10 @@ services:
       start_period: 30s
 
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: services/core/Dockerfile
+    working_dir: /code # pytest and the compose commands run from the repo root
     container_name: wattprint-api
     restart: unless-stopped
     environment:
@@ -207,15 +210,12 @@ services:
       retries: 30
       start_period: 60s
     volumes:
-      - ./app:/code/app
       - ./libs:/code/libs
       - ./services:/code/services
-      - ./alembic:/code/alembic
-      - ./tests:/code/tests
-      - ./scripts:/code/scripts
-      - ./envoy:/code/envoy:ro # tests/test_envoy_config.py reads the routing table
+      - ./tests:/code/tests # tests/contract
+      - ./envoy:/code/envoy:ro # tests/contract/test_envoy_config.py reads the routing table
       - ./dataset:/data:ro
-    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --reload --reload-dir /code/app --reload-dir /code/libs --timeout-graceful-shutdown 3"
+    command: sh -c "alembic -c services/core/alembic.ini upgrade head && exec uvicorn --app-dir services/core app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --reload --reload-dir /code/services/core/app --reload-dir /code/libs --timeout-graceful-shutdown 3"
 
   notification:
     # Preferences, notification list, mail and Telegram sending (two phases, target.md 7.1). Own image, own database.
@@ -290,7 +290,9 @@ services:
   replay:
     # The demo homes' meters (REFIT played back at clock time). Its own container, so an api restart or a
     # reboot no longer stops the readings; its DB lock refuses a second copy.
-    build: .
+    build:
+      context: .
+      dockerfile: services/core/Dockerfile
     container_name: wattprint-replay
     restart: unless-stopped
     environment:
@@ -300,15 +302,17 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - ./app:/code/app
+      - ./services/core/app:/code/services/core/app
       - ./libs:/code/libs
-      - ./scripts:/code/scripts
+      - ./services/core/scripts:/code/services/core/scripts
       - ./dataset:/data:ro
     command: python -m scripts.replay_refit
 
   insight:
     # Insight worker: bills, forecasts, cohorts, alerts and watches, each on its own cadence; emits events.
-    build: .
+    build:
+      context: .
+      dockerfile: services/core/Dockerfile
     container_name: wattprint-insight
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
@@ -322,7 +326,7 @@ services:
       rabbitmq:
         condition: service_healthy
     volumes:
-      - ./app:/code/app
+      - ./services/core/app:/code/services/core/app
       - ./libs:/code/libs
     restart: unless-stopped
     command: python -m app.modules.insight.worker
@@ -331,6 +335,7 @@ services:
     # NILM worker: disaggregates every home's main meter into device estimates (CPU torch).
     build:
       context: .
+      dockerfile: services/core/Dockerfile
       args:
         WITH_NILM: "1"
     image: wattprint-nilm
@@ -346,9 +351,9 @@ services:
       api:
         condition: service_healthy # runs the migrations
     volumes:
-      - ./app:/code/app
+      - ./services/core/app:/code/services/core/app
       - ./libs:/code/libs
-      - ./scripts:/code/scripts # scripts.backfill_nilm needs torch, which only this image has
+      - ./services/core/scripts:/code/services/core/scripts # scripts.backfill_nilm needs torch, which only this image has
       - ./dataset:/data:ro
     restart: unless-stopped
     command: python -m app.modules.nilm.worker

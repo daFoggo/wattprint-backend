@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 STEP = pd.Timedelta(seconds=15)
 # Device type -> CSV channel per house (CLEAN_READ_ME_081116.txt), as in train_house.py.
 CHANNELS = {
