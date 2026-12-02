@@ -133,7 +133,13 @@ async def rate(
     before = await s.scalar(select(Message.feedback).where(Message.id == message_id))
     await s.execute(update(Message).where(Message.id == message_id).values(feedback=value))
     if value == "down" and before != "down":  # a retry or double click is not a new complaint
-        event = {"message_id": message_id, "share_content": share_content}
+        event = {
+            "message_id": message_id,
+            "share_content": share_content,
+            "user_id": user_id,
+            "home_id": home_id,
+            "data": ["rating", "question", "answer"] if share_content else ["rating"],
+        }
         if share_content:
             question = await s.scalar(
                 select(Message.content)

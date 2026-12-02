@@ -27,6 +27,7 @@ from ..utils.exceptions import (
     DemoRateLimitedError,
     DemoUnavailableError,
 )
+from . import clients
 from .token import decode_access_token
 from .user import provision_user
 
@@ -215,7 +216,15 @@ async def _purge(db: AsyncSession, kc: _Keycloak) -> None:
             .limit(PURGE_BATCH)
         )
     ).all()
-    gone = [uid for uid, sub in old if sub is None or await kc.delete(sub)]
+    gone = []
+    for uid, sub in old:
+        try:  # temporary until the M3.3 saga calls erase on every service
+            await clients.erase_notifications(uid)
+        except clients.UNAVAILABLE as e:  # the guest stays; the next purge tries again
+            log.warning("guest purge: notification erase failed: %s", type(e).__name__)
+            continue
+        if sub is None or await kc.delete(sub):
+            gone.append(uid)
     if gone:
         # An invite a guest used (none can now) stays as a record, with nobody on it.
         await db.execute(

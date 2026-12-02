@@ -86,7 +86,7 @@ Các tệp kiểm thử gắn với quy tắc nghiệp vụ và độ tin cậy.
 | R6 (xóa tài khoản) | `tests/test_delete_account.py` |
 | R7, R8 (khách demo, xem nhà demo) | `tests/test_demo_api.py` |
 | R9 (đồng ý, nhật ký gửi ra ngoài) | `tests/test_consent.py`, `tests/test_outbound.py` |
-| Lỗi của dịch vụ ngoài | `tests/test_copilot_llm.py`, `tests/test_weather_api.py`, `tests/test_notify.py` |
+| Lỗi của dịch vụ ngoài | `tests/test_copilot_llm.py`, `tests/test_weather_api.py`, `tests/notification/test_sending.py` |
 | Chat Wappi và công cụ | `tests/test_copilot_api.py`, `tests/test_copilot_tools.py`, `tests/test_wappi_scenarios.py` |
 | Số đo, ghi trùng, tổng hợp | `tests/db/`, `tests/test_energy_api.py`, `tests/test_replay_refit.py` |
 | Hóa đơn, dự báo | `tests/test_billing_api.py`, `tests/test_forecast.py` |

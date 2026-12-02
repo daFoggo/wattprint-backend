@@ -186,3 +186,27 @@ async def make_member(client, make_token):
     async with SessionLocal() as s, s.begin():
         for h in homes:
             await s.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": h})
+
+
+@pytest.fixture
+def notification_erase(monkeypatch):
+    """The notification service's erase route (MockTransport): records calls; `down` fails them."""
+    import httpx
+
+    from app.modules.auth.services import clients
+
+    class Fake:
+        down = False
+        seen: list[httpx.Request] = []
+
+    def handle(request):
+        if Fake.down:
+            raise httpx.ConnectError("down")
+        Fake.seen.append(request)
+        return httpx.Response(200, json={"erased": True})
+
+    Fake.down, Fake.seen = False, []
+    monkeypatch.setattr(clients, "_transport", httpx.MockTransport(handle))
+    monkeypatch.setattr(clients, "_made", {})
+    monkeypatch.setattr(settings, "internal_service_key", "svc-key")
+    return Fake

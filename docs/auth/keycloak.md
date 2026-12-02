@@ -74,11 +74,12 @@ Guest flow, from `app/modules/auth/routes/demo.py` and `services/demo.py`:
 
 ## Account deletion
 
-`DELETE /api/v1/users/me` returns 204 (`app/modules/auth/services/account.py`). Local data goes first and the Keycloak user last, through the same service account. A refusal leaves an empty account that can ask again.
+`DELETE /api/v1/users/me` returns 204 (`app/modules/auth/services/account.py`). The notification service erases the account's preferences, messages and outbound log first (`POST /internal/users/{id}/erase`, idempotent; temporary until the M3.3 saga calls erase on every service). Local data goes next and the Keycloak user last, through the same service account. A refusal leaves an empty account that can ask again. The same erase runs for each guest the purge deletes; a guest it cannot erase stays until the next purge.
 
 | Case | Result |
 |---|---|
 | `DEMO_ADMIN_CLIENT_SECRET` unset | 503 `account_delete_unavailable`, checked before anything is erased |
+| Notification service down | 503 `account_delete_unavailable`, nothing erased; the call can be repeated |
 | Owner while others belong to the home | 409 `home_has_members`, nothing erased. Viewers count as others |
 | Only member of the home | the home, its readings and aggregates, and the AI dimension rows are erased. The meter is unlinked |
 

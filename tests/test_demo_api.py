@@ -6,6 +6,8 @@ from sqlalchemy import text
 
 from app.config import settings
 
+pytestmark = pytest.mark.usefixtures("notification_erase")
+
 
 @pytest.fixture
 async def seeded(tmp_path, monkeypatch, client, make_member):
@@ -307,6 +309,57 @@ async def test_guests_older_than_a_day_are_deleted(client, seeded, keycloak, no_
             text("SELECT count(*) FROM public.tb_users WHERE keycloak_sub = :s"), {"s": old_sub}
         )
     assert left == 0
+
+
+async def _guest(client):
+    return await client.post("/api/v1/demo/homes/2/guest", headers=GUEST_HEADERS)
+
+
+async def _old_guest():
+    from app.database import SessionLocal
+
+    sub = str(uuid.uuid4())
+    async with SessionLocal() as s, s.begin():
+        uid = await s.scalar(
+            text(
+                "INSERT INTO public.tb_users (keycloak_sub, email, created_at) "
+                "VALUES (:s, :e, now() - interval '25 hours') RETURNING id"
+            ),
+            {"s": sub, "e": f"guest-old{sub[:6]}@guest.wattprint.local"},
+        )
+    return uid, sub
+
+
+async def test_a_purged_guest_has_its_notification_data_erased(
+    client, seeded, keycloak, no_guests, notification_erase
+):
+    uid, _ = await _old_guest()
+    assert (
+        await client.post("/api/v1/demo/homes/2/guest", headers=GUEST_HEADERS)
+    ).status_code == 200
+    assert any(r.url.path.endswith(f"/internal/users/{uid}/erase") for r in notification_erase.seen)
+
+
+async def test_a_guest_stays_for_the_next_purge_when_notification_is_down(
+    client, seeded, keycloak, no_guests, notification_erase
+):
+    from app.database import SessionLocal
+
+    uid, sub = await _old_guest()
+    notification_erase.down = True
+    assert (
+        await client.post("/api/v1/demo/homes/2/guest", headers=GUEST_HEADERS)
+    ).status_code == 200
+    assert sub not in keycloak.deleted
+    async with SessionLocal() as s:
+        assert await s.scalar(
+            text("SELECT count(*) FROM public.tb_users WHERE id = :u"), {"u": uid}
+        )
+    notification_erase.down = False
+    assert (
+        await client.post("/api/v1/demo/homes/2/guest", headers=GUEST_HEADERS)
+    ).status_code == 200
+    assert sub in keycloak.deleted
 
 
 async def test_guests_are_capped(client, seeded, keycloak, no_guests, monkeypatch):

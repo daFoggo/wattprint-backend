@@ -55,7 +55,7 @@ Có thêm 429 `copilot_rate_limited` cho chat (`app/modules/copilot/services/con
 | Keycloak (JWKS) | 5 s | Không | 503 `identity_provider_unavailable` | `app/modules/auth/services/token.py:9`, `app/modules/auth/dependencies.py:26` |
 | Keycloak (khách demo, xóa tài khoản) | 10 s | Không | 503 `demo_unavailable`, 503 `account_delete_unavailable` | `app/modules/auth/services/demo.py:259`, `app/modules/auth/services/account.py:66-73` |
 | Telegram | 5 s | Không | bỏ qua | `app/common/notify.py:30` |
-| SMTP | 20 s | Lần chạy kế tiếp gửi lại thư chưa gửi | ghi log | `app/modules/insight/services/mail.py:29,254` |
+| SMTP | 20 s | Gửi lại sau 1, 5, 30 phút, tối đa 5 lần | ghi log | `app/modules/notification/services/sender.py` |
 | Worker nilm, mỗi nhà | n/a | Backoff 1 đến 10 phút | ghi log | `app/modules/nilm/worker.py:17,42` |
 
 Mã lỗi nghiệp vụ và hạ tầng cùng một dạng thân `{"detail", "code"}` khi đi qua `AppError`. Ba lỗi do FastAPI sinh ra không theo dạng đó: 401 thiếu token (`{"detail":"Not authenticated"}`), 404 không có route (`{"detail":"Not Found"}`) và 422 kiểm tra đầu vào (mảng `detail`).

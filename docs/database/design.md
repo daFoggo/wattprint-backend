@@ -68,7 +68,7 @@ Cột ID dùng `uuid`, mặc định `uuidv7()` (ID lộ thời điểm tạo n�
 
 | Nhóm | Bảng | Ghi chú |
 |---|---|---|
-| Người dùng | `tb_users`, `tb_user_preference`, `tb_consent`, `tb_outbound_log` | `tb_users.keycloak_sub` nối với Keycloak. `tb_consent` chỉ ghi thêm. `tb_outbound_log` ghi mỗi lần gửi dữ liệu ra ngoài, không ghi nội dung |
+| Người dùng | `tb_users`, `tb_user_preference`, `tb_consent`, `tb_outbound_log` | `tb_users.keycloak_sub` nối với Keycloak. `tb_consent` chỉ ghi thêm. `tb_outbound_log` ghi mỗi lần gửi dữ liệu ra ngoài, không ghi nội dung. Từ M2 thư và Telegram do notification-db ghi (`tb_preference`, `tb_notification`, `tb_outbound_log` riêng); `tb_user_preference` ở đây chỉ còn là bản cũ đến M5.4, và xóa tài khoản gọi notification xóa hàng của người đó |
 | Nhà | `tb_home`, `tb_home_member`, `tb_home_invite`, `tb_meter`, `tb_device`, `tb_device_alert_rule`, `cat_province`, `cat_device_type`, `cat_metric` | Một tài khoản một nhà (`UNIQUE (user_id)`). `tb_home_member.role` là `owner`, `member` hoặc `viewer`. `tb_home_member.detail` là `full` hoặc `daily`. `tb_home_invite.role` chỉ nhận `owner` hoặc `member`. Mã mời và mã ghép cặp meter chỉ lưu hash. `tb_home.timezone` có CHECK bằng `Asia/Ho_Chi_Minh` |
 | Số đo | `tb_series`, `tb_reading`, `tb_device_estimate`, `tb_inference_run`, `tb_nilm_model`, `tb_weather_hourly`, `tb_home_weather_hourly` | `tb_series.kind` là `main` (công tơ tổng), `plug` (ổ cắm đo riêng) hoặc `device` (kết quả NILM). `tb_reading.quality` là bit cờ, bit 1 là lỗi nguồn và bị loại khỏi aggregate |
 | Hóa đơn | `tb_tariff_plan`, `tb_tariff_version`, `tb_tariff_tier`, `tb_bill`, `tb_bill_item` | Home trỏ vào mã plan. EVN đổi giá thì thêm một version có ngày hiệu lực |

@@ -1,0 +1,54 @@
+"""The monolith's merged outbound log lists what the notification service sent about a user."""
+
+import uuid
+from datetime import UTC, datetime, timedelta
+
+import httpx
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from app.common import events
+from app.config import settings
+from app.main import app as monolith
+from app.modules.auth.services import clients as auth_clients
+from app.modules.notification.database import SessionLocal
+from app.modules.notification.services import consumers, sender
+
+
+@pytest.fixture
+async def client():  # the monolith, not the notification service this folder's conftest serves
+    async with AsyncClient(transport=ASGITransport(app=monolith), base_url="http://test") as c:
+        yield c
+
+
+async def test_a_shared_thumbs_down_shows_in_my_outbound_log(client, make_member, monkeypatch):
+    from app.services.notification.main import app as notification
+
+    monkeypatch.setattr(settings, "internal_service_key", "svc-key")
+    monkeypatch.setattr(settings, "feedback_telegram_token", "T")
+    monkeypatch.setattr(settings, "feedback_telegram_chat", "42")
+    monkeypatch.setattr(
+        sender, "_transport", httpx.MockTransport(lambda r: httpx.Response(200, json={}))
+    )
+    monkeypatch.setattr(auth_clients, "_made", {})
+    monkeypatch.setattr(auth_clients, "_transport", ASGITransport(app=notification))
+    me = await make_member("owner")
+    fb = {
+        "event_id": str(uuid.uuid4()),
+        "message_id": "m1",
+        "share_content": True,
+        "question": "Q?",
+        "answer": "A!",
+        "user_id": str(me.user_id),
+        "home_id": str(me.home_id),
+        "data": ["rating", "question", "answer"],
+    }
+    await events.handle_message(
+        SessionLocal, "notification.ops", uuid.UUID(fb["event_id"]), fb, consumers.on_ops
+    )
+    await sender.run_once(datetime.now(UTC) + timedelta(minutes=1))
+    r = await client.get("/api/v1/users/me/outbound", headers=me.headers)
+    assert r.status_code == 200 and "x-missing-services" not in r.headers
+    assert [(x["party"], x["purpose"], x["data"]) for x in r.json()] == [
+        ("telegram", "feedback", ["rating", "question", "answer"])
+    ]

@@ -182,6 +182,9 @@ async def test_a_thumbs_down_emits_one_event_with_content_only_when_shared(
         assert r.status_code == 204
     (ev,) = await _feedback_events(reply_id)
     assert ev["share_content"] is False and "question" not in ev and "answer" not in ev
+    # who rated and what leaves about them, for their own outbound log
+    assert (ev["user_id"], ev["home_id"]) == (str(me.user_id), str(me.home_id))
+    assert ev["data"] == ["rating"]
 
     _, events = await ask(client, me, "Hỏi tiếp" + "y" * 700)
     second = events[-1][1]["message_id"]
@@ -191,6 +194,7 @@ async def test_a_thumbs_down_emits_one_event_with_content_only_when_shared(
     (ev,) = await _feedback_events(second)
     assert ev["share_content"] is True and ev["question"].startswith("Hỏi tiếp")
     assert len(ev["question"]) == 600 and ev["answer"]
+    assert ev["data"] == ["rating", "question", "answer"]
 
 
 async def test_personal_data_never_reaches_the_model_or_the_database(client, make_member, script):

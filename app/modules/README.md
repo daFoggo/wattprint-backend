@@ -19,7 +19,7 @@ Các cặp import lẫn nhau qua `api.py`: `auth`↔`home`, `home`↔`billing`, 
 
 ## Worker nền
 
-- `insight/worker.py`: vòng lặp ngủ `insight_poll_s` (mặc định 60 giây) giữa các lượt kiểm tra; mỗi việc có khóa advisory `insight:<tên>`. Nhịp (giây): `bills` 3600, `expect_train` 86400, `expect` 3600, `forecasts` 86400, `cohorts` 86400, `alerts` 300, `watches` 60, `mail` 60, `upkeep` 3600, `cleanup` 86400 (chỉ khi `RETENTION_TIERS=true`), `nilm_lag` 86400 (báo Telegram khi NILM chậm công tơ 20 ngày).
+- `insight/worker.py`: vòng lặp ngủ `insight_poll_s` (mặc định 60 giây) giữa các lượt kiểm tra; mỗi việc có khóa advisory `insight:<tên>`. Nhịp (giây): `bills` 3600, `expect_train` 86400, `expect` 3600, `forecasts` 86400, `cohorts` 86400, `alerts` 300, `watches` 60, `upkeep` 3600, `cleanup` 86400 (chỉ khi `RETENTION_TIERS=true`), `nilm_lag` 86400 (phát sự kiện khi NILM chậm công tơ 20 ngày; service notification báo Telegram).
 - `nilm/worker.py`: mỗi `nilm_poll_s` (mặc định 60 giây) đưa từng nhà có công tơ chính và mô hình theo kịp số đo mới nhất; nhà lỗi bị lùi 60, 120 giây... tối đa 600 giây. Khóa advisory theo nhà nằm trong `nilm/services/runner.py`.
 - `scripts/replay_refit.py` (service `replay`): lấp khoảng trống từ số đo mới nhất tới hiện tại rồi ghi thêm mỗi 5 giây.
 
