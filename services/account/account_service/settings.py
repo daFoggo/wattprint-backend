@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     # Where services call each other (docs/architecture/target.md, section 4).
     energy_url: str = "http://api:11093/api/v1"
     notification_url: str = "http://notification:11093/api/v1"
-    copilot_url: str = "http://api:11093/api/v1"
+    copilot_url: str = "http://copilot:11093/api/v1"
     # Account deletion saga (target.md, 7.2): how long DELETE /users/me waits before answering 202,
     # how often the sweeper runs, and how long a saga must sit untouched before it resumes it.
     saga_wait_s: float = 8.0

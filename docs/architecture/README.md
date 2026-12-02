@@ -17,6 +17,7 @@ Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba cont
 | Khối | Việc làm | Nguồn |
 |---|---|---|
 | `api` | Router của 7 mô-đun dưới `/api/v1` (mô-đun `ops` đăng ký router rỗng) cùng `/health`, kiểm tra token Keycloak, phân quyền theo nhà. Chạy `alembic upgrade head` trước khi bật uvicorn. Có hai luồng SSE: `/energy/stream` và `/copilot/chat` | `app/main.py:36-47`, `docker-compose.yml:121-159` |
+| `copilot` | Wappi: vòng lặp LLM, hội thoại, tài liệu; số liệu lấy từ `api` qua `/internal/tools/*`. Envoy chuyển `/api/v1/copilot/*` tới đây (luồng SSE `/copilot/chat`). Chung database với `api` tới M5 | `services/copilot/Dockerfile`, `docker-compose.yml` |
 | `replay` | Đọc CSV REFIT của nhà demo, ghi vào `tb_reading` qua `ops.ingest_readings` mỗi 5 giây | `scripts/replay_refit.py`, `docker-compose.yml:161-177` |
 | `insight` | Chạy các tác vụ trong bảng dưới. Mỗi tác vụ giữ khóa advisory `insight:<tên>` nên chỉ một bản chạy | `app/modules/insight/worker.py:17-41` |
 | `nilm` | Mỗi `nilm_poll_s` đọc công tơ chính của từng nhà, chạy mô hình, ghi `tb_device_estimate`. Nhà lỗi bị lùi 60 giây, gấp đôi mỗi lần, tối đa 600 giây. Khóa advisory theo nhà nằm trong `runner.py` | `app/modules/nilm/worker.py`, `services/runner.py:26` |

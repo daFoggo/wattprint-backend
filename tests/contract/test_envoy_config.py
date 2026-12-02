@@ -123,3 +123,15 @@ def test_every_account_service_path_reaches_the_account_cluster():
         concrete = re.sub(r"\{[^}]+\}", "x", path)
         got = exact.get(concrete) or next((c for rx, c in rules if rx.match(concrete)), None)
         assert got == "account", (path, got)
+
+
+def test_copilot_paths_reach_the_copilot_cluster_and_the_chat_stream_stays_open():
+    from copilot_service.main import app
+
+    routes = _routes()
+    prefix = next(r for r in routes if r["match"].get("prefix") == "/api/v1/copilot")
+    chat = next(r for r in routes if r["match"].get("path") == "/api/v1/copilot/chat")
+    assert prefix["route"]["cluster"] == chat["route"]["cluster"] == "copilot"
+    assert chat["route"]["timeout"] == "0s" and chat["route"]["idle_timeout"] == "150s"
+    paths = set(app.openapi()["paths"]) - {"/api/v1/health"}
+    assert paths and all(p.startswith("/api/v1/copilot") for p in paths), paths

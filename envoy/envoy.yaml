@@ -178,9 +178,9 @@ static_resources:
                         - match: { path: /api/v1/energy/stream }
                           route: { cluster: api, timeout: 0s, idle_timeout: 300s }
                         - match: { path: /api/v1/copilot/chat }
-                          route: { cluster: api, timeout: 0s, idle_timeout: 150s }
+                          route: { cluster: copilot, timeout: 0s, idle_timeout: 150s }
                         - match: { prefix: /api/v1/copilot }
-                          route: { cluster: api, timeout: 30s }
+                          route: { cluster: copilot, timeout: 30s }
                         # One retry, GET only (the services retry among themselves, never both tiers).
                         - match: { prefix: "/", headers: [{ name: ":method", string_match: { exact: GET } }] }
                           route:
@@ -216,6 +216,14 @@ static_resources:
       load_assignment:
         cluster_name: notification
         endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: notification, port_value: 11093 } } } }] }]
+      circuit_breakers:
+        thresholds: [{ max_connections: 256, max_pending_requests: 128, max_requests: 256 }]
+    - name: copilot
+      type: STRICT_DNS
+      connect_timeout: 1s
+      load_assignment:
+        cluster_name: copilot
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: copilot, port_value: 11093 } } } }] }]
       circuit_breakers:
         thresholds: [{ max_connections: 256, max_pending_requests: 128, max_requests: 256 }]
     - name: keycloak
