@@ -1,5 +1,7 @@
 # Thiết kế Envoy gateway cho WattPrint
 
+> **Đã lỗi thời.** Thiết kế gateway hiện hành nằm ở [target.md](../../architecture/target.md) mục 6 (prefix `/api/v1`, `ext_authz` tới account, năm service, không dùng `libs/common`). Doc này chỉ giữ làm lịch sử; tiền tố `/api/core/*` và `local_ratelimit` theo IP không còn đúng.
+
 > **Thiết kế đề xuất, chưa triển khai trong hệ thống hiện tại.** `docker-compose.yml` không có service envoy hay gateway (kiểm ngày 2026-12-02), và thư mục `gateway/` không tồn tại. Container `api` đang publish trực tiếp cổng 11093 (`docker-compose.yml:147`). Mọi nội dung dưới đây lấy từ phương án SOA cũ, không mô tả code đang chạy.
 
 Doc này giữ lại phần Envoy của báo cáo SOA cũ. Phần còn lại của báo cáo được viết lại từ hệ thống thật.

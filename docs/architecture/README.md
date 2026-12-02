@@ -2,7 +2,7 @@
 
 Tài liệu này mô tả kiến trúc đang chạy của backend WattPrint: các container, đường đi của dữ liệu và các tác vụ nền. Mọi câu đã đối chiếu với `docker-compose.yml`, `app/main.py` và các file `worker.py` ngày 02/12/2026.
 
-Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba container `replay`, `insight`, `nilm` chạy mã của cùng repo và dùng chung một TimescaleDB. Chỉ Text2SQL là dịch vụ độc lập, nằm ở repo `wattprint-agent`. Không có API gateway hay message broker. Kiến trúc hướng tới và kế hoạch chuyển đổi: [target.md](target.md).
+Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba container `replay`, `insight`, `nilm` chạy mã của cùng repo và dùng chung một TimescaleDB. Chỉ Text2SQL là dịch vụ độc lập, nằm ở repo `wattprint-agent`. Không có API gateway hay message broker. Kiến trúc đích (năm service, năm database, Envoy, RabbitMQ) và lộ trình triển khai: [target.md](target.md).
 
 ## Sơ đồ container
 
