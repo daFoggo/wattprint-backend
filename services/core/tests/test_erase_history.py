@@ -230,18 +230,6 @@ async def test_bills_follow_the_daily_totals(client, make_member):
 
 
 async def test_deleting_the_account_leaves_no_row_about_the_home(client, make_member, monkeypatch):
-    import httpx
-
-    from app.config import settings
-    from app.modules.auth.services import demo
-
-    def keycloak(request):
-        if request.method == "POST":
-            return httpx.Response(200, json={"access_token": "t"})
-        return httpx.Response(204)
-
-    monkeypatch.setattr(settings, "demo_admin_client_secret", "s")
-    monkeypatch.setattr(demo, "_transport", httpx.MockTransport(keycloak))
     owner = await make_member("owner")
     async with SessionLocal() as s, s.begin():
         meter = await s.scalar(
@@ -263,7 +251,10 @@ async def test_deleting_the_account_leaves_no_row_about_the_home(client, make_me
             text("SELECT count(*) FROM ai.dim_home WHERE source_home_id = :h"), {"h": owner.home_id}
         )
     try:
-        assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 204
+        erased = await client.post(
+            f"/api/v1/internal/homes/{owner.home_id}/erase", headers={"X-Service-Key": "svc-key"}
+        )
+        assert erased.status_code == 204
         async with SessionLocal() as s:
             for sql in (
                 "SELECT count(*) FROM ai.dim_home WHERE source_home_id = :h",

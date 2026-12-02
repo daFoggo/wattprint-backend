@@ -168,21 +168,14 @@ async def test_orm_round_trip(session):
         DeviceAlertRule,
         DeviceType,
         Home,
-        HomeInvite,
-        HomeMember,
         Meter,
-        User,
     )
 
-    user = User(email=f"{uuid.uuid4()}@example.com")
     home = Home(name="My home", home_type="apartment")
-    session.add_all([user, home])
+    session.add_all([home])
     await session.flush()
-    expires = datetime(2030, 1, 1, tzinfo=UTC)
     session.add_all(
         [
-            HomeMember(home_id=home.id, user_id=user.id, role="owner"),
-            HomeInvite(home_id=home.id, code_hash="h" * 64, expires_at=expires),
             Meter(serial="SN-ORM", home_id=home.id, claim_code_hash="c" * 64),
         ]
     )
@@ -195,13 +188,8 @@ async def test_orm_round_trip(session):
     await session.flush()
     session.add(DeviceAlertRule(device_id=device.id, kind="on"))
     await session.flush()
-    home_id = home.id
     session.expire_all()
 
-    member = (await session.execute(select(HomeMember).join(User))).scalar_one()
-    assert member.home_id == home_id and member.role == "owner"
-    invite = (await session.execute(select(HomeInvite))).scalar_one()
-    assert invite.role == "member" and invite.used_by is None
     assert (await session.execute(select(Meter))).scalar_one().status == "new"
     got = (await session.execute(select(Device))).scalar_one()
     assert got.show_on_timeline is True and got.active_from is not None

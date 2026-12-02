@@ -12,7 +12,7 @@ from sqlalchemy import func, select, update
 from wattprint_common import outbound
 
 from app.database import SessionLocal
-from app.modules.home.api import Home, HomeMember, ai_detail
+from app.modules.home.api import Home, Member, ai_detail
 
 from ..models import Conversation, Message, ToolCall
 from ..schemas import Link, LinksWidget, Widget
@@ -306,7 +306,7 @@ def event(name: str, data: dict[str, Any]) -> str:
 
 
 async def answer(
-    member: HomeMember, conversation_id: uuid.UUID, question_id: uuid.UUID, lang: str
+    member: Member, conversation_id: uuid.UUID, question_id: uuid.UUID, lang: str
 ) -> AsyncIterator[str]:
     """SSE of one answer: meta, step per tool, token per text delta, then done (stored) or error."""
     home_id = member.home_id

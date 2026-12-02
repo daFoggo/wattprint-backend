@@ -15,11 +15,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from app.database import SessionLocal
 from app.modules.copilot.services import chat, tools
-from app.modules.home.api import Home, HomeMember
+from app.modules.home.api import Home
 from scripts.eval_wappi import ask, truth
 from scripts.wappi_judges import CRITERIA, JUDGES, judge_all
 from scripts.wappi_scenarios import SCENARIOS, evaluate
@@ -66,9 +66,11 @@ async def owner(name: str):
             raise SystemExit(f"no home named {name!r}")
         # A viewer is read-only, so every alert would be refused: measure as the owner.
         user_id = await s.scalar(
-            select(HomeMember.user_id)
-            .where(HomeMember.home_id == home_id, HomeMember.role != "viewer")
-            .order_by(HomeMember.role.desc())
+            text(
+                "SELECT user_id FROM public.tb_home_member WHERE home_id = :h AND role != 'viewer' "
+                "ORDER BY role DESC LIMIT 1"
+            ),
+            {"h": home_id},
         )
     return home_id, user_id
 

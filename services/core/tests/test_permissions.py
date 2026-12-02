@@ -6,7 +6,6 @@ import os
 import uuid
 from datetime import UTC, date, datetime, timedelta
 
-import httpx
 import pytest
 from sqlalchemy import text
 
@@ -24,26 +23,11 @@ SINCE, UNTIL = (NOW - timedelta(hours=2)).isoformat(), NOW.isoformat()
 # (method, path) -> request extras. Path ids are filled from the world below.
 REQUESTS: dict[tuple[str, str], dict] = {
     ("GET", "/api/v1/health"): {},
-    ("GET", "/api/v1/users/me"): {},
-    ("DELETE", "/api/v1/users/me"): {},
-    ("GET", "/api/v1/users"): {},
-    ("GET", "/api/v1/users/me/consents"): {},
-    ("PUT", "/api/v1/users/me/consents/{purpose}"): {"json": {"granted": True}},
-    ("GET", "/api/v1/users/me/outbound"): {},
-    ("GET", "/api/v1/demo/homes"): {},
-    ("POST", "/api/v1/demo/homes/{key}/view"): {},
-    ("POST", "/api/v1/demo/homes/{key}/guest"): {},
     ("GET", "/api/v1/homes/current"): {},
     ("GET", "/api/v1/homes/current/privacy"): {},
     ("DELETE", "/api/v1/homes/current/history"): {},
     ("PATCH", "/api/v1/homes/current"): {"json": {"name": "Nhà thử quyền"}},
     ("GET", "/api/v1/homes/provinces"): {},
-    ("POST", "/api/v1/homes/current/invites"): {},
-    ("POST", "/api/v1/homes/invites/accept"): {"json": {"code": "NOSUCHCODE"}},
-    ("GET", "/api/v1/homes/current/members"): {},
-    ("PATCH", "/api/v1/homes/current/members/{user_id}"): {"json": {"detail": "full"}},
-    ("DELETE", "/api/v1/homes/current/members/{user_id}"): {},
-    ("DELETE", "/api/v1/homes/current/membership"): {},
     ("GET", "/api/v1/energy/overview"): {},
     ("GET", "/api/v1/energy/series"): {"params": {"since": SINCE, "until": UNTIL}},
     ("GET", "/api/v1/energy/stream"): {},
@@ -119,9 +103,6 @@ EXPECTED: dict[tuple[str, str], tuple[int, ...]] = {
     ("PUT", "/api/v1/copilot/messages/{message_id}/feedback"): (401, 404, 404, 404, 404, 204, 404),
     ("GET", "/api/v1/copilot/messages/{message_id}/speech"): (401, 404, 404, 404, 404, 503, 404),
     ("POST", "/api/v1/copilot/voice/transcribe"): (401, 503, 503, 503, 503, 503, 404),
-    ("GET", "/api/v1/demo/homes"): (200, 200, 200, 200, 200, 200, 200),
-    ("POST", "/api/v1/demo/homes/{key}/guest"): (403, 403, 403, 403, 403, 403, 403),
-    ("POST", "/api/v1/demo/homes/{key}/view"): (401, 404, 404, 404, 404, 404, 404),
     ("GET", "/api/v1/energy/activity"): (401, 200, 200, 403, 200, 200, 404),
     ("GET", "/api/v1/energy/devices"): (401, 200, 200, 200, 200, 200, 404),
     ("GET", "/api/v1/energy/devices/{device_id}"): (401, 404, 200, 200, 200, 200, 404),
@@ -148,27 +129,14 @@ EXPECTED: dict[tuple[str, str], tuple[int, ...]] = {
     ("GET", "/api/v1/insights/watches"): (401, 200, 200, 200, 200, 200, 404),
     ("POST", "/api/v1/insights/watches"): (401, 201, 403, 201, 201, 201, 404),
     ("DELETE", "/api/v1/insights/watches/{watch_id}"): (401, 404, 403, 404, 404, 204, 404),
-    ("GET", "/api/v1/users"): (401, 403, 403, 403, 403, 403, 200),
-    ("DELETE", "/api/v1/users/me"): (401, 204, 204, 204, 204, 204, 204),
-    ("GET", "/api/v1/users/me"): (401, 200, 200, 200, 200, 200, 200),
-    ("GET", "/api/v1/users/me/consents"): (401, 200, 200, 200, 200, 200, 200),
-    ("PUT", "/api/v1/users/me/consents/{purpose}"): (401, 200, 200, 200, 200, 200, 200),
-    ("GET", "/api/v1/users/me/outbound"): (401, 200, 200, 200, 200, 200, 200),
     ("DELETE", "/api/v1/homes/current/history"): (401, 204, 403, 403, 403, 204, 404),
     ("DELETE", "/api/v1/copilot/conversations"): (401, 204, 204, 204, 204, 204, 404),
-    ("POST", "/api/v1/homes/current/invites"): (401, 201, 403, 403, 403, 201, 404),
-    ("POST", "/api/v1/homes/invites/accept"): (401, 404, 404, 404, 404, 404, 404),
-    ("GET", "/api/v1/homes/current/members"): (401, 200, 403, 200, 200, 200, 404),
-    ("PATCH", "/api/v1/homes/current/members/{user_id}"): (401, 404, 403, 403, 403, 204, 404),
-    ("DELETE", "/api/v1/homes/current/members/{user_id}"): (401, 404, 403, 403, 403, 204, 404),
-    ("DELETE", "/api/v1/homes/current/membership"): (401, 403, 403, 204, 204, 403, 404),
 }
 
 
 @pytest.fixture
 def stubs(monkeypatch):
-    """No call leaves the test: the LLM, the guard and Keycloak answer locally (voice is off)."""
-    from app.modules.auth.services import demo
+    """No call leaves the test: the LLM, the guard and the weather answer locally (voice is off)."""
     from app.modules.copilot.services import guard, llm
     from app.modules.energy.routes import dashboard
     from app.modules.energy.services import weather
@@ -187,17 +155,10 @@ def stubs(monkeypatch):
         slot = {"dt": now["dt"], "main": {"temp": 27}, "pop": 0.1, "weather": sky}
         return weather.parse({**now, "wind": {"speed": 2}, "weather": sky}, {"list": [slot]})
 
-    def keycloak(request: httpx.Request) -> httpx.Response:
-        if request.method == "POST":  # the service account signs in
-            return httpx.Response(200, json={"access_token": "t"})
-        return httpx.Response(204)
-
     monkeypatch.setattr(llm, "stream", stream)
     monkeypatch.setattr(guard, "unsafe", safe)
     monkeypatch.setattr(dashboard, "STREAM_POLL_S", 0)
     monkeypatch.setattr(dashboard, "STREAM_MAX", timedelta(milliseconds=50))
-    monkeypatch.setattr(settings, "demo_admin_client_secret", "test-admin-secret")
-    monkeypatch.setattr(demo, "_transport", httpx.MockTransport(keycloak))
     monkeypatch.setattr(settings, "openweather_api_key", "k")
     monkeypatch.setattr(weather, "_fetch", forecast)
     weather._cache.clear()
@@ -219,7 +180,6 @@ async def world(client, make_member, make_token, stubs):
     other = await make_member("owner", **home)
     admin_token = make_token(roles=["admin"])
     admin = {"Authorization": f"Bearer {admin_token}"}
-    assert (await client.get("/api/v1/users/me", headers=admin)).status_code == 200
     h, u = owner.home_id, owner.user_id
     async with SessionLocal() as s, s.begin():
 

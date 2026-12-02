@@ -19,9 +19,7 @@ class AlertFeedback(Base):
     alert_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("public.tb_alert.id", ondelete="CASCADE"), primary_key=True
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("public.tb_users.id", ondelete="CASCADE"), primary_key=True
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     home_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("public.tb_home.id", ondelete="CASCADE"))
     kind: Mapped[str] = mapped_column(Text)
     verdict: Mapped[str] = mapped_column(Text)

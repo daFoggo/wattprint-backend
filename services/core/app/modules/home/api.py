@@ -1,17 +1,15 @@
-from .dependencies import DetailedMembership, Membership, WritableMembership
+from .dependencies import DetailedMembership, Member, Membership, WritableMembership
 from .models import (
     Device,
     DeviceAlertRule,
     DeviceType,
     Home,
-    HomeInvite,
-    HomeMember,
     Meter,
     Metric,
     Province,
 )
 from .schemas import HomeRead
-from .services import ai_detail, is_demo_home, read_home
+from .services import ai_detail, read_home
 from .utils import HomeNotFoundError
 
 __all__ = [
@@ -21,11 +19,9 @@ __all__ = [
     "DeviceAlertRule",
     "DeviceType",
     "Home",
-    "HomeInvite",
-    "HomeMember",
     "HomeNotFoundError",
     "HomeRead",
-    "is_demo_home",
+    "Member",
     "Membership",
     "Meter",
     "Metric",

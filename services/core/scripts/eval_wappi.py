@@ -17,7 +17,7 @@ import time
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 
 from app.database import SessionLocal
 from app.modules.billing.api import current_bill
@@ -25,7 +25,7 @@ from app.modules.copilot.models import Conversation, Message, ToolCall
 from app.modules.copilot.services import answer, redact
 from app.modules.copilot.services.chat import DECLINE
 from app.modules.energy.api import device_breakdown
-from app.modules.home.api import Device, Home, HomeMember
+from app.modules.home.api import Device, Home
 from app.modules.insight.api import Watch
 
 PHONE = "0912345678"
@@ -292,9 +292,11 @@ async def main(name: str, runs: int) -> None:
             raise SystemExit(f"no home named {name!r}")
         # A viewer is read-only, so every alert would be refused: measure as the owner.
         user_id = await s.scalar(
-            select(HomeMember.user_id)
-            .where(HomeMember.home_id == home_id, HomeMember.role != "viewer")
-            .order_by(HomeMember.role.desc())
+            text(
+                "SELECT user_id FROM public.tb_home_member WHERE home_id = :h AND role != 'viewer' "
+                "ORDER BY role DESC LIMIT 1"
+            ),
+            {"h": home_id},
         )
     t = await truth(home_id)
     rows = []

@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import DateTime, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from wattprint_common.base_model import NOW, Base, IdMixin, utcnow
 
@@ -16,7 +16,7 @@ class NotificationLog(IdMixin, Base):
         {"schema": "public"},
     )
 
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("public.tb_users.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column()
     kind: Mapped[str] = mapped_column(String(32))
     ref: Mapped[str] = mapped_column(Text)
     sent_at: Mapped[datetime] = mapped_column(

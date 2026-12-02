@@ -1,4 +1,4 @@
-"""The monolith's merged outbound log lists what the notification service sent about a user."""
+"""The account service's merged outbound log lists what notification sent about a user."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -8,17 +8,17 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from wattprint_common import events, runtime
 
-from app.config import settings
-from app.main import app as monolith
-from app.modules.auth.services import clients as auth_clients
+from account_service.main import app as account
+from account_service.services import clients as auth_clients
+from account_service.settings import settings
 from notification_service.database import SessionLocal
 from notification_service.services import consumers, sender
 from notification_service.settings import settings as notification_settings
 
 
 @pytest.fixture
-async def client():  # the monolith, not the notification service this folder's conftest serves
-    async with AsyncClient(transport=ASGITransport(app=monolith), base_url="http://test") as c:
+async def client():  # the account service, not the notification service served here
+    async with AsyncClient(transport=ASGITransport(app=account), base_url="http://test") as c:
         yield c
 
 
@@ -52,7 +52,8 @@ async def test_a_shared_thumbs_down_shows_in_my_outbound_log(client, make_member
             SessionLocal, "notification.ops", uuid.UUID(fb["event_id"]), fb, consumers.on_ops
         )
         await sender.run_once(datetime.now(UTC) + timedelta(minutes=1))
-    r = await client.get("/api/v1/users/me/outbound", headers=me.headers)
+    headers = {"X-Gateway-Key": "gw-test-key", "X-Account-Id": str(me.user_id)}
+    r = await client.get("/api/v1/users/me/outbound", headers=headers)
     assert r.status_code == 200 and "x-missing-services" not in r.headers
     assert [(x["party"], x["purpose"], x["data"]) for x in r.json()] == [
         ("telegram", "feedback", ["rating", "question", "answer"])

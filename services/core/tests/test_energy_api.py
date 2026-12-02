@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
+from _helpers import me_of
 from sqlalchemy import text
 
 from app.database import SessionLocal, engine
@@ -19,8 +20,7 @@ def bearer(token: str) -> dict:
 async def member(client, make_token):
     """A user in a fresh home whose main meter read 100 W and 200 W in the last two minutes."""
     token = make_token(sub=str(uuid.uuid4()))
-    me = await client.get("/api/v1/users/me", headers=bearer(token))
-    assert me.status_code == 200
+    me = await me_of(client, token)
     now = datetime.now(UTC).replace(microsecond=0)
     async with SessionLocal() as session, session.begin():
         hid = await session.scalar(
@@ -35,7 +35,7 @@ async def member(client, make_token):
         )
         await session.execute(
             text("INSERT INTO public.tb_home_member (home_id, user_id) VALUES (:h, :u)"),
-            {"h": hid, "u": me.json()["id"]},
+            {"h": hid, "u": me["id"]},
         )
         await session.execute(
             text(
@@ -96,7 +96,7 @@ async def test_series_covers_the_window(client, member):
 
 async def make_daily(client, token) -> tuple[uuid.UUID, uuid.UUID]:
     """The member's home and user ids, the member now seeing days only."""
-    me = (await client.get("/api/v1/users/me", headers=bearer(token))).json()["id"]
+    me = (await me_of(client, token))["id"]
     async with SessionLocal() as session, session.begin():
         home = await session.scalar(
             text(
