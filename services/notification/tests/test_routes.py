@@ -6,8 +6,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
-from app.modules.notification.database import SessionLocal, get_session
-from app.services.notification.main import app
+from notification_service.database import SessionLocal, get_session
+from notification_service.main import app
 
 PREFS = "/api/v1/users/me/preferences"
 DEFAULTS = {"notify_anomaly": False, "notify_tier": False, "weekly_summary": False}

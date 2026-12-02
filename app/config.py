@@ -97,7 +97,7 @@ class Settings(BaseSettings):
     copilot_database_url: str = ""
     # RabbitMQ (libs/wattprint_common/events.py). Empty = no broker: events pile up in tb_outbox.
     rabbitmq_url: str = ""
-    # The notification service's own database (app/modules/notification); empty = not configured.
+    # The notification service's own database (services/notification); empty = not configured.
     notification_database_url: str = ""
     # Where services call each other (docs/architecture/target.md, section 4); in compose all
     # three still resolve to the one api container until their services are split out.

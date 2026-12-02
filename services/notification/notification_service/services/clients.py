@@ -5,7 +5,7 @@ import uuid
 from wattprint_common.exceptions import ServiceUnavailableError
 from wattprint_common.http import GatewayTimeoutError, ServiceClient
 
-from app.config import settings
+from notification_service.settings import settings
 
 # A callee that is down or slow: the caller reschedules and does not count an attempt.
 UNAVAILABLE = (ServiceUnavailableError, GatewayTimeoutError)

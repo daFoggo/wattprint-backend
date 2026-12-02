@@ -16,7 +16,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import settings
+from notification_service.settings import settings
 
 from ..database import SessionLocal
 from ..models import Notification, Preference
