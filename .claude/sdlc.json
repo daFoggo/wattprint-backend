@@ -1,5 +1,5 @@
 {
-  "verify": "uv run ruff check services tests && uv run ruff format --check services tests && uv run python services/core/scripts/check_boundaries.py && uv run python services/core/scripts/check_ownership.py",
+  "verify": "uv run ruff check services libs tests && uv run ruff format --check services libs tests && uv run python services/core/scripts/check_boundaries.py && uv run python services/core/scripts/check_ownership.py",
   "verifyTimeout": 120,
   "check": [
     {

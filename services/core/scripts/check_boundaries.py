@@ -1,6 +1,10 @@
-"""Fail when code imports another module's internals instead of its `api.py` (README, Layout).
+"""Fail on a cross-boundary import (README, Layout):
+- core modules reach each other only through `api.py`;
+- libs/wattprint_common imports neither `app` nor `notification_service`;
+- services/notification imports no `app`; services/core imports no `notification_service`.
+tests/contract may import both services.
 
-Usage: python services/core/scripts/check_boundaries.py [file ...]   (no files: all of core app/)
+Usage: python services/core/scripts/check_boundaries.py [file ...]   (no files: every tree)
 """
 
 import re
@@ -8,6 +12,13 @@ import sys
 from pathlib import Path
 
 IMPORT = re.compile(r"^\s*(?:from|import)\s+app\.modules(?:\.(\w+))?(?:\.(\w+))?", re.M)
+ROOT = Path(__file__).resolve().parents[3]
+# tree (relative to repo root) -> top-level packages it must not import
+FORBIDDEN = {
+    "libs/wattprint_common": ("app", "notification_service"),
+    "services/notification": ("app",),
+    "services/core": ("notification_service",),
+}
 
 
 def owner(path: Path) -> str | None:
@@ -15,9 +26,22 @@ def owner(path: Path) -> str | None:
     return parts[parts.index("modules") + 1] if "modules" in parts[:-1] else None
 
 
+def cross_service(path: Path) -> list[str]:
+    rel = path.resolve().relative_to(ROOT).as_posix()
+    banned = next((b for tree, b in FORBIDDEN.items() if rel.startswith(tree + "/")), ())
+    found = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        m = re.match(r"\s*(?:from|import)\s+(\w+)", line)
+        if m and m.group(1) in banned:
+            found.append(f"{path}:{n}: {rel.split('/')[1]} must not import {m.group(1)}")
+    return found
+
+
 def violations(path: Path) -> list[str]:
     own = owner(path)
-    found = []
+    found = cross_service(path)
+    if not path.resolve().is_relative_to(ROOT / "services/core/app"):
+        return found  # the api.py rule covers core app/ only; its tests and scripts may reach in
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         m = IMPORT.match(line)
         if m and m.group(1) != own and m.group(2) != "api":
@@ -26,9 +50,13 @@ def violations(path: Path) -> list[str]:
 
 
 if __name__ == "__main__":
-    APP = Path(__file__).resolve().parents[1] / "app"
+    trees = [ROOT / t for t in FORBIDDEN]
     args = list(map(Path, sys.argv[1:]))
-    files = [a for a in args if a.resolve().is_relative_to(APP)] if args else APP.rglob("*.py")
+    files = (
+        [a for a in args if any(a.resolve().is_relative_to(t) for t in trees)]
+        if args
+        else [f for t in trees for f in t.rglob("*.py")]
+    )
     errors = [v for f in files for v in violations(f)]
     print("\n".join(errors) or "module boundaries ok")
     sys.exit(1 if errors else 0)
