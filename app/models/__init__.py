@@ -23,6 +23,7 @@ from ..modules.home.models import (
 from ..modules.insight.models import Alert, CohortStat, DeviceCycle, ForecastSnapshot
 from ..modules.nilm.models import NilmModel
 from ..modules.ops.models import IngestBatch, IngestCheckpoint
+from .events import Outbox, ProcessedMessage
 from .knowledge import Chunk, Document
 from .privacy import ConsentRecord, OutboundLog
 
@@ -51,6 +52,8 @@ __all__ = [
     "Metric",
     "NilmModel",
     "OutboundLog",
+    "Outbox",
+    "ProcessedMessage",
     "SavingsMeasure",
     "ScopeToken",
     "Series",

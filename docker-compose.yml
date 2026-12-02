@@ -118,6 +118,24 @@ services:
     ports:
       - "${MAILPIT_BIND:-127.0.0.1}:${MAILPIT_PORT:-11099}:8025"
 
+  rabbitmq:
+    # Event broker (docs/architecture/target.md section 5). AMQP stays inside the compose network.
+    image: rabbitmq:4-management
+    container_name: wattprint-rabbitmq
+    restart: unless-stopped
+    # Fixed hostname: the node name (and so the data under the volume) must survive a container re-create.
+    hostname: wattprint-rabbitmq
+    ports:
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-11100}:15672"
+    volumes:
+      - wattprint_rabbitmqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
   api:
     build: .
     container_name: wattprint-api
@@ -138,6 +156,8 @@ services:
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+      # Dev only: the default guest account works from the compose network, not from outside.
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
       # The House 2 seed revision is opt-in: demo homes come from scripts/seed_demo_homes.py.
       SEED_REFIT: ${SEED_REFIT:-0}
       # Demo guests (POST /api/v1/demo/homes/{key}/guest): made through the web client and the
@@ -154,6 +174,8 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_started
+      rabbitmq:
+        condition: service_healthy
     healthcheck:
       # healthy once the migrations are done and the app answers; workers wait for it
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:11093/api/v1/health')"]
@@ -230,6 +252,7 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/ # dev guest account, see api
       <<: *copilot-env # the watches job runs custom queries as the copilot role
     depends_on:
       db:
@@ -274,5 +297,6 @@ networks:
         - subnet: ${COMPOSE_SUBNET:-10.254.93.0/24}
 
 volumes:
+  wattprint_rabbitmqdata:
   wattprint_pg18data:
   wattprint_keycloak_pg18data:

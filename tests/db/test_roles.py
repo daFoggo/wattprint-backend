@@ -843,6 +843,8 @@ def expected_app(rel: str) -> set[str]:
         "public.tb_expect_model",
         "public.tb_expect_hourly",
         "public.tb_alert_feedback",
+        "public.tb_outbox",
+        "public.tb_processed_message",
         "ai.ai_conversation",
         "ai.ai_message",
         "ai.ai_tool_call",
