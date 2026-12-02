@@ -193,7 +193,7 @@ static_resources:
         thresholds: [{ max_connections: 256, max_pending_requests: 128, max_requests: 256 }]
       # No outlier_detection: with one host per cluster Envoy goes into panic mode and keeps sending to
       # an ejected host, and ejecting it would cut off the whole API for 30 s. The breaker is the
-      # per-callee one in app/common/http.py.
+      # per-callee one in libs/wattprint_common/wattprint_common/http.py.
     - name: notification
       type: STRICT_DNS
       connect_timeout: 1s

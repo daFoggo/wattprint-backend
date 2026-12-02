@@ -3,7 +3,7 @@
   "verifyTimeout": 120,
   "check": [
     {
-      "glob": "{services,tests}/**/*.py",
+      "glob": "{services,libs,tests}/**/*.py",
       "cwd": ".",
       "run": "uv run ruff check {file} && uv run ruff format --check {file}"
     },

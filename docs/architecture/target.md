@@ -77,7 +77,7 @@ Route công khai hiện có là 56 (57 trừ `/health`): 15 + 2 + 30 + 9 = 56, c
 
 ## 4. Hợp đồng đồng bộ (HTTP trong mạng nội bộ)
 
-Mọi lời gọi đi qua `app/common/http.py`: GET và POST có `Idempotency-Key` được thử lại tối đa 2 lần có backoff; mất kết nối → 503 `<svc>_unavailable` kèm `Retry-After`; quá hạn → 504 `<svc>_timeout`; 4xx của bên kia giữ nguyên. Mỗi đích có breaker (5 lỗi liên tiếp mở 30 s) và bulkhead (`asyncio.Semaphore`, đầy thì 503 ngay). Địa chỉ từ `ACCOUNT_URL`, `ENERGY_URL`, `COPILOT_URL`, `NOTIFICATION_URL`, `TEXT2SQL_URL`, `RABBITMQ_URL`; `/internal/*` xác thực bằng `X-Service-Key` và không bao giờ ra gateway. Mọi lời gọi chuyển tiếp `X-Request-Id`.
+Mọi lời gọi đi qua `libs/wattprint_common/wattprint_common/http.py`: GET và POST có `Idempotency-Key` được thử lại tối đa 2 lần có backoff; mất kết nối → 503 `<svc>_unavailable` kèm `Retry-After`; quá hạn → 504 `<svc>_timeout`; 4xx của bên kia giữ nguyên. Mỗi đích có breaker (5 lỗi liên tiếp mở 30 s) và bulkhead (`asyncio.Semaphore`, đầy thì 503 ngay). Địa chỉ từ `ACCOUNT_URL`, `ENERGY_URL`, `COPILOT_URL`, `NOTIFICATION_URL`, `TEXT2SQL_URL`, `RABBITMQ_URL`; `/internal/*` xác thực bằng `X-Service-Key` và không bao giờ ra gateway. Mọi lời gọi chuyển tiếp `X-Request-Id`.
 
 | Từ → tới | Lời gọi | Timeout (nối / tổng) | Thử lại | Khi lỗi |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ Envoy là điểm vào duy nhất (cổng 11093 giữ nguyên để web và Expo
 | Định tuyến (thứ tự khớp) | `/users/me/preferences` → notification; `/notifications` → notification; `/users`, `/demo`, `/homes/invites`, `/homes/current/{invites,members,membership}` → account; `/copilot` → copilot; **còn lại → energy**; `/internal/*` → 404 |
 | Timeout theo route | 2 s health, 5 s đọc nhẹ, 15 s mặc định, 30 s `/copilot`; SSE: không timeout tổng, `idle_timeout` 300 s (energy stream, tối đa 10 phút ở `dashboard.py:21`) và 150 s (chat: 4 vòng công cụ + 120 s của text2sql) |
 | Thử lại | chỉ GET, 1 lần ở Envoy; thử lại giữa service do `http.py` lo; không để hai tầng cùng thử (tối đa 9 lần) |
-| Breaker, bulkhead | **Bulkhead**: `circuit_breakers` của Envoy (giới hạn đồng thời, hàng chờ). **Breaker**: ở `app/common/http.py` cho từng đích gọi. Không dùng `outlier_detection` của Envoy: mỗi cluster chỉ một host nên Envoy vào chế độ panic và vẫn gửi tới host đã bị đẩy ra, còn nếu ép tắt panic thì năm lỗi 503 liên tiếp (ví dụ `demo_full` ở route công khai) cắt cả API 30 s |
+| Breaker, bulkhead | **Bulkhead**: `circuit_breakers` của Envoy (giới hạn đồng thời, hàng chờ). **Breaker**: ở `libs/wattprint_common/wattprint_common/http.py` cho từng đích gọi. Không dùng `outlier_detection` của Envoy: mỗi cluster chỉ một host nên Envoy vào chế độ panic và vẫn gửi tới host đã bị đẩy ra, còn nếu ép tắt panic thì năm lỗi 503 liên tiếp (ví dụ `demo_full` ở route công khai) cắt cả API 30 s |
 | Giới hạn tốc độ | `local_ratelimit` chỉ là **trần tải tổng**. Không đặt hạn mức theo IP: web đi qua BFF nên mọi yêu cầu mang IP máy chủ Next, Expo chỉ gọi `/users/me` (`profile/api.ts:6`). Hạn mức theo người giữ ở service vì cần danh tính và DB: 20 tin/phút ở copilot (`conversations.py:14`), giọng nói, khách demo (`demo.py:44-67`, IP người xem đi trong `X-Demo-Visitor` do máy chủ Next gửi kèm `x-demo-secret`) |
 | Mã yêu cầu | Envoy sinh `X-Request-Id` (hôm nay chưa có); service ghi log và chuyển tiếp; uvicorn `--proxy-headers` |
 
@@ -244,14 +244,14 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 - **0.4** CI thêm job pytest với service container TimescaleDB (`ci.yml` hôm nay chỉ ruff và ranh giới, `:20-22`): để mọi mốc sau có lưới an toàn.
 
 ### M1. Cổng vào (4 ngày)
-- **1.1** `app/common/identity.py`: dựng `Membership*` từ header sau `TRUST_GATEWAY_HEADERS`; `GET /internal/authz` trong mô-đun auth (đọc `tb_home_member`, người dùng hoạt động, đồng ý, cờ demo, chủ nhà; tạo hồ sơ lần đầu). Đổi **một chỗ** `home/dependencies.py`. Test: header giả không có tác dụng; 56 route trả đúng 401/403/200 như trước.
+- **1.1** `libs/wattprint_common/wattprint_common/identity.py`: dựng `Membership*` từ header sau `TRUST_GATEWAY_HEADERS`; `GET /internal/authz` trong mô-đun auth (đọc `tb_home_member`, người dùng hoạt động, đồng ý, cờ demo, chủ nhà; tạo hồ sơ lần đầu). Đổi **một chỗ** `home/dependencies.py`. Test: header giả không có tác dụng; 56 route trả đúng 401/403/200 như trước.
 - **1.2** `envoy/envoy.yaml` + compose: `jwt_authn`, `ext_authz`, bảng định tuyến (mục 6), timeout, SSE, route công khai; đóng cổng 11093 của api; cập nhật `.claude/rules/auth.md` (JWKS chết → 401 ở gateway, không còn 503 ở FastAPI). Test: không token 401; sửa 1 ký tự 401; `X-Home-Id` giả bị ghi đè; newman 14/14 qua gateway; SSE chat chạy qua.
-- **1.3** `app/common/http.py` (timeout, thử lại, 503/504, breaker, bulkhead, `Idempotency-Key`, chuyển `X-Request-Id`); `/health` cho mọi tiến trình. Test: bảng mô phỏng lỗi nối/quá hạn/4xx cho đúng 503/504/giữ 4xx.
+- **1.3** `libs/wattprint_common/wattprint_common/http.py` (timeout, thử lại, 503/504, breaker, bulkhead, `Idempotency-Key`, chuyển `X-Request-Id`); `/health` cho mọi tiến trình. Test: bảng mô phỏng lỗi nối/quá hạn/4xx cho đúng 503/504/giữ 4xx.
 - **1.4** `--proxy-headers`, log có request id.
 - **Dừng ở đây được gì:** gateway, JWT, breaker/bulkhead, health, timeout; **chưa** đạt "3 service".
 
 ### M2. Thông báo và RabbitMQ (6 ngày)
-- **2.1** `app/common/events.py`: khai báo exchange, queue quorum, DLX, `x-delivery-limit`; vòng outbox (confirms, `SKIP LOCKED`); consumer có inbox `tb_processed_message`; RabbitMQ vào compose. Test: phát hai lần → một tác dụng; tin hỏng → 5 lần giao rồi vào DLQ, và có lệnh phát lại DLQ (`scripts/replay_dlq.py`); tắt broker → outbox giữ, bật lại phát bù.
+- **2.1** `libs/wattprint_common/wattprint_common/events.py`: khai báo exchange, queue quorum, DLX, `x-delivery-limit`; vòng outbox (confirms, `SKIP LOCKED`); consumer có inbox `tb_processed_message`; RabbitMQ vào compose. Test: phát hai lần → một tác dụng; tin hỏng → 5 lần giao rồi vào DLQ, và có lệnh phát lại DLQ (`scripts/replay_dlq.py`); tắt broker → outbox giữ, bật lại phát bù.
 - **2.2** (tạm thời, đến M3.3: `DELETE /users/me` gọi thêm erase của notification để tùy chọn và hàng gửi không mồ côi) Mô-đun `notification` + `notification-db` (`tb_preference`, `tb_notification`, `tb_outbound_log`, `tb_processed_message`); chuyển `UserPreference` và `tb_notification_log` (sao chép, kiểm số dòng); client SMTP/Telegram và mẫu (`alert_text`, `weekly_summary`: `mail.py:60-165,274-299`) chuyển sang; 4 route công khai; hàng gửi hai pha (mục 7.1). Test: không gửi trùng, SMTP lỗi → thử lại → DEAD, đồng ý bị rút giữa chừng → không gửi, người nhận `daily` nhận bản chung, theo dõi chỉ báo chủ.
 - **2.3** Bên phát: `insight` ghi `tb_outbox` cùng giao dịch với `tb_alert`; NILM lag; phản hồi xấu của copilot; xóa job `mail` khỏi `insight/worker.py`. Test: alert → đúng một thư.
 - **2.4** Account: `recipients`, `membership`; energy: `weekly-summary` (thay các SQL thô `mail.py:175,224,265,312`). Test: hợp đồng từng route.

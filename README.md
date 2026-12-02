@@ -130,8 +130,8 @@ Dọn hằng đêm cho bảng thường (cảnh báo, kết quả công cụ...)
 
 ```bash
 docker compose exec -T api pytest -q                                   # dùng cơ sở dữ liệu <db>_test, không đụng dữ liệu dev
-uv run ruff check app tests alembic scripts
-uv run ruff format --check app tests alembic scripts
+uv run ruff check services libs tests
+uv run ruff format --check services libs tests
 uv run python services/core/scripts/check_boundaries.py                              # ranh giới mô-đun
 uv run python services/core/scripts/check_ownership.py                              # FK, SQL, import chéo service (mục tiêu 0 ở M5)
 ```
@@ -141,13 +141,12 @@ uv run python services/core/scripts/check_ownership.py                          
 ## Cấu trúc thư mục
 
 ```
-app/
+services/core/app/
   main.py            điểm vào, gắn router của từng mô-đun dưới /api/v1
   config.py          cấu hình từ biến môi trường
   database.py        engine async, session, Base
   dependencies.py    dependency dùng chung (phiên cơ sở dữ liệu)
   modules/<tên>/     models, schemas, services, routes, api.py (phần mô-đun khác được import)
-  common/            ngoại lệ, outbound (gửi ra ngoài), notify, base model, demo
   models/            bảng dùng chung: knowledge (tb_document, tb_chunk), privacy (tb_consent, tb_outbound_log)
   ml/nilm/           mã suy luận NILM (mô hình GRU, NILMFormer)
   routers/           health
@@ -226,12 +225,12 @@ objects in `versions/ai/`, and changes to existing objects or the shared linear 
 `versions/updates/`. The three folders and the three base revisions in `services/core/alembic/versions/` feed the same Alembic revision chain.
 
 ```bash
-docker compose exec api alembic revision -m "initial module" --version-path services/core/alembic/versions/public
+docker compose exec api alembic -c services/core/alembic.ini revision -m "initial module" --version-path services/core/alembic/versions/public
 # Use --version-path services/core/alembic/versions/ai for AI schema revisions.
 # Use --version-path services/core/alembic/versions/updates for changes to existing objects or shared flow.
-docker compose exec api alembic upgrade head
+docker compose exec api alembic -c services/core/alembic.ini upgrade head
 docker compose exec api pytest
-docker compose exec api ruff check app tests alembic
+docker compose exec api ruff check services libs tests
 ```
 
 Tests run inside the `api` container (database access). Token tests sign with a throwaway RSA key and stub the JWKS lookup, so Keycloak is not needed.

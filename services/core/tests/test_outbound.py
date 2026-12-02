@@ -1,8 +1,9 @@
 import re
 from pathlib import Path
 
-APP = Path(__file__).resolve().parents[1] / "app"
-GATE = {"config.py", "common/outbound.py"}
+ROOT = Path(__file__).resolve().parents[3]
+TREES = [ROOT / "services/core/app", ROOT / "libs/wattprint_common/wattprint_common"]
+GATE = {"config.py", "outbound.py"}
 # What reaches outside: an address of its own, or the settings that hold one.
 EXTERNAL = re.compile(
     r"https?://(?!localhost|127\.0\.0\.1)[^\s\"'/]+|"
@@ -19,17 +20,18 @@ SHOWN = {
 
 def test_external_addresses_live_only_in_config_and_the_gateway():
     found = set()
-    for p in APP.rglob("*.py"):
-        name = str(p.relative_to(APP))
-        if name in GATE:
-            continue
-        for hit in EXTERNAL.findall(p.read_text()):
-            allowed = SHOWN.get(name, set())
-            if allowed is None or hit in allowed:
+    for tree in TREES:
+        for p in tree.rglob("*.py"):
+            name = str(p.relative_to(tree))
+            if name in GATE:
                 continue
-            found.add((name, hit))
+            for hit in EXTERNAL.findall(p.read_text()):
+                allowed = SHOWN.get(name, set())
+                if allowed is None or hit in allowed:
+                    continue
+                found.add((name, hit))
     assert found == set(), "send through wattprint_common.outbound, the one gate"
 
 
 def test_the_file_of_shown_links_calls_nothing():
-    assert "httpx" not in (APP / "modules/copilot/services/chat.py").read_text()
+    assert "httpx" not in (TREES[0] / "modules/copilot/services/chat.py").read_text()

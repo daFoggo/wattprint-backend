@@ -15,8 +15,8 @@ jobs:
           python-version: "3.14"
       - run: uv sync --frozen --only-group dev
       # the same four checks as "verify" in .claude/sdlc.json
-      - run: uv run ruff check services tests
-      - run: uv run ruff format --check services tests
+      - run: uv run ruff check services libs tests
+      - run: uv run ruff format --check services libs tests
       - run: uv run python services/core/scripts/check_boundaries.py
       - run: uv run python services/core/scripts/check_ownership.py
 
