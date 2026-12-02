@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     keycloak_audience: str = "wattprint-api"
     # Comma separated clients (`azp`) accepted: the mobile app and the web dashboard.
     keycloak_client_ids: str = "wattprint-mobile,wattprint-web"
-    # Demo homes a signed-in account can view read-only (app.modules.auth.services.demo).
+    # Demo homes a signed-in account can view read-only (account service, wattprint_common.demo).
     demo_homes_file: str = str(Path(__file__).resolve().parents[1] / "scripts" / "demo_homes.toml")
     # Demo guests (POST /demo/homes/{key}/guest): only the dashboard may ask (its client secret),
     # and the guest is signed in through that client. The service account `wattprint-demo-admin`

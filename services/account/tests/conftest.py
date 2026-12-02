@@ -1,0 +1,297 @@
+import asyncio
+import os
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+from types import SimpleNamespace
+
+import httpx
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import create_async_engine
+
+from account_service.settings import settings
+
+# The account service shares core's database until M5: its tests use the same "<db>_test" that
+# core's migrate (this conftest runs core's Alembic itself, so it works on its own). Set before
+# account_service.database builds its engine.
+_dev = make_url(settings.database_url)
+settings.database_url = os.environ.get("TEST_DATABASE_URL") or (
+    _dev if _dev.database.endswith("_test") else _dev.set(database=f"{_dev.database}_test")
+).render_as_string(hide_password=False)
+os.environ["DATABASE_URL"] = settings.database_url  # the alembic subprocess reads it
+
+from account_service.database import engine as _engine  # noqa: E402
+
+assert _engine.url.database == make_url(settings.database_url).database, _engine.url
+from account_service.main import app  # noqa: E402
+from account_service.services import clients, consent  # noqa: E402
+from account_service.services import home as homes  # noqa: E402
+from account_service.services import token as security  # noqa: E402
+from account_service.services.user import provision_user  # noqa: E402
+
+
+async def _ensure_test_database(db_url: str) -> None:
+    url = make_url(db_url)
+    admin = create_async_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    try:
+        async with admin.connect() as c:
+            if not await c.scalar(
+                text("SELECT 1 FROM pg_database WHERE datname = :n"), {"n": url.database}
+            ):
+                await c.execute(text(f'CREATE DATABASE "{url.database}"'))
+            await c.execute(text(f'ALTER DATABASE "{url.database}" SET synchronous_commit = off'))
+    finally:
+        await admin.dispose()
+
+
+def pytest_configure(config):
+    asyncio.run(_ensure_test_database(settings.database_url))
+    env = {k: v for k, v in os.environ.items() if not k.endswith("_DB_PASSWORD")}
+    env["SEED_REFIT"] = "0"
+    core = Path(__file__).resolve().parents[2] / "core"  # the one Alembic tree, until M5.1
+    proc = subprocess.run(
+        [sys.executable, "-m", "alembic", "-c", "alembic.ini", "upgrade", "head"],
+        cwd=core,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"migrating the test database failed:\n{proc.stdout}\n{proc.stderr}")
+
+
+_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+_OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+@pytest.fixture(autouse=True)
+def configured_runtime(monkeypatch):
+    """What main.py's lifespan does, per test."""
+    from wattprint_common import runtime
+
+    from account_service.database import SessionLocal
+
+    monkeypatch.setattr(runtime, "settings", settings)
+    monkeypatch.setattr(runtime, "session_factory", SessionLocal)
+
+
+@pytest.fixture(autouse=True)
+def fake_jwks(monkeypatch):
+    """Resolve every token's signing key to the test key instead of calling Keycloak."""
+    key = SimpleNamespace(key=_KEY.public_key())
+    stub = SimpleNamespace(get_signing_key_from_jwt=lambda _t: key)
+    monkeypatch.setattr(security, "_jwks", stub)
+
+
+@pytest.fixture
+def make_token():
+    def make(*, sub=None, email=None, roles=(), key=_KEY, **overrides) -> str:
+        now = int(time.time())
+        claims = {
+            "sub": str(uuid.uuid4()) if sub is None else sub,
+            "email": f"user-{uuid.uuid4().hex[:8]}@example.com" if email is None else email,
+            "name": "Test User",
+            "typ": "Bearer",
+            "azp": settings.client_id_list[0],
+            "iss": settings.keycloak_issuer,
+            "aud": settings.keycloak_audience,
+            "iat": now,
+            "exp": now + 300,
+            "realm_access": {"roles": list(roles)},
+        }
+        claims.update(overrides)
+        return jwt.encode(claims, key, algorithm="RS256", headers={"kid": "test"})
+
+    make.other_key = _OTHER_KEY
+    return make
+
+
+async def _as_gateway(request):
+    """What Envoy's ext_authz does: a request with a valid token of a known account goes on with the
+    account's X-* headers, computed from the rows now in the database (so a test that changes a
+    membership sees it on its next request). Anything else is sent as it is."""
+    from account_service.database import SessionLocal
+
+    auth = request.headers.get("authorization", "")
+    if not auth.startswith("Bearer ") or "x-gateway-key" in request.headers:
+        return
+    try:  # the same checks as the service's own: a token it refuses is sent on and refused there
+        claims = security.decode_access_token(auth[7:])
+    except Exception:
+        return
+    async with SessionLocal() as s:
+        try:  # ext_authz provisions the account on first sight
+            await provision_user(s, claims)
+        except Exception:  # an unusable token: the route answers it
+            await s.rollback()
+            return
+        row = (
+            await s.execute(
+                text(
+                    "SELECT u.id, m.home_id, m.role, m.detail FROM public.tb_users u "
+                    "LEFT JOIN public.tb_home_member m ON m.user_id = u.id "
+                    "WHERE u.keycloak_sub = :sub"
+                ),
+                {"sub": claims["sub"]},
+            )
+        ).first()
+        if row is None:
+            return
+        granted = [c.purpose for c in await consent.consents(s, row.id) if c.granted]
+        demo = row.home_id is not None and await homes.is_demo_home(s, row.home_id)
+    none = "none"
+    del request.headers["authorization"]
+    request.headers.update(
+        {
+            "x-gateway-key": settings.gateway_key,
+            "x-account-id": str(row.id),
+            "x-home-id": str(row.home_id) if row.home_id else none,
+            "x-home-role": row.role or none,
+            "x-home-detail": row.detail or none,
+            "x-home-demo": "true" if demo else "false",
+            "x-home-owner": "true" if row.role == "owner" else "false",
+            "x-consents": ",".join(granted) or none,
+            "x-user-roles": ",".join(security.realm_roles(claims)) or none,
+        }
+    )
+
+
+@pytest.fixture(autouse=True)
+def gateway_trusted(monkeypatch):
+    monkeypatch.setattr(settings, "trust_gateway_headers", True)
+    monkeypatch.setattr(settings, "gateway_key", "gw-test-key")
+    monkeypatch.setattr(settings, "internal_service_key", "svc-key")
+
+
+@pytest.fixture(autouse=True)
+def energy(monkeypatch):
+    """Core as the account service sees it (MockTransport over the shared database): the home
+    profile, and the temporary home erase, which deletes the home row (its members cascade).
+    `down` makes the calls fail."""
+    from account_service.database import SessionLocal
+
+    class Fake:
+        down = False
+        seen: list[httpx.Request] = []
+
+    async def handle(request: httpx.Request) -> httpx.Response:
+        if Fake.down:
+            raise httpx.ConnectError("down")
+        Fake.seen.append(request)
+        parts = request.url.path.split("/")
+        async with SessionLocal() as s:
+            if request.method == "POST" and parts[-1] == "erase":
+                await s.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": parts[-2]})
+                await s.commit()
+                return httpx.Response(204)
+            row = (
+                await s.execute(
+                    text(
+                        "SELECT id, name, home_type, floor_area_m2, occupants, billing_cycle_day, "
+                        "province_code, ai_detail FROM public.tb_home WHERE id = :h"
+                    ),
+                    {"h": parts[-1]},
+                )
+            ).first()
+        if row is None:
+            return httpx.Response(404, json={"code": "home_not_found"})
+        body = {
+            k: str(v) if k in ("id", "floor_area_m2") and v else v for k, v in row._mapping.items()
+        }
+        body |= {"role": "viewer", "detail": "full"}
+        body["ai_detail_effective"] = row.ai_detail or "daily"
+        return httpx.Response(200, json=body)
+
+    Fake.down, Fake.seen = False, []
+    monkeypatch.setattr(clients, "_energy_transport", httpx.MockTransport(handle))
+    monkeypatch.setattr(clients, "_made", {})
+    return Fake
+
+
+@pytest.fixture(autouse=True)  # CI has no notification service: default is 'up'
+def notification_erase(monkeypatch):
+    """The notification service's erase route (MockTransport): records calls; `down` fails them."""
+
+    class Fake:
+        down = False
+        seen: list[httpx.Request] = []
+
+    def handle(request):
+        if Fake.down:
+            raise httpx.ConnectError("down")
+        Fake.seen.append(request)
+        if request.method == "GET":  # /internal/outbound: no rows
+            return httpx.Response(200, json=[])
+        return httpx.Response(200, json={"erased": True})
+
+    Fake.down, Fake.seen = False, []
+    monkeypatch.setattr(clients, "_transport", httpx.MockTransport(handle))
+    return Fake
+
+
+@pytest.fixture
+async def client():
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+        event_hooks={"request": [_as_gateway]},
+    ) as c:
+        yield c
+
+
+@pytest.fixture
+async def make_member(client, make_token):
+    """Factory: a signed-in user who is `role` of a home (a new one, or `home_id`); cleaned up."""
+    from account_service.database import SessionLocal
+
+    homes_made: list = []
+
+    async def make(role: str = "owner", home_id=None, consent=("wappi", "voice"), **home_cols):
+        token = make_token(sub=str(uuid.uuid4()))
+        me = await client.get("/api/v1/users/me", headers={"Authorization": f"Bearer {token}"})
+        assert me.status_code == 200
+        async with SessionLocal() as s, s.begin():
+            if home_id is None:
+                cols = {"name": "Test home", **home_cols}
+                home_id = await s.scalar(
+                    text(
+                        f"INSERT INTO public.tb_home ({', '.join(cols)}) "
+                        f"VALUES ({', '.join(':' + k for k in cols)}) RETURNING id"
+                    ),
+                    cols,
+                )
+                homes_made.append(home_id)
+            await s.execute(
+                text(
+                    "INSERT INTO public.tb_home_member (home_id, user_id, role) VALUES (:h, :u, :r)"
+                ),
+                {"h": home_id, "u": me.json()["id"], "r": role},
+            )
+            from wattprint_common import outbound
+
+            for purpose in consent:  # agreed, so tests of other behaviour reach the assistant
+                await s.execute(
+                    text(
+                        "INSERT INTO public.tb_consent (user_id, purpose, granted, version) "
+                        "VALUES (:u, :p, true, :v)"
+                    ),
+                    {"u": me.json()["id"], "p": purpose, "v": outbound.CONSENT_VERSION},
+                )
+        return SimpleNamespace(
+            token=token,
+            headers={"Authorization": f"Bearer {token}"},
+            user_id=uuid.UUID(me.json()["id"]),
+            home_id=home_id,
+        )
+
+    yield make
+    async with SessionLocal() as s, s.begin():
+        for h in homes_made:
+            await s.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": h})

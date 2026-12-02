@@ -1,4 +1,3 @@
-from ..modules.auth.models import User
 from ..modules.billing.models import Bill, BillItem, TariffPlan, TariffTier, TariffVersion
 from ..modules.copilot.models import (
     Conversation,
@@ -15,8 +14,6 @@ from ..modules.home.models import (
     DeviceAlertRule,
     DeviceType,
     Home,
-    HomeInvite,
-    HomeMember,
     Meter,
     Metric,
 )
@@ -25,7 +22,8 @@ from ..modules.nilm.models import NilmModel
 from ..modules.ops.models import IngestBatch, IngestCheckpoint
 from .events import Outbox, ProcessedMessage
 from .knowledge import Chunk, Document
-from .privacy import ConsentRecord, OutboundLog
+from .privacy import OutboundLog
+from .user_preference import UserPreference
 
 __all__ = [
     "Alert",
@@ -33,7 +31,6 @@ __all__ = [
     "BillItem",
     "Chunk",
     "CohortStat",
-    "ConsentRecord",
     "Conversation",
     "Device",
     "DeviceAlertRule",
@@ -42,8 +39,6 @@ __all__ = [
     "Document",
     "ForecastSnapshot",
     "Home",
-    "HomeInvite",
-    "HomeMember",
     "IngestBatch",
     "IngestCheckpoint",
     "InferenceRun",
@@ -63,6 +58,6 @@ __all__ = [
     "TariffTier",
     "TariffVersion",
     "ToolCall",
-    "User",
+    "UserPreference",
     "WeatherHourly",
 ]

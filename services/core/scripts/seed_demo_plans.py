@@ -15,14 +15,13 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 import numpy as np
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, text
 
 from app.database import SessionLocal
 from app.modules.billing.api import device_forecasts, forecast_bill
 from app.modules.billing.services.bill import ICT, _add_month, _cycle_start, _local_midnight
 from app.modules.expect.api import excluded_hours, feature_frame, hourly_actual
 from app.modules.expect.services.train import eligible, fit
-from app.modules.home.api import HomeMember
 from app.modules.insight.models import SavingsPlan
 from app.modules.insight.services.plans import freeze_days, measure_days, model_error
 from scripts import refit
@@ -81,9 +80,11 @@ async def main(key: str, cycles: int) -> None:
         if home is None:
             raise SystemExit(f"no demo home {key}")
         owner = await s.scalar(
-            select(HomeMember.user_id)
-            .where(HomeMember.home_id == home.id, HomeMember.role == "owner")
-            .limit(1)
+            text(
+                "SELECT user_id FROM public.tb_home_member "
+                "WHERE home_id = :h AND role = 'owner' LIMIT 1"
+            ),
+            {"h": home.id},
         )
         built: list[SavingsPlan] = []
         now = datetime.now(UTC)

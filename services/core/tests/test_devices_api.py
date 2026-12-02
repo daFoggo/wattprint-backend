@@ -3,6 +3,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from _helpers import me_of
 from sqlalchemy import text
 
 from app.database import SessionLocal, engine
@@ -20,7 +21,7 @@ def bearer(token: str) -> dict:
 async def home(client, make_token):
     """A member's home: main meter + NILM kettle (one 3-minute boil ending 10 min ago) + fridge."""
     token = make_token(sub=str(uuid.uuid4()))
-    me = (await client.get("/api/v1/users/me", headers=bearer(token))).json()
+    me = await me_of(client, token)
     now = datetime.now(UTC).replace(second=0, microsecond=0)
     boil = [now - timedelta(minutes=m) for m in (13, 12, 11)]
     async with SessionLocal() as s, s.begin():

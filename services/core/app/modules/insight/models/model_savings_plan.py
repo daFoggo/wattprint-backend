@@ -46,7 +46,7 @@ class SavingsPlan(IdMixin, Base):
         {"schema": "public"},
     )
 
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("public.tb_users.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column()
     home_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("public.tb_home.id", ondelete="CASCADE"))
     start_on: Mapped[date] = mapped_column(Date)
     end_on: Mapped[date] = mapped_column(Date)

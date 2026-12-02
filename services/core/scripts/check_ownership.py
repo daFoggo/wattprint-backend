@@ -5,6 +5,8 @@ Targets are the services of the final architecture. Three counters, each a set o
   sql     a table name of another service inside a string of a file (raw SQL, text(...))
   import  `app.modules.<m>` imported by a file of another service
 
+Covers services/core/app and services/account/account_service (all of it is account's).
+
 Usage: python scripts/check_ownership.py [--write-baseline] [root]
 Fails when a counter is above scripts/ownership_baseline.json; the goal is 0 at M5.
 """
@@ -38,7 +40,6 @@ TABLE_OWNER = {t: s for s, names in SERVICE_TABLES.items() for t in names.split(
 
 # A module is one service unless a file in it belongs to another (see FILE_SERVICE).
 MODULE_SERVICE = {
-    "auth": "account",
     "home": "energy",
     "energy": "energy",
     "billing": "energy",
@@ -50,14 +51,16 @@ MODULE_SERVICE = {
     "notification": "notification",
 }
 FILE_SERVICE = {
-    "modules/home/models/model_home_member.py": "account",
-    "modules/home/models/model_home_invite.py": "account",
-    "modules/auth/models/model_user_preference.py": "notification",
     "modules/insight/models/model_notification_log.py": "notification",
     "modules/copilot/models/model_copilot.py": "copilot",
 }
-# app/models/knowledge.py is copilot data; privacy.py (consent, outbound log) is account's.
-SHARED_FILE_SERVICE = {"models/knowledge.py": "copilot", "models/privacy.py": "account"}
+# app/models/knowledge.py is copilot data; privacy.py (the outbound log) is account's;
+# user_preference.py is the legacy copy of notification's preferences.
+SHARED_FILE_SERVICE = {
+    "models/knowledge.py": "copilot",
+    "models/privacy.py": "account",
+    "models/user_preference.py": "notification",
+}
 
 FK = re.compile(r"ForeignKey\(\s*[\"'](?:public\.)?(\w+)")
 IMPORT = re.compile(r"^\s*(?:from|import)\s+app\.modules\.(\w+)", re.M)
@@ -72,11 +75,12 @@ def service_of(rel: str) -> str | None:
     return MODULE_SERVICE.get(m.group(1)) if m else None
 
 
-def measure(root: Path) -> dict[str, list[str]]:
+def measure(root: Path, service: str | None = None) -> dict[str, list[str]]:
+    """`service`: every file under root belongs to it (a service tree outside core's modules)."""
     found = {"fk": [], "sql": [], "import": []}
     for path in sorted(root.rglob("*.py")):
         rel = path.relative_to(root).as_posix()
-        svc = service_of(rel)
+        svc = service or service_of(rel)
         if svc is None:
             continue
         text = path.read_text(encoding="utf-8")
@@ -92,10 +96,19 @@ def measure(root: Path) -> dict[str, list[str]]:
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    root = Path(args[0]) if args else Path(__file__).resolve().parents[1] / "app"
-    if not root.is_dir():
-        sys.exit(f"check_ownership: {root} is not a directory ")
-    found = measure(root)
+    here = Path(__file__).resolve().parents[1]
+    roots = (
+        [(Path(args[0]), None)]
+        if args
+        else [(here / "app", None), (here.parent / "account" / "account_service", "account")]
+    )
+    for root, _ in roots:
+        if not root.is_dir():
+            sys.exit(f"check_ownership: {root} is not a directory ")
+    found = {"fk": [], "sql": [], "import": []}
+    for root, svc in roots:
+        for k, v in measure(root, svc).items():
+            found[k] += v
     counts = {k: len(v) for k, v in found.items()}
     baseline_file = Path(__file__).with_name("ownership_baseline.json")
     if "--write-baseline" in sys.argv:

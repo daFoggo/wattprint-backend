@@ -9,7 +9,6 @@ from wattprint_common.request_id import RequestIdMiddleware, install_logging
 from . import consumers
 from .config import settings
 from .database import SessionLocal
-from .modules.auth.routes import router as auth_router
 from .modules.billing.routes import router as billing_router
 from .modules.copilot.routes import router as copilot_router
 from .modules.energy.routes import router as energy_router
@@ -34,7 +33,6 @@ app = FastAPI(
     version=settings.version,
     openapi_tags=[
         {"name": "system", "description": "Health and diagnostics"},
-        {"name": "users", "description": "User profile"},
     ],
 )
 
@@ -53,7 +51,6 @@ if settings.cors_origin_list:
 
 for router in (
     health.router,
-    auth_router,
     home_router,
     home_internal_router,
     energy_router,

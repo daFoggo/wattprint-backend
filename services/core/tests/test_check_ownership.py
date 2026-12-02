@@ -19,13 +19,22 @@ def test_counts_fk_sql_and_import_across_services(tmp_path):
     (mod / "energy" / "ok.py").write_text(
         'q = "from tb_home"\nfrom app.modules.billing.api import b\n'
     )
-    (mod / "auth" / "models").mkdir(parents=True)
-    (mod / "auth" / "models" / "model_user_preference.py").write_text(
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models" / "user_preference.py").write_text(
         'x = ForeignKey("public.tb_users.id")\n'
     )
     found = own.measure(tmp_path)
-    # file override: this model sits in auth but is notification's, so the users FK is a crossing
-    assert "modules/auth/models/model_user_preference.py -> tb_users" in found["fk"]
+    # file override: this model is notification's, so the users FK is a crossing
+    assert "models/user_preference.py -> tb_users" in found["fk"]
     assert "modules/copilot/models/m.py -> tb_home" in found["fk"]
     assert found["sql"] == ["modules/copilot/s.py -> tb_bill"]
     assert found["import"] == ["modules/copilot/s.py -> energy"]
+
+
+def test_a_service_tree_outside_core_belongs_to_its_service(tmp_path):
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models" / "m.py").write_text('x = ForeignKey("public.tb_home.id")\n')
+    (tmp_path / "s.py").write_text('q = "select 1 from tb_users"\n')
+    found = own.measure(tmp_path, "account")
+    assert found["fk"] == ["models/m.py -> tb_home"]
+    assert found["sql"] == []

@@ -1,7 +1,9 @@
 """Fail on a cross-boundary import (README, Layout):
 - core modules reach each other only through `api.py`;
 - libs/wattprint_common imports neither `app` nor `notification_service`;
-- services/notification imports no `app`; services/core imports no `notification_service`.
+- services/notification imports no `app`; services/core imports no `notification_service`;
+- services/account imports no `app` or `notification_service`; core and notification import no
+  `account_service`.
 tests/contract may import both services.
 
 Usage: python services/core/scripts/check_boundaries.py [file ...]   (no files: every tree)
@@ -15,9 +17,10 @@ IMPORT = re.compile(r"^\s*(?:from|import)\s+app\.modules(?:\.(\w+))?(?:\.(\w+))?
 ROOT = Path(__file__).resolve().parents[3]
 # tree (relative to repo root) -> top-level packages it must not import
 FORBIDDEN = {
-    "libs/wattprint_common": ("app", "notification_service"),
-    "services/notification": ("app",),
-    "services/core": ("notification_service",),
+    "libs/wattprint_common": ("app", "notification_service", "account_service"),
+    "services/notification": ("app", "account_service"),
+    "services/core": ("notification_service", "account_service"),
+    "services/account": ("app", "notification_service"),
 }
 
 

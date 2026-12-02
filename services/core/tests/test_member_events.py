@@ -7,6 +7,7 @@ import uuid
 import httpx
 from sqlalchemy import text
 from wattprint_common import events
+from wattprint_common.events import emit
 
 from app import consumers
 from app.common import membership
@@ -18,16 +19,6 @@ SVC = {"x-service-key": "svc-key"}
 async def test_a_home_route_without_gateway_headers_is_401(client):
     r = await client.get("/api/v1/homes/current", headers={})
     assert (r.status_code, r.json()["code"]) == (401, "invalid_credentials")
-
-
-async def test_the_membership_route_answers_role_and_detail_or_404(client, make_member):
-    owner = await make_member("owner")
-    url = f"/api/v1/internal/users/{owner.user_id}/membership"
-    r = await client.get(url, params={"home_id": str(owner.home_id)}, headers=SVC)
-    assert r.json()["role"] == "owner" and r.json()["home_id"] == str(owner.home_id)
-    r = await client.get(url, params={"home_id": str(uuid.uuid4())}, headers=SVC)
-    assert r.status_code == 404
-    assert (await client.get(url)).status_code == 403  # no service key
 
 
 async def test_the_home_profile_route_has_ai_detail_and_needs_the_service_key(client, make_member):
@@ -75,10 +66,10 @@ async def test_removing_a_member_emits_one_event_and_the_consumers_act_once(clie
             text("DELETE FROM public.tb_outbox WHERE routing_key LIKE 'account.member.%'")
         )
 
-    r = await client.delete(
-        f"/api/v1/homes/current/members/{member.user_id}", headers=owner.headers
-    )
-    assert r.status_code == 204, r.text
+    async with SessionLocal() as s, s.begin():  # what the account service does on a removal
+        await emit(
+            s, "account.member.removed", {"home_id": owner.home_id, "user_id": member.user_id}
+        )
     async with SessionLocal() as s:
         rows = (
             await s.execute(

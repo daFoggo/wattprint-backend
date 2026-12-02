@@ -7,6 +7,7 @@ import uuid
 from pathlib import Path
 from types import SimpleNamespace
 
+import httpx
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -45,8 +46,8 @@ from app.database import engine as _app_engine  # noqa: E402
 # An import above this file's switch (anything that imports app.database) would have bound the dev
 # database: stop here rather than write test rows into it.
 assert _app_engine.url.database == make_url(settings.database_url).database, _app_engine.url
+
 from app.main import app  # noqa: E402
-from app.modules.auth.services import token as security  # noqa: E402
 
 
 async def _ensure_test_database(db_url: str) -> None:
@@ -93,14 +94,6 @@ _OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 
 @pytest.fixture(autouse=True)
-def fake_jwks(monkeypatch):
-    """Resolve every token's signing key to the test key instead of calling Keycloak."""
-    key = SimpleNamespace(key=_KEY.public_key())
-    stub = SimpleNamespace(get_signing_key_from_jwt=lambda _t: key)
-    monkeypatch.setattr(security, "_jwks", stub)
-
-
-@pytest.fixture(autouse=True)
 def no_telegram(monkeypatch):
     """The container holds the real bot token: no test may message the maintainers' chat."""
     monkeypatch.setattr(settings, "feedback_telegram_token", "")
@@ -131,54 +124,71 @@ def make_token():
 
 
 async def _as_gateway(request):
-    """What Envoy's ext_authz does: a request with a valid token of a known account goes on with the
-    account's X-* headers, computed from the rows now in the database (so a test that changes a
-    membership sees it on its next request). Anything else is sent as it is."""
+    """What Envoy's ext_authz and the account service do, for tests: a request with a valid token
+    goes on with the account's X-* headers, computed from the rows now in the database (so a test
+    that changes a membership sees it on its next request); the account is created on first
+    sight. Core imports no account code, so this is plain SQL. Anything else is sent as it is."""
     from app.database import SessionLocal
-    from app.modules.auth.services import consent, provision_user, realm_roles
-    from app.modules.auth.services.token import decode_access_token
-    from app.modules.home.api import is_demo_home
 
     auth = request.headers.get("authorization", "")
     if not auth.startswith("Bearer ") or "x-gateway-key" in request.headers:
         return
-    try:  # the same checks as the service's own: a token it refuses is sent on and refused there
-        claims = decode_access_token(auth[7:])
-    except Exception:
+    try:
+        claims = jwt.decode(
+            auth[7:],
+            _KEY.public_key(),
+            algorithms=["RS256"],
+            audience=settings.keycloak_audience,
+            issuer=settings.keycloak_issuer,
+        )
+    except jwt.PyJWTError:
         return
-    async with SessionLocal() as s:
-        try:  # ext_authz provisions the account on first sight
-            await provision_user(s, claims)
-        except Exception:  # an unusable token: the route answers it
-            await s.rollback()
-            return
+    if claims.get("typ") != "Bearer" or claims.get("azp") not in settings.client_id_list:
+        return
+    async with SessionLocal() as s, s.begin():
+        email = (claims.get("email") or "").lower()
         row = (
             await s.execute(
                 text(
-                    "SELECT u.id, m.home_id, m.role, m.detail FROM public.tb_users u "
-                    "LEFT JOIN public.tb_home_member m ON m.user_id = u.id "
-                    "WHERE u.keycloak_sub = :sub"
+                    "INSERT INTO public.tb_users (keycloak_sub, email, full_name) "
+                    "VALUES (:sub, :e, :n) ON CONFLICT (keycloak_sub) DO UPDATE "
+                    "SET keycloak_sub = EXCLUDED.keycloak_sub RETURNING id"
                 ),
-                {"sub": claims["sub"]},
+                {"sub": claims["sub"], "e": email, "n": claims.get("name")},
             )
         ).first()
-        if row is None:
-            return
-        granted = [c.purpose for c in await consent.consents(s, row.id) if c.granted]
-        demo = row.home_id is not None and await is_demo_home(s, row.home_id)
+        member = (
+            await s.execute(
+                text("SELECT home_id, role, detail FROM public.tb_home_member WHERE user_id = :u"),
+                {"u": row.id},
+            )
+        ).first()
+        from wattprint_common.demo import demo_home_entries
+
+        owners = [h["owner"]["email"].lower() for h in demo_home_entries()]
+        demo = bool(
+            member
+            and await s.scalar(
+                text(
+                    "SELECT 1 FROM public.tb_home_member m JOIN public.tb_users u "
+                    "ON u.id = m.user_id WHERE m.home_id = :h AND u.email = ANY(:o)"
+                ),
+                {"h": member.home_id, "o": owners},
+            )
+        )
     none = "none"
     del request.headers["authorization"]
     request.headers.update(
         {
             "x-gateway-key": settings.gateway_key,
             "x-account-id": str(row.id),
-            "x-home-id": str(row.home_id) if row.home_id else none,
-            "x-home-role": row.role or none,
-            "x-home-detail": row.detail or none,
+            "x-home-id": str(member.home_id) if member else none,
+            "x-home-role": member.role if member else none,
+            "x-home-detail": member.detail if member else none,
             "x-home-demo": "true" if demo else "false",
-            "x-home-owner": "true" if row.role == "owner" else "false",
-            "x-consents": ",".join(granted) or none,
-            "x-user-roles": ",".join(realm_roles(claims)) or none,
+            "x-home-owner": "true" if member and member.role == "owner" else "false",
+            "x-consents": "none",
+            "x-user-roles": ",".join(claims.get("realm_access", {}).get("roles", [])) or none,
         }
     )
 
@@ -190,15 +200,53 @@ def gateway_trusted(monkeypatch):
     monkeypatch.setattr(settings, "gateway_key", "gw-test-key")
 
 
+async def _account_answers(request: httpx.Request) -> httpx.Response:
+    """The account service's two internal routes core calls (membership, recipients), answered from
+    the shared database in plain SQL: core's tests run without the account service."""
+    from wattprint_common.outbound import consented_sql
+
+    from app.database import SessionLocal
+
+    parts = request.url.path.split("/")
+    async with SessionLocal() as s:
+        if parts[-1] == "membership":  # /internal/users/{id}/membership?home_id=
+            home = request.url.params.get("home_id")
+            row = (
+                await s.execute(
+                    text(
+                        "SELECT role, detail, home_id FROM public.tb_home_member "
+                        "WHERE user_id = :u AND (CAST(:h AS uuid) IS NULL OR home_id = :h)"
+                    ),
+                    {"u": parts[-2], "h": home},
+                )
+            ).first()
+            if row is None:
+                return httpx.Response(404, json={"code": "membership_not_found"})
+            return httpx.Response(
+                200, json={"role": row.role, "detail": row.detail, "home_id": str(row.home_id)}
+            )
+        if parts[-1] == "recipients":  # /internal/homes/{id}/recipients
+            rows = await s.execute(
+                text(
+                    "SELECT u.id AS user_id, m.role FROM public.tb_home_member m "
+                    "JOIN public.tb_users u ON u.id = m.user_id WHERE m.home_id = :h"
+                    f" AND {consented_sql('u.id', 'email')}"
+                ),
+                {"h": parts[-2]},
+            )
+            return httpx.Response(
+                200, json={"members": [{"user_id": str(r.user_id), "role": r.role} for r in rows]}
+            )
+    return httpx.Response(404)
+
+
 @pytest.fixture(autouse=True)
 def account_in_process(monkeypatch):
-    """Core's calls to the account and energy services land on this app, not on 'api'."""
+    """Core's calls to the account service are answered by `_account_answers`."""
     from app.common import membership
-    from app.modules.auth.services import clients
 
     monkeypatch.setattr(settings, "internal_service_key", "svc-key")
-    monkeypatch.setattr(membership, "transport", ASGITransport(app=app))
-    monkeypatch.setattr(clients, "_energy_transport", ASGITransport(app=app))
+    monkeypatch.setattr(membership, "transport", httpx.MockTransport(_account_answers))
     membership.reset()
     yield
     membership.reset()
@@ -254,17 +302,26 @@ async def client():
 
 
 @pytest.fixture
-async def make_member(client, make_token):
-    """Factory: a signed-in user who is `role` of a home (a new one, or `home_id`); cleaned up."""
+async def make_member(make_token):
+    """Factory: a signed-in user who is `role` of a home (a new one, or `home_id`); cleaned up.
+    The account rows are written directly (core has no account code); the gateway hook above
+    turns the token into headers."""
     from app.database import SessionLocal
 
     homes: list = []
 
     async def make(role: str = "owner", home_id=None, consent=("wappi", "voice"), **home_cols):
-        token = make_token(sub=str(uuid.uuid4()))
-        me = await client.get("/api/v1/users/me", headers={"Authorization": f"Bearer {token}"})
-        assert me.status_code == 200
+        sub = str(uuid.uuid4())
+        token = make_token(sub=sub)
+        email = jwt.decode(token, options={"verify_signature": False})["email"]
         async with SessionLocal() as s, s.begin():
+            user_id = await s.scalar(
+                text(
+                    "INSERT INTO public.tb_users (keycloak_sub, email, full_name) "
+                    "VALUES (:s, :e, 'Test User') RETURNING id"
+                ),
+                {"s": sub, "e": email},
+            )
             if home_id is None:
                 cols = {"name": "Test home", **home_cols}
                 home_id = await s.scalar(
@@ -279,7 +336,7 @@ async def make_member(client, make_token):
                 text(
                     "INSERT INTO public.tb_home_member (home_id, user_id, role) VALUES (:h, :u, :r)"
                 ),
-                {"h": home_id, "u": me.json()["id"], "r": role},
+                {"h": home_id, "u": user_id, "r": role},
             )
             from wattprint_common import outbound  # here: importing it at the top binds the dev DB
 
@@ -289,12 +346,12 @@ async def make_member(client, make_token):
                         "INSERT INTO public.tb_consent (user_id, purpose, granted, version) "
                         "VALUES (:u, :p, true, :v)"
                     ),
-                    {"u": me.json()["id"], "p": purpose, "v": outbound.CONSENT_VERSION},
+                    {"u": user_id, "p": purpose, "v": outbound.CONSENT_VERSION},
                 )
         return SimpleNamespace(
             token=token,
             headers={"Authorization": f"Bearer {token}"},
-            user_id=uuid.UUID(me.json()["id"]),
+            user_id=user_id,
             home_id=home_id,
         )
 
@@ -302,29 +359,3 @@ async def make_member(client, make_token):
     async with SessionLocal() as s, s.begin():
         for h in homes:
             await s.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": h})
-
-
-@pytest.fixture(autouse=True)  # CI has no notification service: default is 'up'
-def notification_erase(monkeypatch):
-    """The notification service's erase route (MockTransport): records calls; `down` fails them."""
-    import httpx
-
-    from app.modules.auth.services import clients
-
-    class Fake:
-        down = False
-        seen: list[httpx.Request] = []
-
-    def handle(request):
-        if Fake.down:
-            raise httpx.ConnectError("down")
-        Fake.seen.append(request)
-        if request.method == "GET":  # /internal/outbound: no rows
-            return httpx.Response(200, json=[])
-        return httpx.Response(200, json={"erased": True})
-
-    Fake.down, Fake.seen = False, []
-    monkeypatch.setattr(clients, "_transport", httpx.MockTransport(handle))
-    monkeypatch.setattr(clients, "_made", {})
-    monkeypatch.setattr(settings, "internal_service_key", "svc-key")
-    return Fake

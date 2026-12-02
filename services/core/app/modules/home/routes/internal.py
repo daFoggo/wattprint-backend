@@ -5,9 +5,10 @@ from wattprint_common.identity import require_service_key
 
 from app.dependencies import DbSession
 
-from ..models import Home, HomeMember
+from ..dependencies import Member
+from ..models import Home
 from ..schemas import HomeRead
-from ..services import read_home
+from ..services import erase_home, read_home
 from ..utils import HomeNotFoundError
 
 router = APIRouter(
@@ -24,5 +25,14 @@ async def profile(home_id: uuid.UUID, db: DbSession) -> HomeRead:
         raise HomeNotFoundError
     # No membership here: the profile as a full-detail reader sees it; role and detail are the
     # caller's to ignore.
-    member = HomeMember(home_id=home_id, role="viewer", detail="full")
+    member = Member(home_id=home_id, user_id=None, role="viewer", detail="full")
     return await read_home(db, member)
+
+
+@router.post(
+    "/{home_id}/erase",
+    status_code=204,
+    summary="Delete a home with its readings (temporary until the M3.2 erase)",
+)
+async def erase(home_id: uuid.UUID, db: DbSession) -> None:
+    await erase_home(db, home_id)

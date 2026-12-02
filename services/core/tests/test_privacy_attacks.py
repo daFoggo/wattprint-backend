@@ -2,12 +2,10 @@
 # docs/legal/privacy/attacks.md lists each one with its outcome. No call leaves the test.
 
 import ast
-import logging
 import uuid
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
-import httpx
 import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -264,20 +262,3 @@ def test_the_scan_catches_a_raw_body():
     tree = ast.parse('log.warning("refused (%s): %s", r.status_code, r.text[:300])')
     (call,) = _log_calls(tree)
     assert "text" in {n for a in call.args for n in _names(a)}
-
-
-async def test_a_keycloak_refusal_logs_no_response_body(monkeypatch, caplog):
-    from app.modules.auth.services import demo
-
-    leak = "guest-123@demo.example"
-
-    def refuse(request):
-        return httpx.Response(409, json={"errorMessage": f"User exists with same email {leak}"})
-
-    async with httpx.AsyncClient(transport=httpx.MockTransport(refuse)) as client:
-        kc = demo._Keycloak(client)
-        with caplog.at_level(logging.WARNING, logger=demo.log.name):
-            for call in (kc.create(leak, "pw"), kc.grant(leak, "pw")):
-                with pytest.raises(demo.DemoUnavailableError):
-                    await call
-    assert caplog.records and leak not in caplog.text and "User exists" not in caplog.text

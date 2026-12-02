@@ -14,6 +14,8 @@ def test_cross_service_imports_are_flagged(tmp_path, monkeypatch):
         ("libs/wattprint_common/x.py", "from app.core import y", "import wattprint_common"),
         ("services/notification/x.py", "import app", "from notification_service.main import app"),
         ("services/core/app/x.py", "from notification_service import s", "from app import y"),
+        ("services/core/app/x.py", "import account_service", "from app import y"),
+        ("services/account/x.py", "from app.modules import m", "import account_service"),
     ]:
         f = ROOT / tree
         for text, flagged in ((bad, True), (ok, False)):
