@@ -1,6 +1,6 @@
 # Tài liệu SOA WattPrint
 
-Báo cáo và slide môn SOA, viết lại từ hệ thống đang chạy. Chỉ phần thiết kế Envoy được giữ từ bản cũ.
+Báo cáo và slide môn SOA, viết lại từ hệ thống đang chạy. Thiết kế kiến trúc đích hiện hành: [architecture/target.md](../../architecture/target.md). Chương 6, 7, 8 của báo cáo là bản cũ.
 
 | Tệp | Nội dung |
 |---|---|

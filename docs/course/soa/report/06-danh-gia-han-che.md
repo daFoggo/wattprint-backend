@@ -1,5 +1,7 @@
 # Chương 6. Đánh giá và hạn chế
 
+> **Chương cũ, chưa viết lại.** Cột đề xuất nói về bản ba service; thiết kế hiện hành: [target.md](../../../architecture/target.md).
+
 Chương này đối chiếu từng yêu cầu của đề bài với hệ thống, ghi trạng thái **Có**, **Một phần** hoặc **Chưa**, kèm đường dẫn tệp và số dòng làm bằng chứng. Sau đó đánh giá chất lượng, liệt kê hạn chế và nêu việc cần làm để đóng từng khoảng cách. Trạng thái dựa trên chữ của đề bài, không dựa trên ý định của nhóm. Mọi trạng thái trong chương là của hệ thống **đang chạy**. Điều nhóm **đề xuất** làm thêm nằm ở chương 8 và không được tính vào bảng nào ở đây.
 
 ## 6.1 Tóm tắt

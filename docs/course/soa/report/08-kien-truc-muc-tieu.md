@@ -1,6 +1,6 @@
 # Chương 8. Kiến trúc mục tiêu (đề xuất)
 
-> **Chương cũ, chưa viết lại.** Thiết kế hiện hành: [target.md](../../architecture/target.md) (mục 6 gateway). Nội dung dưới đây mô tả bản ba service và không còn đúng.
+> **Chương cũ, chưa viết lại.** Thiết kế hiện hành: [target.md](../../../architecture/target.md) (mục 6 gateway). Nội dung dưới đây mô tả bản ba service và không còn đúng.
 
 
 Chương này đề xuất cách tách backend hiện tại thành ba service. **Đây là đề xuất, chưa triển khai.** Chưa có dòng mã, compose, cấu hình Envoy hay broker nào của chương này trong repo. Mọi dẫn chiếu `tệp:dòng` bên dưới trỏ vào mã đang chạy ngày 02/12/2026 để chỉ ra chỗ cần đổi, không chứng minh rằng thiết kế đã chạy. Bản thiết kế đầy đủ: `docs/work/2026-12-02-soa-target/design.md`.
@@ -160,7 +160,7 @@ Hợp đồng: `DELETE /users/me` chờ saga tối đa 8 giây. `DONE` thì tr�
 
 ## 8.8 Envoy
 
-Thiết kế gateway nằm ở [target.md](../../architecture/target.md) và được tóm ở chương 7. Phần giữ nguyên: ảnh `envoyproxy/envoy:v1.40`, cổng 11093, `jwt_authn` (RS256, `iss`, `aud`, `remote_jwks` async), `claim_to_headers`, `x-request-id`, `local_ratelimit`, không thử lại POST. Hai thay đổi so với thiết kế gốc:
+Thiết kế gateway nằm ở [target.md](../../../architecture/target.md) và được tóm ở chương 7. Phần giữ nguyên: ảnh `envoyproxy/envoy:v1.40`, cổng 11093, `jwt_authn` (RS256, `iss`, `aud`, `remote_jwks` async), `claim_to_headers`, `x-request-id`, `local_ratelimit`, không thử lại POST. Hai thay đổi so với thiết kế gốc:
 
 | Thay đổi | Nội dung |
 |---|---|

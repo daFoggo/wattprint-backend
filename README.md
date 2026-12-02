@@ -11,7 +11,7 @@ FastAPI, TimescaleDB và Keycloak, chạy bằng Docker Compose.
 
 Kiến trúc đang chạy là một ứng dụng FastAPI theo mô-đun (modular monolith) cộng ba worker (`replay`, `insight`, `nilm`), dùng chung một TimescaleDB nhiều schema.
 Không có API gateway hay message broker. Chỉ dịch vụ text2sql là service độc lập, ở repo khác.
-Sơ đồ container, bảng tác vụ nền và các giới hạn đã biết: [docs/architecture/README.md](docs/architecture/README.md). Đối chiếu phương án SOA đề xuất (Envoy, RabbitMQ, mỗi service một cơ sở dữ liệu) với code: [docs/course/soa/README.md](docs/course/soa/README.md).
+Sơ đồ container, bảng tác vụ nền và các giới hạn đã biết: [docs/architecture/README.md](docs/architecture/README.md). Kiến trúc đích (năm service, Envoy, RabbitMQ, mỗi service một cơ sở dữ liệu): [docs/architecture/target.md](docs/architecture/target.md); đối chiếu với code: [docs/course/soa/README.md](docs/course/soa/README.md).
 
 ![Web và app Expo đăng nhập qua Keycloak rồi gọi api; api ghi TimescaleDB, gọi Text2SQL bằng token phạm vi và gọi dịch vụ ngoài; ba worker ghi cùng database](docs/diagrams/architecture-containers.svg)
 

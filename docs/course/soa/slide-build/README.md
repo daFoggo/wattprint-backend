@@ -28,7 +28,7 @@ Kiểm: `pdftoppm -png -r 60 ../SOA-WattPrint-Slide.pdf s` rồi xem từng ản
 | `assets/` | Logo PTIT và phông Geist (OFL) |
 
 - Số liệu lấy từ `../report/*.md`, `../api/fault-results.md`, `../api/newman-run.txt`, `../requirement-map.md`. Sửa trong `build_slides.py`, không sửa PDF.
-- Mỗi slide ghi rõ "ĐANG CHẠY" (backend, worker, agent) hoặc "ĐỀ XUẤT" (ba service, Envoy, RabbitMQ, saga ở chương 8, chưa triển khai).
+- Mỗi slide ghi rõ "ĐANG CHẠY" (backend, worker, agent) hoặc "ĐỀ XUẤT" (bản ba service cũ; thiết kế hiện hành là năm service ở `docs/architecture/target.md`).
 - Sơ đồ: `python <skill>/scripts/self_check.py` và `verify_geometry.py` cho từng HTML phải sạch.
 - Ô `[Điền: ...]` ở slide 1 (nhóm, lớp, giảng viên, họ tên, MSSV) cần điền tay: `requirement-soa.docx` không ghi nhóm, lớp hay giảng viên.
 - Nếu PowerPoint treo: tắt `POWERPNT.EXE` rồi chạy lại.
