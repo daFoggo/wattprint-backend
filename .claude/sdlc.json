@@ -43,7 +43,9 @@
       "reason": "changes running containers or volumes on a shared server (dev DB, Keycloak, workers); run tests with `docker compose exec`, ask the user before anything that stops, rebuilds or deletes"
     }
   ],
-  "tests": ["tests/**"],
+  "tests": [
+    "tests/**"
+  ],
   "riskyPaths": [
     "alembic/**",
     "app/modules/auth/**",
@@ -57,12 +59,30 @@
   "debt": "../wattprint-nextjs/docs/debt.md",
   "skills": [
     {
-      "glob": ["app/main.py", "app/modules/*/{api,dependencies}.py", "app/modules/*/routes/**/*.py", "app/modules/*/schemas/**/*.py"],
+      "glob": [
+        "app/main.py",
+        "app/modules/*/{api,dependencies}.py",
+        "app/modules/*/routes/**/*.py",
+        "app/modules/*/schemas/**/*.py"
+      ],
       "skill": "fastapi"
     },
     {
-      "glob": ["alembic/versions/**/*.py", "app/models/**/*.py", "app/modules/*/models/**/*.py", "app/modules/*/repositories/**/*.py"],
+      "glob": [
+        "alembic/versions/**/*.py",
+        "app/models/**/*.py",
+        "app/modules/*/models/**/*.py",
+        "app/modules/*/repositories/**/*.py"
+      ],
       "skill": "supabase-postgres-best-practices"
     }
-  ]
+  ],
+  "models": {
+    "implementer": "sonnet",
+    "scout": "haiku",
+    "runner": "haiku"
+  },
+  "providers": {
+    "build": "inline"
+  }
 }

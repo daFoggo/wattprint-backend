@@ -42,3 +42,7 @@ Conventional Commits: `<type>(<scope>): <description>`, a concise scope (`db`, `
 action-oriented description with no trailing period. Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`,
 `build`, `ci`, `chore`, `revert`. Examples: `feat(db): initialize public schema modules`,
 `refactor(db): split insight and ops revisions`.
+
+## Token budget
+
+A morning of M2 cost about 25% of a weekly quota. Rules: full suite once per milestone (touched files while iterating); one implementer brief per stage, 150 tool calls at most; R1 on Opus only for lane L with risky paths, Sonnet otherwise; `/clear` after each milestone commit (state lives in `docs/work/`, memory and git). `.claude/sdlc.json` pins subagent models and sets build to inline.
