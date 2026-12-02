@@ -1,0 +1,139 @@
+# Kiến trúc đích và kế hoạch chuyển đổi
+
+Mục tiêu: đưa WattPrint từ một FastAPI theo mô-đun (modular monolith) sang kiến trúc dịch vụ đáp ứng đề bài lớn SOA. Tài liệu này chốt **kiến trúc đích** và **kế hoạch theo mốc**. Chưa có dòng mã nào của kiến trúc đích; mọi con số về hiện trạng kiểm ngày 2026-12-02 ([requirement-map](../course/soa/requirement-map.md), [audit](../work/2026-12-02-docs-rebuild/audit/backend.md)). Bản phân tích đầy đủ của người thiết kế nằm ở [soa-target/design.md](../work/2026-12-02-soa-target/design.md); tài liệu này là bản chốt, đơn giản hơn ở hai chỗ (mục 5).
+
+## 1. Đề bài đòi gì, ta chọn gì
+
+Đề cho tự do ngôn ngữ và cơ sở dữ liệu ("khuyến khích Node.js/Express" chỉ là gợi ý); Envoy, RabbitMQ chỉ là ví dụ. Nhóm 3 người cần **3 service nghiệp vụ** (không tính gateway). Bảo vệ chấm demo một lệnh, tắt một service, và vấn đáp từng người: ít bộ phận, mỗi người giải thích được phần mình.
+
+| Quyết định | Chọn | Đã cân nhắc | Lý do |
+|---|---|---|---|
+| Ngôn ngữ | Giữ Python/FastAPI | Viết lại bằng Node/Express | Mã, test (1070 xanh trên 1074 chọn) và client đã có. Viết lại không thêm điểm nào |
+| Gateway | **Envoy** | Traefik, Kong OSS, Nginx | Có sẵn `jwt_authn` đọc JWKS của Keycloak (+0,25 JWT tại gateway), `ext_authz`, `local_ratelimit`, `circuit_breakers` và outlier detection (+0,25). Kong OSS không có plugin OIDC miễn phí; Nginx cần Lua. Thiết kế Envoy đã có ([envoy-gateway-design](../course/soa/envoy-gateway-design.md)) |
+| Hàng đợi | **RabbitMQ**, quorum queue | Redis Streams, Kafka | Đề nêu RabbitMQ; `x-delivery-limit` + dead-letter cho DLQ không cần mã; Kafka quá nặng cho một luồng phụ |
+| Cơ sở dữ liệu | Một TimescaleDB, **mỗi service một schema và một role** | Mỗi service một instance Postgres | Mỗi service đăng nhập bằng role riêng (`svc_account`, `svc_energy`, `svc_copilot`, có mật khẩu, `DATABASE_URL` riêng) chỉ có quyền trên schema của mình. Hiện cả bốn process đăng nhập bằng superuser nên grant không có tác dụng: phải đổi trước khi nói "bị chặn thật". Một container `migrate` chạy `alembic upgrade head` một lần (các service chờ `service_completed_successfully`), không để ba service tranh nhau. Có thể tách instance sau bằng `pg_dump -n`. Tên role cố ý không dùng `wattprint_copilot` để khỏi nhầm với `wattprint_copilot_ro` của agent |
+| Danh tính | Giữ Keycloak | | Đã chạy; Envoy kiểm JWT bằng JWKS của nó |
+| Agent Text2SQL | Giữ nguyên là dịch vụ riêng | Tính là service thứ 4 | Chỉ đọc view `copilot_ro`. Không đếm vào ba service nghiệp vụ vì đã có repo riêng; nêu rõ trong báo cáo |
+
+## 2. Kiến trúc đích
+
+![Envoy trước ba service account, energy, copilot; RabbitMQ cho sự kiện; một TimescaleDB ba schema ba role](../course/soa/report/figures/target-architecture.svg)
+
+*Hình 1. Kiến trúc đích. Cổng 11093 chỉ còn Envoy mở ra ngoài.*
+
+| Service | Sở hữu (mô-đun hiện có) | Bảng | Process |
+|---|---|---|---|
+| **account** | `auth` + nửa thành viên của `home` (members, invites, khách demo, đồng ý, nhật ký gửi ra ngoài) | schema `account`: `tb_users`, `tb_user_preference`, `tb_consent`, `tb_home_member`, `tb_home_invite`; mới: `tb_deletion_saga`, `tb_outbox` | account-api, vòng phát outbox và quét saga trong lifespan |
+| **energy** | hồ sơ nhà, `energy`, `expect`, `billing`, `nilm`, `ops`, `insight`, công cụ dữ liệu của Wappi | giữ nguyên `public`, `ai`, `copilot_ro`, `etl`, `tb_outbound_log` (nhật ký gửi ra ngoài của energy); mới: `tb_processed_message` | energy-api, insight, nilm, replay |
+| **copilot** | trò chuyện Wappi, LLM, guard, hội thoại, giọng nói, tìm tài liệu | schema `copilot`: `ai_conversation`, `ai_message`, `ai_speech`, `ai_tool_call`, `tb_document`, `tb_chunk`, `tb_outbound_log` (của copilot); mới: `tb_processed_message` | copilot-api |
+
+**Vì sao chia như vậy** (căn cứ mã, không theo mô-đun cho đẹp): nhóm energy gồm `expect`, `billing`, `nilm`, `ops`, `insight` gọi nhau trong một giao dịch theo từng nhà, `nilm` đẩy checkpoint cùng giao dịch ghi ước tính, hóa đơn đọc continuous aggregate. Tách chúng là biến mỗi lần làm mới hóa đơn thành lời gọi mạng nằm trong vòng lặp, không có lợi gì. Danh tính, đồng ý và thành viên chỉ bị vài tác vụ phía energy đọc (thư, chi tiết thành viên của theo dõi và kế hoạch), nên cắt rẻ. Copilot sở hữu bảng riêng và chỉ **đọc** số liệu. Đồng ý đi qua header `X-Consents`; nhật ký gửi ra ngoài (`common/outbound.py:105-135`, 15 chỗ gọi) **mỗi service tự ghi vào bảng của mình**, và `GET /users/me/outbound` ở account gộp kết quả từ energy và copilot.
+
+Không tách: `billing`, `insight`, `expect`, `nilm`, `ops` ra khỏi energy; không mở route nạp số đo qua HTTP (replay nạp trong process, chưa có thiết bị thật gửi); không đổi tên schema `ai`, `copilot_ro` (agent Text2SQL phụ thuộc).
+
+### Endpoint và lỗi nghiệp vụ 4xx (đã có mã, chỉ đổi chỗ chạy)
+
+| Service | Số route | Ví dụ 4xx theo quy tắc |
+|---|---|---|
+| account | 18: `/users/*`, `/demo/*`, mời/nhận/rời nhà | 409 `already_has_home`, 403 `guest_cannot_join`, 409 `home_has_members`, 429 `invite_rate_limited` |
+| energy | ~31: `/homes/current`, `/energy/*`, `/billing/*`, `/insights/*`, `/expected` | 403 `detail_restricted`, 403 `home_read_only`, 404 `device_not_found` |
+| copilot | 9: `/copilot/chat` (SSE), hội thoại, phản hồi, giọng nói | 429 `copilot_rate_limited`, 403 `consent_required` |
+
+Mỗi service xuất `openapi-<service>.json`; route nào ném `AppError` khai thêm `responses={4xx: ErrorBody}` (hiện hợp đồng chỉ khai 200/201/204/422). Mỗi service có `GET /health` (503 khi mất DB, đã sửa ở `36d58da`).
+
+## 3. Gateway
+
+Envoy là điểm vào duy nhất (cổng 11093, giữ nguyên địa chỉ để web và app không đổi `API_BASE_URL`). Chỉ làm chính sách, không có luật nghiệp vụ:
+
+| Việc | Cách |
+|---|---|
+| Kiểm JWT (RS256, `iss`, `aud`, JWKS từ Keycloak) | `jwt_authn` |
+| Lấy nhà, vai trò, mức chi tiết, đồng ý của người gọi | `ext_authz` gọi `GET account /internal/authz`; trả luôn đủ header `X-Account-Id`, `X-Home-Id`, `X-Home-Role`, `X-Home-Detail`, `X-Home-Demo`, `X-Home-Owner`, `X-Consents`, `X-User-Roles` (giá trị `none` khi rỗng để header client gửi không lọt qua). Service dùng lại tên `Membership*` hiện có, dựng từ header. Thứ tự route quan trọng: `/homes/current/{members,invites,membership}` đứng trước tiền tố `/homes/current` |
+| Route công khai (không token) | `/api/v1/health`, `GET /demo/homes`, `POST /demo/homes/{key}/guest`, `GET /homes/provinces`: `jwt_authn` không `requires` và `ExtAuthzPerRoute{disabled:true}` |
+| Tạo người dùng lần đầu | `/internal/authz` nhận cả header `authorization` (`allowed_headers`) vì lần đăng nhập đầu phải tạo dòng `tb_users` (`auth/services/user.py:13-33`): đây là GET có ghi |
+| Định tuyến | theo tiền tố `/api/v1/*`: `/users`, `/demo`, `/homes/invites`, `/homes/current/{invites,members,membership}` về account; `/copilot` về copilot; còn lại về energy. `/internal/*` trả 404 |
+| Timeout theo route | 2 s health, 5 s đọc nhẹ, 15 s mặc định, 30 s `/copilot`, SSE: không timeout tổng, `idle_timeout` 300 s (energy stream) và 150 s (chat, lớn hơn 120 s của Text2SQL) |
+| Thử lại | chỉ GET (khớp `:method`, vì `retry_policy` không lọc theo method), **1 lần** ở Envoy; thử lại giữa service do `http.py` lo. Không để hai tầng cùng thử (tối đa 9 lần) |
+| Giới hạn tốc độ | `local_ratelimit` chặn tổng. Giới hạn 20 tin/phút mỗi người **giữ ở copilot** (Envoy đếm theo instance, không theo người) |
+| Breaker và bulkhead | `outlier_detection` là breaker (đẩy host lỗi ra), `circuit_breakers.max_requests` thực chất là bulkhead (giới hạn đồng thời); gọi đúng tên khi vấn đáp (+0,25) |
+
+Hành vi đổi: hiện nay Keycloak chết thì API trả 503 (K3); sau gateway, JWKS không tải được lúc cache nguội thì `jwt_authn` trả 401. Ghi lại như một kết quả đo.
+
+## 4. Giao tiếp giữa service
+
+**Đồng bộ**, qua một module `app/common/http.py`: GET được thử lại, POST/PATCH/DELETE không (trừ khi có `Idempotency-Key`). Mất kết nối → 503 `<svc>_unavailable` kèm `Retry-After`; quá hạn → 504 `<svc>_timeout`; 4xx của bên kia giữ nguyên. Mỗi đích có breaker (5 lỗi liên tiếp mở 30 s) và bulkhead (`asyncio.Semaphore`, đầy thì 503 ngay). Địa chỉ từ biến môi trường `ACCOUNT_URL`, `ENERGY_URL`, `COPILOT_URL`, `RABBITMQ_URL`; `/internal/*` xác thực bằng `X-Service-Key`.
+
+| Từ → tới | Lời gọi | Timeout (nối / tổng) | Thử lại | Khi lỗi |
+|---|---|---|---|---|
+| Envoy → account | `/internal/authz` | 0,5 / 2 s | 0 | 503 (`status_on_error`) |
+| account → energy | xem nhà demo; xóa dữ liệu nhà (saga) | 0,5 / 2 s; xóa 0,5 / 10 s | 2 (GET), xóa idempotent | 503/504; saga giữ trạng thái chờ |
+| account → copilot | xóa hội thoại (saga) | 0,5 / 10 s | 2 (idempotent) | như trên |
+| energy (insight) → account | danh sách người nhận thư | 1 / 3 s | 2 | bỏ qua, lần chạy sau gửi bù (như hiện nay) |
+| copilot → energy | thông tin nhà đầu phiên chat | 0,5 / 2 s | 2 | 503 `copilot_unavailable` trước khi mở luồng |
+| copilot → energy | `POST /internal/tools/{name}` | 1 / 30 s; `query_data` 125 s | 1, chỉ khi lỗi nối | kết quả công cụ báo lỗi, chat vẫn trả lời (như K1 hiện nay) |
+| account → Keycloak | xóa người dùng | 10 s | vòng thử lại có backoff | saga ở `IDENTITY_DELETING` |
+
+## 5. Hai luồng đặc biệt
+
+**Luồng nhiều bước có hoàn tác: xóa tài khoản** (đi qua account, energy, copilot, Keycloak; hiện chạy trong một giao dịch rồi gọi Keycloak ở `auth/services/account.py:22-73`). Account điều phối **bằng HTTP đồng bộ**, trạng thái lưu ở `tb_deletion_saga`:
+
+| Bước | Việc | Hoàn tác được? |
+|---|---|---|
+| 0 | Kiểm quy tắc: còn thành viên khác → 409 `home_has_members`; đã có saga mở → 409 `account_deleting` | không cần |
+| 1 | account: `is_active=false` (authz trả 403), thu hồi lời mời chưa dùng (nhận mời trả 409 `home_closing`), ghi saga `REQUESTED` | **có**: bật lại `is_active`, mở lại lời mời |
+| 2 | account → energy `POST /internal/users/{id}/erase`: luôn xóa theo dõi, kế hoạch, phản hồi cảnh báo, nhật ký thông báo của người dùng; nếu là chủ nhà không còn thành viên thì xóa thêm số đo và nhà (một giao dịch ở energy, idempotent) → `ENERGY_ERASED` | không (dữ liệu đã mất). Chỉ hoàn tác bước 1 khi energy trả **4xx rõ ràng**; gặp 503/504 thì thử lại lệnh xóa (có thể energy đã commit) |
+| 3 | account → copilot `POST /internal/users/{id}/erase`: xóa hội thoại và nhật ký gửi ra ngoài → `COPILOT_ERASED` | không: thử lại, lỗi mãi thì báo người vận hành |
+| 4 | account → Keycloak xóa người dùng (204 hoặc 404 đều thành công), backoff 1 phút đến 1 giờ | không: thử lại; người dùng vẫn vô hiệu |
+| 5 | account xóa thành viên, đồng ý, tùy chọn, người dùng → `DONE` | |
+
+Chạy lại cùng lời gọi luôn an toàn. `DELETE /users/me` chờ tối đa 8 s: xong thì 204 (web không đổi), chưa xong thì 202 kèm `saga_id`; một tác vụ quét mỗi 60 s gửi lại lệnh cho saga treo quá 2 phút. Hoàn tác saga `REQUESTED` chỉ khi energy xác nhận chưa xóa gì (GET dò thấy nhà còn nguyên) hoặc trả 4xx. Hai mốc thời gian đặt qua biến môi trường để demo rút ngắn. Hai endpoint `erase` này cũng là đường dọn của việc xóa khách demo hết hạn (`auth/services/demo.py:209-224`, tới 500 khách một ngày) và của việc xóa tài khoản không phải chủ nhà: bỏ khóa ngoại sang `tb_users` mà không có chúng sẽ để lại dòng mồ côi. Đây là **trạng thái chờ + hoàn tác ngược** mà đề yêu cầu.
+
+**Luồng phụ qua RabbitMQ (+0,5): dọn dữ liệu khi thành viên rời nhà hoặc bị hạ về mức `daily`.** Hiện `home/services/members.py:138-150` import trễ `copilot` và `insight` để xóa theo dõi và hội thoại. Đích: account ghi `tb_outbox` cùng giao dịch rồi phát `account.member.removed` và `account.member.changed` lên exchange `wattprint.events` (topic); energy xóa theo dõi và kế hoạch, copilot xóa hội thoại. Một vòng nền trong lifespan của account đọc outbox, phát với publisher confirm rồi đánh dấu đã gửi. Consumer ghi `(consumer, event_id)` vào `tb_processed_message` **cùng giao dịch với tác dụng**, trùng thì bỏ qua (idempotent). Queue quorum, `x-delivery-limit: 5`, `x-dead-letter-exchange`: consumer lỗi thì `nack` **có requeue**, sau 5 lần giao broker chuyển tin vào `<queue>.dlq` (nack không requeue sẽ vào DLQ ngay và không thấy được 5 lần giao). Bằng chứng demo: phát một tin sai từ giao diện RabbitMQ → thấy 5 lần giao lại rồi nằm trong DLQ; phát cùng một tin tốt hai lần → chỉ một tác dụng.
+
+Khác bản thiết kế đầy đủ: (1) saga điều phối bằng HTTP, không qua outbox và hàng đợi trả lời, vì dễ giải thích trong vấn đáp và demo "tắt một service" hiện ngay ở trạng thái chờ; (2) **không có bảng chiếu thành viên `member_ref`** ở energy: ba chỗ cần chi tiết thành viên (`insight/services/watches.py:107,156,240`, `plans.py:314`) gọi account qua HTTP có cache ngắn. Quy tắc **đóng khi lỗi**: account không trả lời thì coi thành viên là `daily` (không lộ số liệu mịn); chủ nhà của kế hoạch lấy từ `X-Home-Owner`. Nếu thấy rườm, quay lại bảng 3 cột `member_ref` nuôi bằng chính consumer sự kiện đã có.
+
+## 6. Hiện trạng và khoảng cách
+
+| Đề bài | Hiện nay | Khoảng cách |
+|---|---|---|
+| M2: 3 service, mã và dữ liệu riêng | 2 khối (backend, agent). Bốn process backend chung repo, chung ảnh Docker, chung DB | Tách mã (3 điểm vào, 3 Dockerfile), tách dữ liệu (2 schema mới, bỏ 10 khóa ngoại chéo, role riêng) |
+| M3: OpenAPI mỗi service, ≥1 4xx | 57 route, một tệp, không khai 4xx | 3 tệp, khai 4xx |
+| M4: gateway | Không có; dashboard gọi thẳng FastAPI | Envoy |
+| M5: timeout, thử lại, 4xx vs 503/504, `/health` | Có timeout ngoài; không thử lại; không bao giờ 504; mất DB đã sửa thành 503; chỉ api có `/health` | `http.py`, 504, `/health` mỗi service |
+| M6: luồng ≥2 service có hoàn tác | Có (khách demo + Keycloak, xóa tài khoản): thực chất 1 service + Keycloak | Saga ba service |
+| M7: `docker compose up` | Hai lệnh (agent compose riêng) | Gộp bằng `include:` |
+| M8: Postman, lỗi có số đo | 14 request, K1-K6 đã đo | Chạy lại qua gateway; đo thêm: tắt account, tắt energy, tắt copilot |
+| B1 | Không có broker | RabbitMQ luồng thành viên |
+| B2 | JWT kiểm ở FastAPI | Envoy |
+| B3 | Một cơ chế gần breaker cho LLM | Breaker và bulkhead ở `http.py` và Envoy |
+| B4 | CI chỉ chạy ruff và kiểm ranh giới | Thêm job pytest (service container TimescaleDB) và newman |
+
+Mối ghép chặt nhất, quyết định thứ tự làm: (a) 12 chỗ import `Membership*` của `home` ở mọi mô-đun; (b) 10 khóa ngoại sang `tb_home`/`tb_users`; (c) công cụ Wappi (`copilot/services/tools.py:22-39`) đọc trực tiếp `billing`, `energy`, `expect`, `insight` bằng các cấu trúc nội bộ (pandas, driver dự báo) mà không route công khai nào trả về; (d) SQL thô chéo dịch vụ ở `insight/services/mail.py:175,313` và `auth/services/account.py:43-58`.
+
+## 7. Kế hoạch theo mốc
+
+Mỗi mốc kết thúc bằng một hệ thống **chạy được và đáp ứng thêm một nhóm yêu cầu**, nên dừng ở mốc nào cũng có thứ để bảo vệ. Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (một người, gồm sửa test). Tổng cỡ khoảng 25-30 người-ngày. Sau A, B1-B2 (account), B3 (copilot) và B4 (DB, role, migrate) chạy song song được. Chuẩn xuất phát: 1070 test xanh, newman 14/14, `module boundaries ok`.
+
+| Mốc | Việc | Cỡ | Đạt | Kiểm |
+|---|---|---|---|---|
+| **A. Cổng vào, chưa tách** | A1 `check_boundaries.py` thêm bản đồ `SERVICE` và mức nền ~20 import chéo, CI fail nếu tăng (S). A2 `app/common/identity.py`: `Membership*` dựng từ header sau cờ `TRUST_GATEWAY_HEADERS` + `GET /internal/authz` (đọc `tb_home_member` hiện có, M). A3 Thêm Envoy vào compose phía trước monolith, bật cờ, đóng cổng api (M). A4 `app/common/http.py` (timeout, thử lại, 503/504, breaker, bulkhead) và `/health` (S) | ~M+M+M+S | M4, B2, B3, phần M5 | không token → 401; token đúng → 200; token sửa 1 ký tự → 401; `X-Home-Id` giả không có tác dụng; newman qua gateway |
+| **B. Tách mã và dữ liệu** | B1 Chuyển thành viên, lời mời, khách demo, xóa tài khoản về `auth` (M). Lý do không còn là import `Membership*` (sau A2 chỉ còn 7 tệp ngoài `home`, tổng 23 import `home.api`) mà là để account sở hữu trọn nhóm dữ liệu này. B2 Gỡ SQL chéo: thư (`mail.py:175,313`), xóa tài khoản (`account.py:43-58`), nhật ký gửi ra ngoài mỗi service một bảng, đồng ý qua header, `_is_demo_home` (join `User` theo email, `home/services/home.py:68-74`) thành `X-Home-Demo`, nhà demo qua `GET energy /internal/homes/{id}`, hai endpoint `erase` (M). B3 Chuyển công cụ dữ liệu của Wappi sang energy `POST /internal/tools/{name}`; copilot giữ `search_documents` và vòng lặp LLM (**L**, bước lớn nhất). B4 Chuyển schema (`ALTER TABLE ... SET SCHEMA`), bỏ 10 khóa ngoại, tạo role đăng nhập `svc_*` có mật khẩu và `DATABASE_URL` riêng, container `migrate` chạy một lần; sửa `scripts/seed_demo_homes.py:130-206` và `seed_demo_plans.py:25` (ghi nhiều schema một giao dịch, dùng role chủ) (M+). B5 Ba điểm vào, ba Dockerfile **chỉ copy `app/common` và mô-đun của mình** (ảnh nào cũng chứa toàn bộ mã thì giám khảo sẽ vặn lại "mã riêng"), compose, cụm Envoy theo service, mức nền import chéo về **0** (M) | M+M+L+M+M | **M2**, M3 (sau B6), M7 | `pytest -m migrations`; `tests/db/test_roles.py` thêm ca cho `svc_*` (role account không đọc được `public.tb_home`, chạy bằng role đăng nhập chứ không phải superuser); `docker compose up` mọi container healthy |
+| **C. Luồng nhiều bước** | C1 Saga xóa tài khoản bằng HTTP + `tb_deletion_saga` + tác vụ quét (M). C2 Kiểm web chấp nhận 202 ở `DELETE /users/me` (S) | M+S | **M6** | thành công 204; Keycloak chết → 202 rồi quét hoàn tất; energy lỗi → `COMPENSATED`, người dùng hoạt động lại; nhận mời khi đang xóa → 409 |
+| **D. Hàng đợi** | D1 RabbitMQ vào compose, `aio-pika`, `tb_outbox`, `tb_processed_message`, sự kiện thành viên, consumer ở energy và copilot, thay import trễ ở `members.py:138-150` (L) | L | **B1** | gỡ thành viên → theo dõi và hội thoại biến mất ≤5 s; phát hai lần → một tác dụng; tin hỏng → DLQ sau 5 lần |
+| **E. Kiểm thử và CI** | E1 OpenAPI mỗi service khai 4xx; Postman tách theo service (S). E2 Job pytest với service container TimescaleDB + newman trên `compose up` (M). E3 Đo lại sáu kịch bản lỗi qua gateway, thêm tắt từng service; đo trước và sau (M) | S+M+M | M3, **M8**, B4 | Actions xanh; bảng số liệu trước/sau |
+
+**Thứ tự và điểm dừng.** A trước vì không đổi hành vi nghiệp vụ và mở khóa mọi thứ sau (header danh tính). B1 trước B2-B4 vì mọi mô-đun import `Membership*`. Nếu cạn thời gian: sau A đã có gateway, JWT, breaker, bulkhead, `/health` (M4, M5, B2, B3) mà chỉ là monolith, **chưa đạt M2**; M2 bắt buộc nên B không bỏ được. C và D độc lập nhau, làm song song được sau B. Vì mỗi người giữ một service sau B, mỗi người tự giải thích được mã của mình trong vấn đáp.
+
+## 8. Rủi ro
+
+| Rủi ro | Giảm thiểu |
+|---|---|
+| `ext_authz` đặt account vào đường đi của mọi request | tra cứu có chỉ mục, `status_on_error: 503`; cùng miền lỗi với DB và Keycloak hiện nay |
+| 1074 test chọn chạy giả định một process, một DB | mỗi bước nêu fixture cần đổi; chạy đủ bộ sau mỗi bước, không gộp bước |
+| B3 mất tiến độ từng bước của công cụ dài (`ctx.report`) | `shortcut:` truyền NDJSON nếu người dùng thấy thiếu |
+| Mất tính nguyên tử khi xóa tài khoản | saga có trạng thái chờ; bước energy vẫn là một giao dịch; chỉ hoàn tác khi chắc chắn chưa xóa |
+| Bỏ khóa ngoại làm mất xóa dây chuyền | hai endpoint `erase` dùng chung cho saga, xóa khách demo hết hạn và xóa tài khoản thường |
+| Bộ đếm theo instance (`members.py:34`, `demo.py:49-50`, giới hạn chat) | giữ nguyên, đúng khi mỗi service một bản (đã có comment `shortcut:`) |
+| Một instance DB chung vẫn là điểm lỗi chung | đã đúng hôm nay (K6); nêu rõ trong đánh giá, role + schema cho phép tách instance sau |
+
+Chưa kiểm: `include:` của compose agent (cùng tên project?), NILM có thật sự chung giao dịch ghi với energy (mới thấy đọc checkpoint), web có chấp nhận 202 ở `apiFetch` hay không, timeout p99 của billing và insight (con số trên là điểm xuất phát), phần còn lại của `insight/services/plans.py`.

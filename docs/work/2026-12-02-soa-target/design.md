@@ -1,6 +1,6 @@
 # Target SOA design: 3 services behind Envoy
 
-Planner output (opus), 2026-12-02, from the code. Source for report chapter 8.
+Planner output (opus), 2026-12-02, from the code. **Superseded by [docs/architecture/target.md](../../architecture/target.md)** (reviewed; saga over HTTP, role/FK/outbound-log fixes). Kept as the long analysis.
 
 Short version: three services split along lines the code already has: **account**, **energy**, **copilot**. The energy cluster (energy, expect, billing, nilm, ops, insight) stays in one piece. One TimescaleDB instance, one schema and one DB role per service. Envoy keeps its design (jwt_authn, claim_to_headers, local_ratelimit) plus one ext_authz call to account, and routes on today's /api/v1/* paths.
 
