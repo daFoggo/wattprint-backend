@@ -12,7 +12,7 @@ from wattprint_common.events import emit
 from app.config import settings
 from app.database import SessionLocal
 from app.modules.billing.api import forecast_bill, refresh_bills
-from app.modules.copilot.api import prune_scope_tokens, prune_speech
+from app.modules.copilot.api import prune_speech
 from app.modules.expect.api import refresh_home, train_device, train_home
 from app.modules.home.api import Home
 from app.modules.nilm.api import lagging
@@ -21,6 +21,7 @@ from ..models import ForecastSnapshot
 from .cohort import refresh_cohorts
 from .detectors import detect
 from .plans import freeze_plans
+from .scope import prune_scope_tokens
 from .watches import check_due, prune_watches
 
 log = logging.getLogger("insight.jobs")

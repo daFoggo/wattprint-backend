@@ -20,13 +20,15 @@ from app.models import (
     IngestBatch,
     IngestCheckpoint,
     Message,
-    SavingsMeasure,
-    Suggestion,
-    SuggestionFeedback,
     ToolCall,
 )
 from app.modules.energy.services.aggregates import backfill_aggregates as backfill
-from app.modules.insight.models import MIN_COHORT_HOMES
+from app.modules.insight.models import (
+    MIN_COHORT_HOMES,
+    SavingsMeasure,
+    Suggestion,
+    SuggestionFeedback,
+)
 from tests.db.conftest import _create_migrated_db, relations, run_alembic
 
 LOCK_TIMEOUT = {"server_settings": {"lock_timeout": "5000"}}

@@ -10,7 +10,6 @@ from .conversations import (
     update_conversation,
 )
 from .privacy import redact
-from .upkeep import prune_scope_tokens
 from .voice import EXT, keep_speech, kept_speech, prune_speech, speech, transcribe
 
 __all__ = [
@@ -26,7 +25,6 @@ __all__ = [
     "keep_speech",
     "kept_speech",
     "prune_speech",
-    "prune_scope_tokens",
     "rate",
     "redact",
     "speech",
