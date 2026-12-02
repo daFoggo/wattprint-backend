@@ -4,8 +4,7 @@ import uuid
 from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.common.exceptions import ConflictError
+from wattprint_common.exceptions import ConflictError
 
 from ..models import Notification
 from . import clients

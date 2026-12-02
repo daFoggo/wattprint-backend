@@ -3,8 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header
 from sqlalchemy import text
-
-from app.common.identity import require_service_key
+from wattprint_common.identity import require_service_key
 
 from ..database import DbSession
 

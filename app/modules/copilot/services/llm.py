@@ -6,8 +6,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
+from wattprint_common import outbound
 
-from app.common import outbound
 from app.config import settings
 
 from ..utils import CopilotUnavailableError

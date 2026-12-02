@@ -3,8 +3,7 @@ from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Text, UniqueConstraint, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import NOW, Base, utcnow
+from wattprint_common.base_model import NOW, Base, utcnow
 
 
 class NilmModel(Base):

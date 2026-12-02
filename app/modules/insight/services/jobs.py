@@ -6,9 +6,9 @@ from datetime import datetime, timedelta
 from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common import outbound
+from wattprint_common.events import emit
 
-from app.common import outbound
-from app.common.events import emit
 from app.config import settings
 from app.database import SessionLocal
 from app.modules.billing.api import forecast_bill, refresh_bills

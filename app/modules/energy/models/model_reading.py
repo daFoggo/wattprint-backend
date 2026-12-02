@@ -5,8 +5,7 @@ from sqlalchemy import (
     SmallInteger,
     Uuid,
 )
-
-from app.common.base_model import Base
+from wattprint_common.base_model import Base
 
 # Hypertables: Core inserts only, no ORM classes. No FKs by design (see spec section 5).
 reading_table = sa.Table(

@@ -2,9 +2,8 @@ import uuid
 from typing import Annotated
 
 from fastapi import Depends, Request
-
-from app.common.exceptions import UnauthorizedError
-from app.common.identity import gateway_identity
+from wattprint_common.exceptions import UnauthorizedError
+from wattprint_common.identity import gateway_identity
 
 
 class InvalidCredentialsError(UnauthorizedError):

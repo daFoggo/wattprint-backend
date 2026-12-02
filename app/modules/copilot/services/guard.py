@@ -2,8 +2,8 @@ import logging
 import re
 
 import httpx
+from wattprint_common import outbound
 
-from app.common import outbound
 from app.config import settings
 
 from . import llm

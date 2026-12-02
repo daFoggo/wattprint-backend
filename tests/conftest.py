@@ -165,7 +165,7 @@ async def make_member(client, make_token):
                 ),
                 {"h": home_id, "u": me.json()["id"], "r": role},
             )
-            from app.common import outbound  # here: importing it at the top binds the dev DB
+            from wattprint_common import outbound  # here: importing it at the top binds the dev DB
 
             for purpose in consent:  # agreed, so tests of other behaviour reach the assistant
                 await s.execute(

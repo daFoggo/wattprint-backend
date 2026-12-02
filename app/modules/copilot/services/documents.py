@@ -6,8 +6,8 @@ from datetime import date
 import httpx
 from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common import outbound
 
-from app.common import outbound
 from app.config import settings
 from app.models import Chunk, Document
 from app.models.knowledge import EMBEDDING_DIM

@@ -1,7 +1,6 @@
 from sqlalchemy import String, text
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import BaseModel
+from wattprint_common.base_model import BaseModel
 
 
 # Local profile of a Keycloak user. The external subject is stored separately from the local ID.

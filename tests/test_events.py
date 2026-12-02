@@ -1,4 +1,4 @@
-"""Outbox, inbox and RabbitMQ wiring of app/common/events.py (target.md, section 5).
+"""Outbox, inbox and RabbitMQ wiring of libs/wattprint_common/events.py (target.md, section 5).
 
 The first group uses a FakeBroker and the real test database. TestRabbit needs the broker: it fails
 (no silent skip) when RABBITMQ_URL is empty, as it is on a host shell; the compose api container
@@ -12,8 +12,8 @@ import uuid
 import pytest
 from aio_pika import connect_robust
 from sqlalchemy import text
+from wattprint_common import events
 
-from app.common import events
 from app.config import settings
 from scripts import replay_dlq
 

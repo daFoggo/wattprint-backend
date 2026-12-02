@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Response
+from wattprint_common import outbound
 
-from app.common import outbound
 from app.dependencies import DbSession
 
 from .. import services

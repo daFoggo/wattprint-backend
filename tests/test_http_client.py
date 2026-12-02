@@ -1,8 +1,7 @@
 import httpx
 import pytest
-
-from app.common.exceptions import ServiceUnavailableError
-from app.common.http import GatewayTimeoutError, ServiceClient
+from wattprint_common.exceptions import ServiceUnavailableError
+from wattprint_common.http import GatewayTimeoutError, ServiceClient
 
 
 def client(handler, **kw):
@@ -60,7 +59,7 @@ async def test_a_post_is_retried_only_with_an_idempotency_key():
 
 
 async def test_the_request_id_is_forwarded():
-    from app.common.request_id import request_id
+    from wattprint_common.request_id import request_id
 
     seen = []
     token = request_id.set("rid-7")

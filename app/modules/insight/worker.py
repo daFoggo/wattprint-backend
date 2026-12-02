@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy import text
+from wattprint_common.events import outbox_running
 
-from app.common.events import outbox_running
 from app.config import settings
 from app.database import SessionLocal, engine
 

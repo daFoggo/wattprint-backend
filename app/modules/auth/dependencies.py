@@ -4,8 +4,8 @@ import jwt
 from fastapi import Depends, Request
 from fastapi.security import OAuth2AuthorizationCodeBearer
 from starlette.concurrency import run_in_threadpool
+from wattprint_common.identity import gateway_identity
 
-from app.common.identity import gateway_identity
 from app.config import settings
 from app.dependencies import DbSession
 

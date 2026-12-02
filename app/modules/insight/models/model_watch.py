@@ -16,8 +16,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import NOW, Base, IdMixin, utcnow
+from wattprint_common.base_model import NOW, Base, IdMixin, utcnow
 
 WATCH_METRICS = (
     "bill_vnd",

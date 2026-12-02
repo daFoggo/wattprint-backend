@@ -10,8 +10,7 @@ from dataclasses import dataclass
 
 from fastapi import Depends, Request
 
-from app.config import settings
-
+from . import runtime
 from .exceptions import ForbiddenError
 
 NONE = "none"
@@ -35,10 +34,10 @@ def _opt(value: str | None) -> str | None:
 
 def gateway_identity(request: Request) -> GatewayIdentity | None:
     """The caller the gateway named, or None when the request did not come through it."""
-    if not (settings.trust_gateway_headers and settings.gateway_key):
+    if not (runtime.settings.trust_gateway_headers and runtime.settings.gateway_key):
         return None
     sent = request.headers.get("x-gateway-key", "")
-    if not hmac.compare_digest(sent.encode(), settings.gateway_key.encode()):
+    if not hmac.compare_digest(sent.encode(), runtime.settings.gateway_key.encode()):
         return None
     h = request.headers
     try:
@@ -65,8 +64,8 @@ class ServiceKeyError(ForbiddenError):
 
 def _service_key(request: Request) -> None:
     key = request.headers.get("x-service-key", "")
-    if not settings.internal_service_key or not hmac.compare_digest(
-        key.encode(), settings.internal_service_key.encode()
+    if not runtime.settings.internal_service_key or not hmac.compare_digest(
+        key.encode(), runtime.settings.internal_service_key.encode()
     ):
         raise ServiceKeyError
 

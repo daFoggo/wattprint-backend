@@ -11,8 +11,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import Base, IdMixin
+from wattprint_common.base_model import Base, IdMixin
 
 
 class TariffVersion(IdMixin, Base):

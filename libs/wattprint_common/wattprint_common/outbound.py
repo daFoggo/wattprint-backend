@@ -8,9 +8,7 @@ import httpx
 from fastapi import status
 from sqlalchemy import text
 
-from app.config import settings
-from app.database import SessionLocal
-
+from . import runtime
 from .exceptions import AppError
 
 # Every call that leaves WattPrint goes through here: require consent (when the purpose needs
@@ -23,10 +21,10 @@ PURPOSES = ("wappi", "voice", "email")
 
 def base_url(party: str) -> str:
     return {
-        "openrouter": settings.openrouter_base_url,
-        "openweather": settings.openweather_base_url,
-        "telegram": settings.telegram_api_url,
-        "text2sql": settings.text2sql_url,  # ours, but it hands the question on to OpenRouter
+        "openrouter": runtime.settings.openrouter_base_url,
+        "openweather": runtime.settings.openweather_base_url,
+        "telegram": runtime.settings.telegram_api_url,
+        "text2sql": runtime.settings.text2sql_url,  # ours; it passes the question to OpenRouter
     }[party]
 
 
@@ -72,7 +70,7 @@ def summary(s: Scope) -> dict:
 def consented_sql(user_col: str, purpose: str) -> str:
     """A WHERE condition: the user's latest choice for `purpose` is yes, on the current wording.
     TRUE while consent is not enforced (see settings.consent_enforced)."""
-    if not settings.consent_enforced:
+    if not runtime.settings.consent_enforced:
         return "TRUE"
     assert purpose in PURPOSES
     return (
@@ -84,7 +82,7 @@ def consented_sql(user_col: str, purpose: str) -> str:
 
 async def granted(user_id: uuid.UUID, purpose: str) -> bool:
     """The latest choice for this purpose, and only if it was made on the current wording."""
-    async with SessionLocal() as s:
+    async with runtime.session_factory() as s:
         row = (
             await s.execute(
                 text(
@@ -98,7 +96,7 @@ async def granted(user_id: uuid.UUID, purpose: str) -> bool:
 
 
 async def require(user_id: uuid.UUID, purpose: str) -> None:
-    if settings.consent_enforced and not await granted(user_id, purpose):
+    if runtime.settings.consent_enforced and not await granted(user_id, purpose):
         raise ConsentRequiredError(extra={"purpose": purpose})
 
 
@@ -116,7 +114,7 @@ async def record(
     if s:
         user_id, home_id, detail = user_id or s.user_id, home_id or s.home_id, detail or s.detail
         s.sent.append({"party": party, "purpose": purpose, "data": data, "detail": detail})
-    async with SessionLocal() as db, db.begin():
+    async with runtime.session_factory() as db, db.begin():
         await db.execute(
             text(
                 "INSERT INTO public.tb_outbound_log (user_id, home_id, party, purpose, data, "
@@ -136,7 +134,7 @@ async def record(
 async def recent(user_id: uuid.UUID, days: int = 30) -> list[dict]:
     """What left WattPrint for this person. Weather is not here: its call carries a province only
     and is shared by every home there, so it names nobody."""
-    async with SessionLocal() as s:
+    async with runtime.session_factory() as s:
         rows = await s.execute(
             text(
                 "SELECT created_at, party, purpose, data, detail FROM public.tb_outbound_log "
@@ -150,7 +148,7 @@ async def recent(user_id: uuid.UUID, days: int = 30) -> list[dict]:
 
 
 async def prune(days: int = 90) -> None:
-    async with SessionLocal() as s, s.begin():
+    async with runtime.session_factory() as s, s.begin():
         await s.execute(
             text(
                 "DELETE FROM public.tb_outbound_log "

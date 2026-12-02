@@ -7,9 +7,9 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import Response, StreamingResponse
+from wattprint_common import outbound
+from wattprint_common.exceptions import UnprocessableError
 
-from app.common import outbound
-from app.common.exceptions import UnprocessableError
 from app.dependencies import DbSession
 from app.modules.home.api import Membership
 

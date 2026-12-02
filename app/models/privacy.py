@@ -13,11 +13,10 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
+from wattprint_common.base_model import NOW, Base
 
-from app.common.base_model import NOW, Base
-
-# Written through app.common.outbound and auth.services.consent (plain SQL); declared here so the
-# schema, its indexes included, matches the migration.
+# Written through wattprint_common.outbound and auth.services.consent (plain SQL); declared here
+# so the schema, its indexes included, matches the migration.
 
 
 class ConsentRecord(Base):

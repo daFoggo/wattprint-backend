@@ -1,8 +1,8 @@
 from collections.abc import AsyncIterator
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from wattprint_common.base_model import Base
 
-from .common.base_model import Base
 from .config import settings
 
 __all__ = ["Base", "SessionLocal", "engine", "get_session"]

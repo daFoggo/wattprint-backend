@@ -2,10 +2,11 @@ import contextlib
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from wattprint_common import runtime
+from wattprint_common.events import outbox_running
+from wattprint_common.exceptions import register_exception_handlers
+from wattprint_common.request_id import RequestIdMiddleware, install_logging
 
-from .common.events import outbox_running
-from .common.exceptions import register_exception_handlers
-from .common.request_id import RequestIdMiddleware, install_logging
 from .config import settings
 from .database import SessionLocal
 from .modules.auth.routes import router as auth_router
@@ -18,6 +19,8 @@ from .modules.insight.routes import internal_router as insight_internal_router
 from .modules.insight.routes import router as insight_router
 from .modules.ops.routes import router as ops_router
 from .routers import health
+
+runtime.configure(settings=settings, session_factory=SessionLocal)
 
 
 @contextlib.asynccontextmanager

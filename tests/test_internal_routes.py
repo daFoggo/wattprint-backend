@@ -17,7 +17,7 @@ def _key(monkeypatch):
 
 
 async def _grant(user_id, granted=True, version=None):
-    from app.common.outbound import CONSENT_VERSION
+    from wattprint_common.outbound import CONSENT_VERSION
 
     async with SessionLocal() as s, s.begin():
         await s.execute(

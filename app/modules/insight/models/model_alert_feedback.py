@@ -3,8 +3,7 @@ from datetime import datetime
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Text, text
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import Base
+from wattprint_common.base_model import Base
 
 
 class AlertFeedback(Base):

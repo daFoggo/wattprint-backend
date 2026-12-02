@@ -5,8 +5,7 @@ from typing import Any
 from sqlalchemy import REAL, Boolean, DateTime, ForeignKey, Index, Text, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import Base, IdMixin
+from wattprint_common.base_model import Base, IdMixin
 
 
 class ExpectModel(IdMixin, Base):

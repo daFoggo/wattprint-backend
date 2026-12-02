@@ -29,7 +29,7 @@ def test_external_addresses_live_only_in_config_and_the_gateway():
             if allowed is None or hit in allowed:
                 continue
             found.add((name, hit))
-    assert found == set(), "send through app.common.outbound, the one gate"
+    assert found == set(), "send through wattprint_common.outbound, the one gate"
 
 
 def test_the_file_of_shown_links_calls_nothing():

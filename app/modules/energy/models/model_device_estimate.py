@@ -4,8 +4,7 @@ from sqlalchemy import (
     DateTime,
     Uuid,
 )
-
-from app.common.base_model import Base
+from wattprint_common.base_model import Base
 
 device_estimate_table = sa.Table(
     "tb_device_estimate",

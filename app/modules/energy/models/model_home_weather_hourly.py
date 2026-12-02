@@ -3,8 +3,7 @@ from datetime import datetime
 
 from sqlalchemy import REAL, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
-
-from app.common.base_model import Base
+from wattprint_common.base_model import Base
 
 
 class HomeWeatherHourly(Base):

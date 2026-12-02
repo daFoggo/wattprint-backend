@@ -2,8 +2,8 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy import select
+from wattprint_common.identity import gateway_identity
 
-from app.common.identity import gateway_identity
 from app.dependencies import DbSession
 from app.modules.auth.api import CurrentUser
 
