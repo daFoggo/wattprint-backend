@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import subprocess
 import sys
@@ -179,7 +180,9 @@ def energy(monkeypatch):
 
     class Fake:
         down = False
+        status = 200  # what an erase answers: 200 done, 202 running, 4xx refusal
         seen: list[httpx.Request] = []
+        keys: list[str] = []
 
     async def handle(request: httpx.Request) -> httpx.Response:
         if Fake.down:
@@ -188,9 +191,16 @@ def energy(monkeypatch):
         parts = request.url.path.split("/")
         async with SessionLocal() as s:
             if request.method == "POST" and parts[-1] == "erase":
-                await s.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": parts[-2]})
-                await s.commit()
-                return httpx.Response(204)
+                body = json.loads(request.content)
+                Fake.keys.append(request.headers["idempotency-key"])
+                if Fake.status != 200:  # a refusal (4xx) or "still running" (202)
+                    return httpx.Response(Fake.status, json={"status": "running"})
+                if body["owner_alone"]:
+                    await s.execute(
+                        text("DELETE FROM public.tb_home WHERE id = :h"), {"h": body["home_id"]}
+                    )
+                    await s.commit()
+                return httpx.Response(200, json={"status": "done"})
             row = (
                 await s.execute(
                     text(
@@ -209,7 +219,7 @@ def energy(monkeypatch):
         body["ai_detail_effective"] = row.ai_detail or "daily"
         return httpx.Response(200, json=body)
 
-    Fake.down, Fake.seen = False, []
+    Fake.down, Fake.status, Fake.seen, Fake.keys = False, 200, [], []
     monkeypatch.setattr(clients, "_energy_transport", httpx.MockTransport(handle))
     monkeypatch.setattr(clients, "_made", {})
     return Fake
@@ -233,6 +243,25 @@ def notification_erase(monkeypatch):
 
     Fake.down, Fake.seen = False, []
     monkeypatch.setattr(clients, "_transport", httpx.MockTransport(handle))
+    return Fake
+
+
+@pytest.fixture(autouse=True)
+def copilot_erase(monkeypatch):
+    """The copilot erase route (MockTransport): records the calls; `down` fails them."""
+
+    class Fake:
+        down = False
+        seen: list[httpx.Request] = []
+
+    def handle(request):
+        if Fake.down:
+            raise httpx.ConnectError("down")
+        Fake.seen.append(request)
+        return httpx.Response(200, json={"status": "done"})
+
+    Fake.down, Fake.seen = False, []
+    monkeypatch.setattr(clients, "_copilot_transport", httpx.MockTransport(handle))
     return Fake
 
 

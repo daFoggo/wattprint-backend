@@ -54,23 +54,26 @@ async def get_claims(
 Claims = Annotated[dict[str, Any], Depends(get_claims)]
 
 
-async def get_current_user(claims: Claims, db: DbSession) -> User:
+async def get_any_user(claims: Claims, db: DbSession) -> User:
+    """The caller's account, active or not (an account being deleted answers its own DELETE)."""
     if "gateway_account" in claims:
         user = await db.get(User, claims["gateway_account"])
         if user is None:
             raise InvalidCredentialsError
-        if not user.is_active:
-            raise InactiveUserError
         return user
     try:
-        user = await provision_user(db, claims)
+        return await provision_user(db, claims)
     except KeyError, ValueError, AttributeError:  # no usable `email` or Keycloak `sub`
         raise InvalidCredentialsError from None
+
+
+async def get_current_user(user: Annotated[User, Depends(get_any_user)]) -> User:
     if not user.is_active:
         raise InactiveUserError
     return user
 
 
+AnyUser = Annotated[User, Depends(get_any_user)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 

@@ -42,18 +42,26 @@ def energy() -> ServiceClient:
     return _made["energy"]
 
 
+_copilot_transport = None  # tests put a MockTransport here (and empty _made)
+
+
+def copilot() -> ServiceClient:
+    """The copilot service: core itself until copilot is split out (M6)."""
+    if "copilot" not in _made:
+        _made["copilot"] = ServiceClient(
+            "copilot",
+            settings.copilot_url,
+            headers={"X-Service-Key": settings.internal_service_key},
+            transport=_copilot_transport,
+        )
+    return _made["copilot"]
+
+
 async def erase_notifications(user_id: uuid.UUID) -> None:
     """Delete the user's notification data. Idempotent, so a retry after any failure is safe.
     Raises one of UNAVAILABLE when the service cannot be reached or refuses.
-    Temporary until the M3.3 saga calls erase on every service."""
+    Only the guest purge calls this; an account deletion is a saga (services/account.py)."""
     r = await notification().request(
         "POST", f"/internal/users/{user_id}/erase", idempotency_key=f"erase-{user_id}"
     )
-    r.raise_for_status()
-
-
-async def erase_home(home_id: uuid.UUID) -> None:
-    """Ask core to delete a home with its readings. Idempotent (an absent home is done).
-    Temporary until the M3.2 erase; raises one of UNAVAILABLE."""
-    r = await energy().request("POST", f"/internal/homes/{home_id}/erase")
     r.raise_for_status()

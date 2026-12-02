@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Response
+from fastapi.responses import JSONResponse
 from wattprint_common import outbound
 
 from account_service.database import DbSession
 
-from ..dependencies import AdminUser, Claims, CurrentUser
+from ..dependencies import AdminUser, AnyUser, Claims, CurrentUser
 from ..schemas import Me, UserRead
 from ..schemas.schema_consent import Consent, ConsentUpdate, OutboundRow, Purpose
 from ..services import account, clients, consent
@@ -48,10 +49,14 @@ async def read_my_outbound(user: CurrentUser, response: Response) -> list[Outbou
 @router.delete(
     "/me",
     status_code=204,
+    responses={202: {"description": "Not finished yet: it completes in the background"}},
     summary="Delete the account, and its home with all readings when its owner is the only member",
 )
-async def delete_me(user: CurrentUser, db: DbSession) -> None:
-    await account.delete_account(db, user)
+async def delete_me(user: AnyUser, db: DbSession) -> Response:
+    state, saga_id = await account.delete_account(db, user)
+    if state == "DONE":
+        return Response(status_code=204)
+    return JSONResponse({"saga_id": str(saga_id)}, status_code=202)
 
 
 @router.get("", summary="List users (admin)")

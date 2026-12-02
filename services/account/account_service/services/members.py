@@ -11,12 +11,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from wattprint_common.demo import GUEST_DOMAIN
 from wattprint_common.events import emit
 
-from ..models import HomeInvite, HomeMember, User
+from ..models import DeletionSaga, HomeInvite, HomeMember, User
+from ..models.model_deletion_saga import TERMINAL
 from ..schemas import Invite, MemberRead
 from ..utils.exceptions import (
     AlreadyHasHomeError,
     DemoHomeReadOnlyError,
     GuestCannotJoinError,
+    HomeClosingError,
     HomeOwnerRequiredError,
     HomeReadOnlyError,
     InviteInvalidError,
@@ -64,6 +66,14 @@ async def accept_invite(db: AsyncSession, user: User, code: str) -> HomeMember:
     if len(tries) >= TRIES:
         raise InviteRateLimitedError(headers={"Retry-After": str(TRY_WINDOW_S)})
     tries.append(now)
+    closing = await db.scalar(  # the saga of the home's only member is open: the home is going
+        select(DeletionSaga.id)
+        .join(HomeInvite, HomeInvite.home_id == DeletionSaga.home_id)
+        .where(HomeInvite.code_hash == _hash(code), DeletionSaga.state.notin_(TERMINAL))
+        .limit(1)
+    )
+    if closing:
+        raise HomeClosingError
     # One statement, so a code is used once even when two accounts send it together.
     home_id = await db.scalar(
         update(HomeInvite)

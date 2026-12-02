@@ -1,4 +1,5 @@
 import json
+import uuid
 from datetime import UTC, datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -252,9 +253,11 @@ async def test_deleting_the_account_leaves_no_row_about_the_home(client, make_me
         )
     try:
         erased = await client.post(
-            f"/api/v1/internal/homes/{owner.home_id}/erase", headers={"X-Service-Key": "svc-key"}
+            f"/api/v1/internal/energy/users/{uuid.uuid4()}/erase",
+            headers={"X-Service-Key": "svc-key", "Idempotency-Key": str(uuid.uuid4())},
+            json={"home_id": str(owner.home_id), "owner_alone": True},
         )
-        assert erased.status_code == 204
+        assert erased.status_code == 202
         async with SessionLocal() as s:
             for sql in (
                 "SELECT count(*) FROM ai.dim_home WHERE source_home_id = :h",

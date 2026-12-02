@@ -1,5 +1,5 @@
-"""core's temporary POST /internal/homes/{id}/erase: what the account service calls when a home's
-only member deletes their account (until the M3.2 erase)."""
+"""What the energy erase (owner_alone) leaves of a home when its only member deletes their account;
+202 = the background task started, and it has run when the call returns."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -17,7 +17,9 @@ async def scalar(sql: str, **params):
 
 async def erase(client, home_id):
     return await client.post(
-        f"/api/v1/internal/homes/{home_id}/erase", headers={"X-Service-Key": "svc-key"}
+        f"/api/v1/internal/energy/users/{uuid.uuid4()}/erase",
+        headers={"X-Service-Key": "svc-key", "Idempotency-Key": str(uuid.uuid4())},
+        json={"home_id": str(home_id), "owner_alone": True},
     )
 
 
@@ -47,7 +49,7 @@ async def test_sole_owner_erases_the_home_its_readings_and_aggregates(client, ma
 
     r = await erase(client, owner.home_id)
 
-    assert r.status_code == 204
+    assert r.status_code == 202
     for table in ("tb_reading", "tb_device_estimate", "reading_1m", "reading_1h", "reading_1d"):
         assert await scalar(f"SELECT count(*) FROM public.{table} WHERE series_id = :s", s=sid) == 0
     assert await scalar("SELECT count(*) FROM public.tb_home WHERE id = :h", h=owner.home_id) == 0
@@ -96,7 +98,7 @@ async def test_totals_outlive_their_raw_rows_and_other_homes_keep_theirs(client,
 
     r = await erase(client, owner.home_id)
 
-    assert r.status_code == 204
+    assert r.status_code == 202
     for view in views:
         assert await scalar(f"SELECT count(*) FROM public.{view} WHERE series_id = :s", s=mine) == 0
     assert theirs_before == [
@@ -126,8 +128,8 @@ async def test_a_home_with_a_meter_and_a_member_who_used_an_invite_can_still_be_
         )
     try:
         # the home goes (its members and invites cascade), the meter hardware stays unclaimed
-        assert (await erase(client, owner.home_id)).status_code == 204
-        assert (await erase(client, owner.home_id)).status_code == 204  # idempotent
+        assert (await erase(client, owner.home_id)).status_code == 202
+        assert (await erase(client, owner.home_id)).status_code == 202  # idempotent
         assert (
             await scalar("SELECT count(*) FROM public.tb_home WHERE id = :h", h=owner.home_id) == 0
         )
@@ -169,5 +171,5 @@ async def test_compressed_readings_over_the_decompression_limit_are_erased(clien
 
     r = await erase(client, owner.home_id)
 
-    assert r.status_code == 204
+    assert r.status_code == 202
     assert await scalar("SELECT count(*) FROM public.tb_reading WHERE series_id = :s", s=sid) == 0

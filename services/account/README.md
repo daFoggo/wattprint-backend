@@ -3,7 +3,7 @@
 Owns: users (`tb_users`), consent (`tb_consent`), home membership and invites (`tb_home_member`, `tb_home_invite`), the Keycloak link, demo guests, and the gateway's ext_authz.
 
 Routes (`/api/v1`): `/users/*`, `/demo/*`, `/homes/invites/accept`, `/homes/current/{invites,members,membership}`, `/internal/authz`, `/internal/homes/{id}/recipients`, `/internal/users/{id}/{recipient,membership}` (X-Service-Key), `/health`.
-Emits `account.member.removed` and `account.member.changed` through the outbox (`outbox_running` in the lifespan). Reads home profiles from core (`GET /internal/homes/{id}`) and asks core to erase a sole owner's home (`POST /internal/homes/{id}/erase`, temporary until the M3.2 erase).
+Emits `account.member.removed` and `account.member.changed` through the outbox (`outbox_running` in the lifespan). Reads home profiles from core (`GET /internal/homes/{id}`) and deletes accounts as a saga (`tb_deletion_saga`: energy, copilot and notification `erase`, then Keycloak; `DELETE /users/me` answers 204, or 202 with `saga_id` after `SAGA_WAIT_S`; `SAGA_SWEEP_S`, `SAGA_STALE_S` set the sweeper).
 
 Until M5 it shares the physical database with core: no migrations here (Alembic stays in `services/core`), no ForeignKey to `tb_home` in its models (the database keeps the constraint until M5.3).
 
