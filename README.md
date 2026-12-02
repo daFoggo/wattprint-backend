@@ -130,9 +130,10 @@ docker compose exec -T api pytest -q                                   # dùng c
 uv run ruff check app tests alembic scripts
 uv run ruff format --check app tests alembic scripts
 uv run python scripts/check_boundaries.py                              # ranh giới mô-đun
+uv run python scripts/check_ownership.py                              # FK, SQL, import chéo service (mục tiêu 0 ở M5)
 ```
 
-`.github/workflows/ci.yml` chạy ba lệnh lint trên mỗi push và pull request. Bộ test cần TimescaleDB nên chạy trong container `api`. Lưu ý: `alembic/versions/**` không được format lại.
+`.github/workflows/ci.yml` chạy bốn lệnh kiểm (ruff check, ruff format, ranh giới, sở hữu dữ liệu) và một job `test` chạy pytest trên container TimescaleDB, trên mỗi push và pull request. Cục bộ vẫn chạy bộ test trong container `api`. Lưu ý: `alembic/versions/**` không được format lại.
 
 ## Cấu trúc thư mục
 

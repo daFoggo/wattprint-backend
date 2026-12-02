@@ -14,9 +14,39 @@ jobs:
         with:
           python-version: "3.14"
       - run: uv sync --frozen --only-group dev
-      # the same three checks as "verify" in .claude/sdlc.json
+      # the same four checks as "verify" in .claude/sdlc.json
       - run: uv run ruff check app tests alembic scripts
       - run: uv run ruff format --check app tests alembic scripts
       - run: uv run python scripts/check_boundaries.py
-# shortcut: pytest is not here, the suite needs TimescaleDB + pgvector and the roles of
-# tests/conftest.py; run it in the api container (AGENTS.md) until a service-container job exists.
+      - run: uv run python scripts/check_ownership.py
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      db:
+        image: timescale/timescaledb:2.31.0-pg18
+        env:
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: wattprint
+          PGPORT: "11096"
+        ports: ["11096:11096"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -p 11096 -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.14"
+      # compose sets this flag on the server (timescale/timescaledb#10500); a service container cannot take a command
+      - run: |
+          PGPASSWORD=change-me psql -h localhost -p 11096 -U postgres -c "ALTER SYSTEM SET timescaledb.enable_cagg_reorder_groupby = off" -c "SELECT pg_reload_conf()"
+      - run: sudo apt-get update && sudo apt-get install -y libgomp1
+      - run: uv sync --frozen
+      # the two heating modules need sklearn (nilm group); the torch test skips without torch
+      - run: >-
+          uv run pytest -q
+          --ignore=tests/test_nilm_heating_context.py --ignore=tests/test_nilm_heating_groups.py

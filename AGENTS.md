@@ -8,7 +8,7 @@ path-scoped rules: `.claude/rules/`).
 
 | What | Command | Healthy output |
 |---|---|---|
-| Verify (runs on every stop) | see `verify` in `.claude/sdlc.json`: ruff check + format check on `app tests alembic scripts`, `scripts/check_boundaries.py` | `All checks passed!`, `... files already formatted`, `module boundaries ok` |
+| Verify (runs on every stop) | see `verify` in `.claude/sdlc.json`: ruff check + format check on `app tests alembic scripts`, `scripts/check_boundaries.py`, `scripts/check_ownership.py` | `All checks passed!`, `... files already formatted`, `module boundaries ok`, `ownership ok` |
 | Tests (run before saying done; not in verify, too slow for the Stop hook) | `docker compose exec -T api pytest -q --ignore=tests/test_nilm_heating_context.py --ignore=tests/test_nilm_heating_groups.py` (uses `<db>_test`, never the dev data); while iterating, pass the touched test files | `1070 passed, 4 skipped, 20 deselected` on 2026-12-02 (1074 selected) (about 10 min; the shared disk varies). Count without running: `pytest --collect-only -q \| tail -3` |
 | Format a file you changed | `uv run ruff format <file>` | `1 file reformatted` or `left unchanged` |
 
@@ -23,7 +23,7 @@ process its own test PostgreSQL instance and point `TEST_DATABASE_URL` at a disp
 The two ignored modules import `scripts/nilm_heating_*.py`, which need `sklearn`; the api image has none, so a plain `pytest -q` stops at collection with 2 errors.
 
 Not in verify: the NILM test that needs torch (skipped in the api image; run it in the nilm container) and the
-`audit` marked database audits (`-m audit`, audit server only), and the `migrations` marked downgrade/upgrade round trips (`-m migrations`; run them when you add or change a revision). CI (`.github/workflows/ci.yml`) runs only the verify checks; the full pytest run above stays a local gate until a service-container job exists.
+`audit` marked database audits (`-m audit`, audit server only), and the `migrations` marked downgrade/upgrade round trips (`-m migrations`; run them when you add or change a revision). CI (`.github/workflows/ci.yml`) runs the verify checks and, in a second job, the full pytest run against a TimescaleDB service container (first run not yet seen, see docs/work/2026-12-02-soa-m0/baseline.md).
 
 ## Where things are
 

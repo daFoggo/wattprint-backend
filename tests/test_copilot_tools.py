@@ -111,6 +111,16 @@ async def test_a_demo_viewer_s_wappi_sets_no_watch(make_member):
         assert n == 0
 
 
+async def test_a_demo_viewer_s_wappi_cancels_no_watch(make_member):
+    import uuid
+
+    me = await make_member(role="viewer")
+    async with SessionLocal() as s:
+        ctx = tools.Ctx(s, me.home_id, datetime.now(UTC), "vi", user_id=me.user_id, read_only=True)
+        outcome, ok, _ = await tools.run_tool(ctx, "cancel_watch", {"watch_id": str(uuid.uuid4())})
+        assert not ok and "read-only" in outcome.data["error"]
+
+
 def _dev(name, method="model", advice=None):
     import uuid
 
