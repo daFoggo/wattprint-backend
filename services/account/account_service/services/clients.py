@@ -1,7 +1,5 @@
 """The service account calls: notification, for the merged outbound log and erasure."""
 
-import uuid
-
 import httpx
 from wattprint_common.exceptions import ServiceUnavailableError
 from wattprint_common.http import GatewayTimeoutError, ServiceClient
@@ -55,13 +53,3 @@ def copilot() -> ServiceClient:
             transport=_copilot_transport,
         )
     return _made["copilot"]
-
-
-async def erase_notifications(user_id: uuid.UUID) -> None:
-    """Delete the user's notification data. Idempotent, so a retry after any failure is safe.
-    Raises one of UNAVAILABLE when the service cannot be reached or refuses.
-    Only the guest purge calls this; an account deletion is a saga (services/account.py)."""
-    r = await notification().request(
-        "POST", f"/internal/users/{user_id}/erase", idempotency_key=f"erase-{user_id}"
-    )
-    r.raise_for_status()
