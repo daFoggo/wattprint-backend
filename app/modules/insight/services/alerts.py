@@ -1,8 +1,9 @@
 import uuid
 
-from sqlalchemy import case, select, update
+from sqlalchemy import case, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.common.events import emit
 from app.modules.home.api import Device
 
 from ..models import Alert, AlertFeedback
@@ -52,3 +53,50 @@ async def verdicts(
         )
     )
     return {a: v for a, v in rows}
+
+
+async def announce(session: AsyncSession, home_id: uuid.UUID, dedup_key: str) -> None:
+    """Emit energy.alert.opened the first time the home's open alert is worth a notification
+    (tier_near, or warning and up). notified_at is the already-emitted mark, set in the same
+    statement, so an alert that rises from info to warning emits once, when it rises, and never
+    again. Call it in the transaction that wrote the alert."""
+    row = (
+        (
+            await session.execute(
+                text(
+                    "UPDATE public.tb_alert a SET notified_at = now() "
+                    "WHERE a.home_id = :h AND a.dedup_key = :k AND a.status = 'open' "
+                    "AND a.notified_at IS NULL "
+                    "AND (a.kind = 'tier_near' OR a.severity IN ('warning', 'critical')) "
+                    "RETURNING a.id, a.kind, a.severity, a.device_id, a.payload"
+                ),
+                {"h": home_id, "k": dedup_key},
+            )
+        )
+        .mappings()
+        .first()
+    )
+    if row is None:
+        return
+    device = row["device_id"] and await session.scalar(
+        text("SELECT name FROM public.tb_device WHERE id = :d"), {"d": row["device_id"]}
+    )
+    owner = None
+    if watch_id := row["payload"].get("watch_id"):
+        owner = await session.scalar(
+            text("SELECT user_id FROM public.tb_watch WHERE id = :w"), {"w": uuid.UUID(watch_id)}
+        )
+    await emit(
+        session,
+        "energy.alert.opened",
+        {
+            "alert_id": row["id"],
+            "home_id": home_id,
+            "kind": row["kind"],
+            "severity": row["severity"],
+            "device_name": device,
+            "payload": row["payload"],
+            "dedup_key": dedup_key,
+            "watch_owner_id": owner,
+        },
+    )

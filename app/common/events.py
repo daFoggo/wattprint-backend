@@ -7,6 +7,7 @@ Delivery is at least once; the inbox makes the effect happen once (docs/architec
 """
 
 import asyncio
+import contextlib
 import json
 import logging
 import uuid
@@ -136,6 +137,26 @@ async def run_outbox(
             sent = 0
         if sent == 0:
             await asyncio.sleep(interval_s)
+
+
+@contextlib.asynccontextmanager
+async def outbox_running(
+    session_factory: async_sessionmaker[AsyncSession], url: str, broker_factory=RabbitBroker
+):
+    """Run the drain loop in the background while the body runs; nothing happens without a URL.
+    A broker outage never reaches the caller: rows stay in tb_outbox until it is back."""
+    if not url:
+        yield
+        return
+    broker = broker_factory(url)
+    task = asyncio.create_task(run_outbox(session_factory, broker))
+    try:
+        yield
+    finally:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+        await broker.close()
 
 
 async def declare_queue(channel, name: str, binding_keys: Iterable[str]):

@@ -1,10 +1,12 @@
+import hmac
 import uuid
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Header, Request
 
-from app.common.exceptions import UnauthorizedError
+from app.common.exceptions import ForbiddenError, UnauthorizedError
 from app.common.identity import gateway_identity
+from app.config import settings
 
 
 class InvalidCredentialsError(UnauthorizedError):
@@ -24,3 +26,18 @@ def caller(request: Request) -> uuid.UUID:
 
 
 CallerId = Annotated[uuid.UUID, Depends(caller)]
+
+
+class ServiceKeyError(ForbiddenError):
+    code = "service_key_invalid"
+    message = "Internal route"
+
+
+def service_key(x_service_key: Annotated[str, Header()] = "") -> None:
+    if not settings.internal_service_key or not hmac.compare_digest(
+        x_service_key.encode(), settings.internal_service_key.encode()
+    ):
+        raise ServiceKeyError
+
+
+ServiceCaller = Depends(service_key)

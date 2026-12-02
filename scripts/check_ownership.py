@@ -54,8 +54,6 @@ FILE_SERVICE = {
     "modules/home/models/model_home_invite.py": "account",
     "modules/auth/models/model_user_preference.py": "notification",
     "modules/insight/models/model_notification_log.py": "notification",
-    "modules/insight/services/mail.py": "notification",
-    "common/notify.py": "notification",
     "modules/copilot/models/model_copilot.py": "copilot",
 }
 # app/models/knowledge.py is copilot data; privacy.py (consent, outbound log) is account's.

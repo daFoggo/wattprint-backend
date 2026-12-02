@@ -28,6 +28,9 @@ class FakeBroker:
             raise ConnectionError("broker down")
         self.sent.append((routing_key, json.loads(body), message_id))
 
+    async def close(self) -> None:
+        pass
+
 
 @pytest.fixture
 def sf():
@@ -163,6 +166,36 @@ async def _wait(cond, timeout=20.0):
             return True
         await asyncio.sleep(0.2)
     return False
+
+
+async def test_outbox_running_drains_in_the_background_only_with_a_url(sf):
+    (first,) = await _emit_committed(sf, "x.one")
+    async with events.outbox_running(sf, ""):
+        await asyncio.sleep(0.3)
+    assert await _unpublished(sf) == 1  # no URL: no loop
+
+    broker = FakeBroker()
+    async with events.outbox_running(sf, "amqp://fake", lambda url: broker):
+        for _ in range(30):
+            if broker.sent:
+                break
+            await asyncio.sleep(0.1)
+    assert [m[2] for m in broker.sent] == [str(first)] and await _unpublished(sf) == 0
+
+
+async def test_a_broker_outage_keeps_the_row_and_the_loop_alive(sf):
+    await _emit_committed(sf, "x.one")
+    broker = FakeBroker()
+    broker.fail = True
+    async with events.outbox_running(sf, "amqp://fake", lambda url: broker):
+        await asyncio.sleep(0.5)
+        assert await _unpublished(sf) == 1
+        broker.fail = False
+        for _ in range(30):
+            if broker.sent:
+                break
+            await asyncio.sleep(0.1)
+    assert len(broker.sent) == 1
 
 
 class TestRabbit:

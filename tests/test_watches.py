@@ -43,14 +43,6 @@ async def _row(watch_id):
 
 @needs_copilot_db
 async def test_custom_watch_reads_only_its_home_and_fires_once(make_member, monkeypatch):
-    from app.modules.insight.services import mail
-
-    sent = []
-
-    async def fake_send(to, subject, body):
-        sent.append((to, subject))
-
-    monkeypatch.setattr(mail, "send", fake_send)
     me = await make_member("owner")
     housemate = await make_member("member", home_id=me.home_id)
     other = await make_member("owner")
@@ -85,13 +77,17 @@ async def test_custom_watch_reads_only_its_home_and_fires_once(make_member, monk
     await check_due(later + timedelta(hours=1))  # fired: never checked again
     assert (await _row(w.id)).last_checked_at == later
 
-    await mail.mail_alerts(later)
-    async with SessionLocal() as s:
-        email = await s.scalar(
-            text("SELECT email FROM public.tb_users WHERE id = :u"), {"u": me.user_id}
+    async with SessionLocal() as s:  # one event, for the watch's owner and not the housemate
+        owners = list(
+            await s.scalars(
+                text(
+                    "SELECT payload->>'watch_owner_id' FROM public.tb_outbox "
+                    "WHERE routing_key = 'energy.alert.opened' AND payload->>'home_id' = :h"
+                ),
+                {"h": str(me.home_id)},
+            )
         )
-    assert sent == [(email, "WattPrint: Số thiết bị đã vượt 0")]  # not the housemate
-    assert housemate.user_id != me.user_id
+    assert owners == [str(me.user_id)] and housemate.user_id != me.user_id
 
 
 @needs_copilot_db

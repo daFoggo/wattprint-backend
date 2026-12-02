@@ -10,7 +10,9 @@ EXTERNAL = re.compile(
     r"text2sql_url)\b"
 )
 # Links shown to people under an answer (sources), never called; chat.py builds no client.
+# The notification service sends mail and Telegram itself and keeps its own outbound log.
 SHOWN = {
+    "modules/notification/services/sender.py": {"settings.telegram_api_url"},
     "modules/copilot/services/chat.py": None,
     "modules/copilot/services/tools.py": {"https://vanban.chinhphu.vn"},
 }

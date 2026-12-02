@@ -4,6 +4,8 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.common.events import emit
+
 from ..models import Conversation, Message
 from ..utils import (
     ConversationNotFoundError,
@@ -122,25 +124,30 @@ async def answer_text(s, user_id, home_id, message_id: uuid.UUID) -> str:
 
 
 async def rate(
-    s, user_id, home_id, message_id: uuid.UUID, value: str | None
-) -> tuple[str, str] | None:
-    """Stores the verdict. For a thumbs-down returns the question and the answer, to tell the
-    maintainers (ids are time-ordered: the question is the last user message before the answer)."""
+    s, user_id, home_id, message_id: uuid.UUID, value: str | None, share_content: bool = False
+) -> None:
+    """Stores the verdict. A new thumbs-down also emits copilot.feedback.negative in the same
+    transaction; the question and answer go in only when the user agreed to share them (ids are
+    time-ordered: the question is the last user message before the answer)."""
     answer = await answer_text(s, user_id, home_id, message_id)
     before = await s.scalar(select(Message.feedback).where(Message.id == message_id))
     await s.execute(update(Message).where(Message.id == message_id).values(feedback=value))
+    if value == "down" and before != "down":  # a retry or double click is not a new complaint
+        event = {"message_id": message_id, "share_content": share_content}
+        if share_content:
+            question = await s.scalar(
+                select(Message.content)
+                .where(
+                    Message.conversation_id
+                    == select(Message.conversation_id)
+                    .where(Message.id == message_id)
+                    .scalar_subquery(),
+                    Message.role == "user",
+                    Message.id < message_id,
+                )
+                .order_by(Message.id.desc())
+                .limit(1)
+            )
+            event |= {"question": (question or "")[:600], "answer": answer[:1500]}
+        await emit(s, "copilot.feedback.negative", event)
     await s.commit()
-    if value != "down" or before == "down":  # a retry or double click is not a new complaint
-        return None
-    question = await s.scalar(
-        select(Message.content)
-        .where(
-            Message.conversation_id
-            == select(Message.conversation_id).where(Message.id == message_id).scalar_subquery(),
-            Message.role == "user",
-            Message.id < message_id,
-        )
-        .order_by(Message.id.desc())
-        .limit(1)
-    )
-    return question or "", answer

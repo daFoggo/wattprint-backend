@@ -8,9 +8,11 @@ import hmac
 import uuid
 from dataclasses import dataclass
 
-from fastapi import Request
+from fastapi import Depends, Request
 
 from app.config import settings
+
+from .exceptions import ForbiddenError
 
 NONE = "none"
 
@@ -54,3 +56,20 @@ def gateway_identity(request: Request) -> GatewayIdentity | None:
         )
     except ValueError:
         return None  # a malformed id from a request that has the key: fall back to the JWT path
+
+
+class ServiceKeyError(ForbiddenError):
+    code = "service_key_invalid"
+    message = "Internal route"
+
+
+def _service_key(request: Request) -> None:
+    key = request.headers.get("x-service-key", "")
+    if not settings.internal_service_key or not hmac.compare_digest(
+        key.encode(), settings.internal_service_key.encode()
+    ):
+        raise ServiceKeyError
+
+
+# Guards every /internal route (Envoy 404s the prefix; this is the second lock).
+require_service_key = Depends(_service_key)

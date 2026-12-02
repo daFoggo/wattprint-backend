@@ -78,6 +78,7 @@ async def test_every_route_answers_401_without_identity(client, as_user):
         ("GET", PREFS),
         ("PATCH", PREFS),
         ("GET", "/api/v1/notifications"),
+        ("POST", "/api/v1/notifications/test"),
     }, "a new route needs its 401 guard checked here"
     for method, path in _operations():
         for headers in (

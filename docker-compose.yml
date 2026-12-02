@@ -178,6 +178,7 @@ services:
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
       # Dev only: the default guest account works from the compose network, not from outside.
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      NOTIFICATION_URL: http://notification:11093/api/v1 # merged into GET /users/me/outbound
       # The House 2 seed revision is opt-in: demo homes come from scripts/seed_demo_homes.py.
       SEED_REFIT: ${SEED_REFIT:-0}
       # Demo guests (POST /api/v1/demo/homes/{key}/guest): made through the web client and the
@@ -215,7 +216,7 @@ services:
     command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --reload --reload-dir /code/app --timeout-graceful-shutdown 3"
 
   notification:
-    # Preferences and notification list (mail sending arrives in M2.2b). Own image, own database.
+    # Preferences, notification list, mail and Telegram sending (two phases, target.md 7.1). Own image, own database.
     build:
       context: .
       dockerfile: docker/notification.Dockerfile
@@ -229,12 +230,23 @@ services:
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/ # dev guest account, see api
       ACCOUNT_URL: http://api:11093/api/v1
       ENERGY_URL: http://api:11093/api/v1
+      DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:11092}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@wattprint.local}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      FEEDBACK_TELEGRAM_TOKEN: ${FEEDBACK_TELEGRAM_TOKEN:-}
+      FEEDBACK_TELEGRAM_CHAT: ${FEEDBACK_TELEGRAM_CHAT:-}
     expose: ["11093"]
     depends_on:
       notification-db:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:11093/api/v1/health')"]
       interval: 10s
@@ -292,18 +304,11 @@ services:
     command: python -m scripts.replay_refit
 
   insight:
-    # Insight worker: bills, forecasts, cohorts, alerts, weather and mail, each on its own cadence.
+    # Insight worker: bills, forecasts, cohorts, alerts and watches, each on its own cadence; emits events.
     build: .
     container_name: wattprint-insight
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
-      DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:11092}
-      SMTP_HOST: ${SMTP_HOST:-mailpit}
-      SMTP_PORT: ${SMTP_PORT:-1025}
-      SMTP_FROM: ${SMTP_FROM:-no-reply@wattprint.local}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/ # dev guest account, see api
       <<: *copilot-env # the watches job runs custom queries as the copilot role
     depends_on:
@@ -311,6 +316,8 @@ services:
         condition: service_healthy
       api:
         condition: service_healthy # runs the migrations
+      rabbitmq:
+        condition: service_healthy
     volumes:
       - ./app:/code/app
     restart: unless-stopped

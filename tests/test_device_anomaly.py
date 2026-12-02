@@ -133,35 +133,6 @@ async def test_feedback_widens_one_device_only(device, make_member):
         assert await sensitivity(s, hid, "device_anomaly", other, "long_run") == 1.0
 
 
-def test_device_anomaly_mail_names_the_device_and_the_usual():
-    from types import SimpleNamespace
-
-    from app.modules.insight.services.mail import alert_text
-
-    a = SimpleNamespace(
-        kind="device_anomaly",
-        payload={
-            "signal": "long_run",
-            "value": 190,
-            "usual": 100,
-            "unit": "min",
-            "excess_kwh": 0.9,
-            "excess_vnd": 2700.0,
-            "at": "2026-11-23T03:00:00+00:00",
-        },
-    )
-    subject, body = alert_text(a, "Washing Machine")
-    assert "Washing Machine" in subject and "190" in body and "100" in body
-    for signal in ("daily", "odd_hour", "denser"):
-        alert_text(
-            SimpleNamespace(
-                kind="device_anomaly",
-                payload={**a.payload, "signal": signal, "value": 3, "usual": 1.2},
-            ),
-            "Fridge-Freezer",
-        )
-
-
 async def test_a_run_is_judged_once_on_the_day_it_ended(device):
     hid, did = device
     ended = UNTIL - timedelta(hours=4)  # 09:00 local on the 23rd
