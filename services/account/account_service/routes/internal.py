@@ -12,12 +12,13 @@ from wattprint_common.outbound import consented_sql
 from account_service.database import DbSession
 from account_service.settings import settings
 
-from ..models import HomeMember, User
+from ..models import DeletionSaga, HomeMember, User
+from ..models.model_deletion_saga import TERMINAL
 from ..services import consent
 from ..services import home as homes
 from ..services.token import realm_roles
 from ..services.user import provision_user
-from ..utils.exceptions import InactiveUserError, InvalidCredentialsError
+from ..utils.exceptions import AccountDeletingError, InactiveUserError, InvalidCredentialsError
 
 router = APIRouter(
     prefix="/internal",
@@ -56,9 +57,13 @@ async def authz(request: Request, db: DbSession) -> Response:
     except KeyError, ValueError, AttributeError:
         raise InvalidCredentialsError from None
     if not user.is_active:
+        if await db.scalar(  # a deletion in progress is not a disabled account
+            select(DeletionSaga.id)
+            .where(DeletionSaga.user_id == user.id, DeletionSaga.state.notin_(TERMINAL))
+            .limit(1)
+        ):
+            raise AccountDeletingError
         raise InactiveUserError
-    # shortcut: two queries on every request fill x-consents and x-home-demo, which no service reads
-    # yet; drop them at M4 if still unread.
     # One row at most: uq_home_member_user_id allows a single home per user.
     member = await db.scalar(select(HomeMember).where(HomeMember.user_id == user.id))
     granted = [c.purpose for c in await consent.consents(db, user.id) if c.granted]
@@ -97,7 +102,6 @@ async def recipient(user_id: uuid.UUID, db: DbSession) -> dict:
         raise NotFoundError("User not found", code="user_not_found")
     member = await db.scalar(select(HomeMember).where(HomeMember.user_id == user_id))
     consented = await db.scalar(text(f"SELECT {consented_sql(':u', 'email')}"), {"u": user_id})
-    home = member and await homes.read_home(member.home_id, member.role, member.detail)
     home = member and await homes.read_home(member.home_id, member.role, member.detail)
     return {
         "user_id": user.id,

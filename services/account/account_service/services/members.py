@@ -5,7 +5,7 @@ import uuid
 from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from wattprint_common.demo import GUEST_DOMAIN
@@ -66,6 +66,15 @@ async def accept_invite(db: AsyncSession, user: User, code: str) -> HomeMember:
     if len(tries) >= TRIES:
         raise InviteRateLimitedError(headers={"Retry-After": str(TRY_WINDOW_S)})
     tries.append(now)
+    # Same lock as the deletion saga's start: either its member count sees this join or this check
+    # sees its saga, never neither.
+    invited_home = await db.scalar(
+        select(HomeInvite.home_id).where(HomeInvite.code_hash == _hash(code))
+    )
+    if invited_home:
+        await db.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:h, 0))"), {"h": str(invited_home)}
+        )
     closing = await db.scalar(  # the saga of the home's only member is open: the home is going
         select(DeletionSaga.id)
         .join(HomeInvite, HomeInvite.home_id == DeletionSaga.home_id)

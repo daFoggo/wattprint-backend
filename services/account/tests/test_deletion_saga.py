@@ -1,8 +1,11 @@
 """The deletion saga (docs/architecture/target.md, section 7.2): states, retries, compensation."""
 
+import base64
+import json
 import uuid
 
 import httpx
+import jwt
 import pytest
 from sqlalchemy import text
 
@@ -212,3 +215,21 @@ async def test_a_saga_another_worker_holds_is_left_alone(client, make_member, ke
         )
         assert await account.run(saga_id, 0.2) == "NOTIFICATION_ERASED"
     assert keycloak.deleted == [] or len(keycloak.deleted) == 1  # only the failed first try
+
+
+async def test_the_gateway_sees_a_deletion_in_progress_not_a_disabled_account(
+    client, make_member, keycloak, energy, monkeypatch
+):
+    monkeypatch.setattr(settings, "internal_service_key", "svc-key")
+    owner = await make_member()
+    energy.down = True
+    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 202
+
+    claims = jwt.decode(owner.token, options={"verify_signature": False})
+    payload = base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip("=")
+    r = await client.get(
+        "/api/v1/internal/authz/api/v1/users/me",
+        headers={"x-service-key": "svc-key", "x-jwt-payload": payload},
+    )
+
+    assert r.status_code == 409 and r.json()["code"] == "account_deleting"

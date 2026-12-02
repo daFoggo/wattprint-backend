@@ -10,7 +10,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 import httpx
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -62,6 +62,11 @@ async def start(db: AsyncSession, user: User) -> uuid.UUID:
     member = await db.scalar(select(HomeMember).where(HomeMember.user_id == user_id))
     alone = member is not None and member.role == "owner"
     if alone:
+        # Same lock as members.accept_invite: a join cannot slip in between the count and the saga.
+        await db.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:h, 0))"),
+            {"h": str(member.home_id)},
+        )
         others = await db.scalar(
             select(func.count())
             .select_from(HomeMember)
