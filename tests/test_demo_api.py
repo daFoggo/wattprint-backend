@@ -163,9 +163,7 @@ async def test_a_viewer_lists_no_watch_of_the_demo_home(client, seeded, visitor)
 
 async def test_a_viewer_keeps_its_own_settings_and_chats(client, seeded, visitor):
     await client.post("/api/v1/demo/homes/2/view", headers=visitor)
-    r = await client.patch(
-        "/api/v1/users/me/preferences", headers=visitor, json={"weekly_summary": False}
-    )
+    r = await client.get("/api/v1/users/me/consents", headers=visitor)
     assert r.status_code == 200
     assert (await client.get("/api/v1/copilot/conversations", headers=visitor)).status_code == 200
 

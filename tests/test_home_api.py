@@ -77,31 +77,6 @@ async def test_no_home_is_404(client, make_token):
     assert r.status_code == 404 and r.json()["code"] == "home_not_found"
 
 
-async def test_preferences_default_then_saved_per_user(client, make_member):
-    a = await make_member("owner")
-    b = await make_member("member", home_id=a.home_id)
-    defaults = {  # every mail starts off (R3.3)
-        "notify_anomaly": False,
-        "notify_tier": False,
-        "weekly_summary": False,
-    }
-    assert (await client.get("/api/v1/users/me/preferences", headers=a.headers)).json() == defaults
-    r = await client.patch(
-        "/api/v1/users/me/preferences", json={"weekly_summary": True}, headers=a.headers
-    )
-    assert r.json() == defaults | {"weekly_summary": True}
-    r = await client.patch(
-        "/api/v1/users/me/preferences", json={"notify_tier": True}, headers=a.headers
-    )
-    assert r.json() == defaults | {"weekly_summary": True, "notify_tier": True}
-    # another member of the same home keeps their own
-    assert (await client.get("/api/v1/users/me/preferences", headers=b.headers)).json() == defaults
-    r = await client.patch(
-        "/api/v1/users/me/preferences", json={"notify_tier": "maybe"}, headers=a.headers
-    )
-    assert r.status_code == 422
-
-
 async def test_changing_the_cycle_day_drops_the_device_forecast_cache(client, make_member):
     import sys
     from datetime import date

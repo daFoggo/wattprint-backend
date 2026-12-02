@@ -97,6 +97,13 @@ class Settings(BaseSettings):
     copilot_database_url: str = ""
     # RabbitMQ (app/common/events.py). Empty = no broker: events pile up in tb_outbox.
     rabbitmq_url: str = ""
+    # The notification service's own database (app/modules/notification); empty = not configured.
+    notification_database_url: str = ""
+    # Where services call each other (docs/architecture/target.md, section 4); in compose all
+    # three still resolve to the one api container until their services are split out.
+    account_url: str = "http://api:11093/api/v1"
+    energy_url: str = "http://api:11093/api/v1"
+    notification_url: str = "http://notification:11093/api/v1"
     # BAAI bge-m3 (1024-d, Vietnamese and English): the vectors stored in tb_chunk.
     openrouter_embed_model: str = "baai/bge-m3"
 

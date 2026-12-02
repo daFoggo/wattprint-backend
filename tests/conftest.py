@@ -31,6 +31,13 @@ if settings.copilot_database_url:  # custom watch queries: the same test databas
         .render_as_string(hide_password=False)
     )
 
+if settings.notification_database_url:  # the notification service's database: also <db>_test
+    _n = make_url(settings.notification_database_url)
+    settings.notification_database_url = _n.set(database=f"{_n.database}_test").render_as_string(
+        hide_password=False
+    )
+    os.environ["NOTIFICATION_DATABASE_URL"] = settings.notification_database_url
+
 from app.database import engine as _app_engine  # noqa: E402
 
 # An import above this file's switch (anything that imports app.database) would have bound the dev
@@ -40,8 +47,8 @@ from app.main import app  # noqa: E402
 from app.modules.auth.services import token as security  # noqa: E402
 
 
-async def _ensure_test_database() -> None:
-    url = make_url(settings.database_url)
+async def _ensure_test_database(db_url: str) -> None:
+    url = make_url(db_url)
     admin = create_async_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
     try:
         async with admin.connect() as c:
@@ -61,11 +68,18 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "migrations: downgrade/upgrade round trip of revisions")
     if config.option.markexpr == "not audit":  # the pyproject default, no -m given
         config.option.markexpr = "not audit and not migrations"
-    asyncio.run(_ensure_test_database())
+    asyncio.run(_ensure_test_database(settings.database_url))
     env = {k: v for k, v in os.environ.items() if not k.endswith("_DB_PASSWORD")}
     env["SEED_REFIT"] = "0"
+    _migrate(["alembic", "upgrade", "head"], env)
+    if settings.notification_database_url:
+        asyncio.run(_ensure_test_database(settings.notification_database_url))
+        _migrate(["alembic", "-c", "alembic/notification.ini", "upgrade", "head"], env)
+
+
+def _migrate(args: list[str], env: dict[str, str]) -> None:
     proc = subprocess.run(
-        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        [sys.executable, "-m", *args],
         cwd=Path(__file__).resolve().parents[1],
         env=env,
         capture_output=True,
