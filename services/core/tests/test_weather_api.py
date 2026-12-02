@@ -115,7 +115,7 @@ async def test_demo_home_weather_comes_from_the_recording_site(client, make_memb
     assert en.json()["province"] == "Where the demo home was recorded (Loughborough, UK)"
 
     # Wappi names the same source as the card.
-    from app.modules.copilot.services import tools
+    from app.modules.tools.services import tools
 
     async with SessionLocal() as s:
         out = await tools.weather(tools.Ctx(s, owner.home_id, datetime.now(UTC), "vi"))

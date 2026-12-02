@@ -20,6 +20,7 @@ from .modules.home.routes import router as home_router
 from .modules.insight.routes import internal_router as insight_internal_router
 from .modules.insight.routes import router as insight_router
 from .modules.ops.routes import router as ops_router
+from .modules.tools.routes import internal_router as tools_internal_router
 from .routers import health
 
 
@@ -63,6 +64,7 @@ for router in (
     insight_internal_router,
     copilot_router,
     copilot_internal_router,
+    tools_internal_router,
     ops_router,
 ):
     app.include_router(router, prefix="/api/v1")

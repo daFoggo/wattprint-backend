@@ -8,7 +8,8 @@ from sqlalchemy import text
 
 from app.database import SessionLocal
 from app.modules.billing.services.forecast import Accuracy, Change, Forecast, TierCross
-from app.modules.copilot.services import tools
+from app.modules.copilot.services import tools as copilot_tools
+from app.modules.tools.services import tools
 
 
 def frame(actual: list[float], weather: list[float]) -> pd.DataFrame:
@@ -297,7 +298,7 @@ async def test_text2sql_tokens_carry_the_level(make_member, monkeypatch, detail)
     monkeypatch.setattr(tools.settings, "text2sql_connection_id", "x")
     async with SessionLocal() as s:
         ctx = tools.Ctx(s, me.home_id, datetime.now(UTC), "vi", detail=detail)
-        await tools.query_data(ctx, "Giờ nào?")
+        await copilot_tools.query_data(ctx, "Giờ nào?")
         await tools._one_number_sql(ctx, "kWh hôm nay?")
         got = await s.scalars(
             text("SELECT detail FROM public.tb_scope_token WHERE token = ANY(CAST(:t AS uuid[]))"),
