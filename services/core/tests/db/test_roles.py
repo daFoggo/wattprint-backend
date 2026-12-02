@@ -846,6 +846,7 @@ def expected_app(rel: str) -> set[str]:
         "public.tb_outbox",
         "public.tb_erased_home",
         "public.tb_idempotency",
+        "public.tb_deletion_saga",
         "public.tb_processed_message",
         "ai.ai_conversation",
         "ai.ai_message",

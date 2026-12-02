@@ -41,6 +41,16 @@ class HomeHasMembersError(ConflictError):
     message = "Other people belong to this home; their data is not yours to erase"
 
 
+class AccountDeletingError(ConflictError):
+    code = "account_deleting"
+    message = "This account is already being deleted"
+
+
+class HomeClosingError(ConflictError):
+    code = "home_closing"
+    message = "This home is being deleted; its invites no longer work"
+
+
 class AccountDeleteUnavailableError(ServiceUnavailableError):
     code = "account_delete_unavailable"
     message = "The account could not be deleted right now; try again shortly"
