@@ -92,16 +92,16 @@ def measure(root: Path) -> dict[str, list[str]]:
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    root = Path(args[0] if args else "app")
+    root = Path(args[0]) if args else Path(__file__).resolve().parents[1] / "app"
     if not root.is_dir():
-        sys.exit(f"check_ownership: {root} is not a directory (run from the repo root)")
+        sys.exit(f"check_ownership: {root} is not a directory ")
     found = measure(root)
     counts = {k: len(v) for k, v in found.items()}
     baseline_file = Path(__file__).with_name("ownership_baseline.json")
     if "--write-baseline" in sys.argv:
         baseline_file.write_text(json.dumps(counts, indent=2) + "\n")
     if not baseline_file.exists():
-        sys.exit("check_ownership: scripts/ownership_baseline.json missing (--write-baseline)")
+        sys.exit("check_ownership: ownership_baseline.json missing (--write-baseline)")
     base = json.loads(baseline_file.read_text())
     print(json.dumps(counts), "baseline", json.dumps(base))
     if "--list" in sys.argv:

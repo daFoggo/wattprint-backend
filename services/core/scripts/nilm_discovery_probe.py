@@ -71,7 +71,7 @@ def main():
     args = parser.parse_args()
     manifest = json.loads((args.eco / "manifest.json").read_text())
     pinned_path = (
-        Path(__file__).resolve().parents[1] / "docs/work/2026-11-30-nilm-sequence/eco-manifest.json"
+        Path(__file__).resolve().parents[3] / "docs/work/2026-11-30-nilm-sequence/eco-manifest.json"
     )
     if manifest != json.loads(pinned_path.read_text()):
         raise ValueError("ECO manifest differs from the fixed household, meter and date split")

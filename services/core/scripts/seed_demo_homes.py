@@ -24,7 +24,7 @@ import urllib.request
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 REALM = "wattprint"
 
 
@@ -312,7 +312,7 @@ async def register_model(session, home_id, artifact: str, model_dir: Path) -> No
 async def main(only: str | None) -> None:
     load_env()
     password = os.environ.get("DEMO_PASSWORD") or sys.exit("Set DEMO_PASSWORD in .env")
-    cfg = tomllib.loads((ROOT / "scripts" / "demo_homes.toml").read_text())
+    cfg = tomllib.loads((Path(__file__).with_name("demo_homes.toml")).read_text())
     kc = Keycloak(
         os.environ.get("KEYCLOAK_PUBLIC_URL") or f"http://localhost:{os.environ['KEYCLOAK_PORT']}",
         os.environ["KEYCLOAK_ADMIN_PASSWORD"],

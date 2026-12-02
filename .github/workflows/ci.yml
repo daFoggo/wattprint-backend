@@ -15,10 +15,10 @@ jobs:
           python-version: "3.14"
       - run: uv sync --frozen --only-group dev
       # the same four checks as "verify" in .claude/sdlc.json
-      - run: uv run ruff check app tests alembic scripts services
-      - run: uv run ruff format --check app tests alembic scripts services
-      - run: uv run python scripts/check_boundaries.py
-      - run: uv run python scripts/check_ownership.py
+      - run: uv run ruff check services tests
+      - run: uv run ruff format --check services tests
+      - run: uv run python services/core/scripts/check_boundaries.py
+      - run: uv run python services/core/scripts/check_ownership.py
 
   test:
     runs-on: ubuntu-latest
@@ -43,9 +43,9 @@ jobs:
     env:
       DATABASE_URL: postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint
       RABBITMQ_URL: amqp://guest:guest@localhost:5672/
-      # same server, own database: tests/conftest.py creates and migrates notification_test
+      # same server, own database: services/core/tests/conftest.py creates and migrates notification_test
       NOTIFICATION_DATABASE_URL: postgresql+asyncpg://postgres:change-me@localhost:11096/notification
-      # tests/test_api.py and test_permissions.py reach the guest route's 403 only when these are set
+      # services/core/tests/test_api.py and test_permissions.py reach the guest route's 403 only when these are set
       WATTPRINT_WEB_CLIENT_SECRET: ci-web-secret-not-real
       DEMO_ADMIN_CLIENT_SECRET: ci-admin-secret-not-real
     steps:
@@ -61,4 +61,4 @@ jobs:
       # the two heating modules need sklearn (nilm group); the torch test skips without torch
       - run: >-
           uv run pytest -q
-          --ignore=tests/test_nilm_heating_context.py --ignore=tests/test_nilm_heating_groups.py
+          --ignore=services/core/tests/test_nilm_heating_context.py --ignore=services/core/tests/test_nilm_heating_groups.py

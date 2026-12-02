@@ -12,10 +12,10 @@ Read by the sdlc reviewer before every review of this repo. Keep it under a page
 
 ## Should fix
 - Risky logic without a test that fails when it breaks.
-- A new table or view missing from the grant matrix in `tests/db/test_roles.py`.
+- A new table or view missing from the grant matrix in `services/core/tests/db/test_roles.py`.
 
 ## Do not report
-- Anything ruff enforces (E, F, I, B, UP, N, formatting) or `scripts/check_boundaries.py` (module imports).
+- Anything ruff enforces (E, F, I, B, UP, N, formatting) or `services/core/scripts/check_boundaries.py` (module imports).
 - Generated and vendored paths: `keycloak/providers/**`, `dataset/*.zip`, `dataset/training/*.zip`,
   `dataset/research_*/**` (research records), `docs/course/**`, `uv.lock`.
 - Deliberate scale limits marked `shortcut:` with their trigger.

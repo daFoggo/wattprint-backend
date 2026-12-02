@@ -211,7 +211,7 @@ def main():
     args = p.parse_args()
     manifest = json.loads((args.root / "manifest.json").read_text())
     pinned = (
-        Path(__file__).resolve().parents[1] / "docs/work/2026-11-30-nilm-sequence/eco-manifest.json"
+        Path(__file__).resolve().parents[3] / "docs/work/2026-11-30-nilm-sequence/eco-manifest.json"
     )
     if manifest != json.loads(pinned.read_text()):
         raise ValueError("ECO manifest mismatch")

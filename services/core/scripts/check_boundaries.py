@@ -1,6 +1,6 @@
 """Fail when code imports another module's internals instead of its `api.py` (README, Layout).
 
-Usage: python scripts/check_boundaries.py [file ...]   (no files: every .py under app/)
+Usage: python services/core/scripts/check_boundaries.py [file ...]   (no files: all of core app/)
 """
 
 import re
@@ -26,8 +26,9 @@ def violations(path: Path) -> list[str]:
 
 
 if __name__ == "__main__":
+    APP = Path(__file__).resolve().parents[1] / "app"
     args = list(map(Path, sys.argv[1:]))
-    files = [a for a in args if a.parts[:1] == ("app",)] if args else Path("app").rglob("*.py")
+    files = [a for a in args if a.resolve().is_relative_to(APP)] if args else APP.rglob("*.py")
     errors = [v for f in files for v in violations(f)]
     print("\n".join(errors) or "module boundaries ok")
     sys.exit(1 if errors else 0)

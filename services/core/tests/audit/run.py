@@ -20,7 +20,7 @@ from app.modules.energy.services.aggregates import backfill_aggregates
 from tests.audit import part_b, part_b2, results
 from tests.audit.support import database_name, ensure_database, guard, make_engine
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]
 DATA_DIR = Path(os.environ.get("REFIT_DIR", "/data/CLEAN_REFIT_081116"))
 BEGIN, END = "<!-- audit:begin -->", "<!-- audit:end -->"
 # TimescaleDB's own maintenance jobs (telemetry, job-stat retention) have no hypertable

@@ -1,16 +1,16 @@
 {
-  "verify": "uv run ruff check app tests alembic scripts && uv run ruff format --check app tests alembic scripts && uv run python scripts/check_boundaries.py && uv run python scripts/check_ownership.py",
+  "verify": "uv run ruff check services tests && uv run ruff format --check services tests && uv run python services/core/scripts/check_boundaries.py && uv run python services/core/scripts/check_ownership.py",
   "verifyTimeout": 120,
   "check": [
     {
-      "glob": "{app,tests,alembic,scripts}/**/*.py",
+      "glob": "{services,tests}/**/*.py",
       "cwd": ".",
       "run": "uv run ruff check {file} && uv run ruff format --check {file}"
     },
     {
-      "glob": "app/modules/**/*.py",
+      "glob": "services/core/app/modules/**/*.py",
       "cwd": ".",
-      "run": "uv run python scripts/check_boundaries.py {file}"
+      "run": "uv run python services/core/scripts/check_boundaries.py {file}"
     }
   ],
   "protect": [
@@ -20,18 +20,18 @@
     },
     {
       "glob": "dataset/{archive,training/artifacts}.zip",
-      "reason": "shipped dataset and training archives; regenerate them with scripts/ (README, Demo homes and NILM), never edit by hand"
+      "reason": "shipped dataset and training archives; regenerate them with services/core/scripts/ (README, Demo homes and NILM), never edit by hand"
     }
   ],
   "denyBash": [
     {
       "pattern": "(\\bruff\\s+format\\b(?![^|;&]*--(check|diff))|\\bblack\\b)[^|;&]*alembic",
-      "reason": "never format alembic/versions: it rewrites applied migrations (happened twice). Format only the files you changed under app, tests, scripts; `ruff format --check` is fine"
+      "reason": "never format services/core/alembic/versions: it rewrites applied migrations (happened twice). Format only the files you changed under app, tests, scripts; `ruff format --check` is fine"
     }
   ],
   "approve": [
     {
-      "glob": "alembic/versions/**",
+      "glob": "services/core/alembic/versions/**",
       "reason": "migrations: a new hand-written revision only, never edit an applied one; the repo owner approves (docs/database/design.md, section Quy tắc vận hành)"
     },
     {
@@ -44,14 +44,15 @@
     }
   ],
   "tests": [
+    "services/*/tests/**",
     "tests/**"
   ],
   "riskyPaths": [
-    "alembic/**",
-    "app/modules/auth/**",
-    "app/modules/billing/**",
-    "app/modules/copilot/**",
-    "app/core/**",
+    "services/core/alembic/**",
+    "services/core/app/modules/auth/**",
+    "services/core/app/modules/billing/**",
+    "services/core/app/modules/copilot/**",
+    "services/core/app/core/**",
     "keycloak/realm/**"
   ],
   "secrets": true,
@@ -60,19 +61,19 @@
   "skills": [
     {
       "glob": [
-        "app/main.py",
-        "app/modules/*/{api,dependencies}.py",
-        "app/modules/*/routes/**/*.py",
-        "app/modules/*/schemas/**/*.py"
+        "services/core/app/main.py",
+        "services/core/app/modules/*/{api,dependencies}.py",
+        "services/core/app/modules/*/routes/**/*.py",
+        "services/core/app/modules/*/schemas/**/*.py"
       ],
       "skill": "fastapi"
     },
     {
       "glob": [
-        "alembic/versions/**/*.py",
-        "app/models/**/*.py",
-        "app/modules/*/models/**/*.py",
-        "app/modules/*/repositories/**/*.py"
+        "services/core/alembic/versions/**/*.py",
+        "services/core/app/models/**/*.py",
+        "services/core/app/modules/*/models/**/*.py",
+        "services/core/app/modules/*/repositories/**/*.py"
       ],
       "skill": "supabase-postgres-best-practices"
     }

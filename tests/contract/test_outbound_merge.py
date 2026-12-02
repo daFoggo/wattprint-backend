@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 from httpx import ASGITransport, AsyncClient
-from wattprint_common import events
+from wattprint_common import events, runtime
 
 from app.config import settings
 from app.main import app as monolith
@@ -45,10 +45,13 @@ async def test_a_shared_thumbs_down_shows_in_my_outbound_log(client, make_member
         "home_id": str(me.home_id),
         "data": ["rating", "question", "answer"],
     }
-    await events.handle_message(
-        SessionLocal, "notification.ops", uuid.UUID(fb["event_id"]), fb, consumers.on_ops
-    )
-    await sender.run_once(datetime.now(UTC) + timedelta(minutes=1))
+    with monkeypatch.context() as m:  # the notification half writes through its own runtime
+        m.setattr(runtime, "settings", notification_settings)
+        m.setattr(runtime, "session_factory", SessionLocal)
+        await events.handle_message(
+            SessionLocal, "notification.ops", uuid.UUID(fb["event_id"]), fb, consumers.on_ops
+        )
+        await sender.run_once(datetime.now(UTC) + timedelta(minutes=1))
     r = await client.get("/api/v1/users/me/outbound", headers=me.headers)
     assert r.status_code == 200 and "x-missing-services" not in r.headers
     assert [(x["party"], x["purpose"], x["data"]) for x in r.json()] == [

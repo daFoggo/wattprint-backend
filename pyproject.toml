@@ -44,11 +44,11 @@ line-length = 100
 # honour excludes even for paths passed on the command line (`ruff format alembic/versions/x.py` skips it)
 force-exclude = true
 # first-party roots, so isort sorts notification_service with app
-src = [".", "services/notification"]
+src = ["services/core", "services/notification"]
 
 [tool.ruff.format]
 # applied migrations are never reformatted: it rewrites revisions already run (docs: wattprint-web handoff, Process)
-exclude = ["alembic/versions/**", "services/notification/alembic/versions/**"]
+exclude = ["services/core/alembic/versions/**", "services/notification/alembic/versions/**"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "N"]
@@ -56,14 +56,14 @@ ignore = ["B008"]
 
 [tool.ruff.lint.per-file-ignores]
 # research model code keeps its original naming (GRUDetector.py, B/L tensor-shape args) and line length
-"app/ml/**" = ["N999", "N803", "N812", "E501"]
+"services/core/app/ml/**" = ["N999", "N803", "N812", "E501"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
-testpaths = ["tests", "services/notification/tests"]
-pythonpath = [".", "services/notification"]
-# the two test folders both have a conftest.py
+testpaths = ["services/core/tests", "services/notification/tests", "tests/contract"]
+pythonpath = [".", "services/core", "services/notification"]
+# every test folder has its own conftest.py
 addopts = "-m 'not audit' --import-mode=importlib"
 markers = ["audit: long-running database audit (run with -m audit against the audit server)"]

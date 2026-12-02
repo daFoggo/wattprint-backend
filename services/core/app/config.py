@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -21,7 +22,7 @@ class Settings(BaseSettings):
     # Comma separated clients (`azp`) accepted: the mobile app and the web dashboard.
     keycloak_client_ids: str = "wattprint-mobile,wattprint-web"
     # Demo homes a signed-in account can view read-only (app.modules.auth.services.demo).
-    demo_homes_file: str = "scripts/demo_homes.toml"
+    demo_homes_file: str = str(Path(__file__).resolve().parents[1] / "scripts" / "demo_homes.toml")
     # Demo guests (POST /demo/homes/{key}/guest): only the dashboard may ask (its client secret),
     # and the guest is signed in through that client. The service account `wattprint-demo-admin`
     # (manage-users) creates and deletes guest accounts. Either empty = 503.

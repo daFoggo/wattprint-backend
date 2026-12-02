@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-DEFAULT_PATH = Path(__file__).resolve().parents[2] / "docs" / "database" / "audit-results.json"
+DEFAULT_PATH = Path(__file__).resolve().parents[4] / "docs" / "database" / "audit-results.json"
 
 
 def _path(path: Path | None) -> Path:
