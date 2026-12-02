@@ -51,9 +51,9 @@ Image pin cứng. Lên PG18 ngày 2026-11-10 để dùng I/O bất đồng bộ 
 
 *Hình 3. Hóa đơn, biểu giá và mục chi phí thiết bị.*
 
-![Nhà có cảnh báo sinh gợi ý; người dùng có hội thoại Wappi gồm tin nhắn và lệnh gọi công cụ](../diagrams/db-er-alerts-wappi.svg)
+![Nhà có cảnh báo, người dùng đánh giá cảnh báo; mỗi người dùng trong nhà có hội thoại Wappi gồm tin nhắn và lệnh gọi công cụ](../diagrams/db-er-alerts-wappi.svg)
 
-*Hình 4. Cảnh báo, gợi ý và hội thoại Wappi.*
+*Hình 4. Cảnh báo, đánh giá cảnh báo và hội thoại Wappi.*
 
 Các khóa ngoại khác (đọc từ `pg_constraint`):
 

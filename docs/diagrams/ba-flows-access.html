@@ -1,85 +1,46 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Truy cập: khách và người dùng</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --color-paper:   #ffffff;
-      --color-ink:     #16392c;
-      --color-muted:   #526b5e;
-      --color-accent:  #155737;
-      --font-sans:     'Geist', system-ui, sans-serif;
-      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
-      --font-mono:     'Geist Mono', ui-monospace, monospace;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--color-paper);
-      color: var(--color-ink);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3rem 2rem;
-    }
-
-    .frame { max-width: 1200px; width: 100%; }
-    /* The SVG holds its readable width (min-width == the viewBox width, so the
-       type ramp is never silently scaled down). This wrapper lets a narrow
-       screen scroll the diagram instead of the whole page. */
-    .diagram-container { width: 100%; overflow-x: auto; }
-
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      font-weight: 500;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--color-muted);
-      margin-bottom: 0.5rem;
-    }
-
-    h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      color: var(--color-ink);
-      margin-bottom: 1.5rem;
-    }
-
-    svg { width: 100%; min-width: 960px; display: block; }
-    /* Paper has no scrollbar, so the local scroller would clip instead of
-       scroll. Let the diagram scale down to the sheet: smaller but whole
-       beats sharp but cut off. Must come after the svg rule above - a media
-       query adds no specificity, so a later plain rule would win. */
-    @media print {
-      .diagram-container { overflow-x: visible; }
-      svg { min-width: 0; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truy cập: khách và người dùng</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --color-paper: #ffffff; --color-ink: #16392c; --color-muted: #526b5e; --color-accent: #155737;
+  --font-sans: 'Geist', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace;
+}
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+.frame { max-width: 1000px; width: 100%; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+h1 { font-family: var(--font-sans); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+.diagram-container { width: 100%; overflow-x: auto; }
+svg { width: 100%; min-width: 960px; display: block; }
+@media print {
+  .diagram-container { overflow-x: visible; }
+  svg { min-width: 0; }
+}
+</style>
 </head>
 <body>
-  <div class="frame">
-    <p class="eyebrow">Swimlane · Diagram Design</p>
-    <h1>Truy cập: khách và người dùng</h1>
-
-    <!-- Replace [diagram-slug] with a unique slug for this diagram before export. -->
-    <div class="diagram-container">
-      <svg viewBox="0 0 960 452" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ba-flows-access-title ba-flows-access-desc">
-        <title id="ba-flows-access-title">Truy cập: khách và người dùng</title>
-        <desc id="ba-flows-access-desc">Khách vãng lai xem landing, đăng nhập hoặc xem nhà demo; người dùng đã đăng nhập chuyển sang nhà demo qua backend.</desc>
-        <defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker><marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#526b5e" stroke-width="1.2"/></marker></defs>
-        <rect width="100%" height="100%" fill="#ffffff"/>
-<rect x="40" y="40" width="880" height="104" fill="rgba(22,57,44,0.02)" stroke="rgba(22,57,44,0.14)" stroke-width="1"/><line x1="168" y1="40" x2="168" y2="144" stroke="rgba(22,57,44,0.14)" stroke-width="1"/><text x="52" y="96" fill="#526b5e" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">KHÁCH VÃNG LAI</text><rect x="40" y="144" width="880" height="104" fill="none" stroke="rgba(22,57,44,0.14)" stroke-width="1"/><line x1="168" y1="144" x2="168" y2="248" stroke="rgba(22,57,44,0.14)" stroke-width="1"/><text x="52" y="194" fill="#526b5e" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">NGƯỜI DÙNG</text><text x="52" y="206" fill="#526b5e" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">ĐÃ ĐĂNG NHẬP</text><rect x="40" y="248" width="880" height="104" fill="rgba(22,57,44,0.02)" stroke="rgba(22,57,44,0.14)" stroke-width="1"/><line x1="168" y1="248" x2="168" y2="352" stroke="rgba(22,57,44,0.14)" stroke-width="1"/><text x="52" y="304" fill="#526b5e" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">BACKEND</text><path d="M303.3333333333333,116 L303.3333333333333,172" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><path d="M303.3333333333333,220 L303.3333333333333,276" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><path d="M550,116 L550,276" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><path d="M796.6666666666666,220 L796.6666666666666,276" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><rect x="219.33333333333331" y="68" width="168" height="48" rx="6" fill="#ffffff"/><rect x="219.33333333333331" y="68" width="168" height="48" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="303.3333333333333" y="82" fill="#5b6b63" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">C1</text><text x="303.3333333333333" y="100" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Landing</text><rect x="466" y="68" width="168" height="48" rx="6" fill="#ffffff"/><rect x="466" y="68" width="168" height="48" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="550" y="82" fill="#5b6b63" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">C3</text><text x="550" y="100" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Xem nhà demo</text><rect x="219.33333333333331" y="172" width="168" height="48" rx="6" fill="#ffffff"/><rect x="219.33333333333331" y="172" width="168" height="48" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="303.3333333333333" y="186" fill="#5b6b63" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">C2</text><text x="303.3333333333333" y="204" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Đăng nhập</text><rect x="712.6666666666666" y="172" width="168" height="48" rx="6" fill="#ffffff"/><rect x="712.6666666666666" y="172" width="168" height="48" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="796.6666666666666" y="186" fill="#5b6b63" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">C4</text><text x="796.6666666666666" y="204" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Demo từ tài khoản thật</text><rect x="219.33333333333331" y="276" width="168" height="48" rx="6" fill="#ffffff"/><rect x="219.33333333333331" y="276" width="168" height="48" rx="6" fill="rgba(82,107,94,0.10)" stroke="#5b6b63" stroke-width="1"/><text x="303.3333333333333" y="290" fill="#5b6b63" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">B1</text><text x="303.3333333333333" y="308" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Đăng nhập, tạo hồ sơ</text><rect x="466" y="276" width="168" height="48" rx="6" fill="#ffffff"/><rect x="466" y="276" width="168" height="48" rx="6" fill="rgba(82,107,94,0.10)" stroke="#5b6b63" stroke-width="1"/><text x="550" y="290" fill="#5b6b63" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">B2</text><text x="550" y="308" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Khách demo</text><rect x="712.6666666666666" y="276" width="168" height="48" rx="6" fill="#ffffff"/><rect x="712.6666666666666" y="276" width="168" height="48" rx="6" fill="rgba(82,107,94,0.10)" stroke="#5b6b63" stroke-width="1"/><text x="796.6666666666666" y="290" fill="#5b6b63" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">B3</text><text x="796.6666666666666" y="308" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Chuyển sang nhà demo</text><line x1="40" y1="400" x2="920" y2="400" stroke="rgba(22,57,44,0.1)" stroke-width="0.8"/><text x="40" y="418" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">CHÚ GIẢI</text><line x1="116" y1="416" x2="144" y2="416" stroke="#526b5e" stroke-width="1.2"/><text x="150" y="419" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">luồng gọi</text><rect x="224.292" y="410" width="16" height="12" rx="3" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="246.292" y="419" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">luồng client (C)</text><rect x="359.7" y="410" width="16" height="12" rx="3" fill="rgba(82,107,94,0.10)" stroke="#5b6b63" stroke-width="1"/><text x="381.7" y="419" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">luồng backend (B)</text>
-      </svg>
-    </div>
-  </div>
+<div class="frame">
+<p class="eyebrow">Swimlane · WattPrint</p>
+<h1>Truy cập: khách và người dùng</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ba-flows-access-title ba-flows-access-desc">
+<title id="ba-flows-access-title">Truy cập: khách và người dùng</title>
+<desc id="ba-flows-access-desc">Khách vãng lai xem landing, đăng nhập hoặc xem nhà demo; mỗi lựa chọn gọi một luồng backend riêng.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#526b5e" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="40" y="40" width="880" height="456" fill="none" stroke="rgba(22,57,44,0.12)" stroke-width="0.8"/><rect x="40" y="40" width="880" height="152" fill="rgba(22,57,44,0.018)"/><text x="52" y="119" fill="#526b5e" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">KHÁCH VÃNG LAI</text><line x1="40" y1="192" x2="920" y2="192" stroke="rgba(22,57,44,0.12)" stroke-width="0.8"/><text x="52" y="271" fill="#526b5e" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">NGƯỜI DÙNG</text><rect x="40" y="344" width="880" height="152" fill="rgba(22,57,44,0.018)"/><line x1="40" y1="344" x2="920" y2="344" stroke="rgba(22,57,44,0.12)" stroke-width="0.8"/><text x="52" y="423" fill="#526b5e" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">BACKEND</text><line x1="152" y1="40" x2="152" y2="496" stroke="rgba(22,57,44,0.12)" stroke-width="0.8"/><path d="M328,116 L552,116" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><path d="M248,156 L248,260 Q248,268 256,268 L360,268" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><path d="M440,308 L440,380" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><path d="M632,156 L632,380" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><path d="M824,308 L824,380" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><rect x="402" y="108" width="76" height="16" rx="2" fill="#ffffff"/><text x="440" y="119" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bấm Xem demo</text><rect x="256" y="220" width="84" height="16" rx="2" fill="#ffffff"/><text x="298" y="231" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bấm Đăng nhập</text><rect x="448" y="336" width="88" height="16" rx="2" fill="#ffffff"/><text x="492" y="347" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">token Keycloak</text><rect x="640" y="292" width="84" height="16" rx="2" fill="#ffffff"/><text x="682" y="303" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">X-Demo-Secret</text><rect x="832" y="336" width="88" height="16" rx="2" fill="#ffffff"/><text x="876" y="347" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">token Keycloak</text><rect x="168" y="76" width="160" height="80" rx="6" fill="#ffffff"/><rect x="168" y="76" width="160" height="80" rx="6" fill="rgba(22,57,44,0.02)" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="4,3"/><rect x="176" y="84" width="20" height="12" rx="2" fill="none" stroke="rgba(22,57,44,0.3)" stroke-width="0.8"/><text x="186" y="93" fill="#5b6b63" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">C1</text><text x="248" y="114" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Landing</text><text x="248" y="130" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">nút kêu gọi</text><text x="248" y="144" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">không gọi backend</text><rect x="552" y="76" width="160" height="80" rx="6" fill="#ffffff"/><rect x="552" y="76" width="160" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><rect x="560" y="84" width="20" height="12" rx="2" fill="none" stroke="rgba(22,57,44,0.3)" stroke-width="0.8"/><text x="570" y="93" fill="#5b6b63" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">C3</text><text x="632" y="114" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Xem nhà demo</text><text x="632" y="130" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bằng khách</text><rect x="360" y="228" width="160" height="80" rx="6" fill="#ffffff"/><rect x="360" y="228" width="160" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><rect x="368" y="236" width="20" height="12" rx="2" fill="none" stroke="rgba(22,57,44,0.3)" stroke-width="0.8"/><text x="378" y="245" fill="#5b6b63" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">C2</text><text x="440" y="266" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Đăng nhập</text><text x="440" y="282" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Google hoặc email</text><rect x="744" y="228" width="160" height="80" rx="6" fill="#ffffff"/><rect x="744" y="228" width="160" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><rect x="752" y="236" width="20" height="12" rx="2" fill="none" stroke="rgba(22,57,44,0.3)" stroke-width="0.8"/><text x="762" y="245" fill="#5b6b63" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">C4</text><text x="824" y="266" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Xem nhà demo</text><text x="824" y="282" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">từ tài khoản thật</text><rect x="360" y="380" width="160" height="80" rx="6" fill="#ffffff"/><rect x="360" y="380" width="160" height="80" rx="6" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1"/><rect x="368" y="388" width="20" height="12" rx="2" fill="none" stroke="rgba(21,87,55,0.5)" stroke-width="0.8"/><text x="378" y="397" fill="#155737" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">B1</text><text x="440" y="418" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Đăng nhập</text><text x="440" y="434" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tạo hồ sơ lần đầu</text><rect x="552" y="380" width="160" height="80" rx="6" fill="#ffffff"/><rect x="552" y="380" width="160" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><rect x="560" y="388" width="20" height="12" rx="2" fill="none" stroke="rgba(22,57,44,0.3)" stroke-width="0.8"/><text x="570" y="397" fill="#5b6b63" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">B2</text><text x="632" y="418" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Khách demo</text><text x="632" y="434" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">POST /demo/…/guest</text><text x="632" y="448" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">24 giờ, tối đa 500</text><rect x="744" y="380" width="160" height="80" rx="6" fill="#ffffff"/><rect x="744" y="380" width="160" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><rect x="752" y="388" width="20" height="12" rx="2" fill="none" stroke="rgba(22,57,44,0.3)" stroke-width="0.8"/><text x="762" y="397" fill="#5b6b63" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">B3</text><text x="824" y="418" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Xem nhà demo</text><text x="824" y="434" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">POST /demo/…/view</text><text x="824" y="448" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">409 nếu đã là thành viên</text><line x1="40" y1="532" x2="920" y2="532" stroke="rgba(22,57,44,0.1)" stroke-width="0.8"/><text x="40" y="552" fill="#526b5e" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">CHÚ GIẢI</text><rect x="128" y="542" width="16" height="12" rx="3" fill="#ffffff" stroke="#16392c"/><text x="152" y="552" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Luồng</text><rect x="207" y="542" width="16" height="12" rx="3" fill="rgba(21,87,55,0.08)" stroke="#155737"/><text x="231" y="552" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Luồng mọi lời gọi cần</text><rect x="373" y="542" width="16" height="12" rx="3" fill="rgba(22,57,44,0.02)" stroke="rgba(22,57,44,0.2)" stroke-dasharray="4,3"/><text x="397" y="552" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Không gọi backend</text><line x1="517" y1="548" x2="541" y2="548" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><text x="549" y="552" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Điều hướng</text><line x1="631" y1="548" x2="655" y2="548" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><text x="663" y="552" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Gọi API</text>
+</svg>
+</div>
+</div>
 </body>
 </html>

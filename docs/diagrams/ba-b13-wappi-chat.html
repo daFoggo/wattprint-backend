@@ -1,85 +1,46 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>B13: chat Wappi</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --color-paper:   #ffffff;
-      --color-ink:     #16392c;
-      --color-muted:   #526b5e;
-      --color-accent:  #155737;
-      --font-sans:     'Geist', system-ui, sans-serif;
-      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
-      --font-mono:     'Geist Mono', ui-monospace, monospace;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--color-paper);
-      color: var(--color-ink);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3rem 2rem;
-    }
-
-    .frame { max-width: 1200px; width: 100%; }
-    /* The SVG holds its readable width (min-width == the viewBox width, so the
-       type ramp is never silently scaled down). This wrapper lets a narrow
-       screen scroll the diagram instead of the whole page. */
-    .diagram-container { width: 100%; overflow-x: auto; }
-
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      font-weight: 500;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--color-muted);
-      margin-bottom: 0.5rem;
-    }
-
-    h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      color: var(--color-ink);
-      margin-bottom: 1.5rem;
-    }
-
-    svg { width: 100%; min-width: 1280px; display: block; }
-    /* Paper has no scrollbar, so the local scroller would clip instead of
-       scroll. Let the diagram scale down to the sheet: smaller but whole
-       beats sharp but cut off. Must come after the svg rule above - a media
-       query adds no specificity, so a later plain rule would win. */
-    @media print {
-      .diagram-container { overflow-x: visible; }
-      svg { min-width: 0; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B13: một lượt chat Wappi</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --color-paper: #ffffff; --color-ink: #16392c; --color-muted: #526b5e; --color-accent: #155737;
+  --font-sans: 'Geist', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace;
+}
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+.frame { max-width: 1320px; width: 100%; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+h1 { font-family: var(--font-sans); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+.diagram-container { width: 100%; overflow-x: auto; }
+svg { width: 100%; min-width: 1280px; display: block; }
+@media print {
+  .diagram-container { overflow-x: visible; }
+  svg { min-width: 0; }
+}
+</style>
 </head>
 <body>
-  <div class="frame">
-    <p class="eyebrow">Sequence · Diagram Design</p>
-    <h1>B13: chat Wappi</h1>
-
-    <!-- Replace [diagram-slug] with a unique slug for this diagram before export. -->
-    <div class="diagram-container">
-      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ba-b13-wappi-chat-title ba-b13-wappi-chat-desc">
-        <title id="ba-b13-wappi-chat-title">B13: chat Wappi</title>
-        <desc id="ba-b13-wappi-chat-desc">Dashboard gửi câu hỏi tới API; API kiểm tra đồng ý, lưu câu hỏi, gọi LLM song song với bộ lọc, lặp tối đa 4 vòng gọi công cụ qua agent text2sql rồi stream câu trả lời về dashboard.</desc>
-        <defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker><marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker><marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#526b5e" stroke-width="1.2"/></marker></defs>
-        <rect width="100%" height="100%" fill="#ffffff"/>
-<rect x="550" y="356" width="600" height="160" rx="4" fill="rgba(22,57,44,0.02)" stroke="rgba(22,57,44,0.22)" stroke-width="1"/><rect x="550" y="356" width="48" height="16" rx="2" fill="#ffffff" stroke="rgba(22,57,44,0.22)" stroke-width="1"/><text x="574" y="367" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">LOOP</text><text x="610" y="368" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">[tối đa 4 vòng]</text><line x1="110" y1="94" x2="110" y2="640" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><line x1="330" y1="94" x2="330" y2="640" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><line x1="590" y1="94" x2="590" y2="640" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><line x1="850" y1="94" x2="850" y2="640" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><line x1="1110" y1="94" x2="1110" y2="640" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><path d="M110,140 L590,140" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><rect x="405.7" y="122" width="108.6" height="12" rx="2" fill="#ffffff"/><text x="460" y="131" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">POST /copilot/chat</text><path d="M594,172 L622,172 Q630,172 630,180 Q630,188 622,188 L594,188" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><rect x="638" y="169" width="153.3" height="22" rx="2" fill="#ffffff"/><text x="642" y="178" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.06em">kiểm tra đồng ý (nếu bật),</text><text x="642" y="188" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.06em">che dữ liệu cá nhân</text><path d="M594,224 L622,224 Q630,224 630,232 Q630,240 622,240 L594,240" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><rect x="638" y="226" width="69.5" height="12" rx="2" fill="#ffffff"/><text x="642" y="235" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.06em">lưu câu hỏi</text><path d="M590,284 L850,284" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><rect x="635" y="266" width="170.1" height="12" rx="2" fill="#ffffff"/><text x="720" y="275" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">song song: câu hỏi và công cụ</text><path d="M590,324 L330,324" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><rect x="341.4" y="306" width="237.1" height="12" rx="2" fill="#ffffff"/><text x="460" y="315" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">song song: injection (regex), Llama Guard</text><path d="M850,408 L590,408" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/><rect x="685.3" y="390" width="69.5" height="12" rx="2" fill="#ffffff"/><text x="720" y="399" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">gọi công cụ</text><path d="M590,448 L1110,448" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><rect x="753.8" y="430" width="192.4" height="12" rx="2" fill="#ffffff"/><text x="850" y="439" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">query_data (token phạm vi 5 phút)</text><path d="M1110,488 L590,488" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/><rect x="798.5" y="470" width="103" height="12" rx="2" fill="#ffffff"/><text x="850" y="479" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SQL, hàng kết quả</text><path d="M590,552 L110,552" fill="none" stroke="#155737" stroke-width="1.2" marker-end="url(#arrow-accent)"/><rect x="388.9" y="534" width="142.1" height="12" rx="2" fill="#ffffff"/><text x="460" y="543" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SSE: chữ, biểu đồ, nguồn</text><path d="M594,588 L622,588 Q630,588 630,596 Q630,604 622,604 L594,604" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><rect x="638" y="590" width="203.6" height="12" rx="2" fill="#ffffff"/><text x="642" y="599" fill="#5b6b63" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.06em">lưu câu trả lời và lệnh gọi công cụ</text><rect x="45" y="50" width="130" height="44" rx="6" fill="#ffffff"/><rect x="45" y="50" width="130" height="44" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="110" y="76" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dashboard</text><rect x="265" y="50" width="130" height="44" rx="6" fill="#ffffff"/><rect x="265" y="50" width="130" height="44" rx="6" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.3)" stroke-width="1"/><text x="330" y="76" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Guard</text><rect x="525" y="50" width="130" height="44" rx="6" fill="#ffffff"/><rect x="525" y="50" width="130" height="44" rx="6" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1"/><text x="590" y="76" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">API</text><rect x="785" y="50" width="130" height="44" rx="6" fill="#ffffff"/><rect x="785" y="50" width="130" height="44" rx="6" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.3)" stroke-width="1"/><text x="850" y="76" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">LLM</text><rect x="1045" y="50" width="130" height="44" rx="6" fill="#ffffff"/><rect x="1045" y="50" width="130" height="44" rx="6" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.3)" stroke-width="1"/><text x="1110" y="76" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Agent text2sql</text><line x1="40" y1="668" x2="1240" y2="668" stroke="rgba(22,57,44,0.1)" stroke-width="0.8"/><text x="40" y="686" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">CHÚ GIẢI</text><line x1="116" y1="684" x2="144" y2="684" stroke="#0f6b62" stroke-width="1.2"/><text x="150" y="687" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">HTTP</text><line x1="196.352" y1="684" x2="224.352" y2="684" stroke="#526b5e" stroke-width="1.2"/><text x="230.352" y="687" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">gọi</text><line x1="271.116" y1="684" x2="299.116" y2="684" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="4,3"/><text x="305.116" y="687" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">trả về</text><line x1="362.644" y1="684" x2="390.644" y2="684" stroke="#155737" stroke-width="1.2"/><text x="396.644" y="687" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">kết quả chính</text>
-      </svg>
-    </div>
-  </div>
+<div class="frame">
+<p class="eyebrow">Sequence · WattPrint</p>
+<h1>B13: một lượt chat Wappi</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ba-b13-wappi-chat-title ba-b13-wappi-chat-desc">
+<title id="ba-b13-wappi-chat-title">B13: một lượt chat Wappi</title>
+<desc id="ba-b13-wappi-chat-desc">API kiểm tra đồng ý và lưu câu hỏi, gọi LLM song song với bộ lọc, lặp tối đa 4 vòng gọi công cụ rồi stream câu trả lời về dashboard.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#526b5e" stroke-width="1.2"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="648" y="300" width="548" height="184" rx="4" fill="rgba(22,57,44,0.02)" stroke="rgba(22,57,44,0.22)" stroke-width="1"/><rect x="648" y="300" width="40" height="16" rx="2" fill="#ffffff" stroke="rgba(22,57,44,0.22)" stroke-width="1"/><text x="668" y="311" fill="#526b5e" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">LOOP</text><text x="692" y="332" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">[tối đa 4 vòng]</text><line x1="144" y1="96" x2="144" y2="648" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><line x1="408" y1="96" x2="408" y2="648" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><line x1="672" y1="96" x2="672" y2="648" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><line x1="936" y1="96" x2="936" y2="648" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><line x1="1160" y1="96" x2="1160" y2="648" stroke="rgba(22,57,44,0.2)" stroke-width="1" stroke-dasharray="3,3"/><rect x="668" y="124" width="8" height="508" fill="rgba(22,57,44,0.06)" stroke="#526b5e" stroke-width="0.8"/><rect x="1156" y="388" width="8" height="44" fill="rgba(22,57,44,0.06)" stroke="#526b5e" stroke-width="0.8"/><path d="M148,132 L668,132" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><path d="M676,164 L704,164 Q712,164 712,172 L712,188 Q712,196 704,196 L676,196" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><path d="M668,232 L412,232" fill="none" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/><path d="M676,268 L932,268" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><path d="M932,356 L676,356" fill="none" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/><path d="M676,392 L1156,392" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><path d="M1156,428 L676,428" fill="none" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/><path d="M676,464 L932,464" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><path d="M932,520 L676,520" fill="none" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/><path d="M676,548 L704,548 Q712,548 712,556 L712,572 Q712,580 704,580 L676,580" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/><path d="M668,624 L148,624" fill="none" stroke="#155737" stroke-width="1.4" marker-end="url(#arrow-accent)"/><rect x="484" y="110" width="112" height="16" rx="2" fill="#ffffff"/><text x="540" y="121" fill="#0f6b62" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">POST /copilot/chat</text><rect x="720" y="162" width="168" height="16" rx="2" fill="#ffffff"/><text x="804" y="173" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">kiểm tra đồng ý, che dữ liệu</text><rect x="720" y="180" width="120" height="16" rx="2" fill="#ffffff"/><text x="780" y="191" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">cá nhân, lưu câu hỏi</text><rect x="452" y="210" width="176" height="16" rx="2" fill="#ffffff"/><text x="540" y="221" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">injection (regex), Llama Guard</text><rect x="730" y="246" width="148" height="16" rx="2" fill="#ffffff"/><text x="804" y="257" fill="#0f6b62" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">gọi LLM, song song bộ lọc</text><rect x="768" y="334" width="72" height="16" rx="2" fill="#ffffff"/><text x="804" y="345" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">gọi công cụ</text><rect x="976" y="370" width="144" height="16" rx="2" fill="#ffffff"/><text x="1048" y="381" fill="#0f6b62" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">query_data, token 5 phút</text><rect x="996" y="406" width="104" height="16" rx="2" fill="#ffffff"/><text x="1048" y="417" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SQL, hàng kết quả</text><rect x="758" y="442" width="92" height="16" rx="2" fill="#ffffff"/><text x="804" y="453" fill="#0f6b62" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">kết quả công cụ</text><rect x="744" y="498" width="120" height="16" rx="2" fill="#ffffff"/><text x="804" y="509" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">câu trả lời (stream)</text><rect x="720" y="550" width="92" height="16" rx="2" fill="#ffffff"/><text x="766" y="561" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lưu câu trả lời</text><rect x="720" y="566" width="116" height="16" rx="2" fill="#ffffff"/><text x="778" y="577" fill="#5b6b63" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">và lệnh gọi công cụ</text><rect x="456" y="602" width="168" height="16" rx="2" fill="#ffffff"/><text x="540" y="613" fill="#155737" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SSE: meta, step, token, done</text><rect x="72" y="40" width="144" height="56" rx="6" fill="#ffffff"/><rect x="72" y="40" width="144" height="56" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="144" y="64" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dashboard</text><text x="144" y="80" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Next.js</text><rect x="336" y="40" width="144" height="56" rx="6" fill="#ffffff"/><rect x="336" y="40" width="144" height="56" rx="6" fill="rgba(21,87,55,0.05)" stroke="rgba(21,87,55,0.5)" stroke-width="1" stroke-dasharray="4,4"/><text x="408" y="64" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bộ lọc</text><text x="408" y="80" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">regex + Llama Guard</text><rect x="600" y="40" width="144" height="56" rx="6" fill="#ffffff"/><rect x="600" y="40" width="144" height="56" rx="6" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1"/><text x="672" y="64" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">API</text><text x="672" y="80" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">/copilot/chat</text><rect x="864" y="40" width="144" height="56" rx="6" fill="#ffffff"/><rect x="864" y="40" width="144" height="56" rx="6" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.3)" stroke-width="1"/><text x="936" y="64" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">LLM</text><text x="936" y="80" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OpenRouter</text><rect x="1088" y="40" width="144" height="56" rx="6" fill="#ffffff"/><rect x="1088" y="40" width="144" height="56" rx="6" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.3)" stroke-width="1"/><text x="1160" y="64" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Agent text2sql</text><text x="1160" y="80" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chỉ đọc theo nhà</text><line x1="40" y1="668" x2="1240" y2="668" stroke="rgba(22,57,44,0.1)" stroke-width="0.8"/><text x="40" y="688" fill="#526b5e" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">CHÚ GIẢI</text><line x1="128" y1="684" x2="152" y2="684" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/><text x="160" y="688" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Gọi HTTP</text><line x1="228" y1="684" x2="252" y2="684" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/><text x="260" y="688" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Trả về</text><line x1="318" y1="684" x2="342" y2="684" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/><text x="350" y="688" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Không đồng bộ</text><line x1="442" y1="684" x2="466" y2="684" stroke="#155737" stroke-width="1.2" marker-end="url(#arrow-accent)"/><text x="474" y="688" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Kết quả chính</text><rect x="566" y="678" width="16" height="12" rx="3" fill="rgba(21,87,55,0.05)" stroke="rgba(21,87,55,0.5)"/><text x="590" y="688" fill="#526b5e" font-size="9" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Bộ lọc câu hỏi</text>
+</svg>
+</div>
+</div>
 </body>
 </html>

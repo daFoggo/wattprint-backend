@@ -4,9 +4,9 @@ Chương này trình bày kiến trúc đang chạy: sơ đồ một trang, bả
 
 ## 2.1 Sơ đồ kiến trúc một trang
 
-![Web và app Expo đăng nhập qua Keycloak rồi gọi api; api kiểm tra token bằng JWKS, đọc ghi TimescaleDB dùng chung với ba tiến trình nền, gọi Text2SQL bằng token phạm vi và gọi dịch vụ ngoài. Envoy là phương án chưa triển khai](figures/arch-overview.svg)
+![Web và app Expo đăng nhập qua Keycloak rồi gọi api; api kiểm tra token bằng JWKS, đọc ghi TimescaleDB dùng chung với ba worker, gọi Text2SQL bằng token phạm vi và gọi dịch vụ ngoài. Text2SQL chỉ đọc view copilot_ro](figures/arch-overview.svg)
 
-*Hình 2.1. Kiến trúc WattPrint đang chạy. Khung nét đứt là phương án chưa có trong mã.*
+*Hình 2.1. Kiến trúc WattPrint đang chạy: các container, kho dữ liệu dùng chung và dịch vụ ngoài.*
 
 Sơ đồ nói ba điều. Thứ nhất, trình duyệt và ứng dụng di động đi thẳng tới Keycloak để đăng nhập và thẳng tới api để lấy dữ liệu, không qua cổng nào ở giữa. Thứ hai, bốn tiến trình của backend (api, replay, insight, nilm) cùng đọc ghi một cơ sở dữ liệu. Thứ ba, chỉ Text2SQL là một dịch vụ tách hẳn mã nguồn, dữ liệu và vòng đời.
 
@@ -25,10 +25,6 @@ Hệ thống có sáu thành phần chạy và một kho dữ liệu dùng chung
 | wattprint-agent | Repo riêng `wattprint-agent`: backend, frontend, ingestion-worker, Postgres 17, Qdrant 1.20.1. Backend cổng 11101 | Siêu dữ liệu kết nối, từ điển dữ liệu, vector ngữ nghĩa trong Qdrant | Nhận câu hỏi tiếng Việt, sinh SQL, kiểm SQL, chạy SQL chỉ đọc trên view `copilot_ro`, trả bảng kết quả và biểu đồ |
 
 Mailpit (`axllent/mailpit:v1.27.4`, cổng 11099) chỉ có ở môi trường phát triển để bắt thư xác nhận của Keycloak và thư cảnh báo.
-
-![Bốn tiến trình backend dùng chung TimescaleDB. Keycloak có database riêng. Agent Text2SQL có Postgres và Qdrant riêng, đọc dữ liệu WattPrint qua view copilot_ro](figures/service-data.svg)
-
-*Hình 2.2. Mỗi thành phần ghi vào kho dữ liệu nào. Ô màu cam là kho dữ liệu dùng chung.*
 
 Mức độ đáp ứng yêu cầu "mỗi service có mã nguồn và dữ liệu riêng" như sau.
 
@@ -105,13 +101,13 @@ Database có 54 bảng trong ba schema `public`, `ai`, `etl` (đếm bằng `pg_
 
 ![Mọi bảng nhà đều trỏ về tb_home: thành viên, lời mời, công tơ và thiết bị](figures/db-er-home-devices.svg)
 
-*Hình 2.3. Nhà, thành viên, lời mời, công tơ và thiết bị.*
+*Hình 2.2. Nhà, thành viên, lời mời, công tơ và thiết bị.*
 
 Số đo đi vào một đường duy nhất: hàm `ingest_readings` tra `series_id` từ (công tơ, kênh), nạp các dòng hợp lệ vào bảng tạm bằng COPY, rồi `INSERT ... ON CONFLICT (series_id, ts) DO NOTHING` và cập nhật điểm kiểm. Mỗi lần gọi ghi một dòng `tb_ingest_batch` với `rows_in = rows_new + rows_dup + rows_bad`, nên nạp lại cùng tệp không đổi dữ liệu (`app/modules/ops/services/ingest.py:47-60`). Đây là cơ chế chống trùng tương đương consumer idempotent, nhưng không có hàng đợi đứng trước.
 
 ![Số đo vào bảng gốc qua hàm nạp, xếp tầng aggregate 1m, 1h, 1d; màn hình đọc aggregate, chỉ điểm mới nhất và luồng SSE đọc thẳng bảng gốc](figures/db-write-read-path.svg)
 
-*Hình 2.4. Đường ghi và đường đọc số đo.*
+*Hình 2.3. Đường ghi và đường đọc số đo.*
 
 Màn hình đọc aggregate, không đọc bảng gốc. Có hai ngoại lệ trong `app/modules/energy/services/meter.py` (dòng 253 và 272): điểm mới nhất và luồng SSE `GET /energy/stream`, đọc `tb_reading` mỗi 3 giây. Mỗi kết nối SSE sống tối đa 10 phút.
 
@@ -128,7 +124,7 @@ Keycloak là máy chủ danh tính. Realm `wattprint` có bốn client.
 
 ![Đăng nhập PKCE: client gửi code_challenge, đổi mã lấy token ở Keycloak rồi gọi FastAPI, FastAPI kiểm token bằng JWKS](figures/keycloak-pkce-sequence.svg)
 
-*Hình 2.5. Đăng nhập PKCE và kiểm token ở FastAPI.*
+*Hình 2.4. Đăng nhập PKCE và kiểm token ở FastAPI.*
 
 FastAPI kiểm token theo chuỗi sau, trong `app/modules/auth/services/token.py` và `app/modules/auth/dependencies.py`.
 
@@ -189,7 +185,7 @@ Wappi là luồng nhiều bước chính của hệ thống. Chi tiết xử lý
 
 ![Một lượt chat Wappi: api kiểm tra đồng ý, che dữ liệu cá nhân, hỏi LLM, lặp tối đa 4 lượt gọi công cụ, gọi Text2SQL khi dùng query_data, rồi stream SSE về web. Hai khung chú thích mô tả lỗi LLM và lỗi Text2SQL](figures/wappi-sequence.svg)
 
-*Hình 2.6. Một lượt chat Wappi và cách xử lý lỗi.*
+*Hình 2.5. Một lượt chat Wappi và cách xử lý lỗi.*
 
 | Bước | Việc làm | Nguồn |
 |---|---|---|

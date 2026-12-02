@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiến trúc WattPrint đang chạy</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --color-paper: #ffffff; --color-ink: #16392c; --color-muted: #526b5e; --color-accent: #155737; --font-sans: 'Geist', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.frame { max-width: 1280px; width: 100%; }
+.diagram-container { width: 100%; overflow-x: auto; }
+svg { width: 100%; min-width: 1280px; display: block; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="slide-current-title slide-current-desc">
+<title id="slide-current-title">Kiến trúc WattPrint đang chạy</title>
+<desc id="slide-current-desc">Web và app Expo đăng nhập qua Keycloak rồi gọi api; api và ba worker dùng chung TimescaleDB; api gọi agent Text2SQL bằng token phạm vi và agent chỉ đọc view.</desc>
+<defs><marker id="slide-current-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker><marker id="slide-current-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker><marker id="slide-current-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+
+<path d="M170,268 V120 Q170,112 178,112 H480" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-current-arrow-link)"/>
+<path d="M300,308 H480" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-current-arrow)"/>
+<path d="M630,260 V152" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-current-arrow-link)"/>
+<path d="M780,308 H960" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-current-arrow)"/>
+<path d="M630,356 V484" fill="none" stroke="#155737" stroke-width="1.4" marker-end="url(#slide-current-arrow-accent)"/>
+<path d="M300,532 H480" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-current-arrow)"/>
+<path d="M1100,356 V524 Q1100,532 1092,532 H780" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-current-arrow-link)"/>
+<rect x="287" y="86" width="85" height="18" rx="2" fill="#ffffff"/><text x="330" y="99" fill="#0f6b62" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ĐĂNG NHẬP</text>
+<rect x="347" y="282" width="85" height="18" rx="2" fill="#ffffff"/><text x="390" y="295" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REST, SSE</text>
+<rect x="640" y="197" width="45" height="18" rx="2" fill="#ffffff"/><text x="662" y="210" fill="#0f6b62" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">JWKS</text>
+<rect x="811" y="282" width="118" height="18" rx="2" fill="#ffffff"/><text x="870" y="295" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TOKEN PHẠM VI</text>
+<rect x="640" y="411" width="77" height="18" rx="2" fill="#ffffff"/><text x="679" y="424" fill="#155737" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GHI, ĐỌC</text>
+<rect x="351" y="506" width="77" height="18" rx="2" fill="#ffffff"/><text x="390" y="519" fill="#5b6b63" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GHI, ĐỌC</text>
+<rect x="885" y="506" width="102" height="18" rx="2" fill="#ffffff"/><text x="936" y="519" fill="#0f6b62" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SQL CHỈ ĐỌC</text>
+<rect x="480" y="72" width="300" height="80" rx="6" fill="#ffffff"/><rect x="480" y="72" width="300" height="80" rx="6" fill="#16392c" fill-opacity="0.03" stroke="#16392c" stroke-opacity="0.3" stroke-width="1"/><text x="630.0" y="109.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Keycloak</text><text x="630.0" y="125.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">realm wattprint · :11095</text>
+<rect x="40" y="268" width="260" height="80" rx="6" fill="#ffffff"/><rect x="40" y="268" width="260" height="80" rx="6" fill="#526b5e" fill-opacity="0.1" stroke="#5b6b63" stroke-opacity="1" stroke-width="1"/><text x="170.0" y="305.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Web và app Expo</text><text x="170.0" y="321.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Next.js · Expo</text>
+<rect x="480" y="260" width="300" height="96" rx="6" fill="#ffffff"/><rect x="480" y="260" width="300" height="96" rx="6" fill="#155737" fill-opacity="0.08" stroke="#155737" stroke-opacity="1" stroke-width="1.2"/><text x="630.0" y="297.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">api (FastAPI)</text><text x="630.0" y="313.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">:11093 · /api/v1</text><text x="630.0" y="329.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">57 route</text>
+<rect x="960" y="260" width="280" height="96" rx="6" fill="#ffffff"/><rect x="960" y="260" width="280" height="96" rx="6" fill="#16392c" fill-opacity="0.03" stroke="#16392c" stroke-opacity="0.3" stroke-width="1"/><text x="1100.0" y="297.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Text2SQL (agent)</text><text x="1100.0" y="313.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">:11101 · repo riêng</text><text x="1100.0" y="329.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Postgres 17 · Qdrant</text>
+<rect x="40" y="484" width="260" height="96" rx="6" fill="#ffffff"/><rect x="40" y="484" width="260" height="96" rx="6" fill="#ffffff" fill-opacity="1" stroke="#16392c" stroke-opacity="1" stroke-width="1"/><text x="170.0" y="521.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Worker ×3</text><text x="170.0" y="537.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">replay · insight · nilm</text><text x="170.0" y="553.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">cùng ảnh Docker với api</text>
+<rect x="480" y="484" width="300" height="96" rx="6" fill="#ffffff"/><rect x="480" y="484" width="300" height="96" rx="6" fill="#155737" fill-opacity="0.08" stroke="#155737" stroke-opacity="1" stroke-width="1.2"/><text x="630.0" y="521.0" fill="#16392c" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">TimescaleDB</text><text x="630.0" y="537.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">:11096 · Postgres 18</text><text x="630.0" y="553.0" fill="#526b5e" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">54 bảng · dùng chung</text>
+<text x="40" y="44" fill="#155737" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">ĐANG CHẠY</text>
+<line x1="40" y1="664" x2="1240" y2="664" stroke="#16392c" stroke-opacity="0.10" stroke-width="0.8"/><text x="40" y="692" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">CHÚ GIẢI</text><rect x="130" y="682" width="16" height="12" rx="2" fill="#155737" fill-opacity="0.08" stroke="#155737" stroke-width="1.2"/><text x="154" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">api và database</text><line x1="280.0" y1="688" x2="308.0" y2="688" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-current-arrow)"/><text x="316.0" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">HTTP</text><line x1="376.0" y1="688" x2="404.0" y2="688" stroke="#155737" stroke-width="1.2" marker-end="url(#slide-current-arrow-accent)"/><text x="412.0" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">ghi, đọc dữ liệu</text><line x1="544.0" y1="688" x2="572.0" y2="688" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-current-arrow-link)"/><text x="580.0" y="692" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">đăng nhập, xác thực, SQL chỉ đọc</text>
+</svg>
+</div>
+</div>
+</body>
+</html>

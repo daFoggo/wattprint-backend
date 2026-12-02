@@ -1,6 +1,7 @@
 """How much routine the main meter alone gives away, per data resolution (REFIT files, no database).
 
-Usage: uv run python scripts/privacy_risk_by_granularity.py   (writes docs/legal/privacy/)
+Usage: uv run python scripts/privacy_risk_by_granularity.py   (writes granularity-risk.csv)
+The figure is drawn from that csv (docs/diagrams/granularity-risk.html): redraw it on new counts.
 The reference is a rule on the raw ~8 s samples, not ground truth: nobody recorded the routine.
 """
 
@@ -131,60 +132,6 @@ def load(path: Path) -> pd.DataFrame:
     ).reset_index(drop=True)
 
 
-def chart(table: pd.DataFrame) -> str:
-    fills = {"cao": "#bf4520", "vừa": "#4f5d75", "thấp": "#ffffff"}
-    houses = sorted(table["house"].unique())
-    parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" '
-        "font-family=\"'Geist', system-ui, sans-serif\">",
-        "<title>Mức khớp với mốc tham chiếu theo độ mịn dữ liệu công tơ tổng</title>",
-        '<rect width="960" height="360" fill="#f5f5f5"/>',
-    ]
-
-    def text(x, y, s, size=12, fill="#2d3142", anchor="middle"):
-        parts.append(
-            f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" '
-            f'text-anchor="{anchor}">{s}</text>'
-        )
-
-    text(24, 32, "Công tơ tổng để lộ nếp sinh hoạt đến đâu (REFIT)", 18, anchor="start")
-    text(24, 52, "Mức khớp với mốc suy từ mẫu ~8 giây. Không phải sự thật.", 11, "#4f5d75", "start")
-    for c, res in enumerate(RESOLUTIONS):
-        x = 170 + c * 260
-        text(x + 122, 84, RESOLUTIONS[res], 13)
-        for h, house in enumerate(houses):
-            text(x + 30 + h * 62, 104, f"Nhà {house}", 10, "#4f5d75")
-        for r, item in enumerate(NAMES):
-            y = 116 + r * 64
-            if c == 0:
-                text(24, y + 31, NAMES[item], anchor="start")
-            cell = table[(table["resolution"] == res) & (table["item"] == item)]
-            if (cell["level"] == "không có giờ").all():
-                parts.append(
-                    f'<rect x="{x}" y="{y}" width="244" height="52" rx="6" fill="none" '
-                    'stroke="#5a6580" stroke-dasharray="4 4"/>'
-                )
-                text(x + 122, y + 31, "Không có giờ trong ngày", fill="#4f5d75")
-                continue
-            for h, house in enumerate(houses):
-                value = cell.loc[cell["house"] == house, "level"].item()
-                fill = fills.get(value, "#f5f5f5")
-                parts.append(
-                    f'<rect x="{x + h * 62}" y="{y}" width="58" height="52" rx="6" '
-                    f'fill="{fill}" stroke="#5a6580"/>'
-                )
-                ink = "#ffffff" if value in ("cao", "vừa") else "#2d3142"
-                label = value if value in fills else "ít ngày"
-                text(x + 29 + h * 62, y + 31, label, 12, ink)
-    text(
-        24, 330, "Giờ: lệch không quá 30 phút. Ngày vắng: trùng trên tổng ngày", 11, anchor="start"
-    )
-    text(
-        24, 346, "mà một trong hai bên đánh dấu. Số đếm: granularity-risk.csv.", 11, anchor="start"
-    )
-    return "\n".join([*parts, "</svg>", ""])
-
-
 def self_check() -> None:
     # 8 identical days: 100 W idle, two 2 kW kettle runs after 06:30 and two before 23:00.
     unix = np.arange(0, 8 * 86400, 10)
@@ -218,7 +165,6 @@ def main() -> None:
     table[counts] = table[counts].astype("Int64")
     OUT.mkdir(parents=True, exist_ok=True)
     table.to_csv(OUT / "granularity-risk.csv", index=False)
-    (OUT / "granularity-risk.svg").write_text(chart(table))
     print(table.to_string(index=False))
 
 

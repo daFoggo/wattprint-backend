@@ -13,7 +13,7 @@ Kiến trúc đang chạy là một ứng dụng FastAPI theo mô-đun (modular 
 Không có API gateway hay message broker. Chỉ dịch vụ text2sql là service độc lập, ở repo khác.
 Sơ đồ container, bảng tác vụ nền và các giới hạn đã biết: [docs/architecture/README.md](docs/architecture/README.md). Đối chiếu phương án SOA đề xuất (Envoy, RabbitMQ, mỗi service một cơ sở dữ liệu) với code: [docs/course/soa/README.md](docs/course/soa/README.md).
 
-![Kiến trúc hệ thống](docs/diagrams/system.svg)
+![Web và app Expo đăng nhập qua Keycloak rồi gọi api; api ghi TimescaleDB, gọi Text2SQL bằng token phạm vi và gọi dịch vụ ngoài; ba worker ghi cùng database](docs/diagrams/architecture-containers.svg)
 
 | Dịch vụ | Công nghệ | Cổng | Vai trò |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Sơ đồ container, bảng tác vụ nền và các giới hạn đã biết: [
 
 ### Đường đi của dữ liệu
 
-![Luồng dữ liệu](docs/diagrams/reading-flow.svg)
+![Số đo và ước tính NILM vào bảng gốc qua hàm nạp, xếp tầng aggregate 1m, 1h, 1d; màn hình đọc aggregate, chỉ điểm mới nhất và luồng SSE đọc thẳng bảng gốc](docs/diagrams/db-write-read-path.svg)
 
 Dữ liệu đo vào bảng `tb_reading` (hypertable của TimescaleDB) duy nhất qua `ops.ingest_readings`. Worker `nilm` đọc `tb_reading`, không bao giờ sửa nó, và ghi `tb_device_estimate`.
 Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục `reading_1m`, `reading_1h`, `reading_1d` và `device_estimate_1m`, `device_estimate_1h`, `device_estimate_1d`. API chỉ đọc `tb_reading` thô cho giá trị mới nhất và luồng `/energy/stream`
@@ -35,7 +35,7 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 
 ### Trợ lý Wappi
 
-![Một lượt chat](docs/diagrams/wappi-chat.svg)
+![Một lượt chat Wappi: api kiểm tra đồng ý, hỏi LLM, lặp tối đa 4 lượt gọi công cụ, gọi Text2SQL khi dùng query_data, rồi stream SSE về web](docs/diagrams/wappi-copilot-sequence.svg)
 
 `POST /api/v1/copilot/chat` trả luồng SSE với các sự kiện `meta`, `step`, `token`, `done` và `error` (`app/modules/copilot/services/chat.py`).
 
