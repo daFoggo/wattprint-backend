@@ -1,6 +1,8 @@
+import inspect
 import json
 import logging
 import math
+import time
 from decimal import Decimal
 from typing import Any
 
@@ -21,12 +23,9 @@ from app.modules.tools.api import (
 from app.modules.tools.api import (
     TOOLS as ENERGY_TOOLS,
 )
-from app.modules.tools.api import (
-    run_tool as energy_run_tool,
-)
 
 from ..models import ScopeToken
-from . import documents
+from . import documents, tool_client
 
 log = logging.getLogger("copilot.tools")
 
@@ -254,8 +253,8 @@ async def search_documents(ctx: Ctx, question: str) -> Outcome:
     )
 
 
-TOOLS: dict[str, tuple[Tool, dict]] = {
-    **ENERGY_TOOLS,
+# The two tools that stay in copilot; the other 15 run in energy.
+LOCAL: dict[str, tuple[Tool, dict]] = {
     "query_data": (
         query_data,
         fn_spec(
@@ -280,9 +279,26 @@ TOOLS: dict[str, tuple[Tool, dict]] = {
         ),
     ),
 }
-SPECS = [spec for _, spec in TOOLS.values()]
+# To-do 4.2a: the energy tools' schemas for the model, copied or served; only specs are read here.
+SPECS = [spec for _, spec in ENERGY_TOOLS.values()] + [spec for _, spec in LOCAL.values()]
 
 
-async def run_tool(ctx: Ctx, name: str, args: dict[str, Any]) -> tuple[Outcome, bool, int]:
-    # Temporary: 4.1b swaps the energy tools to HTTP; query_data and search_documents stay here.
-    return await energy_run_tool(ctx, name, args, TOOLS)
+async def run_tool(
+    ctx: Ctx, name: str, args: dict[str, Any], key: str | None = None
+) -> tuple[Outcome, bool, int]:
+    """(outcome, ok, ms): local for query_data and search_documents, else energy over HTTP."""
+    if name not in LOCAL:
+        return await tool_client.call(ctx, name, args, key)
+    started = time.monotonic()
+    try:
+        inspect.signature(LOCAL[name][0]).bind(ctx, **args)
+    except TypeError as e:  # the model sent arguments that do not exist
+        return Outcome({"error": f"invalid call: {e}"}, name), False, 0
+    try:
+        outcome = await LOCAL[name][0](ctx, **args)
+    except Exception:
+        log.exception("copilot tool %s failed", name)
+        await ctx.session.rollback()
+        outcome = Outcome({"error": "this tool failed; answer without it"}, name)
+    ok = not (isinstance(outcome.data, dict) and "error" in outcome.data)
+    return outcome, ok, int((time.monotonic() - started) * 1000)

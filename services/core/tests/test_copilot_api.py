@@ -419,7 +419,7 @@ async def test_a_long_tool_shows_its_progress_as_steps(client, make_member, scri
         ctx.report("Chạy truy vấn", "theo giờ")
         return tools.Outcome({"rows": []}, "Truy vấn chỉ đọc")
 
-    monkeypatch.setitem(tools.TOOLS, "query_data", (slow, tools.TOOLS["query_data"][1]))
+    monkeypatch.setitem(tools.LOCAL, "query_data", (slow, tools.LOCAL["query_data"][1]))
     turns += [("query_data", {"question": "Giờ nào?"}), ["20 giờ."]]
     _, events = await ask(client, me, "Giờ nào dùng nhiều nhất?")
     steps = [d for n, d in events if n == "step"]
@@ -524,7 +524,7 @@ async def test_the_tools_see_the_home_level(
         seen.append(ctx.detail)
         return tools.Outcome({"rows": []}, "Truy vấn chỉ đọc")
 
-    monkeypatch.setitem(tools.TOOLS, "query_data", (spy, tools.TOOLS["query_data"][1]))
+    monkeypatch.setitem(tools.LOCAL, "query_data", (spy, tools.LOCAL["query_data"][1]))
     turns += [("query_data", {"question": "Giờ nào?"}), ["Xong."]]
     await ask(client, me, "Giờ nào dùng nhiều nhất?")
     assert seen == [want]
@@ -557,7 +557,7 @@ async def test_each_answer_lists_what_it_sent_out(client, make_member, script, m
         await outbound.record("openrouter", "wappi", ["question", "home numbers"], ctx.detail)
         return tools.Outcome({"rows": []}, "Truy vấn chỉ đọc")
 
-    monkeypatch.setitem(tools.TOOLS, "query_data", (asks_text2sql, tools.TOOLS["query_data"][1]))
+    monkeypatch.setitem(tools.LOCAL, "query_data", (asks_text2sql, tools.LOCAL["query_data"][1]))
     turns += [("query_data", {"question": "Giờ nào?"}), ["Xong."]]
     _, events = await ask(client, me, "Giờ nào dùng nhiều nhất?")
     sent = events[-1][1]["reply"]["sent"]
@@ -572,3 +572,56 @@ async def test_each_answer_lists_what_it_sent_out(client, make_member, script, m
             {"u": me.user_id},
         )
     assert logged == 1  # recorded for the person who asked
+
+
+async def test_a_write_carries_the_reply_round_and_index_as_its_key(
+    client, make_member, script, monkeypatch
+):
+    from app.modules.copilot.services import tool_client
+
+    turns, _ = script
+    me = await make_member("owner")
+    real, keys = tool_client.energy(), []
+
+    class Spy:
+        async def request(self, method, path, **kw):
+            keys.append((path, kw.get("idempotency_key")))
+            return await real.request(method, path, **kw)
+
+    monkeypatch.setattr(tool_client, "energy", lambda: Spy())
+    watch = {"metric": "power_w", "op": "gt", "threshold": 1000, "label": "Quá 1 kW"}
+    turns += [("compare_periods", {}), ("create_watch", watch), ["Đã lưu."]]
+    _, events = await ask(client, me, "Báo tôi khi quá 1 kW")
+    reply_id = events[0][1]["message_id"]
+    assert keys == [
+        ("/internal/tools/compare_periods", None),  # a read carries none
+        ("/internal/tools/create_watch", f"{reply_id}:1:0"),  # round 1, first call of the round
+    ]
+
+
+async def test_energy_down_is_a_tool_error_and_the_chat_still_answers(
+    client, make_member, script, monkeypatch, caplog
+):
+    from wattprint_common.exceptions import ServiceUnavailableError
+
+    from app.modules.copilot.services import tool_client
+
+    turns, seen = script
+    me = await make_member("owner")
+
+    class Down:
+        async def request(self, *a, **kw):
+            raise ServiceUnavailableError("energy is unreachable", code="energy_unavailable")
+
+    monkeypatch.setattr(tool_client, "energy", lambda: Down())
+    turns += [("compare_periods", {}), ["Không có số liệu."]]
+    r, events = await ask(client, me)
+    assert r.status_code == 200 and events[-1][0] == "done"
+    assert tool_client.UNAVAILABLE in seen[-1][-1]["content"]
+    assert "energy tool compare_periods unavailable" in caplog.text
+    async with SessionLocal() as s:
+        ok = await s.scalar(
+            text("SELECT ok FROM ai.ai_tool_call WHERE message_id = :m"),
+            {"m": events[-1][1]["message_id"]},
+        )
+    assert ok is False

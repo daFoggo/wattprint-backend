@@ -393,7 +393,8 @@ async def answer(
                     )
                     for i, c in enumerate(turn.calls):
                         args = c.args()
-                        task = asyncio.ensure_future(run_tool(ctx, c.name, args))
+                        key = f"{reply_id}:{round_no}:{i}"  # a retried write runs once
+                        task = asyncio.ensure_future(run_tool(ctx, c.name, args, key))
                         async with aclosing(progress_until(task, progress)) as reports:
                             async for label, detail in reports:
                                 sub = {"tool": c.name, "label": label, "detail": detail}
