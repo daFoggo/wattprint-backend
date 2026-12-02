@@ -1,5 +1,5 @@
 {
-  "verify": "uv run ruff check app tests alembic scripts && uv run ruff format --check app tests alembic scripts && uv run python scripts/check_boundaries.py",
+  "verify": "uv run ruff check app tests alembic scripts && uv run ruff format --check app tests alembic scripts && uv run python scripts/check_boundaries.py && uv run python scripts/check_ownership.py",
   "verifyTimeout": 120,
   "check": [
     {

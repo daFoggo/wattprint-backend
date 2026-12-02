@@ -1291,8 +1291,8 @@ TOOLS: dict[str, tuple[Tool, dict]] = {
 SPECS = [spec for _, spec in TOOLS.values()]
 
 
-# Tools that change the home's shared state (a watch): never for a read-only demo viewer.
-WRITES = {"create_watch"}
+# Tools that change a home's watches: never for a read-only demo viewer.
+WRITES = {"create_watch", "cancel_watch"}
 
 
 async def run_tool(ctx: Ctx, name: str, args: dict[str, Any]) -> tuple[Outcome, bool, int]:

@@ -1,0 +1,116 @@
+"""Count what still crosses a service boundary (docs/architecture/target.md, section 3, M0.2).
+
+Targets are the services of the final architecture. Three counters, each a set of pairs:
+  fk      ForeignKey("<table>...") in a model whose service does not own the table
+  sql     a table name of another service inside a string of a file (raw SQL, text(...))
+  import  `app.modules.<m>` imported by a file of another service
+
+Usage: python scripts/check_ownership.py [--write-baseline] [root]
+Fails when a counter is above scripts/ownership_baseline.json; the goal is 0 at M5.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+# shortcut: names, not a parse of the ORM; a renamed table slips by until this map is edited.
+SERVICE_TABLES = {
+    "account": (
+        "tb_users tb_consent tb_home_member tb_home_invite tb_deletion_saga tb_guest_provision "
+    ),
+    "notification": ("tb_user_preference tb_notification_log tb_preference tb_notification "),
+    "copilot": ("ai_conversation ai_message ai_speech ai_tool_call tb_document tb_chunk "),
+    "energy": (
+        "tb_home tb_meter tb_device tb_device_alert_rule tb_series tb_reading "
+        "tb_device_estimate reading_1d reading_1h reading_5m cat_device_type "
+        "cat_metric cat_province tb_bill tb_bill_item tb_tariff_plan "
+        "tb_tariff_tier tb_tariff_version tb_expect_hourly tb_expect_model "
+        "tb_nilm_model tb_inference_run tb_demo_scenario tb_ingest_batch "
+        "tb_ingest_checkpoint tb_alert tb_alert_feedback tb_watch "
+        "tb_savings_plan tb_cohort_stat tb_device_cycle tb_forecast_snapshot "
+        "tb_home_weather_hourly tb_weather_hourly tb_suggestion "
+        "tb_suggestion_feedback tb_savings_measure tb_scope_token "
+    ),
+}
+TABLE_OWNER = {t: s for s, names in SERVICE_TABLES.items() for t in names.split()}
+# tb_outbound_log is one table per service in the target; no owner, never counted.
+
+# A module is one service unless a file in it belongs to another (see FILE_SERVICE).
+MODULE_SERVICE = {
+    "auth": "account",
+    "home": "energy",
+    "energy": "energy",
+    "billing": "energy",
+    "expect": "energy",
+    "ops": "energy",
+    "nilm": "energy",
+    "insight": "energy",
+    "copilot": "copilot",
+}
+FILE_SERVICE = {
+    "modules/home/models/model_home_member.py": "account",
+    "modules/home/models/model_home_invite.py": "account",
+    "modules/auth/models/model_user_preference.py": "notification",
+    "modules/auth/services/preference.py": "notification",
+    "modules/auth/schemas/schema_preference.py": "notification",
+    "modules/insight/models/model_notification_log.py": "notification",
+    "modules/insight/services/mail.py": "notification",
+    "common/notify.py": "notification",
+    "modules/copilot/models/model_copilot.py": "copilot",
+}
+# app/models/knowledge.py is copilot data; privacy.py (consent, outbound log) is account's.
+SHARED_FILE_SERVICE = {"models/knowledge.py": "copilot", "models/privacy.py": "account"}
+
+FK = re.compile(r"ForeignKey\(\s*[\"'](?:public\.)?(\w+)")
+IMPORT = re.compile(r"^\s*(?:from|import)\s+app\.modules\.(\w+)", re.M)
+NAME = re.compile(r"\b(" + "|".join(sorted(TABLE_OWNER, key=len, reverse=True)) + r")\b")
+
+
+def service_of(rel: str) -> str | None:
+    for suffix, svc in {**FILE_SERVICE, **SHARED_FILE_SERVICE}.items():
+        if rel.endswith(suffix):
+            return svc
+    m = re.search(r"modules/(\w+)/", rel)
+    return MODULE_SERVICE.get(m.group(1)) if m else None
+
+
+def measure(root: Path) -> dict[str, list[str]]:
+    found = {"fk": [], "sql": [], "import": []}
+    for path in sorted(root.rglob("*.py")):
+        rel = path.relative_to(root).as_posix()
+        svc = service_of(rel)
+        if svc is None:
+            continue
+        text = path.read_text(encoding="utf-8")
+        fks = {t for t in FK.findall(text) if TABLE_OWNER.get(t, svc) != svc}
+        found["fk"] += [f"{rel} -> {t}" for t in sorted(fks)]
+        own = {t for t in NAME.findall(text) if TABLE_OWNER[t] != svc}
+        found["sql"] += [f"{rel} -> {t}" for t in sorted(own - fks)]
+        for mod in sorted(set(IMPORT.findall(text))):
+            if MODULE_SERVICE.get(mod, svc) != svc:
+                found["import"].append(f"{rel} -> {mod}")
+    return found
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    root = Path(args[0] if args else "app")
+    if not root.is_dir():
+        sys.exit(f"check_ownership: {root} is not a directory (run from the repo root)")
+    found = measure(root)
+    counts = {k: len(v) for k, v in found.items()}
+    baseline_file = Path(__file__).with_name("ownership_baseline.json")
+    if "--write-baseline" in sys.argv:
+        baseline_file.write_text(json.dumps(counts, indent=2) + "\n")
+    if not baseline_file.exists():
+        sys.exit("check_ownership: scripts/ownership_baseline.json missing (--write-baseline)")
+    base = json.loads(baseline_file.read_text())
+    print(json.dumps(counts), "baseline", json.dumps(base))
+    if "--list" in sys.argv:
+        print("\n".join(f"{k}: {x}" for k, v in found.items() for x in v))
+    worse = [k for k in counts if counts[k] > base[k]]
+    print("ownership worse: " + ", ".join(worse) if worse else "ownership ok")
+    if lower := [k for k in counts if counts[k] < base[k]]:
+        print("lower the baseline for: " + ", ".join(lower) + " (--write-baseline)")
+    sys.exit(1 if worse else 0)
