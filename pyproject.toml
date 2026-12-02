@@ -63,7 +63,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 testpaths = ["services/core/tests", "services/notification/tests", "tests/contract"]
-pythonpath = [".", "services/core", "services/notification"]
+pythonpath = [".", "services/core", "services/notification", "services/core/tests"]
 # every test folder has its own conftest.py
 addopts = "-m 'not audit' --import-mode=importlib"
 markers = ["audit: long-running database audit (run with -m audit against the audit server)"]
