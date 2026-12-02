@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 import httpx
+from sqlalchemy import text
 from wattprint_common import outbound
 
 from app.config import settings
@@ -24,7 +25,6 @@ from app.modules.tools.api import (
     TOOLS as ENERGY_TOOLS,
 )
 
-from ..models import ScopeToken
 from . import documents, tool_client
 
 log = logging.getLogger("copilot.tools")
@@ -156,8 +156,16 @@ async def query_data(ctx: Ctx, question: str) -> Outcome:
     """Free-form data question through text2sql, limited to this home by a 5-minute scope token."""
     if not settings.text2sql_connection_id:
         return Outcome({"error": "free-form data questions are not configured"}, "text2sql")
-    token = ScopeToken(home_id=ctx.home_id, detail=ctx.detail)
-    ctx.session.add(token)
+    # 4.3: replaced by energy /internal/tools/query_data/scope (insight owns the table)
+    token = (
+        await ctx.session.execute(
+            text(
+                "INSERT INTO public.tb_scope_token (home_id, detail) "
+                "VALUES (:h, :d) RETURNING token"
+            ),
+            {"h": ctx.home_id, "d": ctx.detail},
+        )
+    ).scalar_one()
     await ctx.session.commit()  # text2sql reads it from its own connection
     headers = (
         {"X-Service-Key": settings.text2sql_service_key} if settings.text2sql_service_key else {}
@@ -165,7 +173,7 @@ async def query_data(ctx: Ctx, question: str) -> Outcome:
     body = {
         "connection_id": settings.text2sql_connection_id,
         "question": question[:2000],
-        "scope_token": str(token.token),
+        "scope_token": str(token),
     }
     status, answer, steps = "error", "", []
     await outbound.record("openrouter", "wappi", ["question", "home numbers"], ctx.detail)

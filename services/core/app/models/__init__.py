@@ -1,13 +1,5 @@
 from ..modules.billing.models import Bill, BillItem, TariffPlan, TariffTier, TariffVersion
-from ..modules.copilot.models import (
-    Conversation,
-    Message,
-    SavingsMeasure,
-    ScopeToken,
-    Suggestion,
-    SuggestionFeedback,
-    ToolCall,
-)
+from ..modules.copilot.models import Conversation, Message, ToolCall
 from ..modules.energy.models import ErasedHome, InferenceRun, Series, WeatherHourly
 from ..modules.home.models import (
     Device,
@@ -17,7 +9,16 @@ from ..modules.home.models import (
     Meter,
     Metric,
 )
-from ..modules.insight.models import Alert, CohortStat, DeviceCycle, ForecastSnapshot
+from ..modules.insight.models import (
+    Alert,
+    CohortStat,
+    DeviceCycle,
+    ForecastSnapshot,
+    SavingsMeasure,
+    ScopeToken,
+    Suggestion,
+    SuggestionFeedback,
+)
 from ..modules.nilm.models import NilmModel
 from ..modules.ops.models import IngestBatch, IngestCheckpoint
 from .events import Outbox, ProcessedMessage

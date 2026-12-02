@@ -1,6 +1,6 @@
 from sqlalchemy import text
 
-from app.modules.copilot.services import prune_scope_tokens
+from app.modules.insight.services import prune_scope_tokens
 from tests.db.test_billing import bdb, bsession, home
 
 __all__ = ["bdb", "bsession"]  # module fixtures reused from the billing tests

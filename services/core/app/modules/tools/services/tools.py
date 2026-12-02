@@ -28,6 +28,7 @@ from app.modules.energy.api import device_breakdown, stored_weather, weather_at
 from app.modules.expect.api import expected, hourly_actual
 from app.modules.home.api import Device, Home, Province
 from app.modules.insight.api import (
+    ScopeToken,
     WatchError,
     cancel_watch,
     cohort_for,
@@ -743,8 +744,6 @@ async def _one_number_sql(ctx: Ctx, question: str) -> tuple[str | None, str | No
     """(SQL, None) of the last query text2sql ran cleanly for `question`, or (None, why)."""
     if not settings.text2sql_connection_id:
         return None, "custom watches are not configured"
-    from app.modules.copilot.api import ScopeToken  # lazy: copilot imports this module
-
     token = ScopeToken(home_id=ctx.home_id, detail=ctx.detail)
     ctx.session.add(token)
     await ctx.session.commit()  # text2sql reads it from its own connection
