@@ -187,7 +187,7 @@ async def make_member(client, make_token):
             await s.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": h})
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)  # CI has no notification service: default is 'up'
 def notification_erase(monkeypatch):
     """The notification service's erase route (MockTransport): records calls; `down` fails them."""
     import httpx
