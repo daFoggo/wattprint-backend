@@ -1,4 +1,5 @@
-"""Core's consumers of the account service's member and guest events (idempotent through the inbox).
+"""Core's (energy side) consumers of the account service's member and guest events (idempotent
+through the inbox); copilot's own are in copilot_service/consumers.py.
 
 `account.guest.expired` carries user_id: the guest's data goes, as in an account erase (a guest has
 no home of their own, so owner_alone is false).
@@ -13,21 +14,17 @@ import contextlib
 import logging
 import uuid
 
-from sqlalchemy import text
 from wattprint_common import events
 
 from .config import settings
 from .database import SessionLocal
-from .modules.copilot.api import delete_all_conversations
 from .modules.insight.api import forget_fine_watches, forget_member, forget_user
 
 log = logging.getLogger("core.consumers")
 KEYS = ("account.member.changed", "account.member.removed")
 GUEST_KEYS = ("account.guest.expired",)
 ENERGY = "core.energy.member"
-COPILOT = "core.copilot.member"
 ENERGY_GUEST = "core.energy.guest"
-COPILOT_GUEST = "core.copilot.guest"
 MAX_BACKOFF_S = 30
 
 
@@ -36,19 +33,8 @@ async def energy_member(s, body: dict) -> None:
     await forget(s, uuid.UUID(body["user_id"]), uuid.UUID(body["home_id"]))
 
 
-async def copilot_member(s, body: dict) -> None:
-    # Their old answers here may name hours: they go, as on removal. Commits with the inbox row.
-    await delete_all_conversations(s, uuid.UUID(body["user_id"]), uuid.UUID(body["home_id"]))
-
-
 async def energy_guest(s, body: dict) -> None:
     await forget_user(s, uuid.UUID(body["user_id"]))
-
-
-async def copilot_guest(s, body: dict) -> None:
-    user_id = uuid.UUID(body["user_id"])
-    await s.execute(text("DELETE FROM public.tb_outbound_log WHERE user_id = :u"), {"u": user_id})
-    await delete_all_conversations(s, user_id)  # commits with the inbox row
 
 
 async def _forever(name: str, keys, handler) -> None:
@@ -70,9 +56,7 @@ async def running():
             asyncio.create_task(_forever(name, keys, handler))
             for name, keys, handler in (
                 (ENERGY, KEYS, energy_member),
-                (COPILOT, KEYS, copilot_member),
                 (ENERGY_GUEST, GUEST_KEYS, energy_guest),
-                (COPILOT_GUEST, GUEST_KEYS, copilot_guest),
             )
         ]
         if settings.rabbitmq_url

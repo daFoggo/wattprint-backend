@@ -18,8 +18,8 @@ from typing import Any
 from sqlalchemy import select, text
 
 from app.database import SessionLocal
-from app.modules.copilot.services import chat, tools
 from app.modules.home.api import Home
+from copilot_service.services import chat, tools
 from scripts.eval_wappi import ask, truth
 from scripts.wappi_judges import CRITERIA, JUDGES, judge_all
 from scripts.wappi_scenarios import SCENARIOS, evaluate
@@ -55,7 +55,7 @@ def as_before(prompt_file: Path | None, no_docs: bool) -> None:
     if prompt_file:
         chat.PROMPT = prompt_file.read_text()
     if no_docs:
-        tools.TOOLS.pop("search_documents", None)
+        tools.LOCAL.pop("search_documents", None)
         chat.SPECS[:] = [s for s in chat.SPECS if s["function"]["name"] != "search_documents"]
 
 

@@ -44,7 +44,7 @@ line-length = 100
 # honour excludes even for paths passed on the command line (`ruff format alembic/versions/x.py` skips it)
 force-exclude = true
 # first-party roots, so isort sorts notification_service with app
-src = ["services/core", "services/notification", "services/account"]
+src = ["services/core", "services/notification", "services/account", "services/copilot"]
 
 [tool.ruff.format]
 # applied migrations are never reformatted: it rewrites revisions already run (docs: wattprint-web handoff, Process)
@@ -62,8 +62,8 @@ ignore = ["B008"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
-testpaths = ["services/core/tests", "services/notification/tests", "services/account/tests", "tests/contract"]
-pythonpath = [".", "services/core", "services/notification", "services/account", "services/core/tests"]
+testpaths = ["services/core/tests", "services/notification/tests", "services/account/tests", "services/copilot/tests", "tests/contract"]
+pythonpath = [".", "services/core", "services/notification", "services/account", "services/copilot", "services/core/tests"]
 # every test folder has its own conftest.py
 addopts = "-m 'not audit' --import-mode=importlib"
 markers = ["audit: long-running database audit (run with -m audit against the audit server)"]

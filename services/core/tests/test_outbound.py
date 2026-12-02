@@ -2,8 +2,12 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-TREES = [ROOT / "services/core/app", ROOT / "libs/wattprint_common/wattprint_common"]
-GATE = {"config.py", "outbound.py"}
+TREES = [
+    ROOT / "services/core/app",
+    ROOT / "libs/wattprint_common/wattprint_common",
+    ROOT / "services/copilot/copilot_service",
+]
+GATE = {"config.py", "settings.py", "outbound.py"}  # settings.py: copilot's own config
 # What reaches outside: an address of its own, or the settings that hold one.
 EXTERNAL = re.compile(
     r"https?://(?!localhost|127\.0\.0\.1)[^\s\"'/]+|"
@@ -13,8 +17,8 @@ EXTERNAL = re.compile(
 # Links shown to people under an answer (sources), never called; chat.py builds no client.
 # The notification service sends mail and Telegram itself and keeps its own outbound log.
 SHOWN = {
-    "modules/copilot/services/chat.py": None,
-    "modules/copilot/services/tools.py": {"https://vanban.chinhphu.vn"},
+    "services/chat.py": None,
+    "services/tools.py": {"https://vanban.chinhphu.vn"},
 }
 
 
@@ -34,4 +38,4 @@ def test_external_addresses_live_only_in_config_and_the_gateway():
 
 
 def test_the_file_of_shown_links_calls_nothing():
-    assert "httpx" not in (TREES[0] / "modules/copilot/services/chat.py").read_text()
+    assert "httpx" not in (TREES[2] / "services/chat.py").read_text()

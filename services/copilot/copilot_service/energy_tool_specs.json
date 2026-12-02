@@ -1,0 +1,308 @@
+[
+ {
+  "type": "function",
+  "function": {
+   "name": "devices_breakdown",
+   "description": "kWh per device over the last N days (NILM estimates from the main meter).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 90
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "current_bill",
+   "description": "The running billing cycle so far: kWh, VND, tiers, today.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "bill_forecast",
+   "description": "The bill at the end of this cycle and when the next tier starts.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "bill_history",
+   "description": "Ended cycles' bills.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "device_forecast",
+   "description": "Each device's (or one device's) kWh and VND for the next 7 days and to the cycle's end, its range, what drives it, how certain it is (tried on past days) and priced advice to use it better.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "device": {
+      "type": "string",
+      "description": "part of the device's name"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "explain_usage",
+   "description": "Why usage was high or low: actual vs the model's expectation and the change from the previous period split by weather, calendar, routine and trend.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "today",
+       "week",
+       "cycle"
+      ]
+     }
+    },
+    "required": [
+     "period"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "compare_periods",
+   "description": "Daily kWh of this week (last 7 days) or this billing cycle against the previous one.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "week",
+       "cycle"
+      ]
+     }
+    },
+    "required": [
+     "period"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "weather",
+   "description": "Weather now and the next 24 h at the home's province.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "cohort",
+   "description": "This home's last 30 days against similar homes.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "alerts",
+   "description": "Open alerts: devices running long, standby, tiers.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "standby",
+   "description": "Always-on power: the lowest night-time load per night, its kWh and VND per month.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "nights": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 30
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "propose_plan",
+   "description": "A savings plan the user can start on the plan page: 1-3 advice ids from device_forecast (its `advice[].id`), the ones that save the most or that the user asked about.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "actions"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "create_watch",
+   "description": "Save an alert the user asks for ('tell me when this month's bill passes 1 million'): the system checks it on its own and notifies the user when it crosses: by default again each day, billing cycle or device run (repeat=false only when the user wants to be told just once). metric: bill_vnd / bill_kwh = the running billing cycle so far (what 'this month' means for the bill), forecast_vnd = the cycle's bill at its end, today_kwh, power_w = power right now, device_kwh_today (+ device name), per device run (+ device name): device_on / device_off (each time it turns on / off; threshold 0), device_run_min (a run longer than threshold minutes), device_power_w (a run above threshold W), custom (+ question: a precise question about this home's data whose answer is ONE number). threshold in the metric's unit (VND, kWh, W); 1 triệu = 1000000. ends_on only if the user names an end. If the threshold is missing, ask the user instead of calling this. Afterwards say in one sentence what you will watch, the threshold, the value now and the last day watched.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "metric": {
+      "type": "string",
+      "enum": [
+       "bill_vnd",
+       "bill_kwh",
+       "forecast_vnd",
+       "today_kwh",
+       "power_w",
+       "device_kwh_today",
+       "custom",
+       "device_on",
+       "device_off",
+       "device_run_min",
+       "device_power_w"
+      ]
+     },
+     "op": {
+      "type": "string",
+      "enum": [
+       "gt",
+       "lt"
+      ]
+     },
+     "threshold": {
+      "type": "number"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "only what is measured, short, in the user's language, without the condition: 'Tiền điện tháng này', not '... vượt 1 triệu'"
+     },
+     "device": {
+      "type": "string"
+     },
+     "question": {
+      "type": "string",
+      "maxLength": 400
+     },
+     "unit": {
+      "type": "string",
+      "description": "custom only: the number's unit"
+     },
+     "ends_on": {
+      "type": "string",
+      "description": "YYYY-MM-DD, last day watched"
+     },
+     "repeat": {
+      "type": "boolean",
+      "description": "default true"
+     }
+    },
+    "required": [
+     "metric",
+     "op",
+     "threshold",
+     "label"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "list_watches",
+   "description": "The alerts the user asked to be watched, active first.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "cancel_watch",
+   "description": "Stop watching one alert the user set (its watch_id from list_watches).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "watch_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "watch_id"
+    ],
+    "additionalProperties": false
+   }
+  }
+ }
+]

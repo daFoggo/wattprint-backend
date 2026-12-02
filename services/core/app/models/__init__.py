@@ -1,5 +1,4 @@
 from ..modules.billing.models import Bill, BillItem, TariffPlan, TariffTier, TariffVersion
-from ..modules.copilot.models import Conversation, Message, ToolCall
 from ..modules.energy.models import ErasedHome, InferenceRun, Series, WeatherHourly
 from ..modules.home.models import (
     Device,
@@ -23,7 +22,6 @@ from ..modules.nilm.models import NilmModel
 from ..modules.ops.models import IngestBatch, IngestCheckpoint
 from .events import Outbox, ProcessedMessage
 from .idempotency import Idempotency
-from .knowledge import Chunk, Document
 from .privacy import OutboundLog
 from .user_preference import UserPreference
 
@@ -31,14 +29,11 @@ __all__ = [
     "Alert",
     "Bill",
     "BillItem",
-    "Chunk",
     "CohortStat",
-    "Conversation",
     "Device",
     "DeviceAlertRule",
     "DeviceCycle",
     "DeviceType",
-    "Document",
     "ErasedHome",
     "ForecastSnapshot",
     "Idempotency",
@@ -46,7 +41,6 @@ __all__ = [
     "IngestBatch",
     "IngestCheckpoint",
     "InferenceRun",
-    "Message",
     "Meter",
     "Metric",
     "NilmModel",
@@ -61,7 +55,6 @@ __all__ = [
     "TariffPlan",
     "TariffTier",
     "TariffVersion",
-    "ToolCall",
     "UserPreference",
     "WeatherHourly",
 ]

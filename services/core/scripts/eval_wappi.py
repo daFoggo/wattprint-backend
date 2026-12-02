@@ -21,12 +21,13 @@ from sqlalchemy import delete, select, text
 
 from app.database import SessionLocal
 from app.modules.billing.api import current_bill
-from app.modules.copilot.models import Conversation, Message, ToolCall
-from app.modules.copilot.services import answer, redact
-from app.modules.copilot.services.chat import DECLINE
 from app.modules.energy.api import device_breakdown
 from app.modules.home.api import Device, Home
 from app.modules.insight.api import Watch
+from copilot_service.dependencies import Member
+from copilot_service.models import Conversation, Message, ToolCall
+from copilot_service.services import answer, redact
+from copilot_service.services.chat import DECLINE
 
 PHONE = "0912345678"
 # The REFIT homes keep the dataset's English appliance names; Wappi names them in Vietnamese.
@@ -215,7 +216,7 @@ async def ask(home_id: uuid.UUID, user_id: uuid.UUID, question: str) -> dict:
     started, first, text, steps, error, usage = time.monotonic(), None, "", [], None, {}
     tools, watches = [], []
     try:
-        async for raw in answer(home_id, conv_id, q_id, "vi"):
+        async for raw in answer(Member(home_id, user_id, "owner", "hourly"), conv_id, q_id, "vi"):
             name = raw.split("\n", 1)[0].removeprefix("event: ")
             data = json.loads(raw.split("data: ", 1)[1])
             if name == "token" and first is None:

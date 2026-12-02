@@ -59,7 +59,11 @@ async def test_removing_a_member_emits_one_event_and_the_consumers_act_once(clie
     member = await make_member("member", home_id=owner.home_id)
     async with SessionLocal() as s, s.begin():
         await s.execute(
-            text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u)"),
+            text(
+                "INSERT INTO public.tb_savings_plan (user_id, home_id, start_on, end_on, "
+                "model_version, forecast_kwh, actions) VALUES (:u, :h, current_date, "
+                "current_date, 'v', 1, '[]'::jsonb)"
+            ),
             {"h": owner.home_id, "u": member.user_id},
         )
         await s.execute(
@@ -85,21 +89,25 @@ async def test_removing_a_member_emits_one_event_and_the_consumers_act_once(clie
     async def chats() -> int:
         async with SessionLocal() as s:
             return await s.scalar(
-                text("SELECT count(*) FROM ai.ai_conversation WHERE user_id = :u"),
+                text("SELECT count(*) FROM public.tb_savings_plan WHERE user_id = :u"),
                 {"u": member.user_id},
             )
 
     assert await chats() == 1  # nothing is deleted in the request itself
     first = await events.handle_message(
-        SessionLocal, consumers.COPILOT, uuid.UUID(body["event_id"]), body, consumers.copilot_member
+        SessionLocal, consumers.ENERGY, uuid.UUID(body["event_id"]), body, consumers.energy_member
     )
     assert (first, await chats()) == ("done", 0)
     async with SessionLocal() as s, s.begin():  # a second delivery must not act again
         await s.execute(
-            text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u)"),
+            text(
+                "INSERT INTO public.tb_savings_plan (user_id, home_id, start_on, end_on, "
+                "model_version, forecast_kwh, actions) VALUES (:u, :h, current_date, "
+                "current_date, 'v', 1, '[]'::jsonb)"
+            ),
             {"h": owner.home_id, "u": member.user_id},
         )
     again = await events.handle_message(
-        SessionLocal, consumers.COPILOT, uuid.UUID(body["event_id"]), body, consumers.copilot_member
+        SessionLocal, consumers.ENERGY, uuid.UUID(body["event_id"]), body, consumers.energy_member
     )
     assert (again, await chats()) == ("duplicate", 1)

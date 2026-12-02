@@ -12,7 +12,6 @@ from wattprint_common.events import emit
 from app.config import settings
 from app.database import SessionLocal
 from app.modules.billing.api import forecast_bill, refresh_bills
-from app.modules.copilot.api import prune_speech
 from app.modules.expect.api import refresh_home, train_device, train_home
 from app.modules.home.api import Home
 from app.modules.nilm.api import lagging
@@ -32,8 +31,6 @@ _OLDER = "< CAST(:now AS timestamptz) - interval"
 CLEANUP = (
     f"DELETE FROM public.tb_expect_hourly WHERE ts {_OLDER} '400 days'",
     f"DELETE FROM public.tb_alert WHERE ts {_OLDER} '400 days'",
-    "DELETE FROM ai.ai_tool_call t USING ai.ai_message m "
-    f"WHERE m.id = t.message_id AND m.created_at {_OLDER} '30 days'",
     # each home's last good run stays: it says how far NILM has got (analyzed_until)
     f"DELETE FROM public.tb_inference_run WHERE started_at {_OLDER} '90 days' "
     "AND run_id NOT IN (SELECT DISTINCT ON (home_id) run_id FROM public.tb_inference_run "
@@ -174,9 +171,8 @@ async def nilm_lag(now: datetime) -> None:
 
 
 async def upkeep(now: datetime) -> None:
-    """Expired copilot scope tokens, long-ended watches and old speech out."""
+    """Expired copilot scope tokens and long-ended watches out (copilot prunes its own speech)."""
     async with SessionLocal() as s, s.begin():
         await prune_scope_tokens(s)
         await prune_watches(s, now)
-        await prune_speech(s)
     await outbound.prune()  # the outbound log keeps 90 days

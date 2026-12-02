@@ -39,7 +39,7 @@ Realm settings that matter:
 | FastAPI | `typ` = `Bearer`, `azp` in `KEYCLOAK_CLIENT_IDS` in `/internal/authz`; without the gateway (`TRUST_GATEWAY_HEADERS` off) the full check, signature included | `app/modules/auth/routes/internal.py`, `app/modules/auth/services/token.py` |
 | Web | `iss`, `exp`, `sub`, `typ`, `azp` = `KEYCLOAK_CLIENT_ID`. It does not check `aud` | `wattprint-nextjs/packages/auth/src/keycloak/jwks.ts` |
 | Mobile | does not verify tokens. It stores the refresh token in SecureStore and sends the access token to the API | `wattprint-expo/src/lib/auth-client.ts`, `auth-service.ts` |
-| text2sql agent | no JWT. FastAPI sends `X-Service-Key` (`TEXT2SQL_SERVICE_KEY`). The agent requires it only when its own `TEXT2SQL_SERVICE_KEY` is set | `app/modules/copilot/services/tools.py`, agent `router_chat.py:20-28` |
+| text2sql agent | no JWT. FastAPI sends `X-Service-Key` (`TEXT2SQL_SERVICE_KEY`). The agent requires it only when its own `TEXT2SQL_SERVICE_KEY` is set | `services/copilot/copilot_service/services/tools.py`, agent `router_chat.py:20-28` |
 
 FastAPI on the first valid request makes the `tb_users` row with a local UUIDv7 `id` and stores `sub` in `keycloak_sub` (`provision_user`). Errors: behind Envoy a bad token or a JWKS that cannot be fetched gives 401 `invalid_credentials` from the gateway (a dead `/internal/authz` gives 503 `gateway_unavailable`); a bare api answers 503 for an unreachable JWKS and 401 for a bad token; an inactive user gives 403 `inactive_user`, an email that belongs to another `sub` gives 409 `email_taken`.
 

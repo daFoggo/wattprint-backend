@@ -8,7 +8,6 @@ from sqlalchemy import text
 
 from app.database import SessionLocal
 from app.modules.billing.services.forecast import Accuracy, Change, Forecast, TierCross
-from app.modules.copilot.services import tools as copilot_tools
 from app.modules.tools.services import tools
 
 
@@ -276,32 +275,3 @@ async def test_at_daily_an_odd_hour_alert_keeps_no_start_hour(make_member):
         ctx = tools.Ctx(s, me.home_id, datetime.now(UTC), "vi", detail="daily")
         out = await tools.alerts(ctx)
     assert out.data[0]["figures"] == {"signal": "odd_hour", "usual": 1.5, "unit": "%"}
-
-
-@pytest.mark.parametrize("detail", ["daily", "hourly"])
-async def test_text2sql_tokens_carry_the_level(make_member, monkeypatch, detail):
-    import httpx
-
-    me = await make_member("owner")
-    tokens = []
-
-    def refuse(request):
-        import json
-
-        tokens.append(json.loads(request.content)["scope_token"])
-        return httpx.Response(401)
-
-    real = httpx.AsyncClient
-    monkeypatch.setattr(
-        tools.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(refuse), **kw)
-    )
-    monkeypatch.setattr(tools.settings, "text2sql_connection_id", "x")
-    async with SessionLocal() as s:
-        ctx = tools.Ctx(s, me.home_id, datetime.now(UTC), "vi", detail=detail)
-        await copilot_tools.query_data(ctx, "Giờ nào?")
-        await tools._one_number_sql(ctx, "kWh hôm nay?")
-        got = await s.scalars(
-            text("SELECT detail FROM public.tb_scope_token WHERE token = ANY(CAST(:t AS uuid[]))"),
-            {"t": tokens},
-        )
-        assert list(got) == [detail, detail]

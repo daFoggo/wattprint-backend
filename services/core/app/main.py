@@ -10,8 +10,6 @@ from . import consumers
 from .config import settings
 from .database import SessionLocal
 from .modules.billing.routes import router as billing_router
-from .modules.copilot.routes import internal_router as copilot_internal_router
-from .modules.copilot.routes import router as copilot_router
 from .modules.energy.routes import internal_router as energy_internal_router
 from .modules.energy.routes import router as energy_router
 from .modules.expect.routes import router as expect_router
@@ -62,8 +60,6 @@ for router in (
     billing_router,
     insight_router,
     insight_internal_router,
-    copilot_router,
-    copilot_internal_router,
     tools_internal_router,
     ops_router,
 ):
