@@ -110,6 +110,24 @@ services:
       keycloak-db:
         condition: service_healthy
 
+  notification-db:
+    # The notification service's own database (preferences, send queue, send log).
+    image: postgres:18-alpine
+    container_name: wattprint-notification-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: notification
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?NOTIFICATION_DB_PASSWORD is required}
+      POSTGRES_DB: notification
+      PGPORT: "11098"
+    volumes:
+      - wattprint_notification_pg18data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notification -d notification"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   mailpit:
     # Dev SMTP: catches every mail Keycloak sends (verify email, reset password). Inbox: http://localhost:11099
     image: axllent/mailpit:v1.27.4
@@ -152,6 +170,8 @@ services:
       COPILOT_DB_PASSWORD: ${COPILOT_DB_PASSWORD:-}
       AI_DB_PASSWORD: ${AI_DB_PASSWORD:-}
       REFIT_SEED_DIR: /data
+      # The tests use notification_test on this server (tests/conftest.py); the app itself never reads it.
+      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD}@notification-db:11098/notification
       # Behind Envoy: trust its X-Account-Id/X-Home-* headers (only with its key) and serve /internal/authz.
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
@@ -176,6 +196,8 @@ services:
         condition: service_started
       rabbitmq:
         condition: service_healthy
+      notification-db:
+        condition: service_healthy
     healthcheck:
       # healthy once the migrations are done and the app answers; workers wait for it
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:11093/api/v1/health')"]
@@ -191,6 +213,34 @@ services:
       - ./envoy:/code/envoy:ro # tests/test_envoy_config.py reads the routing table
       - ./dataset:/data:ro
     command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --reload --reload-dir /code/app --timeout-graceful-shutdown 3"
+
+  notification:
+    # Preferences and notification list (mail sending arrives in M2.2b). Own image, own database.
+    build:
+      context: .
+      dockerfile: docker/notification.Dockerfile
+    container_name: wattprint-notification
+    restart: unless-stopped
+    environment:
+      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD}@notification-db:11098/notification
+      TRUST_GATEWAY_HEADERS: "true"
+      GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/ # dev guest account, see api
+      ACCOUNT_URL: http://api:11093/api/v1
+      ENERGY_URL: http://api:11093/api/v1
+    expose: ["11093"]
+    depends_on:
+      notification-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:11093/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
 
   envoy:
     # The only published port: JWT check, home permissions (ext_authz to the API), timeouts, breaker.
@@ -214,6 +264,8 @@ services:
         /etc/envoy/envoy.yaml > /tmp/envoy.yaml && exec envoy -c /tmp/envoy.yaml
     depends_on:
       api:
+        condition: service_healthy
+      notification:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/11093'"]
@@ -300,3 +352,4 @@ volumes:
   wattprint_rabbitmqdata:
   wattprint_pg18data:
   wattprint_keycloak_pg18data:
+  wattprint_notification_pg18data:

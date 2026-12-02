@@ -8,6 +8,8 @@ from app.common.base_model import NOW, Base, utcnow
 
 
 class UserPreference(Base):
+    # Kept only because insight/mail.py still joins it until M2.3 removes that mail job; the
+    # routes and the live copy of these choices are the notification service's (tb_preference).
     __tablename__ = "tb_user_preference"
     __table_args__ = {"schema": "public"}
 

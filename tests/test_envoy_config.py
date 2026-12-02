@@ -57,6 +57,27 @@ def test_internal_routes_never_leave_the_gateway():
     assert all(internal < i for i in forwarding)
 
 
+def test_notification_routes_come_after_the_internal_404_and_before_the_defaults():
+    routes = _routes()
+    internal = next(
+        i for i, r in enumerate(routes) if r["match"].get("prefix") == "/api/v1/internal"
+    )
+    mine = [i for i, r in enumerate(routes) if r.get("route", {}).get("cluster") == "notification"]
+    assert {routes[i]["match"]["path"] for i in mine} == {
+        "/api/v1/users/me/preferences",
+        "/api/v1/notifications",
+    }
+    assert len(mine) == 4  # GET (retried) and plain, per path
+    assert all(routes[i]["route"]["timeout"] == "5s" for i in mine)
+    first_default = next(
+        i
+        for i, r in enumerate(routes)
+        if "route" in r and r["match"].get("prefix") in ("/api/v1/copilot", "/") and i > internal
+    )
+    assert internal < min(mine) and max(mine) < first_default
+    assert not any(_open(routes[i]) for i in mine)  # token and home check still apply
+
+
 def test_streams_match_before_the_general_copilot_and_default_routes():
     routes = _routes()
     at = {r["match"].get("path") or r["match"].get("prefix"): i for i, r in enumerate(routes)}

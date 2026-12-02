@@ -19,6 +19,8 @@ Sơ đồ container, bảng tác vụ nền và các giới hạn đã biết: [
 |---|---|---|---|
 | `envoy` | Envoy 1.34 | 11093 | Cổng vào duy nhất: kiểm JWT, tra quyền theo nhà (`ext_authz` gọi `/internal/authz` của api), timeout theo route, breaker, `X-Request-Id`. Cấu hình `envoy/envoy.yaml` |
 | `api` | FastAPI, SQLAlchemy 2 async, Alembic | không mở ra ngoài | API nghiệp vụ `/api/v1`, OpenAPI ở `/docs` (qua envoy) |
+| `notification` | FastAPI, SQLAlchemy 2 async, Alembic (`app/modules/notification`) | không mở ra ngoài | Tùy chọn thông báo (`/users/me/preferences`) và danh sách thông báo (`/notifications`); envoy chuyển hai route này sang đây. Chưa gửi thư (M2.2b). Image riêng `docker/notification.Dockerfile` |
+| `notification-db` | PostgreSQL 18 | 11098 (trong mạng compose) | Cơ sở dữ liệu riêng của notification, migrate bằng `alembic -c alembic/notification.ini` |
 | `db` | TimescaleDB 2.31 trên PostgreSQL 18, pgvector | 11096 | Cơ sở dữ liệu ứng dụng |
 | `keycloak` + `keycloak-db` | Keycloak 26.2 và Postgres riêng | 11095 | Đăng nhập, người dùng, vai trò. Realm `wattprint` được nạp từ `keycloak/realm/` ở lần chạy đầu |
 | `mailpit` | Mailpit | 11099 | Hộp thư thử: thư xác nhận, đặt lại mật khẩu, cảnh báo |

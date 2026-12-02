@@ -149,6 +149,21 @@ static_resources:
                         - match: { prefix: /api/v1/internal }
                           direct_response: { status: 404 }
                           typed_per_filter_config: *public
+                        # The notification service's routes (GET retried once, like the default), before the defaults.
+                        - match: { path: /api/v1/users/me/preferences, headers: [{ name: ":method", string_match: { exact: GET } }] }
+                          route:
+                            cluster: notification
+                            timeout: 5s
+                            retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 1 }
+                        - match: { path: /api/v1/users/me/preferences }
+                          route: { cluster: notification, timeout: 5s }
+                        - match: { path: /api/v1/notifications, headers: [{ name: ":method", string_match: { exact: GET } }] }
+                          route:
+                            cluster: notification
+                            timeout: 5s
+                            retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 1 }
+                        - match: { path: /api/v1/notifications }
+                          route: { cluster: notification, timeout: 5s }
                         # Streams: no total timeout, an idle one (live power; chat = tool rounds + text2sql).
                         - match: { path: /api/v1/energy/stream }
                           route: { cluster: api, timeout: 0s, idle_timeout: 300s }
@@ -177,6 +192,14 @@ static_resources:
       # No outlier_detection: with one host per cluster Envoy goes into panic mode and keeps sending to
       # an ejected host, and ejecting it would cut off the whole API for 30 s. The breaker is the
       # per-callee one in app/common/http.py.
+    - name: notification
+      type: STRICT_DNS
+      connect_timeout: 1s
+      load_assignment:
+        cluster_name: notification
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: notification, port_value: 11093 } } } }] }]
+      circuit_breakers:
+        thresholds: [{ max_connections: 256, max_pending_requests: 128, max_requests: 256 }]
     - name: keycloak
       type: STRICT_DNS
       connect_timeout: 2s

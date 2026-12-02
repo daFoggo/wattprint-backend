@@ -43,6 +43,8 @@ jobs:
     env:
       DATABASE_URL: postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint
       RABBITMQ_URL: amqp://guest:guest@localhost:5672/
+      # same server, own database: tests/conftest.py creates and migrates notification_test
+      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://postgres:change-me@localhost:11096/notification
       # tests/test_api.py and test_permissions.py reach the guest route's 403 only when these are set
       WATTPRINT_WEB_CLIENT_SECRET: ci-web-secret-not-real
       DEMO_ADMIN_CLIENT_SECRET: ci-admin-secret-not-real

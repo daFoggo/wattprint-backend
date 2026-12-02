@@ -47,13 +47,12 @@ MODULE_SERVICE = {
     "nilm": "energy",
     "insight": "energy",
     "copilot": "copilot",
+    "notification": "notification",
 }
 FILE_SERVICE = {
     "modules/home/models/model_home_member.py": "account",
     "modules/home/models/model_home_invite.py": "account",
     "modules/auth/models/model_user_preference.py": "notification",
-    "modules/auth/services/preference.py": "notification",
-    "modules/auth/schemas/schema_preference.py": "notification",
     "modules/insight/models/model_notification_log.py": "notification",
     "modules/insight/services/mail.py": "notification",
     "common/notify.py": "notification",

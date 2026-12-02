@@ -42,7 +42,7 @@ force-exclude = true
 
 [tool.ruff.format]
 # applied migrations are never reformatted: it rewrites revisions already run (docs: wattprint-web handoff, Process)
-exclude = ["alembic/versions/**"]
+exclude = ["alembic/versions/**", "alembic/notification/versions/**"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "N"]
