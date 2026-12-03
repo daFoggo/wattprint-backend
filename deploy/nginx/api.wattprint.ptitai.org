@@ -1,4 +1,4 @@
-# FastAPI for the mobile app (127.0.0.1:11093). The web dashboard calls it server-side and does not need this site.
+# Envoy, the gateway in front of the services, for the mobile app (127.0.0.1:11093). The web dashboard calls it server-side and does not need this site.
 # Every route but /health and /homes/provinces needs a Keycloak bearer token. Installed by ./apply.sh.
 server {
     listen 80;
