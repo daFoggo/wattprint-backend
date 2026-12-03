@@ -34,7 +34,7 @@ Not in verify: the NILM test that needs torch (skipped in the api image; run it 
 | Database design and operating rules | `docs/database/design.md` |
 | Auth | `docs/auth/keycloak.md` |
 | Plans, specs and results of each change | `docs/work/<date>-<slug>/` (lane L) |
-| Project handoff and debt | [Workspace handoff](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/handoff.md), [web debt](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/debt.md), and `shortcut:` comments in code |
+| Project handoff and debt | [Workspace handoff](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/handoff.md), backend debt in `docs/debt.md` ([web debt](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/debt.md) is separate), and `shortcut:` comments in code |
 
 ## Commit messages
 

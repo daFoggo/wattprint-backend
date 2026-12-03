@@ -49,7 +49,14 @@
   ],
   "riskyPaths": [
     "services/core/alembic/**",
-    "services/core/app/modules/auth/**",
+    "services/account/**",
+    "services/notification/alembic/**",
+    "services/core/app/common/**",
+    "services/core/app/modules/home/dependencies.py",
+    "services/core/app/modules/*/routes/internal.py",
+    "libs/wattprint_common/wattprint_common/identity.py",
+    "libs/wattprint_common/wattprint_common/claims.py",
+    "envoy/**",
     "services/core/app/modules/billing/**",
     "services/copilot/**",
     "services/core/app/core/**",
@@ -57,7 +64,7 @@
   ],
   "secrets": true,
   "artifacts": "docs/work",
-  "debt": "../wattprint-nextjs/docs/debt.md",
+  "debt": "docs/debt.md",
   "skills": [
     {
       "glob": [
