@@ -20,17 +20,20 @@ URL = "/api/v1/internal/export/{}"
 
 @pytest.fixture(autouse=True)
 def key(monkeypatch):
-    monkeypatch.setattr(settings, "text2sql_service_key", "t2s-key")
+    monkeypatch.setattr(settings, "text2sql_export_key", "t2s-key")
 
 
 async def test_only_text2sqls_key_reads_the_export(client, monkeypatch):
     assert (await client.get(URL.format("home"))).status_code == 401
     wrong = {"x-service-key": "svc-key"}
     assert (await client.get(URL.format("home"), headers=wrong)).status_code == 401
-    monkeypatch.setattr(settings, "text2sql_service_key", "")
+    monkeypatch.setattr(settings, "text2sql_service_key", "claim-key")
+    claim = {"x-service-key": "claim-key"}  # the claim key no longer opens the export
+    assert (await client.get(URL.format("home"), headers=claim)).status_code == 401
+    monkeypatch.setattr(settings, "text2sql_export_key", "")
     empty = {"x-service-key": ""}
     assert (await client.get(URL.format("home"), headers=empty)).status_code == 401
-    monkeypatch.setattr(settings, "text2sql_service_key", "t2s-key")
+    monkeypatch.setattr(settings, "text2sql_export_key", "t2s-key")
     assert (await client.get(URL.format("tb_users"), headers=KEY)).status_code == 404
 
 

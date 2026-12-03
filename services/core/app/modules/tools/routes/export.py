@@ -15,8 +15,8 @@ from app.dependencies import DbSession
 
 
 def _require_key(x_service_key: Annotated[str | None, Header()] = None) -> None:
-    # text2sql's own key, not INTERNAL_SERVICE_KEY: it may read the export and nothing else.
-    expected = settings.text2sql_service_key
+    # Its own key, not the claim or internal key: it reads the export and nothing else.
+    expected = settings.text2sql_export_key
     if not expected or not hmac.compare_digest((x_service_key or "").encode(), expected.encode()):
         raise HTTPException(status_code=401, detail="bad service key")
 

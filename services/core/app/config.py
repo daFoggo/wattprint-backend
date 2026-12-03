@@ -96,6 +96,8 @@ class Settings(BaseSettings):
     text2sql_url: str = "http://host.docker.internal:11101"
     text2sql_connection_id: str = ""
     text2sql_service_key: str = ""
+    # Opens /internal/export only; copilot (which signs claims) never gets it.
+    text2sql_export_key: str = ""
     # Logged in as wattprint_copilot_ro: runs the stored queries of custom watches. Empty = none.
     copilot_database_url: str = ""
     # RabbitMQ (libs/wattprint_common/events.py). Empty = no broker: events pile up in tb_outbox.
