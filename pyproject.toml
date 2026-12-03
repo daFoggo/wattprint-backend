@@ -66,4 +66,7 @@ testpaths = ["services/core/tests", "services/notification/tests", "services/acc
 pythonpath = [".", "services/core", "services/notification", "services/account", "services/copilot", "services/core/tests"]
 # every test folder has its own conftest.py
 addopts = "-m 'not audit' --import-mode=importlib"
-markers = ["audit: long-running database audit (run with -m audit against the audit server)"]
+markers = [
+    "audit: long-running database audit (run with -m audit against the audit server)",
+    "migrations: downgrade/upgrade round trips and role grants (run with -m migrations)",
+]

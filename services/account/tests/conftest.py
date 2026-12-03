@@ -77,7 +77,9 @@ def pytest_configure(config):
     proc = subprocess.run(
         [sys.executable, "-m", "alembic", "upgrade", "head"],
         cwd=Path(__file__).resolve().parents[1],
-        env=os.environ | {"ACCOUNT_DATABASE_URL": settings.database_url},
+        env=os.environ  # the test database only: never the service's real migrate URL or role
+        | {"ACCOUNT_DATABASE_URL": settings.database_url}
+        | {"ACCOUNT_MIGRATE_DATABASE_URL": "", "ACCOUNT_APP_PASSWORD": ""},
         capture_output=True,
         text=True,
     )

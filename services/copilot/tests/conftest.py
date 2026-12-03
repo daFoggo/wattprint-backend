@@ -50,7 +50,9 @@ def pytest_configure(config):
     proc = subprocess.run(
         [sys.executable, "-m", "alembic", "upgrade", "head"],
         cwd=Path(__file__).resolve().parents[1],
-        env=os.environ | {"COPILOT_SERVICE_DATABASE_URL": settings.database_url},
+        env=os.environ  # the test database only: never the service's real migrate URL or role
+        | {"COPILOT_SERVICE_DATABASE_URL": settings.database_url}
+        | {"COPILOT_MIGRATE_DATABASE_URL": "", "COPILOT_APP_PASSWORD": ""},
         capture_output=True,
         text=True,
     )

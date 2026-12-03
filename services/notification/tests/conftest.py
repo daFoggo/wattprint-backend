@@ -46,6 +46,7 @@ def pytest_configure(config):
     proc = subprocess.run(
         [sys.executable, "-m", "alembic", "-c", "alembic.ini", "upgrade", "head"],
         cwd=here,
+        env=os.environ | {"NOTIFICATION_MIGRATE_DATABASE_URL": "", "NOTIFICATION_APP_PASSWORD": ""},
         capture_output=True,
         text=True,
     )

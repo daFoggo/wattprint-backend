@@ -269,7 +269,10 @@ services:
     container_name: wattprint-notification
     restart: unless-stopped
     environment:
-      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD}@notification-db:11098/notification
+      # Runs as notification_app (rows only); the migration at start-up runs as the owner and creates the role.
+      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification_app:${NOTIFICATION_APP_PASSWORD:?NOTIFICATION_APP_PASSWORD is required}@notification-db:11098/notification
+      NOTIFICATION_MIGRATE_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD}@notification-db:11098/notification
+      NOTIFICATION_APP_PASSWORD: ${NOTIFICATION_APP_PASSWORD}
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
@@ -308,7 +311,10 @@ services:
     container_name: wattprint-account
     restart: unless-stopped
     environment:
-      ACCOUNT_DATABASE_URL: postgresql+asyncpg://account:${ACCOUNT_DB_PASSWORD}@account-db:11102/account
+      # Runs as account_app (rows only); the migration at start-up runs as the owner and creates the role.
+      ACCOUNT_DATABASE_URL: postgresql+asyncpg://account_app:${ACCOUNT_APP_PASSWORD:?ACCOUNT_APP_PASSWORD is required}@account-db:11102/account
+      ACCOUNT_MIGRATE_DATABASE_URL: postgresql+asyncpg://account:${ACCOUNT_DB_PASSWORD}@account-db:11102/account
+      ACCOUNT_APP_PASSWORD: ${ACCOUNT_APP_PASSWORD}
       KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:11095/realms/wattprint}
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
       TRUST_GATEWAY_HEADERS: "true"
@@ -344,7 +350,10 @@ services:
     container_name: wattprint-copilot
     restart: unless-stopped
     environment:
-      COPILOT_SERVICE_DATABASE_URL: postgresql+asyncpg://copilot:${COPILOT_SERVICE_DB_PASSWORD}@copilot-db:11103/copilot
+      # Runs as copilot_app (rows only); the migration at start-up runs as the owner and creates the role.
+      COPILOT_SERVICE_DATABASE_URL: postgresql+asyncpg://copilot_app:${COPILOT_APP_PASSWORD:?COPILOT_APP_PASSWORD is required}@copilot-db:11103/copilot
+      COPILOT_MIGRATE_DATABASE_URL: postgresql+asyncpg://copilot:${COPILOT_SERVICE_DB_PASSWORD}@copilot-db:11103/copilot
+      COPILOT_APP_PASSWORD: ${COPILOT_APP_PASSWORD}
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
