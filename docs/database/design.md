@@ -158,6 +158,8 @@ Hóa đơn giữ tối đa 25 kỳ (`MAX_CYCLES` ở `billing/services/history.p
 | `wattprint_copilot_ro` | `SELECT` trên view `copilot_ro` và whitelist `public`; `statement_timeout` 5 giây |
 | `wattprint_ai_user` (thuộc `wattprint_ai`) | Chỉ `SELECT` `ai.dim_tariff_plan`, `ai.metric_definition` (thu hẹp ở `7ed04a4f7308`) |
 
+Ba database riêng (account, copilot, notification) có hai role mỗi nơi: chủ sở hữu chạy migration, `*_app` chỉ đọc ghi dòng; xem [deploy.md](../deploy.md), mục Quyền trong database.
+
 Cả năm role có trong database dev (`pg_roles`). Chưa kiểm từng quyền trong lần viết này: `tests/db/test_roles.py` kiểm chúng.
 
 Wappi không đọc bảng. Backend ghi một dòng `tb_scope_token` (uuid ngẫu nhiên, hết hạn sau 5 phút, kèm mức chi tiết `detail`) rồi gửi token cho agent text2sql (`copilot/services/tools.py`). Agent đọc `copilot_ro.*` (12 view, `security_barrier`). `copilot_ro.current_home()` phân giải token từ `app.copilot_token`: token thiếu, sai định dạng, không tồn tại hoặc hết hạn cho NULL, nên mọi view trả 0 dòng. `copilot_ro.current_detail()` chỉ cho view theo giờ khi mức là `hourly`. Phần chạy SQL do repo [wattprint-agent](https://github.com/daFoggo/wattprint-agent) làm, gồm login riêng và kiểm tra câu lệnh. Luồng đầy đủ ở [architecture/README.md](../architecture/README.md#sơ-đồ-container).
