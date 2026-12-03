@@ -11,6 +11,7 @@ import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from app.common.heartbeat import beat
 from app.config import settings
 from app.modules.energy.api import backfill_aggregates, weather_inputs
 from app.modules.ops.api import DemoScenario, heater_w, ingest_estimates, scenarios_between
@@ -312,6 +313,7 @@ async def run_home(
         try:
             total, oldest = 0, None
             while True:
+                beat()  # a first pass over a year of readings outlasts the healthcheck window
                 r = await run_pass(sessions, t, load, model_dir, history)
                 total += r.written
                 if r.written and (oldest is None or r.start < oldest):
