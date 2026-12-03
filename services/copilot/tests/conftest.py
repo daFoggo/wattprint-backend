@@ -114,6 +114,9 @@ def energy(monkeypatch):
             raise httpx.ConnectError("down")
         Fake.seen.append(request)
         name = request.url.path.rsplit("/", 1)[-1]
+        if name == "scope":
+            token = {"token": str(uuid.uuid4()), "expires_at": "2030-01-01T00:00:00Z"}
+            return httpx.Response(200, json=token)
         body = json.loads(request.content)
         if name == "compare_periods" and set(body["args"]) - {"period"}:
             return httpx.Response(

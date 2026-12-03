@@ -7,8 +7,9 @@ from wattprint_common.identity import require_service_key
 
 from app.common.erase import begin, finish
 from app.dependencies import DbSession
+from app.modules.insight.api import issue_scope_token
 
-from ..schemas import ToolIn, ToolOut
+from ..schemas import ScopeIn, ScopeOut, ToolIn, ToolOut
 from ..services import TOOLS, WRITES, Ctx, run_tool
 
 router = APIRouter(
@@ -43,6 +44,12 @@ async def _run(db: DbSession, name: str, body: ToolIn) -> dict:
         sql=out.sql,
     )
     return res.model_dump(mode="json")
+
+
+@router.post("/query_data/scope", summary="Mint the 5-minute text2sql scope token of a home")
+async def query_data_scope(body: ScopeIn, db: DbSession) -> ScopeOut:
+    t = await issue_scope_token(db, body.home_id, body.detail)
+    return ScopeOut(token=t.token, expires_at=t.expires_at)
 
 
 @router.post("/{name}", summary="Run one energy tool for the asking home")
