@@ -5,12 +5,9 @@ Chuyển từ `wattprint-nextjs/docs/debt.md` ngày 2026-12-03; đường dẫn 
 
 ## Open
 
-### Tách database (M5, 2026-12-03, docs/work/2026-12-03-soa-m5)
+### Tách database (M5, 2026-12-03)
 
-- **Bản cũ của bảng account, copilot còn trong `db`**, và cây alembic core vẫn tạo chúng. Giữ để còn đường lùi (dump trước khi cắt: `backups/wattprint-pre-m5-20261203.dump`, ngoài repo). Trả khi đã chạy ổn một tuần: một revision core xóa chúng; hai test contract đang cho account, copilot đọc DB test của core phải đổi theo.
-- **account-db, copilot-db chỉ có một role chủ sở hữu**; service nối bằng role đó, chưa tách quyền migrate và quyền chạy. Trả trước khi triển khai ngoài máy phát triển.
-- **Chưa có lịch backup cho account-db, copilot-db.** Trả cùng lúc với backup của `db`.
-- **Đề xuất cho `.claude/sdlc.json` (chủ repo quyết):** thêm `services/*/alembic/versions/**` vào `approve` (`riskyPaths` đã có; `approve` mới chỉ có cây của core).
+- **Bản cũ của bảng account, copilot, `tb_user_preference`, `tb_notification_log` còn trong `db`**, và cây alembic core vẫn tạo chúng. Giữ để còn đường lùi (dump trước khi cắt: `backups/wattprint-pre-m5-20261203.dump`, ngoài repo). Trả sau ngày 2026-12-10 nếu chạy ổn: một revision core xóa chúng; hai test contract đang cho account, copilot đọc DB test của core phải đổi theo. Cần chủ repo duyệt trước khi xóa.
 
 ### Quyền riêng tư: phần còn hoãn (2026-11-28)
 
@@ -82,19 +79,11 @@ Chi tiết: wattprint-backend `docs/legal/privacy.md` mục "Chưa làm", `docs/
 
 ## SOA migration debt (wattprint-fastapi, M2, 2026-12-02)
 - First green GitHub CI run of the `test` job not yet confirmed (`gh run list`).
-- `/internal/authz` runs two queries (consents, demo flag) that no service reads: drop at M4 if still unread (`shortcut:` in code).
-- `tb_outbox` rows are never pruned; `consume` handles one message at a time (fine at demo load; revisit with prefetch > 1).
-- Notification revision downgrade/upgrade round trip (`-m migrations`) not run.
 - Sender gives up on a parent after 5 non-outage errors without a spec; lease (60 s) is safe only with one notification process.
 - Event published just before account deletion can recreate a notification row after erase: closed by the M3.3 saga or a user-existence check at send time.
-- `X-Missing-Services` is not in CORS `expose_headers`; browsers cannot read it cross-origin.
-- Retention test flake (passes alone, unexplained).
-- Bảng `tb_user_preference`, `tb_notification_log` còn trong DB chính (và model của chúng trong core). Xóa cùng revision bỏ bản cũ của bảng account, copilot (mục "Tách database"), sau khi chủ repo duyệt.
-- `DELETE /users/me` can now answer 202 `{saga_id}` (saga not finished in 8 s); the web (`features/auth/server.ts`) still waits for 204 only.
-- M3 (backend): `STALE` (15 min) in core `app/common/erase.py` and the 60 s sweeper for ORPHAN/EXPIRING guests are shortcuts; no concurrency test for the join-vs-delete advisory lock; `scripts/eval_wappi.py`, `wappi_eval.py`, `seed_demo_plans.py` still read members by raw SQL.
+- M3 (backend): `STALE` (15 min) in core `app/common/erase.py` and the 60 s sweeper for ORPHAN/EXPIRING guests are shortcuts (trigger: more than one deletion worker); `scripts/eval_wappi.py`, `wappi_eval.py`, `seed_demo_plans.py` still read members by raw SQL (offline scripts).
 
 ## M6 (2026-12-03, docs/work/2026-12-03-soa-m6)
-- Một khóa `TEXT2SQL_SERVICE_KEY` vừa xác thực API text2sql, vừa ký claim cho mọi nhà, vừa mở export: container copilot đọc được export của mọi nhà. Tách khóa export khỏi khóa ký trước khi triển khai ngoài máy phát triển.
 - Export nhỏ và `erased` trả toàn bộ mỗi lượt, không phân trang; `tb_erased_home` không được dọn. Trả khi vài chục nghìn dòng.
 
 ## M4 (2026-12-03)
@@ -102,6 +91,3 @@ Chi tiết: wattprint-backend `docs/legal/privacy.md` mục "Chưa làm", `docs/
 - `copilot_service/idempotency.py` copies core's erase helper (`app/common/erase.py`); `scripts/eval_wappi.py` imports both services (EXEMPT in check_boundaries).
 
 - M7.2: newman is not in CI. The collections need the whole stack plus demo homes, and `seed_demo_homes.py` needs the REFIT CSVs; add a CI job when a small committed seed exists.
-- M7: Envoy's own 401/429/503 bodies are `{code, message}`, the services answer `{detail, code}`; align `envoy/envoy.yaml` `local_reply_config`.
-- M7: report chapters 00-06 and 99, the slides and the DOCX/PDF still describe the single-app system; rewrite them before building (final readiness, đợt 5).
-- M7: the account and notification images do not mount the source; rebuild them after changing their code (an old image ran without the `notification.guest` consumer).

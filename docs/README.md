@@ -5,7 +5,8 @@ Mục lục này chỉ dẫn tới các tài liệu của repo `wattprint-fastap
 | Chủ đề | Đọc | Loại |
 |---|---|---|
 | Kiến trúc: container, tác vụ nền, luồng Wappi | [architecture/README.md](architecture/README.md) | Giải thích |
-| Kiến trúc đích chốt (5 service, 5 database, Envoy, RabbitMQ, saga) và lộ trình M0-M7 | [architecture/target.md](architecture/target.md) | Thiết kế; M0-M6 đã làm, M7 đang làm |
+| Kiến trúc đích chốt (5 service, 5 database, Envoy, RabbitMQ, saga) và lộ trình M0-M7 | [architecture/target.md](architecture/target.md) | Thiết kế; M0-M7 đã làm |
+| Triển khai lên server: cấu hình, nginx, sao lưu | [deploy.md](deploy.md) | Hướng dẫn |
 | Cơ sở dữ liệu: thiết kế | [database/design.md](database/design.md) | Tham chiếu |
 | Cơ sở dữ liệu: kiểm định hiệu năng | [database/audit.md](database/audit.md), số gốc [audit-results.json](database/audit-results.json) | Số đo tại một thời điểm |
 | Đăng nhập và phân quyền | [auth/keycloak.md](auth/keycloak.md) | Tham chiếu |

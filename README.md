@@ -20,6 +20,7 @@ Chi tiết: [docs/architecture/README.md](docs/architecture/README.md); thiết 
 | `api` | FastAPI, SQLAlchemy 2 async, Alembic (`services/core`) | không mở ra ngoài | Service energy; OpenAPI của nó ở `/docs` (qua envoy) |
 | `account` | FastAPI (`services/account`) | không mở ra ngoài | Người dùng, đồng ý, thành viên, khách demo, saga xóa tài khoản |
 | `copilot` | FastAPI (`services/copilot`) | không mở ra ngoài | Wappi |
+| `text2sql` | FastAPI (repo `wattprint-agent`, compose riêng) | 11101 | Dịch vụ thứ năm: trả lời câu hỏi dữ liệu tự do từ bản đọc riêng; copilot gọi qua `host.docker.internal` |
 | `rabbitmq` | RabbitMQ 4 | 11100 (giao diện, loopback) | Sự kiện giữa các service |
 | `notification` | FastAPI, SQLAlchemy 2 async, Alembic (`services/notification`) | không mở ra ngoài | Tùy chọn thông báo (`/users/me/preferences`) và danh sách thông báo (`/notifications`); envoy chuyển các route này sang đây. Service này cũng nhận sự kiện từ RabbitMQ rồi gửi thư cảnh báo, thư tuần và tin Telegram cho người bảo trì (hai pha, `docs/architecture/target.md` mục 7.1). Image riêng `services/notification/Dockerfile` |
 | `notification-db` | PostgreSQL 18 | 11098 (trong mạng compose) | Cơ sở dữ liệu riêng của notification, migrate bằng `alembic -c services/notification/alembic.ini` |
@@ -95,6 +96,7 @@ cp .env.example .env
 | `APP_DB_PASSWORD`, `INGEST_DB_PASSWORD`, `COPILOT_DB_PASSWORD`, `AI_DB_PASSWORD` | Mật khẩu các role cơ sở dữ liệu ít quyền (để trống thì role bị khóa đăng nhập) |
 | `DEMO_PASSWORD` | Mật khẩu các tài khoản demo (chính sách như `WATTPRINT_ADMIN_PASSWORD`) |
 | `NOTIFICATION_DB_PASSWORD`, `ACCOUNT_DB_PASSWORD`, `COPILOT_SERVICE_DB_PASSWORD` | Mật khẩu ba cơ sở dữ liệu của notification, account, copilot |
+| `NOTIFICATION_APP_PASSWORD`, `ACCOUNT_APP_PASSWORD`, `COPILOT_APP_PASSWORD` | Mật khẩu role `*_app` mà ba service chạy bằng (chỉ đọc ghi dòng, không đổi schema); migration lúc khởi động chạy bằng role chủ sở hữu và tạo role này |
 | `GATEWAY_KEY`, `INTERNAL_SERVICE_KEY` | Khóa gateway và khóa gọi nội bộ giữa service |
 | `OPENROUTER_API_KEY`, `OPENWEATHER_API_KEY` | Tùy chọn. Không có khóa thì chat Wappi và thời tiết trả 503, các phần khác vẫn chạy. Giọng nói (`/copilot/voice/transcribe`, `/copilot/messages/{id}/speech`) tạm ngưng, trả 503 `voice_unavailable` cho tới khi có nhà cung cấp mới; bản đọc đã lưu vẫn phát |
 
@@ -132,12 +134,12 @@ Dọn hằng đêm cho bảng thường (cảnh báo, kết quả công cụ...)
 
 ### Wappi
 
-Điền khóa vào `.env` rồi `docker compose up -d api insight copilot`. Câu hỏi dữ liệu tự do cần thêm dịch vụ text2sql (cài đặt: `docs/handbook/modules/text2sql/ban-doc.md` của wattprint-agent) (`TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY`; container gọi tới `host.docker.internal:11101`).
+Điền khóa vào `.env` rồi `docker compose up -d api insight copilot`. Câu hỏi dữ liệu tự do cần thêm dịch vụ text2sql (cài đặt: `docs/handbook/modules/text2sql/ban-doc.md` của wattprint-agent) (`TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY` ký claim và qua kiểm API của text2sql; `TEXT2SQL_EXPORT_KEY` khác giá trị đó, mở `/internal/export` cho text2sql kéo bản đọc; container gọi tới `host.docker.internal:11101`).
 
 ## Kiểm thử, lint và CI
 
 ```bash
-docker compose exec -T api pytest -q                                   # dùng cơ sở dữ liệu <db>_test, không đụng dữ liệu dev
+docker compose exec -T api pytest -q --ignore=services/core/tests/test_nilm_heating_context.py --ignore=services/core/tests/test_nilm_heating_groups.py   # dùng <db>_test, không đụng dữ liệu dev; hai file bỏ qua cần sklearn, image api không có
 uv run ruff check services libs tests
 uv run ruff format --check services libs tests
 uv run python services/core/scripts/check_boundaries.py                              # ranh giới mô-đun
@@ -161,7 +163,8 @@ services/core/app/
   models/            bảng dùng chung của core: events (outbox, inbox), privacy (tb_outbound_log), idempotency
   ml/nilm/           mã suy luận NILM (mô hình GRU, NILMFormer)
   routers/           health
-  core/              ba file rỗng, không ai import
+  common/            erase, heartbeat, membership dùng chung trong core
+  consumers.py       người nhận sự kiện RabbitMQ của energy
 services/core/alembic/             migration viết tay (3 revision nền ở gốc, versions/public, ai, updates)
 keycloak/realm/      realm xuất sẵn, nạp ở lần chạy đầu
 keycloak/providers/  jar giao diện đăng nhập, build từ wattprint-web, không commit
@@ -175,7 +178,7 @@ Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `
 
 ## Tài liệu
 
-- [Mục lục tài liệu](docs/README.md), [kiến trúc](docs/architecture/README.md), và [báo cáo SOA](docs/course/soa/README.md).
+- [Triển khai lên server](docs/deploy.md), [mục lục tài liệu](docs/README.md), [kiến trúc](docs/architecture/README.md), và [báo cáo SOA](docs/course/soa/README.md).
 - [Bàn giao workspace](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/handoff.md): các repo và cách chạy cùng nhau.
 - [docs/legal/privacy.md](docs/legal/privacy.md): quyền riêng tư; kèm [bảng mối đe dọa](docs/legal/privacy/threats.md) và [quy trình sự cố](docs/legal/privacy/incident-72h.md).
 - [docs/database/design.md](docs/database/design.md): thiết kế cơ sở dữ liệu hiện tại; mục "Phương án tách database" viết trước khi tách và đã cũ.
