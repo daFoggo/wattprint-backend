@@ -119,7 +119,7 @@ if __name__ == "__main__":
         baseline_file.write_text(json.dumps(counts, indent=2) + "\n")
     if not baseline_file.exists():
         sys.exit("check_ownership: ownership_baseline.json missing (--write-baseline)")
-    base = json.loads(baseline_file.read_text())
+    base = json.loads(baseline_file.read_text(encoding="utf-8"))
     print(json.dumps(counts), "baseline", json.dumps(base))
     if "--list" in sys.argv:
         print("\n".join(f"{k}: {x}" for k, v in found.items() for x in v))

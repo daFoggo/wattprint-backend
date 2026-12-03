@@ -41,7 +41,7 @@ def main() -> None:
             "services/core/tests/test_permissions.py",
             env={**os.environ, "PERMISSION_MATRIX_OUT": out},
         )
-        with open(out) as f:
+        with open(out, encoding="utf-8") as f:
             rows = sorted((json.loads(line) for line in f), key=lambda r: (r["path"], r["method"]))
     finally:
         os.unlink(out)
