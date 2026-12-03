@@ -247,6 +247,7 @@ def _text2sql(monkeypatch, out):
         lambda **kw: real(**{"transport": httpx.MockTransport(reply), **kw}),
     )
     monkeypatch.setattr(tools.settings, "text2sql_connection_id", str(uuid.uuid4()))
+    monkeypatch.setattr(tools.settings, "text2sql_service_key", "test-service-key")
     return tools, sent
 
 
