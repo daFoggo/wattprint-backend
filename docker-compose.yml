@@ -178,6 +178,10 @@ services:
     restart: unless-stopped
     # Fixed hostname: the node name (and so the data under the volume) must survive a container re-create.
     hostname: wattprint-rabbitmq
+    environment:
+      # Read only when the volume is empty (the first start).
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
     ports:
       - "127.0.0.1:${RABBITMQ_UI_PORT:-11100}:15672"
     volumes:
@@ -203,6 +207,7 @@ services:
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
       NILM_MODEL_DIR: /data/models/nilm # the bundles' JSON sidecars: each device type's held-out score
       CORS_ORIGINS: ${CORS_ORIGINS}
+      TEXT2SQL_EXPORT_KEY: ${TEXT2SQL_EXPORT_KEY:-} # text2sql pulls /internal/export with it
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:-}
       INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:-}
       COPILOT_DB_PASSWORD: ${COPILOT_DB_PASSWORD:-}
@@ -214,8 +219,8 @@ services:
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
-      # Dev only: the default guest account works from the compose network, not from outside.
-      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      # Defaults are the dev guest account; a server sets RABBITMQ_USER and RABBITMQ_PASSWORD.
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       NOTIFICATION_URL: http://notification:11093/api/v1 # merged into GET /users/me/outbound
       ACCOUNT_URL: http://account:11093/api/v1
       # The House 2 seed revision is opt-in: demo homes come from scripts/seed_demo_homes.py.
@@ -265,7 +270,7 @@ services:
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
-      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/ # dev guest account, see api
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       ACCOUNT_URL: http://account:11093/api/v1
       ENERGY_URL: http://api:11093/api/v1
       DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:11092}
@@ -306,7 +311,7 @@ services:
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
-      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       ENERGY_URL: http://api:11093/api/v1
       COPILOT_URL: http://copilot:11093/api/v1
       NOTIFICATION_URL: http://notification:11093/api/v1
@@ -340,7 +345,7 @@ services:
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
-      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       ENERGY_URL: http://api:11093/api/v1
       ACCOUNT_URL: http://account:11093/api/v1
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
@@ -440,7 +445,7 @@ services:
     container_name: wattprint-insight
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
-      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/ # dev guest account, see api
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       ACCOUNT_URL: http://account:11093/api/v1 # watches read a member's detail level
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
       <<: *copilot-env # the watches job runs custom queries as the copilot role
