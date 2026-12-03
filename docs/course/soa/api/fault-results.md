@@ -115,3 +115,58 @@ Kiểm cuối ngày 02/12/2026 (21:16 UTC):
 - `ai-agent-superset-standalone-backend-1` Up, `healthy`.
 - `wattprint-api`, `wattprint-replay`, `wattprint-insight`, `wattprint-nilm` Up. Container tạm `wattprint-api-k5` đã xóa.
 - Dữ liệu còn lại do phép đo tạo ra: các khách demo hết hạn sau 24 giờ và được `_purge` dọn (hai khách của K4 đã được xóa qua `DELETE /users/me`), các hội thoại của khách trong `ai.ai_conversation`.
+
+# Sau khi tách service (M7, 03/12/2026)
+
+Đo trên stack năm service sau gateway, image build từ mã hiện tại, `CONSENT_ENFORCED=true`. Script: `fault_m7.sh <kịch bản>` (mỗi lần dừng một container rồi bật lại). Mọi yêu cầu đi qua Envoy (`:11093`), 10 mẫu mỗi route mỗi trạng thái. "Trước" là số K ở trên (bản một API, 02/12) khi có kịch bản tương ứng. Trước lỗi và sau hồi phục, mọi route trong bảng trả 200 (trung vị 0,005 đến 0,06 s).
+
+## Mã trả về trong lúc lỗi
+
+Ô ghi mã và trung vị (giây).
+
+| Route | Tắt account | Tắt copilot-db | Tắt db của energy | Tắt api (energy) |
+|---|---|---|---|---|
+| `GET /health` (energy) | 200, 0,006 | 200, 0,005 | 504, 2,004 | 503, 0,003 |
+| `GET /homes/provinces` (công khai) | 200, 0,006 | 200, 0,007 | 504×6 503×4, 5,002 | 503, 0,003 |
+| `GET /energy/overview` | 503, 0,003 | 200, 0,027 | 503, 3,874 | 503, 0,009 |
+| `GET /users/me` | 503, 0,003 | 200, 0,013 | 200, 0,012 | 200, 0,012 |
+| `GET /notifications` | 503, 0,003 | 200, 0,013 | 200, 0,012 | 200, 0,012 |
+| `GET /copilot/conversations` | 503, 0,003 | 503, 3,883 | 503×3 200×7, 0,013 | 503×2 200×8, 0,014 |
+
+- Tắt account: mọi route đăng nhập 503 ngay (chi phí đã nêu của `ext_authz`), route công khai của energy vẫn 200.
+- Tắt copilot-db: chỉ copilot lỗi.
+- Tắt db của energy: trước (K6) mọi route 500 văn bản thuần, kể cả `/users/me`; nay energy trả 503/504 còn account và notification vẫn 200.
+- Copilot có vài 503 khi energy hoặc db của energy dừng: account hỏi energy mức chi tiết của nhà cho route copilot. Nguyên nhân của 503 (khác với đóng về `daily`) chưa kiểm.
+
+## Luồng bất đồng bộ
+
+| Kịch bản | Trong lỗi | Sau khi bật lại |
+|---|---|---|
+| Tắt RabbitMQ, phát một `energy.alert.opened` | sự kiện nằm ở `tb_outbox` (1 dòng chưa phát), notification 0 dòng | outbox 0, đúng 1 dòng notification (`SKIPPED` vì nhà thử không có người nhận), không trùng |
+| Tắt notification, phát một cảnh báo | queue `notification.alerts` giữ 1 tin | đúng 1 dòng notification, không trùng |
+| Tắt SMTP (mailpit) rồi gửi thư thử | `POST /notifications/test` 202 sau 0,05 s; dòng `PENDING`, `attempts=1`; mọi route khác 200 | lượt 1: `SENT` sau lần thử lại đầu (1 phút). Lượt 2: mailpit còn tắt ở lần thử lại đầu, `attempts=2`, hẹn tiếp sau 5 phút |
+
+`DEAD` sau 5 lần cần hơn một giờ nên không đo trực tiếp; do test của `services/notification/tests/test_sending.py` phủ.
+
+## Energy dừng, text2sql vẫn trả lời (sau M6)
+
+Gọi agent từ container copilot với claim ký, câu hỏi "How many devices does this home have?".
+
+| Trạng thái | Mã | Thời gian (s) | Kết quả |
+|---|---|---|---|
+| Trước | 200 | 29,0 | `answered`, 5 thiết bị |
+| Energy dừng | 200 | 34,7 | `answered`, 5 thiết bị (bản đọc của agent) |
+| Sau | 200 | 21,2 | `answered`, 5 thiết bị |
+
+## Keycloak treo khi xóa tài khoản
+
+| | Trước (K4) | Sau |
+|---|---|---|
+| `DELETE /users/me` | 503 sau 10,0 s, dữ liệu đã mất, người dùng phải tự gọi lại | 202 kèm `saga_id` sau 8,0 s |
+| Trong lúc Keycloak treo | tài khoản Keycloak còn lại | saga ở `NOTIFICATION_ERASED`; token cũ nhận 409 |
+| Sau `unpause` | cần người dùng gọi lại (204) | saga tự đến `DONE` trong khoảng 2 phút (vòng quét 60 s, treo quá 120 s) |
+
+## Điều phát hiện khi đo
+
+- Container `notification` và `account` đang chạy image cũ (không mount mã): thiếu consumer `notification.guest`. Phải build lại trước khi đo. Sau khi sửa mã của hai service này cần `up --build`.
+- `docker compose up --build` trên máy này dừng ở lỗi quyền của bake (`additional privileges requested`); build bằng `docker build -f services/<tên>/Dockerfile -t wattprint-<tên> .`.
