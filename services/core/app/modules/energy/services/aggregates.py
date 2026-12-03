@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import math
 import uuid
@@ -5,6 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 # Dependency order: each hierarchical view reads the one before it. The step is the bucket width;
@@ -114,6 +116,28 @@ def _split(
     return refresh, skipped
 
 
+REFRESH_TRIES = 5
+
+
+async def _refresh(conn: AsyncConnection, view: str, a: datetime, b: datetime) -> None:
+    """One refresh. A policy job refreshing the same window answers 55P03 (lock not available):
+    wait for it and try again, the window is up to date either way."""
+    for attempt in range(REFRESH_TRIES):
+        try:
+            await conn.execute(
+                text(
+                    "CALL refresh_continuous_aggregate(CAST(:v AS regclass), "
+                    "CAST(:f AS timestamptz), CAST(:t AS timestamptz))"
+                ),
+                {"v": view, "f": a, "t": b},
+            )
+            return
+        except DBAPIError as exc:
+            if getattr(exc.orig, "sqlstate", None) != "55P03" or attempt == REFRESH_TRIES - 1:
+                raise
+            await asyncio.sleep(1 + attempt)
+
+
 async def backfill_aggregates(
     conn: AsyncConnection,
     from_ts: datetime,
@@ -171,13 +195,7 @@ async def backfill_aggregates(
             pieces, bad = _split(start, end, sorted(unsafe))
             skipped += [SkippedWindow(view, a, b, SKIP_REASON) for a, b in bad]
         for a, b in pieces:
-            await conn.execute(
-                text(
-                    "CALL refresh_continuous_aggregate(CAST(:v AS regclass), "
-                    "CAST(:f AS timestamptz), CAST(:t AS timestamptz))"
-                ),
-                {"v": view, "f": a, "t": b},
-            )
+            await _refresh(conn, view, a, b)
     for w in skipped:
         log.warning("backfill skipped %s [%s, %s): %s", w.view, w.from_ts, w.to_ts, w.reason)
     return skipped
