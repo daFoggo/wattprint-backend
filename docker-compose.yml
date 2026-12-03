@@ -135,7 +135,7 @@ services:
       POSTGRES_DB: account
       PGPORT: "11102"
     ports:
-      - "127.0.0.1:11102:11102" # host scripts (seed, eval)
+      - "127.0.0.1:11112:11102" # host scripts (seed, eval)
     volumes:
       - wattprint_account_pg18data:/var/lib/postgresql
     healthcheck:
@@ -155,7 +155,7 @@ services:
       POSTGRES_DB: copilot
       PGPORT: "11103"
     ports:
-      - "127.0.0.1:11103:11103" # host scripts (seed, eval)
+      - "127.0.0.1:11113:11103" # host scripts (seed, eval)
     volumes:
       - wattprint_copilot_pg18data:/var/lib/postgresql
     healthcheck:

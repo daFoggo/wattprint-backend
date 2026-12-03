@@ -21,8 +21,8 @@ Sơ đồ container, bảng tác vụ nền và các giới hạn đã biết: [
 | `api` | FastAPI, SQLAlchemy 2 async, Alembic | không mở ra ngoài | API nghiệp vụ `/api/v1`, OpenAPI ở `/docs` (qua envoy) |
 | `notification` | FastAPI, SQLAlchemy 2 async, Alembic (`services/notification`) | không mở ra ngoài | Tùy chọn thông báo (`/users/me/preferences`) và danh sách thông báo (`/notifications`); envoy chuyển các route này sang đây. Service này cũng nhận sự kiện từ RabbitMQ rồi gửi thư cảnh báo, thư tuần và tin Telegram cho người bảo trì (hai pha, `docs/architecture/target.md` mục 7.1). Image riêng `services/notification/Dockerfile` |
 | `notification-db` | PostgreSQL 18 | 11098 (trong mạng compose) | Cơ sở dữ liệu riêng của notification, migrate bằng `alembic -c services/notification/alembic.ini` |
-| `account-db` | PostgreSQL 18 | 11102 (loopback) | Cơ sở dữ liệu riêng của account; container account tự chạy `alembic upgrade head` (`services/account/alembic`) |
-| `copilot-db` | PostgreSQL 18 + pgvector | 11103 (loopback) | Cơ sở dữ liệu riêng của copilot; container copilot tự chạy `alembic upgrade head` (`services/copilot/alembic`) |
+| `account-db` | PostgreSQL 18 | 11112 (loopback) | Cơ sở dữ liệu riêng của account; container account tự chạy `alembic upgrade head` (`services/account/alembic`) |
+| `copilot-db` | PostgreSQL 18 + pgvector | 11113 (loopback) | Cơ sở dữ liệu riêng của copilot; container copilot tự chạy `alembic upgrade head` (`services/copilot/alembic`) |
 | `db` | TimescaleDB 2.31 trên PostgreSQL 18, pgvector | 11096 | Cơ sở dữ liệu ứng dụng |
 | `keycloak` + `keycloak-db` | Keycloak 26.2 và Postgres riêng | 11095 | Đăng nhập, người dùng, vai trò. Realm `wattprint` được nạp từ `keycloak/realm/` ở lần chạy đầu |
 | `mailpit` | Mailpit | 11099 | Hộp thư thử: thư xác nhận, đặt lại mật khẩu, cảnh báo |
