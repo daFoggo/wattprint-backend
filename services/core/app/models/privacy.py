@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from wattprint_common.base_model import NOW, Base
 
 # Written through wattprint_common.outbound (plain SQL); declared here so the schema, its indexes
-# included, matches the migration. (tb_consent is the account service's: services/account.)
+# included, matches the migration. (Consent belongs to the account service: services/account.)
 
 
 class OutboundLog(Base):
@@ -31,7 +31,7 @@ class OutboundLog(Base):
         Uuid, primary_key=True, default=uuid.uuid7, server_default=text("uuidv7()")
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=NOW)
-    user_id: Mapped[uuid.UUID | None]  # tb_users is the account service's: no ForeignKey here
+    user_id: Mapped[uuid.UUID | None]  # the account service's user: no ForeignKey here
     home_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("public.tb_home.id", ondelete="CASCADE")
     )

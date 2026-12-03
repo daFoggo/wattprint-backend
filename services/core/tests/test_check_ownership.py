@@ -38,3 +38,14 @@ def test_a_service_tree_outside_core_belongs_to_its_service(tmp_path):
     found = own.measure(tmp_path, "account")
     assert found["fk"] == ["models/m.py -> tb_home"]
     assert found["sql"] == []
+
+
+def test_the_outbound_log_model_of_core_is_energys(tmp_path):
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models" / "privacy.py").write_text('x = ForeignKey("public.tb_home.id")\n')
+    assert own.measure(tmp_path)["fk"] == []
+
+
+def test_per_service_infrastructure_tables_have_no_owner(tmp_path):
+    (tmp_path / "s.py").write_text('q = "tb_idempotency tb_outbox tb_processed_message"\n')
+    assert own.measure(tmp_path, "copilot")["sql"] == []
