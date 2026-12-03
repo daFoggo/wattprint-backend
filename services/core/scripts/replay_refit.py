@@ -127,7 +127,7 @@ async def main(once: bool) -> None:
 
 
 async def _run(once: bool) -> None:
-    # Not __file__: piped in through `python -` the script has none.
+    # __file__ is read only without REFIT_SEED_DIR; a script piped to `python -` must set it.
     data_dir = Path(
         os.environ.get("REFIT_SEED_DIR") or Path(__file__).resolve().parents[3] / "dataset"
     )
