@@ -33,11 +33,12 @@ SERVICE_TABLES = {
         "tb_ingest_checkpoint tb_alert tb_alert_feedback tb_watch "
         "tb_savings_plan tb_cohort_stat tb_device_cycle tb_forecast_snapshot "
         "tb_home_weather_hourly tb_weather_hourly tb_suggestion "
-        "tb_suggestion_feedback tb_savings_measure tb_scope_token tb_erased_home tb_idempotency "
+        "tb_suggestion_feedback tb_savings_measure tb_scope_token tb_erased_home "
     ),
 }
 TABLE_OWNER = {t: s for s, names in SERVICE_TABLES.items() for t in names.split()}
-# tb_outbound_log is one table per service in the target; no owner, never counted.
+# tb_outbound_log, tb_idempotency, tb_outbox, tb_processed_message are one table per service in the
+# target; no owner, never counted.
 
 # A module is one service unless a file in it belongs to another (see FILE_SERVICE).
 MODULE_SERVICE = {
@@ -54,10 +55,10 @@ MODULE_SERVICE = {
 FILE_SERVICE = {
     "modules/insight/models/model_notification_log.py": "notification",
 }
-# privacy.py (the outbound log) is account's;
+# privacy.py (the outbound log) is energy's once split;
 # user_preference.py is the legacy copy of notification's preferences.
 SHARED_FILE_SERVICE = {
-    "models/privacy.py": "account",
+    "models/privacy.py": "energy",
     "models/user_preference.py": "notification",
 }
 
