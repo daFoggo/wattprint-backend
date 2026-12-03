@@ -29,11 +29,13 @@
 
 ## Tóm tắt
 
-WattPrint cho một hộ gia đình xem điện năng tiêu thụ theo thời gian thực, theo từng thiết bị, quy ra tiền theo biểu giá bậc thang của EVN, nhận cảnh báo khi dùng bất thường và hỏi trợ lý Wappi bằng tiếng Việt. Báo cáo này mô tả hệ thống đúng như nó chạy ngày 02/12/2026, đối chiếu từng yêu cầu của đề bài với mã nguồn và với hệ thống đang chạy.
+WattPrint cho một hộ gia đình xem điện năng tiêu thụ theo thời gian thực và theo từng thiết bị, quy ra tiền theo biểu giá bậc thang của EVN, nhận cảnh báo khi dùng bất thường và hỏi trợ lý Wappi bằng tiếng Việt. Báo cáo mô tả hệ thống đúng như nó chạy ngày 04/12/2026, đối chiếu từng yêu cầu của đề bài với mã nguồn và với các lần đo.
 
-Hệ thống gồm một API FastAPI, ba tiến trình nền dùng chung ảnh Docker với API (phát lại số đo, phân tích, tách điện năng theo thiết bị), một cơ sở dữ liệu TimescaleDB, máy chủ danh tính Keycloak và một dịch vụ Text2SQL độc lập ở repo riêng. Chưa có API gateway và chưa có hàng đợi thông điệp. Envoy là phương án đề xuất, trình bày ở `docs/architecture/target.md`. Chương 8 đề xuất kiến trúc mục tiêu gồm ba service (account, energy, copilot) sau Envoy, nối bằng HTTP nội bộ và RabbitMQ, kèm saga xóa tài khoản. Chương 8 là đề xuất, chưa triển khai: các chương 1 đến 6 mô tả hệ thống đang chạy, chương 7 và 8 mô tả điều chưa có. Báo cáo ghi rõ yêu cầu nào đã đạt, đạt một phần hoặc chưa đạt (chương 6), kèm đường dẫn tệp và số dòng làm bằng chứng.
+Backend gồm năm service sau một gateway Envoy. Account giữ danh tính, thành viên và saga xóa tài khoản. Energy (`services/core`: api, insight, nilm, replay) giữ nhà, số đo, hóa đơn và cảnh báo. Copilot chạy trợ lý Wappi. Notification gửi thư và Telegram. Text2sql là service sinh SQL, nằm ở repo `wattprint-agent` và chỉ đọc một bản sao dữ liệu của riêng nó. Mỗi service có mã, Dockerfile và database riêng. Các service gọi nhau qua HTTP có timeout, thử lại và breaker, và báo sự kiện qua RabbitMQ (outbox ở bên phát, inbox ở bên nhận, hàng chết sau 5 lần giao). Xóa tài khoản là một saga qua năm bên, có trạng thái, bù trừ và chạy tiếp sau lỗi.
 
-Phép thử lỗi (tắt hoặc làm chậm một dịch vụ) đã đo ngày 02/12/2026 cho sáu kịch bản K1 đến K6, và bộ Postman 14 request đã chạy (14/14 đạt, 28 assertion). Số liệu thô nằm ở `docs/course/soa/api/`. Không có con số nào trong báo cáo được ước lượng. Số nào chưa đo được ghi rõ "chưa đo" kèm lý do.
+Kết quả đối chiếu 8 yêu cầu bắt buộc và 4 điểm cộng nằm ở chương 6: 6 yêu cầu bắt buộc đạt đủ, 2 đạt một phần (OpenAPI của text2sql chưa khai lỗi 4xx; chưa có một lệnh dựng cả hệ thống gồm text2sql). Cả 4 điểm cộng có làm, riêng CI còn đỏ ở lần chạy gần nhất đã kiểm. Bốn bộ Postman (60 request, 88 assertion) chạy qua gateway, 0 lỗi. Phép thử lỗi trước khi tách (K1 đến K6, 02/12/2026) và sau khi tách (03/12/2026) nằm ở `docs/course/soa/api/`. Mọi con số trong báo cáo lấy từ các tệp đó hoặc từ mã. Số nào chưa đo ghi "chưa đo".
+
+Cách đọc: chương 2 và 3 cho kiến trúc và API, chương 4 cho độ tin cậy, chương 5 cho triển khai và kiểm thử, chương 7 và 8 mô tả chi tiết gateway, sự kiện và saga, chương 6 đánh giá toàn bộ.
 
 ## Lời cam đoan
 
@@ -54,23 +56,23 @@ Quy định 6 của đề bài cho phép dùng công cụ AI để lập trình 
 | Claude Code (Anthropic) | Viết và sửa mã nguồn backend, web và agent trong quá trình phát triển, kể cả bộ kiểm thử | Phần lớn mã của hệ thống |
 | Claude Code | Viết tài liệu kỹ thuật trong thư mục `docs/` và các chương của báo cáo này | Văn bản, bảng, đối chiếu mã nguồn |
 | Claude Code, kỹ năng diagram-design | Vẽ các sơ đồ trong thư mục `figures/` (SVG và HTML) | Toàn bộ sơ đồ |
-| Mô hình ngôn ngữ qua OpenRouter | Là một thành phần của sản phẩm: trợ lý Wappi, bộ lọc an toàn, sinh SQL của Text2SQL | Chạy trong hệ thống, không phải công cụ viết mã |
+| Mô hình ngôn ngữ qua OpenRouter | Là một thành phần của sản phẩm: trợ lý Wappi, bộ lọc an toàn, sinh SQL của text2sql | Chạy trong hệ thống, không phải công cụ viết mã |
 
 Cách nhóm kiểm soát phần do AI viết.
 
 | Biện pháp | Nội dung |
 |---|---|
-| Đối chiếu với hệ thống chạy | Mọi con số trong báo cáo được kiểm lại với `/openapi.json`, `docker compose config`, `docker ps`, truy vấn cơ sở dữ liệu hoặc mã nguồn. Số nào chưa kiểm được ghi rõ là chưa kiểm |
-| Bằng chứng theo dòng | Chương 6 ghi tệp và số dòng cho từng yêu cầu để giảng viên mở ra kiểm |
-| Kiểm thử | Bộ kiểm thử pytest có 1073 ca được thu thập (đếm ngày 02/12/2026). Các kiểm tra tĩnh (`ruff`, kiểm ranh giới mô-đun) chạy trong CI |
+| Đối chiếu với hệ thống chạy | Mọi con số trong báo cáo lấy từ mã nguồn, `docker-compose.yml`, `envoy/envoy.yaml`, tệp OpenAPI xuất từ mã, hoặc từ kết quả đo trong `docs/course/soa/api/`. Số nào chưa đo ghi rõ là chưa đo |
+| Bằng chứng theo dòng | `requirement-map.md` và chương 6 ghi tệp và số dòng cho từng yêu cầu để giảng viên mở ra kiểm |
+| Kiểm thử | Lần chạy pytest đầy đủ gần nhất ghi trong `AGENTS.md`: 1276 passed, 7 skipped, 26 deselected (04/12/2026). Các kiểm tra tĩnh (`ruff`, kiểm ranh giới mô-đun, kiểm sở hữu dữ liệu) chạy trong CI |
 | Giải thích được | Mỗi thành viên chịu trách nhiệm giải thích một nhóm thành phần theo bảng phân công bên dưới và phải trả lời vấn đáp về mã của phần đó |
 
 Phân công giải thích khi vấn đáp.
 
 | Thành viên | Thành phần chịu trách nhiệm giải thích |
 |---|---|
-| [Sinh viên 1] | [Ví dụ: xác thực Keycloak, tài khoản khách, xóa tài khoản] |
-| [Sinh viên 2] | [Ví dụ: ghi số đo, tổng hợp, hóa đơn, tác vụ nền insight và nilm] |
-| [Sinh viên 3] | [Ví dụ: trợ lý Wappi, agent Text2SQL, triển khai Docker] |
+| [Sinh viên 1] | [Ví dụ: Envoy, account, Keycloak, saga xóa tài khoản] |
+| [Sinh viên 2] | [Ví dụ: energy: số đo, hóa đơn, insight, nilm; RabbitMQ và outbox] |
+| [Sinh viên 3] | [Ví dụ: copilot, notification, text2sql, Docker và Postman] |
 
 Nhóm ghi thẳng một điều: phần lớn dòng mã do Claude Code viết theo yêu cầu của nhóm, nhóm chọn kiến trúc, đặt quy tắc nghiệp vụ, xem xét và nghiệm thu từng thay đổi. Việc phân công ở bảng trên là cam kết giải thích, không phải mô tả ai gõ phím.

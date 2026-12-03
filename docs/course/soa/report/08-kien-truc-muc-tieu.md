@@ -1,24 +1,10 @@
-# Chương 8. Kiến trúc năm service
+# Chương 8. Liên lạc giữa các service
 
-Chương này mô tả backend sau khi tách (mốc M0 đến M6 của [target.md](../../../architecture/target.md)). Chương 1 đến 6 viết trước khi tách.
+Chương này mô tả cách bốn service backend và text2sql nói chuyện với nhau: lời gọi đồng bộ, sự kiện qua RabbitMQ và saga xóa tài khoản. Sơ đồ tổng thể và bảng sở hữu dữ liệu nằm ở chương 2 (Hình 2.1, Hình 2.3); thiết kế và lộ trình ở [target.md](../../../architecture/target.md).
 
-## 8.1 Tổng quan
+## 8.1 Gọi đồng bộ
 
-![Web và app gọi Envoy; Envoy kiểm JWT, hỏi account về quyền rồi định tuyến tới account, energy, copilot, notification; copilot gọi energy và text2sql; RabbitMQ chở sự kiện; mỗi service có database riêng](figures/target-architecture.svg)
-
-*Hình 8.1. Năm service sau một gateway. Nguồn: [target-architecture.html](figures/target-architecture.html).*
-
-| Service | Sở hữu | Database | Vì sao tách |
-|---|---|---|---|
-| account | Người dùng, đồng ý, thành viên, lời mời, khách demo, saga xóa | `account-db` | Dữ liệu định danh; gateway hỏi quyền ở một chỗ |
-| energy (`services/core`: api, insight, nilm, replay) | Nhà, công tơ, số đo, hóa đơn, dự báo, NILM, cảnh báo, công cụ dữ liệu | `db` (TimescaleDB) | NILM ghi ước tính và checkpoint trong một giao dịch, tách ra là giao dịch phân tán |
-| copilot | Chat, LLM, bộ lọc, hội thoại, tài liệu | `copilot-db` (pgvector) | Bảng riêng, phụ thuộc LLM ngoài, lỗi không được kéo theo số liệu |
-| notification | Tùy chọn, hàng gửi, thư, Telegram | `notification-db` | SMTP chậm và lỗi không được giữ giao dịch của energy |
-| text2sql (`wattprint-agent`) | Sinh và chạy SQL cho câu hỏi tự do | Postgres, Qdrant riêng | Dịch vụ độc lập, đọc bản sao chứ không chạm database của WattPrint |
-
-## 8.2 Gọi đồng bộ
-
-Mọi lời gọi giữa bốn service backend đi qua `ServiceClient` (`libs/wattprint_common/wattprint_common/http.py`) kèm `X-Service-Key` trên route `/internal/*`. Quy tắc timeout, thử lại, breaker: [requirement-map.md](../requirement-map.md), bảng "Độ tin cậy".
+Mọi lời gọi giữa bốn service backend đi qua `ServiceClient` (`libs/wattprint_common/wattprint_common/http.py`) kèm `X-Service-Key` trên route `/internal/*`. Lời gọi tới text2sql, LLM và Keycloak không qua `ServiceClient` mà có timeout riêng. Quy tắc timeout, thử lại, breaker: mục 4.2 và 4.3.
 
 | Từ | Tới | Để làm gì |
 |---|---|---|
@@ -30,7 +16,11 @@ Mọi lời gọi giữa bốn service backend đi qua `ServiceClient` (`libs/wa
 | copilot, energy | text2sql | Câu hỏi dữ liệu, kèm claim ký (nhà, mức chi tiết) |
 | text2sql | energy | Kéo `/internal/export/{dataset}` vào bản đọc |
 
-## 8.3 Sự kiện
+## 8.2 Sự kiện
+
+![Account ghi thành viên và tb_outbox trong một giao dịch, RabbitMQ chuyển account.member.removed tới queue của energy và copilot, mỗi bên ghi tb_processed_message cùng giao dịch; quá 5 lần giao thì vào hàng chết](figures/event-flow.svg)
+
+*Hình 8.1. Một sự kiện từ outbox tới hai consumer idempotent.*
 
 Exchange `wattprint.events`. Bên phát ghi outbox cùng giao dịch với thay đổi; bên nhận ghi `tb_processed_message` cùng giao dịch với tác dụng. Queue quorum, quá 5 lần giao thì vào `<queue>.dlq` (`scripts/replay_dlq.py` phát lại).
 
@@ -41,7 +31,11 @@ Exchange `wattprint.events`. Bên phát ghi outbox cùng giao dịch với thay 
 | `energy.alert.opened`, `energy.nilm.lagging` | energy | notification |
 | `copilot.feedback.negative` | copilot | notification |
 
-## 8.4 Saga xóa tài khoản
+## 8.3 Saga xóa tài khoản
+
+![Sáu trạng thái của saga từ REQUESTED đến DONE, nhánh COMPENSATED khi energy từ chối, chờ và thử lại khi lỗi](figures/deletion-saga.svg)
+
+*Hình 8.2. Saga xóa tài khoản.*
 
 | Trạng thái | Bước kế | Khi lỗi |
 |---|---|---|
@@ -53,12 +47,12 @@ Exchange `wattprint.events`. Bên phát ghi outbox cùng giao dịch với thay 
 
 Xong trong 8 giây thì 204, chưa xong thì 202 kèm `saga_id`. Vòng quét chạy mỗi 60 giây. Sau `ENERGY_ERASED` chỉ đi tới, không hoàn tác (`services/account/account_service/services/account.py`).
 
-## 8.5 Còn thiếu
+## 8.4 Còn thiếu
 
 | Việc | Chi tiết |
 |---|---|
 | Một lệnh cho cả hệ thống | Text2sql chạy bằng compose thứ hai |
-| Web xử lý 202 khi xóa tài khoản | Ghi trong [debt.md](../../../debt.md); chưa kiểm lại ở repo web |
-| Một khóa text2sql cho ba việc | Xác thực API, ký claim, mở export |
-| Phân quyền database | account-db, copilot-db một role; bản cũ của bảng còn trong `db`; chưa có lịch backup cho hai database mới |
+| Web xử lý 202 khi xóa tài khoản | Web nhận 202, và phản hồi 409 `account_deleting` khi bấm xóa lần hai có thông báo riêng (test `delete-account.test.ts` ở repo web) |
+| Một khóa text2sql cho hai việc | Xác thực API và ký claim dùng chung `TEXT2SQL_SERVICE_KEY`; việc kéo export đã có khóa riêng `TEXT2SQL_EXPORT_KEY` |
+| Phân quyền database | Mỗi service chạy bằng role `*_app` chỉ đọc ghi dòng; migration chạy bằng role chủ sở hữu và tạo role này (`libs/wattprint_common/wattprint_common/db_roles.py`, test `services/notification/tests/test_migrations.py`). `deploy/backup.sh` dump cả năm database. Bản cũ của bảng còn trong `db` |
 | Newman trong CI, log tập trung | Chưa có |

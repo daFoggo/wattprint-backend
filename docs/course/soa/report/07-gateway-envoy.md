@@ -1,6 +1,6 @@
 # Chương 7. API Gateway Envoy
 
-Envoy 1.34 là điểm vào duy nhất của bốn service backend, ở cổng 11093 (Hình 8.1). Cấu hình: `envoy/envoy.yaml`; compose điền khóa và địa chỉ Keycloak vào bằng `sed` lúc khởi động. Gateway không chứa luật nghiệp vụ.
+Envoy 1.34 là điểm vào duy nhất của bốn service backend, ở cổng 11093 (Hình 2.1). Cấu hình: `envoy/envoy.yaml`; compose điền khóa và địa chỉ Keycloak vào bằng `sed` lúc khởi động. Gateway không chứa luật nghiệp vụ.
 
 ## 7.1 Chuỗi xử lý
 

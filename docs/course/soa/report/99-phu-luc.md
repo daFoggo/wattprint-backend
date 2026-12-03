@@ -7,156 +7,184 @@ Chỉ gồm các từ dùng trong báo cáo.
 | Thuật ngữ | Nghĩa trong báo cáo |
 |---|---|
 | API gateway | Một điểm vào duy nhất đứng trước các service, chỉ định tuyến và áp chính sách chung, không chứa luật nghiệp vụ |
-| Envoy | Phần mềm proxy dự kiến dùng làm API gateway. Chưa triển khai (chương 7) |
-| REST | Kiểu API dùng phương thức HTTP (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) và mã trạng thái để biểu diễn thao tác |
-| OpenAPI | Chuẩn mô tả hợp đồng của một REST API bằng tệp JSON hoặc YAML |
+| Envoy | Proxy dùng làm API gateway (chương 7) |
+| `ext_authz` | Bộ lọc Envoy hỏi một service (account) xem yêu cầu có được phép không và gắn tiêu đề danh tính |
+| REST, OpenAPI | Kiểu API dùng phương thức HTTP và mã trạng thái; chuẩn mô tả hợp đồng API bằng tệp JSON |
 | SSE | Server-sent events. Server gửi nhiều sự kiện qua một kết nối HTTP mở, theo một chiều |
-| JWT | JSON Web Token. Token chứa các claim như `sub`, `iss`, `aud`, `exp`, có chữ ký |
-| JWKS | Tập khóa công khai của máy chủ danh tính dùng để kiểm chữ ký JWT |
-| OIDC, PKCE | OpenID Connect, và cơ chế PKCE (Proof Key for Code Exchange) bảo vệ luồng đăng nhập bằng mã |
+| JWT, JWKS | Token có chữ ký; tập khóa công khai của máy chủ danh tính để kiểm chữ ký |
+| OIDC, PKCE | OpenID Connect, và cơ chế PKCE bảo vệ luồng đăng nhập bằng mã |
 | Keycloak | Máy chủ danh tính mã nguồn mở: đăng nhập, phát token, quản lý tài khoản |
-| Claim `azp` | Client đã xin token. api chỉ nhận token của client trong `KEYCLOAK_CLIENT_IDS` |
 | Timeout | Thời gian tối đa chờ một lời gọi trước khi coi là lỗi |
 | Idempotent | Thực hiện lại cùng một thao tác không đổi kết quả sau lần đầu |
-| Circuit breaker | Bộ ngắt: sau lỗi cứng, ngừng gọi dịch vụ một thời gian rồi mới thử lại |
-| Bulkhead | Giới hạn tài nguyên theo nhóm lời gọi để lỗi một nhóm không kéo cả hệ thống |
-| DLQ | Dead-letter queue. Hàng đợi chứa thông điệp xử lý mãi không được |
-| Hoàn tác theo thứ tự ngược | Khi bước n hỏng, hủy tác dụng của các bước n-1 đến 1 theo thứ tự ngược |
-| TimescaleDB | Phần mở rộng của PostgreSQL cho chuỗi thời gian |
-| Hypertable | Bảng TimescaleDB tự chia thành các chunk theo thời gian |
-| Continuous aggregate | View vật chất hóa của TimescaleDB, tự làm mới theo chính sách (ở đây: 1 phút, 1 giờ, 1 ngày) |
-| Khóa advisory | Khóa do ứng dụng đặt trong PostgreSQL (`pg_try_advisory_lock`) để chỉ một tiến trình chạy một việc |
-| Điểm kiểm (checkpoint) | Dòng ghi mốc thời gian đã xử lý xong, để lần chạy sau tiếp tục từ đó |
+| Circuit breaker | Bộ ngắt: sau lỗi liên tiếp, ngừng gọi một service một thời gian rồi mới thử lại |
+| Bulkhead | Giới hạn số lời gọi đồng thời tới một đích để lỗi một đích không kéo cả hệ thống |
+| Outbox, inbox | Bên phát ghi sự kiện vào `tb_outbox` cùng giao dịch với thay đổi; bên nhận ghi `tb_processed_message` cùng giao dịch với tác dụng |
+| DLQ | Dead-letter queue. Hàng đợi chứa thông điệp giao quá 5 lần không xong |
+| Queue quorum | Loại queue của RabbitMQ sao lưu theo đa số, có đếm số lần giao (`x-delivery-limit`) |
+| Saga | Chuỗi bước qua nhiều service, mỗi bước có trạng thái; lỗi thì bù trừ hoặc chạy tiếp, không có giao dịch phân tán |
+| Claim ký | `base64url(JSON {home_id, detail, exp}) . HMAC-SHA256`, sống tối đa 300 giây; cho text2sql đọc đúng một nhà |
+| TimescaleDB, hypertable, continuous aggregate | Phần mở rộng PostgreSQL cho chuỗi thời gian; bảng tự chia chunk theo thời gian; view vật chất hóa tự làm mới (1 phút, 1 giờ, 1 ngày) |
+| Khóa advisory | Khóa ứng dụng đặt trong PostgreSQL để chỉ một tiến trình chạy một việc |
 | NILM | Non-intrusive load monitoring. Tách điện năng từng thiết bị từ số đo của công tơ tổng |
 | REFIT | Bộ dữ liệu công khai về điện năng hộ gia đình, dùng làm số đo cho các nhà demo |
-| Text2SQL | Dịch vụ biến câu hỏi tiếng Việt thành SQL chỉ đọc, chạy và trả bảng kết quả |
+| Text2sql | Service biến câu hỏi tiếng Việt thành SQL chỉ đọc, chạy và trả bảng kết quả |
 | Wappi | Tên trợ lý hỏi đáp của WattPrint |
-| Token phạm vi | Dòng `tb_scope_token` sống 5 phút, gắn nhà và mức chi tiết, cho Text2SQL đọc đúng dữ liệu một nhà |
-| Mô-đun hóa (modular monolith) | Một ứng dụng chia mô-đun theo nghiệp vụ, mô-đun chỉ gọi nhau qua `api.py` |
-| Owner, member, viewer | Chủ nhà, thành viên, người xem. Vai trò trong `tb_home_member` |
+| Owner, member, viewer | Chủ nhà, thành viên, người xem; vai trò trong `tb_home_member` |
 
-## B. Bảng route của api
+## B. Bảng route của bốn service
 
-57 route (57 thao tác trên 48 đường dẫn), lấy từ `GET http://localhost:11093/openapi.json` ngày 02/12/2026, lưu ở `docs/course/soa/api/openapi-wattprint-api.json`. Cột "Trạng thái" liệt kê mã phản hồi khai trong OpenAPI. Mô tả từng route có trong chính tệp OpenAPI.
+58 route công khai và 4 route `/health`, lấy từ `docs/course/soa/api/openapi-*.json` xuất từ mã. Cột "4xx" là các mã khai trong OpenAPI, không kể 422. Route công khai (cột "Xác thực") không qua JWT và `ext_authz`. Route nội bộ (`/internal/*`) không có trong bảng, xem mục 3.7.
 
-| # | Phương thức | Đường dẫn | Trạng thái | Xác thực |
+### B.1 account
+
+| # | Phương thức | Đường dẫn | 4xx khai trong OpenAPI | Xác thực |
 |---|---|---|---|---|
-| 1 | `GET` | `/api/v1/health` | 200 | công khai |
-| 2 | `GET` | `/api/v1/users/me` | 200 | Bearer JWT |
-| 3 | `DELETE` | `/api/v1/users/me` | 204 | Bearer JWT |
-| 4 | `GET` | `/api/v1/users/me/preferences` | 200 | Bearer JWT |
-| 5 | `PATCH` | `/api/v1/users/me/preferences` | 200, 422 | Bearer JWT |
-| 6 | `GET` | `/api/v1/users/me/consents` | 200 | Bearer JWT |
-| 7 | `PUT` | `/api/v1/users/me/consents/{purpose}` | 200, 422 | Bearer JWT |
-| 8 | `GET` | `/api/v1/users/me/outbound` | 200 | Bearer JWT |
-| 9 | `GET` | `/api/v1/users` | 200, 422 | Bearer JWT |
-| 10 | `GET` | `/api/v1/demo/homes` | 200 | công khai |
-| 11 | `POST` | `/api/v1/demo/homes/{key}/view` | 200, 422 | Bearer JWT |
-| 12 | `POST` | `/api/v1/demo/homes/{key}/guest` | 200, 422 | công khai |
-| 13 | `GET` | `/api/v1/homes/current` | 200 | Bearer JWT |
-| 14 | `PATCH` | `/api/v1/homes/current` | 200, 422 | Bearer JWT |
-| 15 | `GET` | `/api/v1/homes/current/privacy` | 200 | Bearer JWT |
-| 16 | `DELETE` | `/api/v1/homes/current/history` | 204, 422 | Bearer JWT |
-| 17 | `POST` | `/api/v1/homes/current/invites` | 201 | Bearer JWT |
-| 18 | `POST` | `/api/v1/homes/invites/accept` | 200, 422 | Bearer JWT |
-| 19 | `GET` | `/api/v1/homes/current/members` | 200 | Bearer JWT |
-| 20 | `PATCH` | `/api/v1/homes/current/members/{user_id}` | 204, 422 | Bearer JWT |
-| 21 | `DELETE` | `/api/v1/homes/current/members/{user_id}` | 204, 422 | Bearer JWT |
-| 22 | `DELETE` | `/api/v1/homes/current/membership` | 204 | Bearer JWT |
-| 23 | `GET` | `/api/v1/homes/provinces` | 200 | công khai |
-| 24 | `GET` | `/api/v1/energy/overview` | 200 | Bearer JWT |
-| 25 | `GET` | `/api/v1/energy/series` | 200, 422 | Bearer JWT |
-| 26 | `GET` | `/api/v1/energy/stream` | 200 | Bearer JWT |
-| 27 | `GET` | `/api/v1/energy/devices` | 200 | Bearer JWT |
-| 28 | `GET` | `/api/v1/energy/devices/{device_id}` | 200, 422 | Bearer JWT |
-| 29 | `GET` | `/api/v1/energy/activity` | 200 | Bearer JWT |
-| 30 | `GET` | `/api/v1/energy/weather` | 200, 422 | Bearer JWT |
-| 31 | `GET` | `/api/v1/expected` | 200, 422 | Bearer JWT |
-| 32 | `GET` | `/api/v1/billing/current` | 200 | Bearer JWT |
-| 33 | `GET` | `/api/v1/billing/history` | 200 | Bearer JWT |
-| 34 | `GET` | `/api/v1/billing/forecast` | 200 | Bearer JWT |
-| 35 | `GET` | `/api/v1/billing/devices/forecast` | 200 | Bearer JWT |
-| 36 | `GET` | `/api/v1/insights/alerts` | 200, 422 | Bearer JWT |
-| 37 | `PATCH` | `/api/v1/insights/alerts/{alert_id}` | 204, 422 | Bearer JWT |
-| 38 | `POST` | `/api/v1/insights/alerts/{alert_id}/feedback` | 204, 422 | Bearer JWT |
-| 39 | `GET` | `/api/v1/insights/cohort` | 200 | Bearer JWT |
-| 40 | `POST` | `/api/v1/insights/plans` | 201, 422 | Bearer JWT |
-| 41 | `GET` | `/api/v1/insights/plans/basis` | 200 | Bearer JWT |
-| 42 | `GET` | `/api/v1/insights/plans/history` | 200 | Bearer JWT |
-| 43 | `GET` | `/api/v1/insights/plans/current` | 200 | Bearer JWT |
-| 44 | `DELETE` | `/api/v1/insights/plans/current` | 204 | Bearer JWT |
-| 45 | `GET` | `/api/v1/insights/plans/{plan_id}` | 200, 422 | Bearer JWT |
-| 46 | `GET` | `/api/v1/insights/watches` | 200 | Bearer JWT |
-| 47 | `POST` | `/api/v1/insights/watches` | 201, 422 | Bearer JWT |
-| 48 | `DELETE` | `/api/v1/insights/watches/{watch_id}` | 204, 422 | Bearer JWT |
-| 49 | `POST` | `/api/v1/copilot/chat` | 200, 422 | Bearer JWT |
-| 50 | `GET` | `/api/v1/copilot/conversations` | 200 | Bearer JWT |
-| 51 | `DELETE` | `/api/v1/copilot/conversations` | 204 | Bearer JWT |
-| 52 | `GET` | `/api/v1/copilot/conversations/{conversation_id}` | 200, 422 | Bearer JWT |
-| 53 | `PATCH` | `/api/v1/copilot/conversations/{conversation_id}` | 200, 422 | Bearer JWT |
-| 54 | `DELETE` | `/api/v1/copilot/conversations/{conversation_id}` | 204, 422 | Bearer JWT |
-| 55 | `PUT` | `/api/v1/copilot/messages/{message_id}/feedback` | 204, 422 | Bearer JWT |
-| 56 | `POST` | `/api/v1/copilot/voice/transcribe` | 200, 422 | Bearer JWT |
-| 57 | `GET` | `/api/v1/copilot/messages/{message_id}/speech` | 200, 422 | Bearer JWT |
+| 1 | `GET` | `/api/v1/health` | - | công khai |
+| 2 | `GET` | `/api/v1/users/me` | 401, 403 | Bearer JWT |
+| 3 | `DELETE` | `/api/v1/users/me` | 401, 403, 409 | Bearer JWT |
+| 4 | `GET` | `/api/v1/users/me/consents` | 401, 403 | Bearer JWT |
+| 5 | `PUT` | `/api/v1/users/me/consents/{purpose}` | 401, 403 | Bearer JWT |
+| 6 | `GET` | `/api/v1/users/me/outbound` | 401, 403 | Bearer JWT |
+| 7 | `GET` | `/api/v1/users` | 401, 403 | Bearer JWT |
+| 8 | `GET` | `/api/v1/demo/homes` | - | công khai |
+| 9 | `POST` | `/api/v1/demo/homes/{key}/view` | 401, 403, 404, 409 | Bearer JWT |
+| 10 | `POST` | `/api/v1/demo/homes/{key}/guest` | 403, 404, 429 | công khai |
+| 11 | `POST` | `/api/v1/homes/current/invites` | 401, 403, 404 | Bearer JWT |
+| 12 | `POST` | `/api/v1/homes/invites/accept` | 401, 403, 404, 409, 429 | Bearer JWT |
+| 13 | `GET` | `/api/v1/homes/current/members` | 401, 403, 404 | Bearer JWT |
+| 14 | `PATCH` | `/api/v1/homes/current/members/{user_id}` | 401, 403, 404 | Bearer JWT |
+| 15 | `DELETE` | `/api/v1/homes/current/members/{user_id}` | 401, 403, 404 | Bearer JWT |
+| 16 | `DELETE` | `/api/v1/homes/current/membership` | 401, 403, 404 | Bearer JWT |
 
-Các route không khai `401`, `403`, `404`, `409`, `429`, `503` trong OpenAPI dù mã có trả (mục 3.9).
+### B.2 energy
 
-## C. Các service trong compose
+| # | Phương thức | Đường dẫn | 4xx khai trong OpenAPI | Xác thực |
+|---|---|---|---|---|
+| 1 | `GET` | `/api/v1/health` | - | công khai |
+| 2 | `GET` | `/api/v1/homes/current` | 401, 404 | Bearer JWT |
+| 3 | `PATCH` | `/api/v1/homes/current` | 401, 404, 403 | Bearer JWT |
+| 4 | `GET` | `/api/v1/homes/current/privacy` | 401, 404 | Bearer JWT |
+| 5 | `DELETE` | `/api/v1/homes/current/history` | 401, 404, 403 | Bearer JWT |
+| 6 | `GET` | `/api/v1/homes/provinces` | - | công khai |
+| 7 | `GET` | `/api/v1/energy/overview` | 401, 404 | Bearer JWT |
+| 8 | `GET` | `/api/v1/energy/series` | 401, 404 | Bearer JWT |
+| 9 | `GET` | `/api/v1/energy/stream` | 401, 404, 403 | Bearer JWT |
+| 10 | `GET` | `/api/v1/energy/devices` | 401, 404 | Bearer JWT |
+| 11 | `GET` | `/api/v1/energy/devices/{device_id}` | 401, 404 | Bearer JWT |
+| 12 | `GET` | `/api/v1/energy/activity` | 401, 404, 403 | Bearer JWT |
+| 13 | `GET` | `/api/v1/energy/weather` | 401, 404 | Bearer JWT |
+| 14 | `GET` | `/api/v1/expected` | 401, 404, 403 | Bearer JWT |
+| 15 | `GET` | `/api/v1/billing/current` | 401, 404 | Bearer JWT |
+| 16 | `GET` | `/api/v1/billing/history` | 401, 404 | Bearer JWT |
+| 17 | `GET` | `/api/v1/billing/forecast` | 401, 404 | Bearer JWT |
+| 18 | `GET` | `/api/v1/billing/devices/forecast` | 401, 404 | Bearer JWT |
+| 19 | `GET` | `/api/v1/insights/alerts` | 401, 404 | Bearer JWT |
+| 20 | `PATCH` | `/api/v1/insights/alerts/{alert_id}` | 401, 404, 403 | Bearer JWT |
+| 21 | `POST` | `/api/v1/insights/alerts/{alert_id}/feedback` | 401, 404, 403 | Bearer JWT |
+| 22 | `GET` | `/api/v1/insights/cohort` | 401, 404 | Bearer JWT |
+| 23 | `POST` | `/api/v1/insights/plans` | 401, 404, 409 | Bearer JWT |
+| 24 | `GET` | `/api/v1/insights/plans/basis` | 401, 404 | Bearer JWT |
+| 25 | `GET` | `/api/v1/insights/plans/history` | 401, 404 | Bearer JWT |
+| 26 | `GET` | `/api/v1/insights/plans/current` | 401, 404 | Bearer JWT |
+| 27 | `DELETE` | `/api/v1/insights/plans/current` | 401, 404 | Bearer JWT |
+| 28 | `GET` | `/api/v1/insights/plans/{plan_id}` | 401, 404 | Bearer JWT |
+| 29 | `GET` | `/api/v1/insights/watches` | 401, 404 | Bearer JWT |
+| 30 | `POST` | `/api/v1/insights/watches` | 401, 404, 403, 409 | Bearer JWT |
+| 31 | `DELETE` | `/api/v1/insights/watches/{watch_id}` | 401, 404, 403 | Bearer JWT |
+
+### B.3 copilot
+
+| # | Phương thức | Đường dẫn | 4xx khai trong OpenAPI | Xác thực |
+|---|---|---|---|---|
+| 1 | `GET` | `/api/v1/health` | - | công khai |
+| 2 | `POST` | `/api/v1/copilot/chat` | 401, 404, 403, 429 | Bearer JWT |
+| 3 | `GET` | `/api/v1/copilot/conversations` | 401, 404 | Bearer JWT |
+| 4 | `DELETE` | `/api/v1/copilot/conversations` | 401, 404 | Bearer JWT |
+| 5 | `GET` | `/api/v1/copilot/conversations/{conversation_id}` | 401, 404 | Bearer JWT |
+| 6 | `PATCH` | `/api/v1/copilot/conversations/{conversation_id}` | 401, 404 | Bearer JWT |
+| 7 | `DELETE` | `/api/v1/copilot/conversations/{conversation_id}` | 401, 404 | Bearer JWT |
+| 8 | `PUT` | `/api/v1/copilot/messages/{message_id}/feedback` | 401, 404 | Bearer JWT |
+| 9 | `POST` | `/api/v1/copilot/voice/transcribe` | 401, 404, 403, 413, 429 | Bearer JWT |
+| 10 | `GET` | `/api/v1/copilot/messages/{message_id}/speech` | 401, 404, 403, 429 | Bearer JWT |
+
+### B.4 notification
+
+| # | Phương thức | Đường dẫn | 4xx khai trong OpenAPI | Xác thực |
+|---|---|---|---|---|
+| 1 | `GET` | `/api/v1/health` | - | công khai |
+| 2 | `GET` | `/api/v1/users/me/preferences` | 401 | Bearer JWT |
+| 3 | `PATCH` | `/api/v1/users/me/preferences` | 401 | Bearer JWT |
+| 4 | `GET` | `/api/v1/notifications` | 401 | Bearer JWT |
+| 5 | `POST` | `/api/v1/notifications/test` | 401, 409 | Bearer JWT |
+
+## C. Các container trong compose
 
 ### C.1 Compose project wattprint (`docker-compose.yml`)
 
-| Service | Tên container | Ảnh | Cổng | Khởi động lại | Dòng |
-|---|---|---|---|---|---|
-| db | wattprint-db | `timescale/timescaledb:2.31.0-pg18` | 127.0.0.1:11096 | unless-stopped | 17 |
-| keycloak-db | wattprint-keycloak-db | `postgres:18-alpine` | không mở (nội bộ 11097) | unless-stopped | 46 |
-| keycloak | wattprint-keycloak | `quay.io/keycloak/keycloak:26.2` | 127.0.0.1:11095 | unless-stopped | 63 |
-| mailpit | wattprint-mailpit | `axllent/mailpit:v1.27.4` | 127.0.0.1:11099 | unless-stopped | 113 |
-| api | wattprint-api | xây từ `Dockerfile` | 127.0.0.1:11093 | unless-stopped | 121 |
-| replay | wattprint-replay | xây từ `Dockerfile` | không mở | unless-stopped | 161 |
-| insight | wattprint-insight | xây từ `Dockerfile` | không mở | unless-stopped | 179 |
-| nilm | wattprint-nilm | `wattprint-nilm` (`Dockerfile` với `WITH_NILM=1`) | không mở | unless-stopped | 203 |
+Mọi container có `restart: unless-stopped`.
 
-### C.2 Compose project của agent Text2SQL (container đang chạy)
+| Service | Container | Image | Cổng |
+|---|---|---|---|
+| envoy | wattprint-envoy | `envoyproxy/envoy:v1.34.1` | `${API_BIND}:11093` (mặc định 127.0.0.1) |
+| api, replay, insight | wattprint-api, -replay, -insight | Xây từ `services/core/Dockerfile` | api: `expose` 11093; hai worker không mở |
+| nilm | wattprint-nilm | `wattprint-nilm` (cùng Dockerfile, có torch) | không mở |
+| account | wattprint-account | Xây từ `services/account/Dockerfile` | `expose` 11093 |
+| copilot | wattprint-copilot | Xây từ `services/copilot/Dockerfile` | `expose` 11093 |
+| notification | wattprint-notification | Xây từ `services/notification/Dockerfile` | `expose` 11093 |
+| db | wattprint-db | `timescale/timescaledb:2.31.0-pg18` | 127.0.0.1:11096 |
+| account-db | wattprint-account-db | `postgres:18-alpine` | 127.0.0.1:11112, nội bộ 11102 |
+| copilot-db | wattprint-copilot-db | `pgvector/pgvector:pg18` | 127.0.0.1:11113, nội bộ 11103 |
+| notification-db | wattprint-notification-db | `postgres:18-alpine` | không mở, nội bộ 11098 |
+| rabbitmq | wattprint-rabbitmq | `rabbitmq:4-management` | giao diện 127.0.0.1:11100 |
+| keycloak, keycloak-db | wattprint-keycloak, -keycloak-db | Keycloak 26.2, `postgres:18-alpine` | keycloak 127.0.0.1:11095 |
+| mailpit | wattprint-mailpit | `axllent/mailpit:v1.27.4` | 127.0.0.1:11099 |
 
-| Container | Ảnh | Cổng |
+### C.2 Compose project của text2sql (`wattprint-agent/compose.yaml`, `compose.wattprint.yaml`)
+
+| Container | Image | Ghi chú |
 |---|---|---|
-| ai-agent-superset-standalone-backend-1 | xây từ `wattprint-agent/backend/Dockerfile` | 127.0.0.1:11101 và 127.0.0.1:11104 |
-| ai-agent-superset-standalone-frontend-1 | xây từ `wattprint-agent/frontend/Dockerfile` | 127.0.0.1:11100 |
-| ai-agent-superset-standalone-ingestion-worker-1 | cùng ảnh backend | không mở |
-| ai-agent-superset-standalone-postgres-1 | `postgres:17-alpine` | 127.0.0.1:11102 |
-| ai-agent-superset-standalone-qdrant-1 | `qdrant/qdrant:v1.20.1` | 127.0.0.1:11103 |
+| backend | Xây từ `backend/Dockerfile` | Nhận câu hỏi kèm claim ký; cổng đặt trong `.env` của agent |
+| ingestion-worker | Cùng image backend | Kéo `/internal/export` từ energy mỗi `ANALYTICS_PULL_SECONDS` (mặc định 300 s) |
+| postgres | `postgres:17-alpine` | Siêu dữ liệu và bản đọc (schema `analytics`, view `copilot_ro`) |
+| qdrant | `qdrant/qdrant:v1.20.1` | Vector ngữ nghĩa |
+| frontend | Xây từ `frontend/Dockerfile` | Giao diện quản trị |
 
-Nguồn: `docker ps` ngày 02/12/2026 và `wattprint-agent/compose.yaml`. Tên project `ai-agent-superset-standalone` là tên thư mục compose của agent, giữ nguyên.
+`compose.wattprint.yaml` nối worker vào mạng `wattprint_default` của backend WattPrint.
 
-## D. Biến môi trường chính của api
+## D. Biến môi trường chính
 
-| Biến | Ý nghĩa | Mặc định trong `app/config.py` |
+| Biến | Dùng bởi | Ý nghĩa |
 |---|---|---|
-| `DATABASE_URL` | Kết nối database | `postgresql+asyncpg://...:11096/wattprint` |
-| `KEYCLOAK_ISSUER` | Giá trị `iss` của token | `http://localhost:11095/realms/wattprint` |
-| `KEYCLOAK_JWKS_URL` | Nơi api lấy khóa. Rỗng: suy ra từ issuer | rỗng |
-| `KEYCLOAK_AUDIENCE` | Đối tượng của token | `wattprint-api` |
-| `KEYCLOAK_CLIENT_IDS` | Client được chấp nhận (`azp`) | `wattprint-mobile,wattprint-web` |
-| `WATTPRINT_WEB_CLIENT_SECRET`, `DEMO_ADMIN_CLIENT_SECRET` | Tạo khách demo. Một trong hai rỗng thì 503 | rỗng |
-| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | LLM của Wappi. Khóa rỗng thì 503 | rỗng, `openai/gpt-6-luna` |
-| `COPILOT_LLM_TIMEOUT_S`, `COPILOT_LLM_COOLDOWN_S` | Timeout 20 giây, nghỉ 60 giây | 20.0, 60.0 |
-| `TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY` | Địa chỉ, kết nối đã đăng ký và khóa dịch vụ của Text2SQL | `http://host.docker.internal:11101`, rỗng, rỗng |
-| `OPENWEATHER_API_KEY` | Thời tiết. Rỗng thì `/energy/weather` trả 503 | rỗng |
-| `CONSENT_ENFORCED`, `RETENTION_TIERS` | Bắt buộc đồng ý, xóa dữ liệu theo bậc | `false`, `false` |
-| `NILM_POLL_S`, `INSIGHT_POLL_S` | Chu kỳ poll của hai worker | 60, 60 |
+| `GATEWAY_KEY` | Envoy, bốn service | Service tin tiêu đề danh tính chỉ khi `x-gateway-key` khớp; bắt buộc |
+| `INTERNAL_SERVICE_KEY` | Envoy, bốn service | Khóa `X-Service-Key` của route `/internal/*`; bắt buộc |
+| `TRUST_GATEWAY_HEADERS` | Bốn service | Bật đọc danh tính từ tiêu đề gateway |
+| `KEYCLOAK_ISSUER`, `KEYCLOAK_AUDIENCE`, `KEYCLOAK_JWKS_URL` | Envoy, account | `iss`, `aud` của token; nơi lấy khóa. `aud` là `wattprint-api` |
+| `WATTPRINT_WEB_CLIENT_SECRET`, `DEMO_ADMIN_CLIENT_SECRET` | account | Tạo và xóa khách demo; một trong hai rỗng thì 503 |
+| `ACCOUNT_URL`, `ENERGY_URL`, `NOTIFICATION_URL`, `COPILOT_URL` | Các service gọi nhau | Địa chỉ từ biến môi trường |
+| `RABBITMQ_URL` | Bốn service | Rỗng thì không phát và không nhận sự kiện |
+| `SAGA_WAIT_S`, `SAGA_SWEEP_S`, `SAGA_STALE_S` | account | 8 s chờ trong yêu cầu, quét 60 s, coi là treo sau 120 s |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | copilot | LLM của Wappi; khóa rỗng thì 503. Mặc định `openai/gpt-6-luna` |
+| `COPILOT_LLM_TIMEOUT_S`, `COPILOT_LLM_COOLDOWN_S` | copilot | 20 s; nghỉ 60 s |
+| `TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY` | copilot, energy | Địa chỉ, kết nối đã đăng ký, khóa xác thực API và ký claim |
+| `TEXT2SQL_EXPORT_KEY` | energy, text2sql | Khóa riêng cho `/internal/export` |
+| `OPENWEATHER_API_KEY` | energy | Thời tiết; rỗng thì `/energy/weather` trả 503 |
+| `CONSENT_ENFORCED`, `RETENTION_TIERS` | Các service | Bắt buộc đồng ý; xóa dữ liệu theo bậc. Mặc định `false` |
+| `SMTP_*`, `TELEGRAM_API_URL`, `FEEDBACK_TELEGRAM_TOKEN`, `FEEDBACK_TELEGRAM_CHAT` | notification | Gửi thư và Telegram |
+
+Nguồn: `services/*/README.md`, `services/*/.../settings.py`, `services/core/app/config.py`, `docker-compose.yml`.
 
 ## E. Nguồn của các số liệu trong báo cáo
 
-| Số liệu | Cách kiểm ngày 02/12/2026 |
+| Số liệu | Nguồn, ngày kiểm |
 |---|---|
-| 57 route của api (48 đường dẫn), 72 schema | `curl -s localhost:11093/openapi.json`, đếm phương thức trong `paths` |
-| 97 route của agent (71 đường dẫn), 118 schema | `curl -s localhost:11101/openapi.json`, đếm phương thức trong `paths` |
-| 8 service compose backend | `docker compose config --services` |
-| 13 container đang chạy | `docker ps` |
-| 54 bảng, 3 hypertable, 6 continuous aggregate, head `b7d3e1a9c625` | `psql` trong container `wattprint-db` (`pg_tables`, `timescaledb_information`, `alembic_version`) |
-| 1073 ca pytest được thu thập (đếm ngày 02/12/2026) | `pytest --collect-only` trong container `wattprint-api` |
-| 17 công cụ Wappi | `len(TOOLS)` trong container `wattprint-api` |
-| 43 mã lỗi | Duyệt lớp con của `AppError` trong container `wattprint-api` |
-| 3 nhà demo | `GET /api/v1/demo/homes` |
-| Timeout, hạn mức, đường dẫn tệp và dòng | Đọc mã nguồn ngày 02/12/2026 |
-| 374 ca pytest của agent, 56 tệp vitest và 2 spec Playwright của web, nhận xét bảo mật về agent | Từ audit ngày 02/12/2026 (`docs/work/2026-12-02-docs-rebuild/audit/`), chưa kiểm lại |
+| 15, 30, 9, 4 route; 97 route của text2sql | `docs/course/soa/api/openapi-*.json`, đếm phương thức trong `paths`, 04/12/2026 |
+| 5 service, 16 container, 22 điều kiện `service_healthy` | `docker-compose.yml`, đếm bằng grep, 04/12/2026 |
+| 6, 6, 2, 40 bảng ORM | Đếm `__tablename__` trong mã, 04/12/2026 |
+| 64 revision của energy, một revision mỗi service khác | Đếm tệp trong `services/*/alembic/versions`, 04/12/2026 |
+| 0 khóa ngoại, 0 SQL, 0 import chéo | `python services/core/scripts/check_ownership.py`, 04/12/2026 |
+| 1276 passed, 7 skipped, 26 deselected | `AGENTS.md`, 04/12/2026; không chạy lại |
+| 816, 93, 82, 41, 25 hàm `test_` | Đếm bằng grep, 04/12/2026 |
+| 60 request, 88 assertion, 0 lỗi | `docs/course/soa/api/newman-run.txt` |
+| K1 đến K6, bảng M7 | `docs/course/soa/api/fault-results.md` (02/12 và 03/12/2026) |
+| CI run 47040769371 đỏ | `gh run list -R daFoggo/wattprint-backend`, 04/12/2026 |
+| 15 công cụ năng lượng, 17 công cụ cho LLM | `services/copilot/copilot_service/energy_tool_specs.json`, cộng `query_data` và `search_documents` |

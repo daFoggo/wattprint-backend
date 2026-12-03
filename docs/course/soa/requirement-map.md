@@ -1,6 +1,6 @@
 # Bản đồ yêu cầu SOA
 
-Đối chiếu đề bài lớn môn SOA (bản gốc không giữ trong repo) với code ngày 2026-12-03. Hệ thống: bốn service trong repo này (account, energy = `services/core`, copilot, notification) và text2sql ở repo `wattprint-agent`. Kiến trúc: [report/08](report/08-kien-truc-muc-tieu.md), thiết kế và lộ trình: [target.md](../../architecture/target.md).
+Đối chiếu đề bài lớn môn SOA (bản gốc không giữ trong repo) với code ngày 2026-12-04. Hệ thống: bốn service trong repo này (account, energy = `services/core`, copilot, notification) và text2sql ở repo `wattprint-agent`. Kiến trúc: [report/08](report/08-kien-truc-muc-tieu.md), thiết kế và lộ trình: [target.md](../../architecture/target.md).
 
 Trạng thái: **Có** (đủ theo chữ của đề), **Một phần**, **Chưa**.
 
@@ -11,9 +11,9 @@ Viết tắt đường dẫn: `A` = `services/account/account_service`, `C` = `s
 | # | Đề bài đòi | Hiện trạng | Trạng thái | Bằng chứng |
 |---|---|---|---|---|
 | M1 | Bài toán, người dùng, ≥5 quy tắc nghiệp vụ | 9 quy tắc có mã lỗi riêng (bảng dưới) | Có | bảng dưới |
-| M2 | ≥3 service nghiệp vụ, mã và dữ liệu riêng, giải thích cách chia | account, energy, copilot, notification: mỗi service một thư mục, một Dockerfile, một database. Text2sql là service thứ năm, repo và database riêng. Kiểm sở hữu: 0 khóa ngoại, 0 SQL, 0 import chéo. Còn lại: chung thư viện `L`; bản cũ của bảng account, copilot chưa xóa khỏi database energy; account-db và copilot-db chỉ có một role | Có | `docker-compose.yml:109,127,147,193,257,296,332`, `services/core/scripts/check_ownership.py`, [debt.md](../../debt.md), [target.md](../../architecture/target.md) mục 1, 3 |
+| M2 | ≥3 service nghiệp vụ, mã và dữ liệu riêng, giải thích cách chia | account, energy, copilot, notification: mỗi service một thư mục, một Dockerfile, một database. Text2sql là service thứ năm, repo và database riêng. Kiểm sở hữu: 0 khóa ngoại, 0 SQL, 0 import chéo. Còn lại: chung thư viện `L`; bản cũ của bảng account, copilot chưa xóa khỏi database energy; mỗi service chạy bằng role `*_app` chỉ đọc ghi dòng, migration chạy bằng role chủ sở hữu (`libs/wattprint_common/wattprint_common/db_roles.py`) | Có | `docker-compose.yml` (service `account`, `api`, `copilot`, `notification`, `*-db`), `services/core/scripts/check_ownership.py`, [debt.md](../../debt.md), [target.md](../../architecture/target.md) mục 1, 3 |
 | M3 | Mỗi service ≥4 endpoint REST, ≥1 endpoint trả 4xx theo nghiệp vụ, một tệp OpenAPI | Không kể `/health`: account 15, energy 30, copilot 9 (2 route giọng nói đang trả 503), notification 4. Bốn tệp OpenAPI khai 4xx với thân `ErrorBody`. Tệp OpenAPI của text2sql chỉ khai 200, 201, 204, 422 | Một phần (thiếu ở text2sql) | `api/openapi-{account,energy,copilot,notification}.json`, `api/openapi-wattprint-agent.json`, `services/core/scripts/export_openapi.py` |
-| M4 | Gateway là điểm vào duy nhất, chỉ định tuyến và áp chính sách | Envoy là cổng duy nhất của bốn service (các service chỉ `expose`). `/api/v1/internal` trả 404. Text2sql chỉ được copilot và energy gọi, nhưng compose của agent có cổng riêng 11101 | Có | `docker-compose.yml:373`, `envoy/envoy.yaml:149` |
+| M4 | Gateway là điểm vào duy nhất, chỉ định tuyến và áp chính sách | Envoy là cổng duy nhất của bốn service (các service chỉ `expose`). `/api/v1/internal` trả 404. Text2sql chỉ được copilot và energy gọi, nhưng compose của agent có cổng riêng 11101 | Có | `docker-compose.yml:392-397` (service `envoy`, mục `ports`), `envoy/envoy.yaml:149` |
 | M5 | Timeout và thử lại cho mọi lời gọi; phân biệt 4xx và 503/504; địa chỉ từ biến môi trường; `GET /health` | Bảng "Độ tin cậy". Lời gọi giữa service qua `ServiceClient`: 4xx giữ nguyên, 503, 504. Bốn service có `/api/v1/health` (có `SELECT 1`); chỉ health của energy đi ra qua gateway. Giới hạn: lỗi text2sql và LLM khi luồng đã mở không thành 503/504; địa chỉ upstream của Envoy viết cứng trong `envoy.yaml` | Có | `L/http.py:31`, `L/exceptions.py:106`, `E/routers/health.py` |
 | M6 | Luồng qua ≥2 service có hoàn tác hoặc trạng thái chờ | Saga xóa tài khoản: account, energy, copilot, notification, Keycloak; energy từ chối thì `COMPENSATED`, bên khác lỗi thì chờ và quét lại, trả 202. Khách demo: lỗi giữa chừng thì xóa ngược, không xóa được thì `ORPHAN` | Có | `A/services/account.py:35,49,103,132,196`, `A/services/demo.py:231,254,305` |
 | M7 | Dockerfile mỗi service, `docker compose up` chạy cả hệ thống | Bốn Dockerfile, một lệnh cho backend WattPrint. Text2sql chạy bằng compose thứ hai, nối vào mạng `wattprint_default`; dashboard chạy ngoài compose | Một phần | `services/*/Dockerfile`, `docker-compose.yml`, `wattprint-agent:compose.wattprint.yaml` |
@@ -23,10 +23,10 @@ Viết tắt đường dẫn: `A` = `services/account/account_service`, `C` = `s
 
 | # | Đề bài đòi | Hiện trạng | Trạng thái | Bằng chứng |
 |---|---|---|---|---|
-| B1 | RabbitMQ, consumer idempotent, DLQ (+0,5) | Outbox ở bên phát, inbox `tb_processed_message`, queue quorum giao tối đa 5 lần rồi vào `<queue>.dlq`, có script phát lại | Có | `L/events.py:37,88,162,185`, `services/core/scripts/replay_dlq.py` |
+| B1 | RabbitMQ, consumer idempotent, DLQ (+0,5) | Outbox ở bên phát, inbox `tb_processed_message`, queue quorum giao tối đa 5 lần rồi vào `<queue>.dlq`, có script phát lại | Có | `L/events.py:39,90,178,201`, `services/core/scripts/replay_dlq.py` |
 | B2 | JWT kiểm ở gateway (+0,25) | `jwt_authn` (chữ ký, `iss`, `aud`), sau đó `ext_authz` gọi account | Có | `envoy/envoy.yaml:50,71` |
 | B3 | Circuit breaker hoặc bulkhead (+0,25) | Cả hai trong `ServiceClient` (mỗi đích một breaker và một semaphore); Envoy giới hạn số yêu cầu mỗi cluster. Lời gọi tới LLM, text2sql, Keycloak không qua `ServiceClient` | Có | `L/http.py:62,99`, `envoy/envoy.yaml:200` |
-| B4 | CI chạy test hoặc log tập trung (+0,25) | CI chạy lint, kiểm ranh giới và pytest. Lần chạy `main` gần nhất kiểm ngày 03/12 (run 47040769371) **đỏ**: 3 test contract; bản sửa chưa được CI chạy. Newman không nằm trong CI. Không có log tập trung | Có (hẹp) | `.github/workflows/ci.yml:23,63`, [debt.md](../../debt.md) |
+| B4 | CI chạy test hoặc log tập trung (+0,25) | CI chạy lint, kiểm ranh giới và pytest. Lần chạy `main` gần nhất kiểm ngày 03/12 (run 47040769371) **đỏ**: 3 test contract; bản sửa chưa được CI chạy. Newman không nằm trong CI. Không có log tập trung | Có (hẹp) | `.github/workflows/ci.yml:9,23,63`, [debt.md](../../debt.md) |
 
 ## Quy tắc nghiệp vụ (M1)
 
