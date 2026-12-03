@@ -96,6 +96,10 @@ async def erase_history(
     cut = now if before is None else min(now, datetime.combine(before, time(), ICT))
     home = await db.get(Home, member.home_id)
     await erase_home_history(db, member.home_id, cut)
+    await db.execute(  # text2sql's copy drops them too
+        text("INSERT INTO public.tb_erased_home (home_id, before) VALUES (:h, :t)"),
+        {"h": member.home_id, "t": cut},
+    )
     home.history_erased_before = max(cut, home.history_erased_before or cut)
     await db.flush()
     await refresh_bills(db, member.home_id, now)
