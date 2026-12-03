@@ -1,4 +1,4 @@
-from .schema_tool import ScopeIn, ScopeOut, ToolIn, ToolOut
+from .schema_tool import ToolIn, ToolOut
 from .schema_widget import (
     WIDGET,
     ChartSeries,
@@ -20,8 +20,6 @@ from .schema_widget import (
 )
 
 __all__ = [
-    "ScopeIn",
-    "ScopeOut",
     "ToolIn",
     "ToolOut",
     "ChartSeries",

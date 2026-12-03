@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 import httpx
-from wattprint_common import outbound
+from wattprint_common import claims, outbound
 
 from copilot_service.schemas.schema_widget import ChartSeries, ChartWidget
 from copilot_service.settings import settings
@@ -141,11 +141,12 @@ def chart_widget(
 
 
 async def query_data(ctx: Ctx, question: str) -> Outcome:
-    """Free-form data question through text2sql, limited to this home by a 5-minute scope token."""
+    """Free-form data question through text2sql, limited to this home by a signed 5-minute claim."""
     if not settings.text2sql_connection_id:
         return Outcome({"error": "free-form data questions are not configured"}, "text2sql")
-    token = await tool_client.scope_token(ctx)
-    if not token:
+    try:
+        claim = claims.sign(ctx.home_id, ctx.detail, settings.text2sql_service_key)
+    except claims.ClaimError:
         return Outcome({"error": "free-form data questions are unavailable"}, "text2sql")
     headers = (
         {"X-Service-Key": settings.text2sql_service_key} if settings.text2sql_service_key else {}
@@ -153,7 +154,7 @@ async def query_data(ctx: Ctx, question: str) -> Outcome:
     body = {
         "connection_id": settings.text2sql_connection_id,
         "question": question[:2000],
-        "scope_token": str(token),
+        "claim": claim,
     }
     status, answer, steps = "error", "", []
     await outbound.record("openrouter", "wappi", ["question", "home numbers"], ctx.detail)

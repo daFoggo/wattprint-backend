@@ -10,7 +10,7 @@ from .plans import (
     stop_plan,
     visible_plan,
 )
-from .scope import issue_scope_token, prune_scope_tokens
+from .scope import prune_scope_tokens
 from .watches import (
     cancel_watch,
     check_due,
@@ -23,7 +23,6 @@ from .watches import (
 )
 
 __all__ = [
-    "issue_scope_token",
     "prune_scope_tokens",
     "create_plan",
     "forget_fine_watches",
