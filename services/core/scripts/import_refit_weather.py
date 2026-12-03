@@ -66,7 +66,9 @@ def toml_home(key: str) -> dict:
 
 async def main(key: str, home: dict | None = None) -> None:
     house = int(key.split("-")[0])
-    data_dir = Path(os.environ.get("REFIT_SEED_DIR") or "dataset")
+    data_dir = Path(
+        os.environ.get("REFIT_SEED_DIR") or Path(__file__).resolve().parents[3] / "dataset"
+    )
     df = refit.load(data_dir / f"CLEAN_House{house}.csv")
     first, last = df["wall"].iloc[0] - timedelta(days=1), df["wall"].iloc[-1] + timedelta(days=1)
     async with SessionLocal() as s:
