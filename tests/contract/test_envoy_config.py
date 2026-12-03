@@ -8,7 +8,7 @@ CONFIG = Path(__file__).parents[2] / "envoy" / "envoy.yaml"
 
 
 def _routes():
-    cfg = yaml.safe_load(CONFIG.read_text())
+    cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     hcm = cfg["static_resources"]["listeners"][0]["filter_chains"][0]["filters"][0]["typed_config"]
     return hcm["route_config"]["virtual_hosts"][0]["routes"]
 
@@ -100,7 +100,7 @@ def test_streams_match_before_the_general_copilot_and_default_routes():
 
 
 def test_authz_receives_the_payload_envoy_verified():
-    cfg = CONFIG.read_text()
+    cfg = CONFIG.read_text(encoding="utf-8")
     assert "forward_payload_header: x-jwt-payload" in cfg
     assert "allowed_headers: { patterns: [{ exact: x-jwt-payload }] }" in cfg
     assert "from_headers: [{ name: Authorization" in cfg  # not ?access_token=

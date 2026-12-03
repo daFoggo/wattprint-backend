@@ -58,7 +58,9 @@ def fetch(start: str, end: str, site: dict) -> pd.DataFrame:
 
 
 def toml_home(key: str) -> dict:
-    homes = tomllib.loads(Path(__file__).with_name("demo_homes.toml").read_text())["home"]
+    homes = tomllib.loads(Path(__file__).with_name("demo_homes.toml").read_text(encoding="utf-8"))[
+        "home"
+    ]
     return next(h for h in homes if str(h.get("key", h["house"])) == key)
 
 

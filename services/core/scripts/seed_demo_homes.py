@@ -34,7 +34,7 @@ def load_env() -> None:
     Inside the compose containers there is no .env: the environment is already complete.
     """
     env = ROOT / ".env"
-    for line in env.read_text().splitlines() if env.exists() else []:
+    for line in env.read_text(encoding="utf-8").splitlines() if env.exists() else []:
         key, sep, value = line.partition("=")
         if sep and not key.strip().startswith("#"):
             os.environ.setdefault(key.strip(), value.strip().strip('"'))
@@ -326,7 +326,7 @@ async def register_model(session, home_id, artifact: str, model_dir: Path) -> No
 async def main(only: str | None) -> None:
     load_env()
     password = os.environ.get("DEMO_PASSWORD") or sys.exit("Set DEMO_PASSWORD in .env")
-    cfg = tomllib.loads((Path(__file__).with_name("demo_homes.toml")).read_text())
+    cfg = tomllib.loads((Path(__file__).with_name("demo_homes.toml")).read_text(encoding="utf-8"))
     kc = Keycloak(
         os.environ.get("KEYCLOAK_PUBLIC_URL") or f"http://localhost:{os.environ['KEYCLOAK_PORT']}",
         os.environ["KEYCLOAK_ADMIN_PASSWORD"],

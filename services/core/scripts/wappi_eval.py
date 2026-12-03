@@ -54,7 +54,7 @@ def evidence_text() -> str:
 def as_before(prompt_file: Path | None, no_docs: bool) -> None:
     """Run the earlier Wappi: its prompt from a file, and without the document tool."""
     if prompt_file:
-        chat.PROMPT = prompt_file.read_text()
+        chat.PROMPT = prompt_file.read_text(encoding="utf-8")
     if no_docs:
         tools.LOCAL.pop("search_documents", None)
         chat.SPECS[:] = [s for s in chat.SPECS if s["function"]["name"] != "search_documents"]

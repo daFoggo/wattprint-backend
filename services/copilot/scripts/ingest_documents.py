@@ -27,7 +27,7 @@ async def main(folder: Path) -> None:
     async with SessionLocal() as s:
         titles = []
         for path in sorted(folder.glob("*.md")):
-            meta, body = parse_source(path.read_text())
+            meta, body = parse_source(path.read_text(encoding="utf-8"))
             n = await ingest(s, meta, body)
             titles.append(meta["title"])
             print(f"{path.name}: {n} chunk(s) — {meta['title']}")

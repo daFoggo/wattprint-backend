@@ -47,7 +47,7 @@ def scores_from(sidecar: dict) -> dict[str, Score]:
 @functools.lru_cache(maxsize=16)
 def _read(path: str, mtime: float) -> dict[str, Score]:
     del mtime  # part of the key only: a re-scored sidecar is read again
-    return scores_from(json.loads(Path(path).read_text()))
+    return scores_from(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 async def device_scores(session: AsyncSession, home_id: uuid.UUID) -> dict[str, Score]:
