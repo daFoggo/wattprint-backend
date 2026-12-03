@@ -10,7 +10,7 @@ Its own database (`copilot-db`) with its own Alembic tree (`alembic/`, applied a
 Env (`copilot_service/settings.py`): COPILOT_SERVICE_DATABASE_URL (falls back to DATABASE_URL), RABBITMQ_URL, OPENROUTER_*, COPILOT_LLM_*, COPILOT_GUARD_MODEL, TEXT2SQL_*, RETENTION_TIERS, TRUST_GATEWAY_HEADERS, GATEWAY_KEY, INTERNAL_SERVICE_KEY, CONSENT_ENFORCED, ENERGY_URL.
 
 Run: compose service `copilot` (`Dockerfile` here, port 11093 inside the network, Envoy routes `/api/v1/copilot/*` to it).
-Test: `docker compose exec -T api pytest -q services/copilot/tests` (uses `<db>_test`, migrated through `services/core/alembic.ini`).
+Test: `docker compose exec -T api pytest -q services/copilot/tests` (uses `copilot_test`, migrated through `services/copilot/alembic`).
 Scripts: `scripts/ingest_documents.py` (usage in its docstring).
 
 Rule: import only `wattprint_common` and `copilot_service`; never `app.*`.

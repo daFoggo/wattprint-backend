@@ -140,6 +140,32 @@ async def ensure_profile(session, email: str, name: str | None, sub: str | None)
     )
 
 
+async def seed_members(home_id, house, people: list, extra: list[str], subs: dict) -> None:
+    """The home's accounts and memberships: account's rows, in account's database."""
+    from sqlalchemy import text
+
+    from scripts.service_db import sessions
+
+    async with sessions("ACCOUNT_DATABASE_URL")() as s, s.begin():
+        for p, role in people + [({"email": e, "name": None}, "member") for e in extra]:
+            uid = await ensure_profile(s, p["email"], p["name"], subs.get(p["email"]))
+            # Demo accounts move here; an extra (real) account already in a home stays there.
+            on_conflict = (
+                "DO NOTHING"
+                if p["email"] in extra
+                else ("DO UPDATE SET home_id = EXCLUDED.home_id, role = EXCLUDED.role")
+            )
+            added = await s.scalar(
+                text(
+                    "INSERT INTO public.tb_home_member (home_id, user_id, role) "
+                    f"VALUES (:h, :u, :r) ON CONFLICT (user_id) {on_conflict} RETURNING user_id"
+                ),
+                {"h": home_id, "u": uid, "r": role},
+            )
+            if added is None:
+                print(f"house {house}: {p['email']} already has a home, left there")
+
+
 async def seed_home(cfg: dict, home: dict, kc: Keycloak, password: str, extra: list[str]) -> None:
     from sqlalchemy import text
 
@@ -147,7 +173,6 @@ async def seed_home(cfg: dict, home: dict, kc: Keycloak, password: str, extra: l
     from app.modules.energy.api import backfill_aggregates
     from app.modules.nilm.api import OTHER, ensure_devices
     from scripts import import_refit_weather, refit, replay_refit
-    from scripts.service_db import sessions
 
     house = home["house"]
     key = str(home.get("key", house))
@@ -252,25 +277,7 @@ async def seed_home(cfg: dict, home: dict, kc: Keycloak, password: str, extra: l
                 ),
                 {"h": home_id, "a": span[0], "p": json.dumps(home["heater"])},
             )
-    # Account's rows, after the home is committed (a shared database still has the key to it).
-    async with sessions("ACCOUNT_DATABASE_URL")() as s, s.begin():
-        for p, role in people + [({"email": e, "name": None}, "member") for e in extra]:
-            uid = await ensure_profile(s, p["email"], p["name"], subs.get(p["email"]))
-            # Demo accounts move here; an extra (real) account already in a home stays there.
-            on_conflict = (
-                "DO NOTHING"
-                if p["email"] in extra
-                else ("DO UPDATE SET home_id = EXCLUDED.home_id, role = EXCLUDED.role")
-            )
-            added = await s.scalar(
-                text(
-                    "INSERT INTO public.tb_home_member (home_id, user_id, role) "
-                    f"VALUES (:h, :u, :r) ON CONFLICT (user_id) {on_conflict} RETURNING user_id"
-                ),
-                {"h": home_id, "u": uid, "r": role},
-            )
-            if added is None:
-                print(f"house {house}: {p['email']} already has a home, left there")
+    await seed_members(home_id, house, people, extra, subs)  # after the home is committed
     print(f"home {key}: home {home_id}, shift {shift} days ({shift // 364} years)", flush=True)
 
     # The recording site's weather first: the heater and the usage model read it.
