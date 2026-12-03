@@ -2,10 +2,11 @@ import asyncio
 
 from fastapi import APIRouter, Response
 from fastapi.responses import JSONResponse
+from wattprint_common.exceptions import errors
 
 from account_service.database import DbSession
 
-from ..dependencies import AdminUser, AnyUser, Claims, CurrentUser
+from ..dependencies import USER_ERRORS, AdminUser, AnyUser, Claims, CurrentUser
 from ..schemas import Me, UserRead
 from ..schemas.schema_consent import Consent, ConsentUpdate, OutboundRow, Purpose
 from ..services import account, clients, consent
@@ -15,24 +16,40 @@ from ..services.token import realm_roles
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.get("/me", summary="Current user")
+@router.get(
+    "/me",
+    summary="Current user",
+    responses=errors(USER_ERRORS),
+)
 async def read_me(user: CurrentUser, claims: Claims) -> Me:
     return Me(**UserRead.model_validate(user).model_dump(), roles=realm_roles(claims))
 
 
-@router.get("/me/consents", summary="Consent per purpose: wappi, voice, email (off until agreed)")
+@router.get(
+    "/me/consents",
+    summary="Consent per purpose: wappi, voice, email (off until agreed)",
+    responses=errors(USER_ERRORS),
+)
 async def read_my_consents(user: CurrentUser, db: DbSession) -> list[Consent]:
     return await consent.consents(db, user.id)
 
 
-@router.put("/me/consents/{purpose}", summary="Agree or withdraw: each change is a new record")
+@router.put(
+    "/me/consents/{purpose}",
+    summary="Agree or withdraw: each change is a new record",
+    responses=errors(USER_ERRORS),
+)
 async def set_my_consent(
     purpose: Purpose, body: ConsentUpdate, user: CurrentUser, db: DbSession
 ) -> Consent:
     return await consent.set_consent(db, user.id, purpose, body.granted)
 
 
-@router.get("/me/outbound", summary="What was sent outside WattPrint in the last 30 days")
+@router.get(
+    "/me/outbound",
+    summary="What was sent outside WattPrint in the last 30 days",
+    responses=errors(USER_ERRORS),
+)
 async def read_my_outbound(user: CurrentUser, response: Response) -> list[OutboundRow]:
     """The rows of every service that sends, newest first. X-Missing-Services names the ones
     that could not answer."""
@@ -63,7 +80,10 @@ async def read_my_outbound(user: CurrentUser, response: Response) -> list[Outbou
 @router.delete(
     "/me",
     status_code=204,
-    responses={202: {"description": "Not finished yet: it completes in the background"}},
+    responses={
+        **errors(USER_ERRORS, {409: "home_has_members, account_deleting"}),
+        202: {"description": "Not finished yet: it completes in the background"},
+    },
     summary="Delete the account, and its home with all readings when its owner is the only member",
 )
 async def delete_me(user: AnyUser, db: DbSession) -> Response:
@@ -73,6 +93,10 @@ async def delete_me(user: AnyUser, db: DbSession) -> Response:
     return JSONResponse({"saga_id": str(saga_id)}, status_code=202)
 
 
-@router.get("", summary="List users (admin)")
+@router.get(
+    "",
+    summary="List users (admin)",
+    responses=errors(USER_ERRORS, {403: "admin_required"}),
+)
 async def list_users(_: AdminUser, db: DbSession, limit: int = 100) -> list[UserRead]:
     return [UserRead.model_validate(u) for u in await users.list_users(db, limit)]

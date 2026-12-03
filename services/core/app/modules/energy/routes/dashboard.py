@@ -4,12 +4,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import StreamingResponse
-from wattprint_common.exceptions import UnprocessableError
+from wattprint_common.exceptions import UnprocessableError, errors
 
 from app.common import membership
 from app.database import SessionLocal
 from app.dependencies import DbSession
-from app.modules.home.api import DetailedMembership, Membership
+from app.modules.home.api import DETAILED_ERRORS, MEMBERSHIP_ERRORS, DetailedMembership, Membership
 
 from .. import services
 from ..schemas import Overview, Power, SeriesPoint, Today
@@ -22,7 +22,11 @@ STREAM_BACKLOG = timedelta(minutes=5)  # sent on connect, so the live chart star
 STREAM_MAX = timedelta(minutes=10)  # auth is checked on connect; EventSource reconnects through it
 
 
-@router.get("/overview", summary="Live power and today's energy of the user's home")
+@router.get(
+    "/overview",
+    summary="Live power and today's energy of the user's home",
+    responses=errors(MEMBERSHIP_ERRORS),
+)
 async def overview(member: Membership, db: DbSession) -> Overview:
     now = datetime.now(UTC)
     home_id = member.home_id
@@ -37,7 +41,11 @@ async def overview(member: Membership, db: DbSession) -> Overview:
     )
 
 
-@router.get("/series", summary="Main-meter power series, at most ~max_points points")
+@router.get(
+    "/series",
+    summary="Main-meter power series, at most ~max_points points",
+    responses=errors(MEMBERSHIP_ERRORS),
+)
 async def series(
     member: Membership,
     db: DbSession,
@@ -61,6 +69,7 @@ async def series(
         "Server-sent events: `reading` for each main-meter sample (the last 5 minutes first), "
         "`nilm.updated` when the device estimates move on (data: `analyzed_until`)"
     ),
+    responses=errors(DETAILED_ERRORS),
 )
 async def stream(request: Request, member: DetailedMembership, db: DbSession) -> StreamingResponse:
     home_id, user_id = member.home_id, member.user_id

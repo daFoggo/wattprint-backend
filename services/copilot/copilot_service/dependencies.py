@@ -44,3 +44,6 @@ async def get_membership(who: Identity) -> Member:
 
 
 Membership = Annotated[Member, Depends(get_membership)]
+
+# What Membership answers, for the routes' `responses=`.
+MEMBERSHIP_ERRORS = {401: "invalid_credentials", 404: "home_not_found"}

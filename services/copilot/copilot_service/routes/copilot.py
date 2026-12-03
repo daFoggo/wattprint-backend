@@ -8,12 +8,13 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import Response, StreamingResponse
 from wattprint_common import outbound
-from wattprint_common.exceptions import UnprocessableError
+from wattprint_common.exceptions import UnprocessableError, errors
 
 from copilot_service.database import DbSession
 from copilot_service.dependencies import Identity, Membership
 
 from .. import services
+from ..dependencies import MEMBERSHIP_ERRORS
 from ..schemas import (
     ChatIn,
     ConversationRead,
@@ -48,6 +49,10 @@ async def _guarded(events: AsyncIterator[str]) -> AsyncIterator[str]:
         "{code, message, reply} (the tools' widgets so far)"
     ),
     response_class=StreamingResponse,
+    responses=errors(
+        MEMBERSHIP_ERRORS,
+        {403: "consent_required", 404: "conversation_not_found", 429: "copilot_rate_limited"},
+    ),
 )
 async def chat(body: ChatIn, member: Membership, who: Identity, db: DbSession) -> StreamingResponse:
     outbound.require(who.consents, "wappi")  # before anything is stored or sent
@@ -66,13 +71,21 @@ async def chat(body: ChatIn, member: Membership, who: Identity, db: DbSession) -
     )
 
 
-@router.get("/conversations", summary="The user's conversations in this home, pinned first")
+@router.get(
+    "/conversations",
+    summary="The user's conversations in this home, pinned first",
+    responses=errors(MEMBERSHIP_ERRORS),
+)
 async def conversations(member: Membership, db: DbSession) -> list[ConversationSummary]:
     rows = await services.conversations(db, member.user_id, member.home_id)
     return [ConversationSummary.model_validate(c) for c in rows]
 
 
-@router.get("/conversations/{conversation_id}", summary="One conversation with its messages")
+@router.get(
+    "/conversations/{conversation_id}",
+    summary="One conversation with its messages",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "conversation_not_found"}),
+)
 async def conversation(
     conversation_id: uuid.UUID, member: Membership, db: DbSession
 ) -> ConversationRead:
@@ -82,7 +95,11 @@ async def conversation(
     )
 
 
-@router.patch("/conversations/{conversation_id}", summary="Rename or pin a conversation")
+@router.patch(
+    "/conversations/{conversation_id}",
+    summary="Rename or pin a conversation",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "conversation_not_found"}),
+)
 async def update_conversation(
     conversation_id: uuid.UUID, body: ConversationUpdate, member: Membership, db: DbSession
 ) -> ConversationSummary:
@@ -92,18 +109,30 @@ async def update_conversation(
     return ConversationSummary.model_validate(c)
 
 
-@router.delete("/conversations", status_code=204, summary="Delete all my conversations here")
+@router.delete(
+    "/conversations",
+    status_code=204,
+    summary="Delete all my conversations here",
+    responses=errors(MEMBERSHIP_ERRORS),
+)
 async def delete_all_conversations(member: Membership, db: DbSession):
     await services.delete_all_conversations(db, member.user_id, member.home_id)
 
 
-@router.delete("/conversations/{conversation_id}", status_code=204)
+@router.delete(
+    "/conversations/{conversation_id}",
+    status_code=204,
+    responses=errors(MEMBERSHIP_ERRORS, {404: "conversation_not_found"}),
+)
 async def delete_conversation(conversation_id: uuid.UUID, member: Membership, db: DbSession):
     await services.delete_conversation(db, member.user_id, member.home_id, conversation_id)
 
 
 @router.put(
-    "/messages/{message_id}/feedback", status_code=204, summary="Rate an answer (null clears)"
+    "/messages/{message_id}/feedback",
+    status_code=204,
+    summary="Rate an answer (null clears)",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "message_not_found"}),
 )
 async def feedback(message_id: uuid.UUID, body: FeedbackIn, member: Membership, db: DbSession):
     await services.rate(
@@ -136,6 +165,15 @@ def _voice_quota(user_id: uuid.UUID) -> None:
     "/voice/transcribe",
     summary="Speech to text: the request body is the recording (Content-Type audio/webm, "
     "audio/ogg, audio/mp4, audio/mpeg or audio/wav), at most 10 MB",
+    responses=errors(
+        MEMBERSHIP_ERRORS,
+        {
+            403: "consent_required",
+            413: "audio_too_large",
+            422: "audio_type_unsupported, audio_empty",
+            429: "voice_rate_limited",
+        },
+    ),
 )
 async def transcribe(
     request: Request,
@@ -165,7 +203,13 @@ async def transcribe(
     "/messages/{message_id}/speech",
     summary="One of Wappi's answers read aloud: an MP3 stream that starts after its first sentence",
     response_class=StreamingResponse,
-    responses={200: {"content": {"audio/mpeg": {}}}},
+    responses={
+        **errors(
+            MEMBERSHIP_ERRORS,
+            {403: "consent_required", 404: "message_not_found", 429: "voice_rate_limited"},
+        ),
+        200: {"content": {"audio/mpeg": {}}},
+    },
 )
 async def speech(
     message_id: uuid.UUID,

@@ -2,9 +2,10 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter
+from wattprint_common.exceptions import errors
 
 from app.dependencies import DbSession
-from app.modules.home.api import Membership
+from app.modules.home.api import DETAILED_ERRORS, MEMBERSHIP_ERRORS, Membership
 
 from .. import services
 from ..dependencies import DetailedHome
@@ -39,13 +40,21 @@ def _cycle(c: services.Cycle) -> dict:
     return {"start": _ms(c.start), "end": _ms(c.end) if c.end else None, "kwh": c.kwh}
 
 
-@router.get("/devices", summary="The home's devices found by NILM: power now, today, month, week")
+@router.get(
+    "/devices",
+    summary="The home's devices found by NILM: power now, today, month, week",
+    responses=errors(MEMBERSHIP_ERRORS),
+)
 async def list_devices(member: Membership, db: DbSession) -> list[Device]:
     rows = await services.devices(db, member.home_id, datetime.now(UTC))
     return [Device(**_device(r, member.detail == "daily")) for r in rows]
 
 
-@router.get("/devices/{device_id}", summary="One device: this month by day, last 24 h, its runs")
+@router.get(
+    "/devices/{device_id}",
+    summary="One device: this month by day, last 24 h, its runs",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "device_not_found"}),
+)
 async def get_device(device_id: uuid.UUID, member: Membership, db: DbSession) -> DeviceDetail:
     daily = member.detail == "daily"
     d = await services.device_detail(db, member.home_id, device_id, datetime.now(UTC))
@@ -67,7 +76,11 @@ async def get_device(device_id: uuid.UUID, member: Membership, db: DbSession) ->
     )
 
 
-@router.get("/activity", summary="Runs started in the last 24 h by devices on the timeline")
+@router.get(
+    "/activity",
+    summary="Runs started in the last 24 h by devices on the timeline",
+    responses=errors(DETAILED_ERRORS),
+)
 async def activity(home_id: DetailedHome, db: DbSession) -> list[Activity]:
     return [
         Activity(**_cycle(c), device=row.id, name=row.name, room=row.room, type=row.type)

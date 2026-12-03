@@ -1,0 +1,4494 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Wattprint API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Liveness + DB check",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Api V1 Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/homes/current": {
+      "get": {
+        "tags": [
+          "homes"
+        ],
+        "summary": "The account's home: profile and the account's role in it",
+        "operationId": "read_current_home_api_v1_homes_current_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "homes"
+        ],
+        "summary": "Change the home's profile (owner only)",
+        "operationId": "update_current_home_api_v1_homes_current_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HomeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "home_read_only, home_owner_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unknown_province",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/homes/current/privacy": {
+      "get": {
+        "tags": [
+          "homes"
+        ],
+        "summary": "What is kept of the home's use, for how long, since when",
+        "operationId": "read_privacy_api_v1_homes_current_privacy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/homes/current/history": {
+      "delete": {
+        "tags": [
+          "homes"
+        ],
+        "summary": "Erase the home's history before a day (all without one): owner only, not for demos",
+        "operationId": "erase_my_history_api_v1_homes_current_history_delete",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "home_read_only, home_owner_required, demo_home_read_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/homes/provinces": {
+      "get": {
+        "tags": [
+          "homes"
+        ],
+        "summary": "Province-level units a home can be in",
+        "operationId": "list_provinces_api_v1_homes_provinces_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Province"
+                  },
+                  "type": "array",
+                  "title": "Response List Provinces Api V1 Homes Provinces Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/energy/overview": {
+      "get": {
+        "tags": [
+          "energy"
+        ],
+        "summary": "Live power and today's energy of the user's home",
+        "operationId": "overview_api_v1_energy_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/energy/series": {
+      "get": {
+        "tags": [
+          "energy"
+        ],
+        "summary": "Main-meter power series, at most ~max_points points",
+        "operationId": "series_api_v1_energy_series_get",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Since"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Until"
+            }
+          },
+          {
+            "name": "max_points",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "default": 600,
+              "title": "Max Points"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeriesPoint"
+                  },
+                  "title": "Response Series Api V1 Energy Series Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/energy/stream": {
+      "get": {
+        "tags": [
+          "energy"
+        ],
+        "summary": "Server-sent events: `reading` for each main-meter sample (the last 5 minutes first), `nilm.updated` when the device estimates move on (data: `analyzed_until`)",
+        "operationId": "stream_api_v1_energy_stream_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "detail_restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/energy/devices": {
+      "get": {
+        "tags": [
+          "energy"
+        ],
+        "summary": "The home's devices found by NILM: power now, today, month, week",
+        "operationId": "list_devices_api_v1_energy_devices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Device"
+                  },
+                  "type": "array",
+                  "title": "Response List Devices Api V1 Energy Devices Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/energy/devices/{device_id}": {
+      "get": {
+        "tags": [
+          "energy"
+        ],
+        "summary": "One device: this month by day, last 24 h, its runs",
+        "operationId": "get_device_api_v1_energy_devices__device_id__get",
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Device Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, device_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/energy/activity": {
+      "get": {
+        "tags": [
+          "energy"
+        ],
+        "summary": "Runs started in the last 24 h by devices on the timeline",
+        "operationId": "activity_api_v1_energy_activity_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Activity"
+                  },
+                  "type": "array",
+                  "title": "Response Activity Api V1 Energy Activity Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "detail_restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/energy/weather": {
+      "get": {
+        "tags": [
+          "energy"
+        ],
+        "summary": "Weather now and the next 24 hours at the home's province",
+        "operationId": "weather_api_v1_energy_weather_get",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "vi",
+                "en"
+              ],
+              "type": "string",
+              "default": "vi",
+              "title": "Lang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Weather"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, home_location_unset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expected": {
+      "get": {
+        "tags": [
+          "expected"
+        ],
+        "summary": "Expected kWh per hour (P10–P90, P50 the mean) and measured kWh",
+        "operationId": "hours_api_v1_expected_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExpectedHour"
+                  },
+                  "title": "Response Hours Api V1 Expected Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "detail_restricted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/current": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "The running billing cycle so far, priced by the tariff tiers; reads only",
+        "operationId": "current_api_v1_billing_current_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentBill"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, tariff_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/history": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Bills of the ended cycles, oldest first (the insight worker stores them)",
+        "operationId": "history_api_v1_billing_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PastBill"
+                  },
+                  "type": "array",
+                  "title": "Response History Api V1 Billing History Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/forecast": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "The running cycle's bill at its end, from the weekday pattern",
+        "operationId": "forecast_api_v1_billing_forecast_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, tariff_not_found, forecast_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/devices/forecast": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Each device to the cycle's end and the next 7 days: range, why, certainty, advice",
+        "operationId": "device_forecast_api_v1_billing_devices_forecast_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceForecasts"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, tariff_not_found, forecast_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/alerts": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "The home's alerts, unresolved first, then newest first",
+        "operationId": "alerts_api_v1_insights_alerts_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "acknowledged",
+                    "resolved"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertRead"
+                  },
+                  "title": "Response Alerts Api V1 Insights Alerts Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/alerts/{alert_id}": {
+      "patch": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Mark an alert seen (any member of the home)",
+        "operationId": "update_alert_api_v1_insights_alerts__alert_id__patch",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, alert_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "home_read_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/alerts/{alert_id}/feedback": {
+      "post": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "A member says whether an alert was useful; 'not_anomaly' makes that kind less eager",
+        "operationId": "feedback_api_v1_insights_alerts__alert_id__feedback_post",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertFeedbackIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, alert_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "home_read_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/cohort": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "This home against similar homes over the last 30 whole days",
+        "operationId": "cohort_api_v1_insights_cohort_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cohort"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, cohort_too_small",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/plans": {
+      "post": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Start a savings plan for this billing cycle",
+        "operationId": "create_api_v1_insights_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, tariff_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "plan_exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "bad_actions, bad_start, no_forecast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/plans/basis": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "What a plan started now is measured against",
+        "operationId": "basis_api_v1_insights_plans_basis_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanBasis"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, tariff_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "no_forecast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/plans/history": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "The home's finished plans: the caller's and the owners'",
+        "operationId": "history_api_v1_insights_plans_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanHistoryItem"
+                  },
+                  "type": "array",
+                  "title": "Response History Api V1 Insights Plans History Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/plans/current": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "The user's running savings plan with its frozen days",
+        "operationId": "current_api_v1_insights_plans_current_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, plan_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Stop the running savings plan",
+        "operationId": "stop_api_v1_insights_plans_current_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, plan_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/plans/{plan_id}": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "One plan the caller may open: theirs or a home owner's",
+        "operationId": "one_api_v1_insights_plans__plan_id__get",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanHistoryItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, plan_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/watches": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "The alerts the user asked Wappi to watch, active first",
+        "operationId": "watches_api_v1_insights_watches_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WatchRead"
+                  },
+                  "type": "array",
+                  "title": "Response Watches Api V1 Insights Watches Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Set an alert by hand (Wappi sets the same kind)",
+        "operationId": "create_api_v1_insights_watches_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchCreated"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "home_read_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "already_crossed, too_many",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "custom_sql_disabled, needs_hourly, not_one_number, no_tariff, bad_metric, bad_op, bad_threshold, no_device, bad_device, ends_in_past",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/insights/watches/{watch_id}": {
+      "delete": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Stop watching (its owner only)",
+        "operationId": "cancel_api_v1_insights_watches__watch_id__delete",
+        "parameters": [
+          {
+            "name": "watch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Watch Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, watch_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "home_read_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Activity": {
+        "properties": {
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "device": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Device"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "kwh",
+          "device",
+          "name",
+          "room",
+          "type"
+        ],
+        "title": "Activity"
+      },
+      "AlertDevice": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type"
+        ],
+        "title": "AlertDevice"
+      },
+      "AlertFeedbackIn": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "useful",
+              "not_anomaly"
+            ],
+            "title": "Verdict"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verdict"
+        ],
+        "title": "AlertFeedbackIn"
+      },
+      "AlertRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlertDevice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payload": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Payload"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "useful",
+                  "not_anomaly"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "severity",
+          "status",
+          "ts",
+          "resolved_at",
+          "device",
+          "payload"
+        ],
+        "title": "AlertRead",
+        "description": "What a detector found; the text comes from `kind` and the figures in `payload`."
+      },
+      "AlertUpdate": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "acknowledged",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "AlertUpdate",
+        "description": "Seen: the alert leaves the Overview. Resolving is the detector's, when the cause is gone."
+      },
+      "Cohort": {
+        "properties": {
+          "cohort_key": {
+            "type": "string",
+            "title": "Cohort Key"
+          },
+          "period": {
+            "type": "string",
+            "format": "date",
+            "title": "Period"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "homes": {
+            "type": "integer",
+            "title": "Homes"
+          },
+          "p10": {
+            "type": "number",
+            "title": "P10"
+          },
+          "p33": {
+            "type": "number",
+            "title": "P33"
+          },
+          "p66": {
+            "type": "number",
+            "title": "P66"
+          },
+          "p90": {
+            "type": "number",
+            "title": "P90"
+          },
+          "kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cohort_key",
+          "period",
+          "days",
+          "homes",
+          "p10",
+          "p33",
+          "p66",
+          "p90",
+          "kwh"
+        ],
+        "title": "Cohort",
+        "description": "Similar homes over `days` whole days ending `period`: kWh percentiles, and this home's."
+      },
+      "CurrentBill": {
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "coverage": {
+            "type": "number",
+            "title": "Coverage"
+          },
+          "tariff_straddle": {
+            "type": "boolean",
+            "title": "Tariff Straddle"
+          },
+          "vat_rate": {
+            "type": "number",
+            "title": "Vat Rate"
+          },
+          "tariff_doc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tariff Doc"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "amount_before_vat": {
+            "type": "number",
+            "title": "Amount Before Vat"
+          },
+          "vat_amount": {
+            "type": "number",
+            "title": "Vat Amount"
+          },
+          "amount_total": {
+            "type": "number",
+            "title": "Amount Total"
+          },
+          "tier_no": {
+            "type": "integer",
+            "title": "Tier No"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/TierUse"
+            },
+            "type": "array",
+            "title": "Tiers"
+          },
+          "today_kwh": {
+            "type": "number",
+            "title": "Today Kwh"
+          },
+          "today_amount": {
+            "type": "number",
+            "title": "Today Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_start",
+          "period_end",
+          "status",
+          "coverage",
+          "tariff_straddle",
+          "vat_rate",
+          "tariff_doc",
+          "kwh",
+          "amount_before_vat",
+          "vat_amount",
+          "amount_total",
+          "tier_no",
+          "tiers",
+          "today_kwh",
+          "today_amount"
+        ],
+        "title": "CurrentBill"
+      },
+      "Cycle": {
+        "properties": {
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "kwh"
+        ],
+        "title": "Cycle"
+      },
+      "Device": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "show_on_timeline": {
+            "type": "boolean",
+            "title": "Show On Timeline"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watts"
+          },
+          "today_kwh": {
+            "type": "number",
+            "title": "Today Kwh"
+          },
+          "month_kwh": {
+            "type": "number",
+            "title": "Month Kwh"
+          },
+          "week_kwh": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Week Kwh"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeviceEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "room",
+          "type",
+          "show_on_timeline",
+          "on",
+          "watts",
+          "today_kwh",
+          "month_kwh",
+          "week_kwh"
+        ],
+        "title": "Device"
+      },
+      "DeviceAdvice": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "fewer_runs",
+              "heater_setpoint",
+              "heater_earlier_off",
+              "kettle_fill",
+              "fridge_check"
+            ],
+            "title": "Key"
+          },
+          "saved_kwh": {
+            "type": "number",
+            "title": "Saved Kwh"
+          },
+          "saved_amount": {
+            "type": "number",
+            "title": "Saved Amount"
+          },
+          "avoids_tier": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avoids Tier"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "saved_kwh",
+          "saved_amount",
+          "avoids_tier",
+          "params"
+        ],
+        "title": "DeviceAdvice"
+      },
+      "DeviceDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "show_on_timeline": {
+            "type": "boolean",
+            "title": "Show On Timeline"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watts"
+          },
+          "today_kwh": {
+            "type": "number",
+            "title": "Today Kwh"
+          },
+          "month_kwh": {
+            "type": "number",
+            "title": "Month Kwh"
+          },
+          "week_kwh": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Week Kwh"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeviceEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "typical_w": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical W"
+          },
+          "tip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tip"
+          },
+          "avg_on_w": {
+            "type": "number",
+            "title": "Avg On W"
+          },
+          "peak_w": {
+            "type": "number",
+            "title": "Peak W"
+          },
+          "home_share": {
+            "type": "number",
+            "title": "Home Share"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__energy__schemas__schema_devices__DeviceDay"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "power": {
+            "items": {
+              "$ref": "#/components/schemas/PowerStep"
+            },
+            "type": "array",
+            "title": "Power"
+          },
+          "cycles": {
+            "items": {
+              "$ref": "#/components/schemas/Cycle"
+            },
+            "type": "array",
+            "title": "Cycles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "room",
+          "type",
+          "show_on_timeline",
+          "on",
+          "watts",
+          "today_kwh",
+          "month_kwh",
+          "week_kwh",
+          "typical_w",
+          "tip",
+          "avg_on_w",
+          "peak_w",
+          "home_share",
+          "days",
+          "power",
+          "cycles"
+        ],
+        "title": "DeviceDetail"
+      },
+      "DeviceEstimate": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "title": "DeviceEstimate",
+        "description": "How far NILM's share for this device can be trusted, as a level only: the scores behind it\n(held-out test against the appliance's plug) stay internal, a real home has no plugs."
+      },
+      "DeviceExplain": {
+        "properties": {
+          "usual_kwh_day": {
+            "type": "number",
+            "title": "Usual Kwh Day"
+          },
+          "forecast_kwh_day": {
+            "type": "number",
+            "title": "Forecast Kwh Day"
+          },
+          "explainable": {
+            "type": "boolean",
+            "title": "Explainable"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceFactor"
+            },
+            "type": "array",
+            "title": "Factors"
+          },
+          "busiest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__modules__billing__schemas__schema_device_forecast__DeviceDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "usual_kwh_day",
+          "forecast_kwh_day",
+          "explainable",
+          "factors",
+          "busiest"
+        ],
+        "title": "DeviceExplain",
+        "description": "The 7 whole days ahead against the device's usual (its daily mean over the last 28 days);\nthe factors add up to the change; none for the weekday mean."
+      },
+      "DeviceFactor": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "temperature",
+              "humidity",
+              "sun",
+              "rain",
+              "calendar",
+              "occupancy",
+              "trend",
+              "other"
+            ],
+            "title": "Key"
+          },
+          "kwh_day": {
+            "type": "number",
+            "title": "Kwh Day"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "recent_temp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recent Temp"
+          },
+          "usual_temp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Temp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "kwh_day",
+          "amount",
+          "now",
+          "before",
+          "recent_temp",
+          "usual_temp"
+        ],
+        "title": "DeviceFactor"
+      },
+      "DeviceForecast": {
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Device Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "model",
+              "weekday"
+            ],
+            "title": "Method"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Confidence"
+          },
+          "error_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Pct"
+          },
+          "backtest_days": {
+            "type": "integer",
+            "title": "Backtest Days"
+          },
+          "next_days": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__billing__schemas__schema_device_forecast__DeviceDay"
+            },
+            "type": "array",
+            "title": "Next Days"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "kwh_p10": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh P10"
+          },
+          "kwh_p90": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh P90"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "explain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeviceExplain"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "advice": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceAdvice"
+            },
+            "type": "array",
+            "title": "Advice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_id",
+          "name",
+          "type",
+          "simulated",
+          "method",
+          "confidence",
+          "error_pct",
+          "backtest_days",
+          "next_days",
+          "kwh",
+          "kwh_p10",
+          "kwh_p90",
+          "amount",
+          "explain",
+          "advice"
+        ],
+        "title": "DeviceForecast",
+        "description": "One device's outlook: `method` \"model\" (its own model beat the weekday-hour mean in its\nholdout) or \"weekday\" (that mean); `confidence` from the shown method's holdout error;\n`explain` the week ahead against the device's usual."
+      },
+      "DeviceForecasts": {
+        "properties": {
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceForecast"
+            },
+            "type": "array",
+            "title": "Devices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_end",
+          "as_of",
+          "devices"
+        ],
+        "title": "DeviceForecasts"
+      },
+      "ErrorBody": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "code"
+        ],
+        "title": "ErrorBody"
+      },
+      "ExpectedHour": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "p10": {
+            "type": "number",
+            "title": "P10"
+          },
+          "p50": {
+            "type": "number",
+            "title": "P50"
+          },
+          "p90": {
+            "type": "number",
+            "title": "P90"
+          },
+          "kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "p10",
+          "p50",
+          "p90",
+          "kwh",
+          "model_version"
+        ],
+        "title": "ExpectedHour",
+        "description": "The model's expected kWh for an hour (P10–P90, P50 the mean) and what the meter\nmeasured (None while the hour runs or when it reported under 54 minutes). `model_version` is\nthe model that made it: a refit rewrites past hours, so a client can tell which ones changed."
+      },
+      "Forecast": {
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "tier_no": {
+            "type": "integer",
+            "title": "Tier No"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TierCross"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "basis_days": {
+            "type": "integer",
+            "title": "Basis Days"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "context",
+              "weekday"
+            ],
+            "title": "Method"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "kwh_p10": {
+            "type": "number",
+            "title": "Kwh P10"
+          },
+          "kwh_p50": {
+            "type": "number",
+            "title": "Kwh P50"
+          },
+          "kwh_p90": {
+            "type": "number",
+            "title": "Kwh P90"
+          },
+          "amount_p10": {
+            "type": "number",
+            "title": "Amount P10"
+          },
+          "amount_p90": {
+            "type": "number",
+            "title": "Amount P90"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastAccuracy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "simulated": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Simulated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_start",
+          "period_end",
+          "kwh",
+          "amount",
+          "tier_no",
+          "next",
+          "basis_days",
+          "as_of",
+          "method",
+          "model_version",
+          "kwh_p10",
+          "kwh_p50",
+          "kwh_p90",
+          "amount_p10",
+          "amount_p90",
+          "change",
+          "accuracy",
+          "simulated"
+        ],
+        "title": "Forecast",
+        "description": "The running cycle at its end: from the home's expected-usage model (`context`) or, without\none, its usual weekday pattern (`weekday`). kwh/amount are the middle (P50); the range is\nP10–P90."
+      },
+      "ForecastAccuracy": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "cycle",
+              "backtest"
+            ],
+            "title": "Source"
+          },
+          "error_pct": {
+            "type": "number",
+            "title": "Error Pct"
+          },
+          "cycles": {
+            "type": "integer",
+            "title": "Cycles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "error_pct",
+          "cycles"
+        ],
+        "title": "ForecastAccuracy"
+      },
+      "ForecastChange": {
+        "properties": {
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "parts": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "parts"
+        ],
+        "title": "ForecastChange"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HomeRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "home_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "apartment",
+                  "house",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Type"
+          },
+          "floor_area_m2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Area M2"
+          },
+          "occupants": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupants"
+          },
+          "billing_cycle_day": {
+            "type": "integer",
+            "title": "Billing Cycle Day"
+          },
+          "province_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Province Code"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member",
+              "viewer"
+            ],
+            "title": "Role"
+          },
+          "detail": {
+            "type": "string",
+            "enum": [
+              "full",
+              "daily"
+            ],
+            "title": "Detail"
+          },
+          "ai_detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "daily",
+                  "hourly"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Detail"
+          },
+          "ai_detail_effective": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "hourly"
+            ],
+            "title": "Ai Detail Effective"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "home_type",
+          "floor_area_m2",
+          "occupants",
+          "billing_cycle_day",
+          "province_code",
+          "role",
+          "detail",
+          "ai_detail",
+          "ai_detail_effective"
+        ],
+        "title": "HomeRead"
+      },
+      "HomeUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "home_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "apartment",
+                  "house",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Type"
+          },
+          "floor_area_m2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Area M2"
+          },
+          "occupants": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupants"
+          },
+          "billing_cycle_day": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 28.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billing Cycle Day"
+          },
+          "province_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Province Code"
+          },
+          "ai_detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "daily",
+                  "hourly"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "HomeUpdate",
+        "description": "Fields left out are kept; null clears an optional one."
+      },
+      "KeptLevel": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "raw",
+              "1m",
+              "1h",
+              "1d"
+            ],
+            "title": "Level"
+          },
+          "keep_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keep Days"
+          },
+          "oldest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "keep_days",
+          "oldest"
+        ],
+        "title": "KeptLevel"
+      },
+      "Overview": {
+        "properties": {
+          "live": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Power"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "today": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Today"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "live",
+          "today"
+        ],
+        "title": "Overview"
+      },
+      "PastBill": {
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "coverage": {
+            "type": "number",
+            "title": "Coverage"
+          },
+          "tariff_straddle": {
+            "type": "boolean",
+            "title": "Tariff Straddle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_start",
+          "period_end",
+          "kwh",
+          "amount",
+          "coverage",
+          "tariff_straddle"
+        ],
+        "title": "PastBill",
+        "description": "One ended billing cycle as stored in tb_bill. coverage < 0.95 means readings are missing."
+      },
+      "PlanAction": {
+        "properties": {
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "fewer_runs",
+              "kettle_fill",
+              "fridge_check",
+              "heater_setpoint",
+              "heater_earlier_off",
+              "always_on"
+            ],
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline"
+          },
+          "watts": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_id",
+          "key",
+          "label",
+          "kwh",
+          "amount",
+          "baseline",
+          "watts"
+        ],
+        "title": "PlanAction",
+        "description": "One action as the page priced it; the measurement does not rest on these numbers."
+      },
+      "PlanBasis": {
+        "properties": {
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "sigma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma"
+          },
+          "bias": {
+            "type": "number",
+            "title": "Bias"
+          },
+          "earliest_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Earliest Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_version",
+          "sigma",
+          "bias",
+          "earliest_start",
+          "period_end"
+        ],
+        "title": "PlanBasis",
+        "description": "What a plan started now would be measured against (`GET /insights/plans/basis`)."
+      },
+      "PlanCreate": {
+        "properties": {
+          "start_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Start On"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/PlanAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_on",
+          "actions"
+        ],
+        "title": "PlanCreate"
+      },
+      "PlanDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "expected": {
+            "type": "number",
+            "title": "Expected"
+          },
+          "actual": {
+            "type": "number",
+            "title": "Actual"
+          },
+          "devices": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/app__modules__insight__schemas__schema_plan__DeviceDay"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Devices",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "expected",
+          "actual"
+        ],
+        "title": "PlanDay",
+        "description": "`expected` and `actual` are the home's; `devices` the planned devices measured against\ntheir own model (the trusted ones), keyed by device id."
+      },
+      "PlanHistoryItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "start_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Start On"
+          },
+          "end_on": {
+            "type": "string",
+            "format": "date",
+            "title": "End On"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "sigma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma"
+          },
+          "bias": {
+            "type": "number",
+            "title": "Bias"
+          },
+          "forecast_kwh": {
+            "type": "number",
+            "title": "Forecast Kwh"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/PlanAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDay"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "stopped"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "stopped_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped At"
+          },
+          "mine": {
+            "type": "boolean",
+            "title": "Mine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "start_on",
+          "end_on",
+          "model_version",
+          "sigma",
+          "bias",
+          "forecast_kwh",
+          "actions",
+          "days",
+          "status",
+          "created_at",
+          "stopped_at",
+          "mine"
+        ],
+        "title": "PlanHistoryItem",
+        "description": "A finished plan; `mine` is false for a home owner's plan seen by another member."
+      },
+      "PlanRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "start_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Start On"
+          },
+          "end_on": {
+            "type": "string",
+            "format": "date",
+            "title": "End On"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "sigma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma"
+          },
+          "bias": {
+            "type": "number",
+            "title": "Bias"
+          },
+          "forecast_kwh": {
+            "type": "number",
+            "title": "Forecast Kwh"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/PlanAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDay"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "stopped"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "start_on",
+          "end_on",
+          "model_version",
+          "sigma",
+          "bias",
+          "forecast_kwh",
+          "actions",
+          "days",
+          "status",
+          "created_at"
+        ],
+        "title": "PlanRead",
+        "description": "A savings plan with its frozen days: `expected` already carries the model's mean error."
+      },
+      "Power": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "watts": {
+            "type": "number",
+            "title": "Watts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "watts"
+        ],
+        "title": "Power"
+      },
+      "PowerStep": {
+        "properties": {
+          "ts": {
+            "type": "integer",
+            "title": "Ts"
+          },
+          "watts": {
+            "type": "number",
+            "title": "Watts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "watts"
+        ],
+        "title": "PowerStep"
+      },
+      "PrivacyOverview": {
+        "properties": {
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/KeptLevel"
+            },
+            "type": "array",
+            "title": "Levels"
+          },
+          "erased_before": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erased Before"
+          },
+          "can_erase": {
+            "type": "boolean",
+            "title": "Can Erase"
+          }
+        },
+        "type": "object",
+        "required": [
+          "levels",
+          "erased_before",
+          "can_erase"
+        ],
+        "title": "PrivacyOverview"
+      },
+      "Province": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "Province"
+      },
+      "SeriesPoint": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "avg_w": {
+            "type": "number",
+            "title": "Avg W"
+          },
+          "min_w": {
+            "type": "number",
+            "title": "Min W"
+          },
+          "max_w": {
+            "type": "number",
+            "title": "Max W"
+          },
+          "energy_wh": {
+            "type": "number",
+            "title": "Energy Wh"
+          },
+          "coarsened": {
+            "type": "boolean",
+            "title": "Coarsened",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "avg_w",
+          "min_w",
+          "max_w",
+          "energy_wh"
+        ],
+        "title": "SeriesPoint"
+      },
+      "Sky": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "icon"
+        ],
+        "title": "Sky"
+      },
+      "TierCross": {
+        "properties": {
+          "tier_no": {
+            "type": "integer",
+            "title": "Tier No"
+          },
+          "from_kwh": {
+            "type": "number",
+            "title": "From Kwh"
+          },
+          "price_per_kwh": {
+            "type": "number",
+            "title": "Price Per Kwh"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "title": "On"
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tier_no",
+          "from_kwh",
+          "price_per_kwh",
+          "on"
+        ],
+        "title": "TierCross"
+      },
+      "TierUse": {
+        "properties": {
+          "tier_no": {
+            "type": "integer",
+            "title": "Tier No"
+          },
+          "from_kwh": {
+            "type": "number",
+            "title": "From Kwh"
+          },
+          "to_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Kwh"
+          },
+          "price_per_kwh": {
+            "type": "number",
+            "title": "Price Per Kwh"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tier_no",
+          "from_kwh",
+          "to_kwh",
+          "price_per_kwh",
+          "kwh",
+          "amount"
+        ],
+        "title": "TierUse"
+      },
+      "Today": {
+        "properties": {
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "typical_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical Kwh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kwh",
+          "typical_kwh"
+        ],
+        "title": "Today"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WatchCreate": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "bill_vnd",
+              "bill_kwh",
+              "forecast_vnd",
+              "today_kwh",
+              "power_w",
+              "device_kwh_today",
+              "device_on",
+              "device_off",
+              "device_run_min",
+              "device_power_w"
+            ],
+            "title": "Metric"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "gt",
+              "lt"
+            ],
+            "title": "Op"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "repeat": {
+            "type": "boolean",
+            "title": "Repeat",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "op",
+          "threshold",
+          "label"
+        ],
+        "title": "WatchCreate",
+        "description": "A threshold set by hand; a custom query (metric `sql`) is set through Wappi only."
+      },
+      "WatchCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "op": {
+            "type": "string",
+            "title": "Op"
+          },
+          "threshold": {
+            "type": "string",
+            "title": "Threshold"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "repeat": {
+            "type": "boolean",
+            "title": "Repeat"
+          },
+          "last_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Value"
+          },
+          "last_checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Checked At"
+          },
+          "fired_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fired At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "value_now": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "metric",
+          "device_id",
+          "op",
+          "threshold",
+          "unit",
+          "status",
+          "repeat",
+          "last_value",
+          "last_checked_at",
+          "fired_at",
+          "ends_at",
+          "created_at",
+          "value_now"
+        ],
+        "title": "WatchCreated"
+      },
+      "WatchRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "op": {
+            "type": "string",
+            "title": "Op"
+          },
+          "threshold": {
+            "type": "string",
+            "title": "Threshold"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "repeat": {
+            "type": "boolean",
+            "title": "Repeat"
+          },
+          "last_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Value"
+          },
+          "last_checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Checked At"
+          },
+          "fired_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fired At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "metric",
+          "device_id",
+          "op",
+          "threshold",
+          "unit",
+          "status",
+          "repeat",
+          "last_value",
+          "last_checked_at",
+          "fired_at",
+          "ends_at",
+          "created_at"
+        ],
+        "title": "WatchRead",
+        "description": "A threshold the user asked Wappi to watch; `label` is in the words they used."
+      },
+      "Weather": {
+        "properties": {
+          "province": {
+            "type": "string",
+            "title": "Province"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "openweather",
+              "era5"
+            ],
+            "title": "Source"
+          },
+          "now": {
+            "$ref": "#/components/schemas/WeatherNow"
+          },
+          "next": {
+            "items": {
+              "$ref": "#/components/schemas/WeatherSlot"
+            },
+            "type": "array",
+            "title": "Next"
+          }
+        },
+        "type": "object",
+        "required": [
+          "province",
+          "source",
+          "now",
+          "next"
+        ],
+        "title": "Weather"
+      },
+      "WeatherNow": {
+        "properties": {
+          "dt": {
+            "type": "integer",
+            "title": "Dt"
+          },
+          "temp": {
+            "type": "number",
+            "title": "Temp"
+          },
+          "feels_like": {
+            "type": "number",
+            "title": "Feels Like"
+          },
+          "humidity": {
+            "type": "integer",
+            "title": "Humidity"
+          },
+          "wind_speed": {
+            "type": "number",
+            "title": "Wind Speed"
+          },
+          "sky": {
+            "$ref": "#/components/schemas/Sky"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dt",
+          "temp",
+          "feels_like",
+          "humidity",
+          "wind_speed",
+          "sky"
+        ],
+        "title": "WeatherNow"
+      },
+      "WeatherSlot": {
+        "properties": {
+          "dt": {
+            "type": "integer",
+            "title": "Dt"
+          },
+          "temp": {
+            "type": "number",
+            "title": "Temp"
+          },
+          "pop": {
+            "type": "number",
+            "title": "Pop"
+          },
+          "sky": {
+            "$ref": "#/components/schemas/Sky"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dt",
+          "temp",
+          "pop",
+          "sky"
+        ],
+        "title": "WeatherSlot"
+      },
+      "app__modules__billing__schemas__schema_device_forecast__DeviceDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh"
+          },
+          "kwh_p10": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh P10"
+          },
+          "kwh_p90": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kwh P90"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "kwh",
+          "kwh_p10",
+          "kwh_p90",
+          "amount"
+        ],
+        "title": "DeviceDay"
+      },
+      "app__modules__energy__schemas__schema_devices__DeviceDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "kwh": {
+            "type": "number",
+            "title": "Kwh"
+          },
+          "peak_w": {
+            "type": "number",
+            "title": "Peak W"
+          },
+          "longest_min": {
+            "type": "integer",
+            "title": "Longest Min"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "kwh",
+          "peak_w",
+          "longest_min"
+        ],
+        "title": "DeviceDay"
+      },
+      "app__modules__insight__schemas__schema_plan__DeviceDay": {
+        "properties": {
+          "expected": {
+            "type": "number",
+            "title": "Expected"
+          },
+          "actual": {
+            "type": "number",
+            "title": "Actual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected",
+          "actual"
+        ],
+        "title": "DeviceDay"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "system",
+      "description": "Health and diagnostics"
+    }
+  ]
+}

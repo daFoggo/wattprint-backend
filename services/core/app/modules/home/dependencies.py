@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, Request
+from wattprint_common.exceptions import codes
 from wattprint_common.identity import GatewayIdentity, gateway_identity
 
 from .utils import (
@@ -61,3 +62,8 @@ async def get_detailed_membership(member: Membership) -> Member:
 
 
 DetailedMembership = Annotated[Member, Depends(get_detailed_membership)]
+
+# What the membership dependencies answer, for the routes' `responses=`.
+MEMBERSHIP_ERRORS = {401: "invalid_credentials", 404: "home_not_found"}
+WRITABLE_ERRORS = codes(MEMBERSHIP_ERRORS, {403: "home_read_only"})
+DETAILED_ERRORS = codes(MEMBERSHIP_ERRORS, {403: "detail_restricted"})

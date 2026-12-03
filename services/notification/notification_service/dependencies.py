@@ -23,3 +23,6 @@ def caller(request: Request) -> uuid.UUID:
 
 
 CallerId = Annotated[uuid.UUID, Depends(caller)]
+
+# What CallerId answers, for the routes' `responses=`.
+CALLER_ERRORS = {401: "invalid_credentials"}
