@@ -42,7 +42,7 @@ Một lệnh dựng được toàn bộ backend WattPrint. Text2sql cần lệnh
 | `lint` | `ruff check`, `ruff format --check`, `check_boundaries.py`, `check_ownership.py` |
 | `test` | Dựng service container TimescaleDB và RabbitMQ, chạy toàn bộ `pytest` |
 
-Lần chạy trên `main` gần nhất đã kiểm (ngày 03/12/2026, run 47040769371) đỏ vì ba test contract; hai lần chạy ngày 02/12 xanh. Bản sửa chưa được CI chạy. Newman không nằm trong CI.
+Lần chạy trên `main` gần nhất (ngày 04/12/2026, run 47190674551) xanh; lần đỏ ngày 03/12 do ba test contract phụ thuộc `.env` và hai test phụ thuộc môi trường đã được sửa. Newman không nằm trong CI.
 
 ## 5.4 Kiểm thử tự động
 

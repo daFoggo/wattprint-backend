@@ -23,7 +23,7 @@ process its own test PostgreSQL instance and point `TEST_DATABASE_URL` at a disp
 The two ignored modules import `services/core/scripts/nilm_heating_*.py`, which need `sklearn`; the api image has none, so a plain `pytest -q` stops at collection with 2 errors.
 
 Not in verify: the NILM test that needs torch (skipped in the api image; run it in the nilm container) and the
-`audit` marked database audits (`-m audit`, audit server only), and the `migrations` marked downgrade/upgrade round trips (`-m migrations`; run them when you add or change a revision). CI (`.github/workflows/ci.yml`) runs the verify checks and, in a second job, the full pytest run against a TimescaleDB service container (first run not yet seen, see docs/work/2026-12-02-soa-m0/baseline.md).
+`audit` marked database audits (`-m audit`, audit server only), and the `migrations` marked downgrade/upgrade round trips (`-m migrations`; run them when you add or change a revision). CI (`.github/workflows/ci.yml`) runs the verify checks and, in a second job, the full pytest run against a TimescaleDB service container (green on 2026-12-04, run 47190674551).
 
 ## Where things are
 

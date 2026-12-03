@@ -31,7 +31,7 @@ Hệ thống đã tách thành năm service sau một gateway. Hai điểm chưa
 | B1 | RabbitMQ, consumer idempotent, DLQ | Outbox, inbox `tb_processed_message`, queue quorum giao tối đa 5 lần rồi vào `<queue>.dlq`, script phát lại | Có |
 | B2 | JWT kiểm ở gateway | `jwt_authn` (chữ ký, `iss`, `aud`), sau đó `ext_authz` | Có |
 | B3 | Circuit breaker hoặc bulkhead | Cả hai trong `ServiceClient`; Envoy giới hạn yêu cầu mỗi cluster. Lời gọi tới LLM, text2sql, Keycloak không qua `ServiceClient` | Có |
-| B4 | CI chạy test hoặc log tập trung | CI chạy lint, kiểm ranh giới và pytest; lần chạy `main` gần nhất đã kiểm đỏ; Newman không trong CI; không có log tập trung | Có (hẹp) |
+| B4 | CI chạy test hoặc log tập trung | CI chạy lint, kiểm ranh giới và pytest; lần chạy `main` gần nhất (04/12) xanh; Newman không trong CI; không có log tập trung | Có (hẹp) |
 
 ## 6.4 Nhận xét theo tiêu chí
 
@@ -43,7 +43,7 @@ Nhận xét của nhóm, không phải điểm.
 | Thiết kế kiến trúc | Ranh giới theo dữ liệu, kiểm bằng script; một cổng; sự kiện có outbox và inbox | Account là điểm hỏng chung; một bản mỗi service |
 | API và OpenAPI | 58 route công khai đúng quy ước; thân lỗi thống nhất; OpenAPI khai 4xx cho bốn service | OpenAPI của text2sql chưa khai 4xx; lỗi của Envoy dùng thân khác |
 | Độ tin cậy, có số liệu | Timeout, thử lại, breaker, bulkhead; saga có bù trừ; đo trước và sau | Lỗi LLM và text2sql sau khi luồng mở là 200 kèm lỗi; vài 503 của copilot chưa rõ nguyên nhân |
-| Triển khai và kiểm thử | Một lệnh cho backend, 60 request Postman, 1276 test xanh ở lần chạy 04/12 | Text2sql cần lệnh thứ hai; CI đỏ ở lần chạy gần nhất đã kiểm; Newman ngoài CI |
+| Triển khai và kiểm thử | Một lệnh cho backend, 60 request Postman, 1276 test xanh ở lần chạy 04/12 | Text2sql cần lệnh thứ hai; Newman ngoài CI |
 
 ## 6.5 Hạn chế
 
