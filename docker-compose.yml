@@ -124,6 +124,42 @@ services:
       timeout: 5s
       retries: 10
 
+  account-db:
+    # The account service's own database: users, consent, home members, sagas.
+    image: postgres:18-alpine
+    container_name: wattprint-account-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: account
+      POSTGRES_PASSWORD: ${ACCOUNT_DB_PASSWORD:?ACCOUNT_DB_PASSWORD is required}
+      POSTGRES_DB: account
+      PGPORT: "11102"
+    volumes:
+      - wattprint_account_pg18data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "account", "-d", "account"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  copilot-db:
+    # The copilot service's own database: conversations and documents (needs pgvector).
+    image: pgvector/pgvector:pg18
+    container_name: wattprint-copilot-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: ${COPILOT_SERVICE_DB_PASSWORD:?COPILOT_SERVICE_DB_PASSWORD is required}
+      POSTGRES_DB: copilot
+      PGPORT: "11103"
+    volumes:
+      - wattprint_copilot_pg18data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "copilot", "-d", "copilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   mailpit:
     # Dev SMTP: catches every mail Keycloak sends (verify email, reset password). Inbox: http://localhost:11099
     image: axllent/mailpit:v1.27.4
@@ -449,3 +485,5 @@ volumes:
   wattprint_pg18data:
   wattprint_keycloak_pg18data:
   wattprint_notification_pg18data:
+  wattprint_account_pg18data:
+  wattprint_copilot_pg18data:
