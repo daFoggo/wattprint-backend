@@ -159,6 +159,8 @@ async def test_energy_lists_what_left_about_one_user_in_30_days(client):
     r = await client.get(f"/api/v1/internal/energy/outbound?user_id={me}", headers=KEY)
     assert [(x["party"], x["detail"]) for x in r.json()] == [("openrouter", "daily")]
     async with SessionLocal() as s, s.begin():
+        sql = "DELETE FROM public.tb_outbound_log WHERE user_id IN (:a, :b)"  # no cascade
+        await s.execute(text(sql), {"a": me, "b": other})
         await s.execute(
             text("DELETE FROM public.tb_users WHERE id IN (:a, :b)"), {"a": me, "b": other}
         )
