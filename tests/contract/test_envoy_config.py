@@ -135,3 +135,12 @@ def test_copilot_paths_reach_the_copilot_cluster_and_the_chat_stream_stays_open(
     assert chat["route"]["timeout"] == "0s" and chat["route"]["idle_timeout"] == "150s"
     paths = set(app.openapi()["paths"]) - {"/api/v1/health"}
     assert paths and all(p.startswith("/api/v1/copilot") for p in paths), paths
+
+
+def test_gateway_refusals_use_the_api_error_shape():
+    cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    hcm = cfg["static_resources"]["listeners"][0]["filter_chains"][0]["filters"][0]["typed_config"]
+    mappers = hcm["local_reply_config"]["mappers"]
+    assert len(mappers) == 3
+    for m in mappers:
+        assert set(m["body_format_override"]["json_format"]) == {"code", "detail"}

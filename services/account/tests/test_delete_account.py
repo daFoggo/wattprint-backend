@@ -121,3 +121,33 @@ async def test_a_sole_owner_has_the_home_erased_by_energy_before_the_account_goe
     assert len(keycloak.deleted) == 1
     assert await scalar("SELECT count(*) FROM public.tb_home WHERE id = :h", h=owner.home_id) == 0
     assert await scalar("SELECT count(*) FROM public.tb_users WHERE id = :u", u=owner.user_id) == 0
+
+
+async def test_a_join_and_the_owners_delete_never_both_succeed(
+    client, make_member, make_token, keycloak
+):
+    """The home's advisory lock orders them: the delete sees the new member (409) or the join sees
+    the saga (404/409). Several rounds, because one interleaving proves nothing."""
+    import asyncio
+    import uuid
+
+    outcomes = set()
+    for _ in range(6):
+        owner = await make_member()
+        code = (await client.post("/api/v1/homes/current/invites", headers=owner.headers)).json()[
+            "code"
+        ]
+        token = make_token(sub=str(uuid.uuid4()))
+        joiner = {"Authorization": f"Bearer {token}"}
+        assert (await client.get("/api/v1/users/me", headers=joiner)).status_code == 200
+
+        gone, joined = await asyncio.gather(
+            client.delete("/api/v1/users/me", headers=owner.headers),
+            client.post("/api/v1/homes/invites/accept", json={"code": code}, headers=joiner),
+        )
+
+        deleted = gone.status_code in (202, 204)
+        assert not (deleted and joined.status_code == 200), (gone.text, joined.text)
+        assert deleted or gone.json()["code"] == "home_has_members"
+        outcomes.add((gone.status_code, joined.status_code))
+    assert outcomes  # a failure above names the pair that broke the rule
