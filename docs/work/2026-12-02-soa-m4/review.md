@@ -8,3 +8,17 @@
 - 4.2a: core's daily `outbound.prune()` still prunes the shared `tb_outbound_log`; copilot's upkeep (loop every `UPKEEP_EVERY_S`, no lock) prunes speech and, with `RETENTION_TIERS`, tool calls.
 - 4.2a: queue names `core.copilot.member|guest` kept in copilot (renaming would orphan the old queues).
 - 4.2a: the api image's baked `pyproject.toml` (pytest `pythonpath`/`testpaths`) lacks `services/copilot` until the image is rebuilt; until then run pytest with `-o pythonpath="..."` including `services/copilot`.
+
+## R1 (Opus, spec+plan only; base 9662515, snapshot 5ff65ed)
+Counts: must=2 should=2 minor=2. Fixed in 91f7e13:
+1. Must: 30 s tool timeout vs custom watch (text2sql 120 s) + retry 409 -> duplicate watch. Writes now wait 130 s; 409 on a write = BUSY tool error.
+2. Must: tests/contract/test_copilot_scope.py not updated for 4.3 (double `transport`, live call to api). Routed to core's app in process.
+3. Should: unreadable energy result raised in chat. Now a tool error; contract test that both widget schemas are equal.
+4. Should: .claude/sdlc.json labels and AGENTS.md edits are the user's plugin-trial config, not M4. Ruling: left uncommitted, not part of M4 commits — cost if wrong: none, the files are untouched.
+5. Minor: claim `exp` type check before arithmetic, bool rejected. 6. Minor: `ms` on non-200 now measured.
+
+## R2 (scoped, base 5ff65ed): ship
+All five fixes addressed, no new breakage; must=0 should=0 minor=0.
+
+## Done
+Full suite 1251 passed, 4 skipped (10 min); ruff, check_boundaries, check_ownership green (sql baseline lowered 2 -> 1). 4.3: energy `POST /internal/tools/query_data/scope`, copilot no longer writes tb_scope_token, `wattprint_common.claims` tested but not yet verified by the agent (M6.2), rule card updated.
