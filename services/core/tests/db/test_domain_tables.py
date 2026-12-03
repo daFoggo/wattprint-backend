@@ -467,7 +467,7 @@ async def test_delete_home_cascades(conn):
     assert await count(conn, "public.tb_users", "id = :u", u=u) == 1
 
 
-async def test_delete_user_cascades_conversation_and_feedback(conn):
+async def test_delete_user_cascades_conversation_not_energy_feedback(conn):
     h = await mk_home(conn)
     u = await mk_user(conn)
     sid = await mk_suggestion(conn, h)
@@ -484,7 +484,7 @@ async def test_delete_user_cascades_conversation_and_feedback(conn):
     )
     await conn.execute(text("DELETE FROM public.tb_users WHERE id = :u"), {"u": u})
     assert await count(conn, "ai.ai_conversation") == 0
-    assert await count(conn, "public.tb_suggestion_feedback") == 0
+    assert await count(conn, "public.tb_suggestion_feedback") == 1  # energy erases its own
     assert await count(conn, "public.tb_suggestion") == 1
 
 
