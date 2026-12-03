@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # ACCOUNT_DATABASE_URL is account's own database; DATABASE_URL until the M5 cutover.
+    # ACCOUNT_DATABASE_URL is account's own database; DATABASE_URL is what tests and tools set.
     database_url: str = Field(
         "postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint",
         validation_alias=AliasChoices("ACCOUNT_DATABASE_URL", "database_url"),

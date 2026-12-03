@@ -1,6 +1,8 @@
 ---
 paths:
   - "services/core/alembic/**"
+  - "services/account/alembic/**"
+  - "services/copilot/alembic/**"
 ---
 
 # Migrations: rules an agent must not miss
@@ -14,3 +16,4 @@ Source of truth: docs/database/design.md "Quy tắc vận hành". This card is t
 - A new table or view needs its grants in the role matrix and in `services/core/tests/db/test_roles.py` (`expected_*`); copilot reads only `copilot_ro` views.
 - Money is `numeric`, power `real`, energy `double precision`; every timestamp is `timestamptz`.
 - The running api (dev and prod, uvicorn --reload on the bind-mounted code) picks up model edits at once: write and apply an additive migration BEFORE adding its column to a model (2026-11-28: a prod request got a 500 in the gap).
+- account and copilot each have their own database and tree (`services/<name>/alembic`, applied at container start): their schema changes go there, never in core's tree. Each has a parity test (`test_schema_parity.py`) against core's old copy of the tables: when a table changes on purpose, update that test in the same commit.

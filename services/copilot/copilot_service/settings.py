@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # COPILOT_SERVICE_DATABASE_URL is copilot's own database; DATABASE_URL until the M5 cutover.
+    # COPILOT_SERVICE_DATABASE_URL is copilot's own database; DATABASE_URL is the plain fallback.
     # (COPILOT_DATABASE_URL is energy's read-only role, a different thing.)
     database_url: str = Field(
         "postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint",

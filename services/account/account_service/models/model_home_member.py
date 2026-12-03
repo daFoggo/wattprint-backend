@@ -21,7 +21,7 @@ class HomeMember(Base):
         {"schema": "public"},
     )
 
-    # No ForeignKey to energy's home table: the database keeps its constraint until M5.3.
+    # No ForeignKey to energy's home table: it lives in another database.
     home_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("public.tb_users.id", ondelete="CASCADE"), primary_key=True

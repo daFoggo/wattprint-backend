@@ -33,7 +33,7 @@ class Conversation(Base):
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid, primary_key=True, default=uuid.uuid7, server_default=text("uuidv7()")
     )
-    # No ForeignKey to energy's home table: the database keeps its constraint until M5.3.
+    # No ForeignKey to energy's home table: it lives in another database.
     home_id: Mapped[uuid.UUID] = mapped_column(index=True)
     user_id: Mapped[uuid.UUID] = mapped_column(index=True)
     title: Mapped[str | None] = mapped_column(Text)

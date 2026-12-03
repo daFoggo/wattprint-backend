@@ -2,7 +2,7 @@
 
 Tài liệu này mô tả kiến trúc đang chạy của backend WattPrint: các container, đường đi của dữ liệu và các tác vụ nền. Mọi câu đã đối chiếu với `docker-compose.yml`, `app/main.py` và các file `worker.py` ngày 02/12/2026.
 
-Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba container `replay`, `insight`, `nilm` chạy mã của cùng repo và dùng chung một TimescaleDB. Chỉ Text2SQL là dịch vụ độc lập, nằm ở repo `wattprint-agent`. Envoy là cổng vào duy nhất từ M1 (sơ đồ container bên dưới chưa vẽ lại: làm ở M5, khi các container chốt); RabbitMQ (từ M2) chuyển sự kiện tới service notification, nơi gửi mọi thư và tin Telegram. Kiến trúc đích (năm service, năm database, Envoy, RabbitMQ) và lộ trình triển khai: [target.md](target.md).
+Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba container `replay`, `insight`, `nilm` chạy mã của cùng repo và dùng chung một TimescaleDB (`db`); `account`, `copilot` và `notification` mỗi service một database riêng (`account-db`, `copilot-db`, `notification-db`). Chỉ Text2SQL là dịch vụ độc lập, nằm ở repo `wattprint-agent`. Envoy là cổng vào duy nhất từ M1 (sơ đồ container bên dưới chưa vẽ lại: nợ, `docs/debt.md`); RabbitMQ (từ M2) chuyển sự kiện tới service notification, nơi gửi mọi thư và tin Telegram. Kiến trúc đích (năm service, năm database, Envoy, RabbitMQ) và lộ trình triển khai: [target.md](target.md).
 
 ## Sơ đồ container
 
@@ -12,12 +12,12 @@ Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba cont
 
 ![Worker replay, nilm, insight và api cùng ghi vào một TimescaleDB, insight và api phát sự kiện (cảnh báo, NILM chậm, phản hồi xấu) qua outbox, service notification gửi thư và Telegram, LLM và thời tiết](../diagrams/architecture-workers.svg)
 
-*Hình 2. Ba worker và api dùng chung một database (sơ đồ chưa vẽ lại cho service notification: làm ở M5).*
+*Hình 2. Ba worker và api dùng chung một database (sơ đồ chưa vẽ lại cho các service đã tách: nợ, `docs/debt.md`).*
 
 | Khối | Việc làm | Nguồn |
 |---|---|---|
 | `api` | Router của 7 mô-đun dưới `/api/v1` (mô-đun `ops` đăng ký router rỗng) cùng `/health`, kiểm tra token Keycloak, phân quyền theo nhà. Chạy `alembic upgrade head` trước khi bật uvicorn. Có hai luồng SSE: `/energy/stream` và `/copilot/chat` | `app/main.py:36-47`, `docker-compose.yml:121-159` |
-| `copilot` | Wappi: vòng lặp LLM, hội thoại, tài liệu; số liệu lấy từ `api` qua `/internal/tools/*`. Envoy chuyển `/api/v1/copilot/*` tới đây (luồng SSE `/copilot/chat`). Chung database với `api` tới M5 | `services/copilot/Dockerfile`, `docker-compose.yml` |
+| `copilot` | Wappi: vòng lặp LLM, hội thoại, tài liệu; số liệu lấy từ `api` qua `/internal/tools/*`. Envoy chuyển `/api/v1/copilot/*` tới đây (luồng SSE `/copilot/chat`). Database riêng `copilot-db` | `services/copilot/Dockerfile`, `docker-compose.yml` |
 | `replay` | Đọc CSV REFIT của nhà demo, ghi vào `tb_reading` qua `ops.ingest_readings` mỗi 5 giây | `scripts/replay_refit.py`, `docker-compose.yml:161-177` |
 | `insight` | Chạy các tác vụ trong bảng dưới. Mỗi tác vụ giữ khóa advisory `insight:<tên>` nên chỉ một bản chạy | `app/modules/insight/worker.py:17-41` |
 | `nilm` | Mỗi `nilm_poll_s` đọc công tơ chính của từng nhà, chạy mô hình, ghi `tb_device_estimate`. Nhà lỗi bị lùi 60 giây, gấp đôi mỗi lần, tối đa 600 giây. Khóa advisory theo nhà nằm trong `runner.py` | `app/modules/nilm/worker.py`, `services/runner.py:26` |

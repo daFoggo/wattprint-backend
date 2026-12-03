@@ -18,7 +18,7 @@ class HomeInvite(IdMixin, Base):
         {"schema": "public"},
     )
 
-    # No ForeignKey to energy's home table: the database keeps its constraint until M5.3.
+    # No ForeignKey to energy's home table: it lives in another database.
     home_id: Mapped[uuid.UUID] = mapped_column(index=True)
     code_hash: Mapped[str] = mapped_column(String(128), unique=True)
     role: Mapped[str] = mapped_column(String(16), default="member", server_default="member")
