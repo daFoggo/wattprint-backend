@@ -31,6 +31,10 @@
   ],
   "approve": [
     {
+      "glob": "services/{account,copilot,notification}/alembic/versions/**",
+      "reason": "migrations of the per-service databases: a new hand-written revision only, never edit an applied one; the repo owner approves"
+    },
+    {
       "glob": "services/core/alembic/versions/**",
       "reason": "migrations: a new hand-written revision only, never edit an applied one; the repo owner approves (docs/database/design.md, section Quy tắc vận hành)"
     },
