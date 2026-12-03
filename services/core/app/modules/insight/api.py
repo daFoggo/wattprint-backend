@@ -17,6 +17,7 @@ from .services import (
     forget_fine_watches,
     forget_member,
     forget_user,
+    issue_scope_token,
     list_alerts,
     list_watches,
     prune_scope_tokens,
@@ -43,5 +44,6 @@ __all__ = [
     "forget_user",
     "list_alerts",
     "list_watches",
+    "issue_scope_token",
     "prune_scope_tokens",
 ]

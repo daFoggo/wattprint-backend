@@ -82,5 +82,22 @@ async def call(
     return outcome, d["ok"], d["ms"]
 
 
+async def scope_token(ctx: Ctx) -> str | None:
+    """A 5-minute text2sql scope token for the asking home from energy, None when it is down."""
+    try:
+        r = await energy().request(
+            "POST",
+            "/internal/tools/query_data/scope",
+            json={"home_id": str(ctx.home_id), "detail": ctx.detail},
+        )
+    except AppError as e:
+        log.warning("energy scope token unavailable: %s", e.message)
+        return None
+    if r.status_code != 200:
+        log.error("energy scope token answered %s", r.status_code)
+        return None
+    return r.json()["token"]
+
+
 def _since(started: float) -> int:
     return int((time.monotonic() - started) * 1000)

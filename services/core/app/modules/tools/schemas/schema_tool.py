@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -28,3 +29,13 @@ class ToolOut(BaseModel):
     widgets: list[Widget]
     links: list[str]
     sql: str | None
+
+
+class ScopeIn(BaseModel):
+    home_id: uuid.UUID
+    detail: Literal["daily", "hourly"] = "daily"
+
+
+class ScopeOut(BaseModel):
+    token: uuid.UUID
+    expires_at: datetime

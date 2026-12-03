@@ -109,3 +109,29 @@ async def test_the_service_key_is_required(client, make_member):
     for headers in ({}, {"x-service-key": "wrong"}):
         r = await client.post(URL.format("weather"), headers=headers, json=body(me, "", {}))
         assert r.status_code in (401, 403)
+
+
+async def test_scope_token_names_the_home_and_level_for_5_minutes(client, make_member):
+    me = await make_member("owner")
+    r = await client.post(
+        URL.format("query_data/scope"),
+        headers=SVC,
+        json={"home_id": str(me.home_id), "detail": "hourly"},
+    )
+    assert r.status_code == 200, r.text
+    token = r.json()["token"]
+    async with SessionLocal() as s:
+        row = (
+            await s.execute(
+                text(
+                    "SELECT home_id, detail, expires_at - now() AS left "
+                    "FROM public.tb_scope_token WHERE token = :t"
+                ),
+                {"t": token},
+            )
+        ).one()
+    assert (row.home_id, row.detail) == (me.home_id, "hourly")
+    assert 240 < row.left.total_seconds() <= 300
+    for headers, payload in [({}, {"home_id": str(me.home_id)}), (SVC, {"home_id": "nope"})]:
+        bad = await client.post(URL.format("query_data/scope"), headers=headers, json=payload)
+        assert bad.status_code in (401, 403, 422)
