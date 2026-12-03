@@ -74,6 +74,12 @@ class ErrorBody(BaseModel):
     code: str
 
 
+class ValidationBody(BaseModel):
+    """FastAPI's own 422, which a route's declared 422 would otherwise replace in the schema."""
+
+    detail: list[dict[str, Any]]
+
+
 def codes(*maps: dict[int, str]) -> dict[int, str]:
     """Merge {status: "code, code"} maps; codes sharing a status are listed together."""
     out: dict[int, str] = {}
@@ -85,7 +91,10 @@ def codes(*maps: dict[int, str]) -> dict[int, str]:
 
 def errors(*maps: dict[int, str]) -> dict[int | str, dict[str, Any]]:
     """A route's `responses=`: each 4xx it answers, with the `code` values of the body."""
-    return {s: {"model": ErrorBody, "description": d} for s, d in codes(*maps).items()}
+    return {
+        s: {"model": ErrorBody | ValidationBody if s == 422 else ErrorBody, "description": d}
+        for s, d in codes(*maps).items()
+    }
 
 
 async def app_error_handler(_: Request, exc: Exception) -> JSONResponse:

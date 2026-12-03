@@ -523,7 +523,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationBody"
+                    }
+                  ],
+                  "title": "Response 422 Transcribe Api V1 Copilot Voice Transcribe Post"
                 }
               }
             }
@@ -947,6 +955,24 @@
           "duration"
         ],
         "title": "Transcript"
+      },
+      "ValidationBody": {
+        "properties": {
+          "detail": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ValidationBody",
+        "description": "FastAPI's own 422, which a route's declared 422 would otherwise replace in the schema."
       },
       "ValidationError": {
         "properties": {

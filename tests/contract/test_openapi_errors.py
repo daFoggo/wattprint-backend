@@ -26,8 +26,20 @@ def test_routes_document_their_4xx(module):
     assert operations
     for path, method, op in operations:
         for status, answer in op["responses"].items():
-            if status.startswith("4") and status != "422":
-                ref = answer["content"]["application/json"]["schema"]["$ref"]
-                assert ref.endswith("/ErrorBody"), (method, path, status)
+            if status.startswith("4"):
+                body = answer["content"]["application/json"]["schema"]
+                refs = {b["$ref"].rsplit("/", 1)[1] for b in body.get("anyOf", [body])}
+                if status != "422":
+                    assert refs == {"ErrorBody"}, (method, path, status)
+                else:  # a route's own 422 must not hide the validation error shape
+                    assert refs & {"HTTPValidationError", "ValidationBody"}, (method, path)
         if path not in APPS[module]:
             assert "401" in op["responses"], (method, path)
+
+
+def test_codes_sharing_a_status_are_all_listed():
+    paths = importlib.import_module("app.main").app.openapi()["paths"]
+    answers = paths["/api/v1/homes/current"]["patch"]["responses"]
+    assert answers["403"]["description"] == "home_read_only, home_owner_required"
+    assert answers["404"]["description"] == "home_not_found"
+    assert answers["422"]["description"] == "unknown_province"
