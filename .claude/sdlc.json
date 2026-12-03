@@ -66,7 +66,8 @@
         "services/core/app/modules/*/routes/**/*.py",
         "services/core/app/modules/*/schemas/**/*.py"
       ],
-      "skill": "fastapi"
+      "skill": "fastapi",
+      "label": "Write API routes and schemas"
     },
     {
       "glob": [
@@ -75,7 +76,8 @@
         "services/core/app/modules/*/models/**/*.py",
         "services/core/app/modules/*/repositories/**/*.py"
       ],
-      "skill": "supabase-postgres-best-practices"
+      "skill": "supabase-postgres-best-practices",
+      "label": "Edit the database: migrations, models, queries"
     }
   ],
   "models": {

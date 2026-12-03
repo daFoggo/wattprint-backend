@@ -45,4 +45,4 @@ action-oriented description with no trailing period. Types: `feat`, `fix`, `refa
 
 ## Token budget
 
-A morning of M2 cost about 25% of a weekly quota. Rules: full suite once per milestone (touched files while iterating); one implementer brief per stage, 150 tool calls at most; every review round on Opus; `/clear` after each milestone commit (state lives in `docs/work/`, memory and git). `.claude/sdlc.json` pins subagent models and sets build to inline.
+A morning of M2 cost about 25% of a weekly quota. Rules: full suite once per milestone (touched files while iterating); one implementer brief per stage, 150 tool calls at most; review R1 on Opus, small scoped rounds on Sonnet (the sdlc hook picks); `/clear` after each milestone commit (state lives in `docs/work/`, memory and git). `.claude/sdlc.json` pins subagent models and sets build to inline.
