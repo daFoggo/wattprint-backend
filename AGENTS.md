@@ -9,7 +9,7 @@ path-scoped rules: `.claude/rules/`).
 | What | Command | Healthy output |
 |---|---|---|
 | Verify (runs on every stop) | see `verify` in `.claude/sdlc.json`: ruff check + format check on `services tests`, `services/core/scripts/check_boundaries.py`, `services/core/scripts/check_ownership.py` | `All checks passed!`, `... files already formatted`, `module boundaries ok`, `ownership ok` |
-| Tests (run before saying done; not in verify, too slow for the Stop hook) | `docker compose exec -T api pytest -q --ignore=services/core/tests/test_nilm_heating_context.py --ignore=services/core/tests/test_nilm_heating_groups.py` (uses `<db>_test`, never the dev data); while iterating, pass the touched test files | `1070 passed, 4 skipped, 20 deselected` on 2026-12-02 (1074 selected) (about 10 min; the shared disk varies). Count without running: `pytest --collect-only -q \| tail -3` |
+| Tests (run before saying done; not in verify, too slow for the Stop hook) | `docker compose exec -T api pytest -q --ignore=services/core/tests/test_nilm_heating_context.py --ignore=services/core/tests/test_nilm_heating_groups.py` (uses `<db>_test`, `account_test`, `copilot_test` on the test server, never the dev data); while iterating, pass the touched test files | `1263 passed, 4 skipped, 24 deselected` on 2026-12-03 (about 12 min; the shared disk varies). Count without running: `pytest --collect-only -q \| tail -3` |
 | Format a file you changed | `uv run ruff format <file>` | `1 file reformatted` or `left unchanged` |
 
 `services/core/alembic/versions/**` is excluded from the formatter (`force-exclude`): never reformat applied migrations. The

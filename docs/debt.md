@@ -5,6 +5,15 @@ Chuyển từ `wattprint-nextjs/docs/debt.md` ngày 2026-12-03; đường dẫn 
 
 ## Open
 
+### Tách database (M5, 2026-12-03, docs/work/2026-12-03-soa-m5)
+
+- **Bản cũ của bảng account, copilot còn trong `db`**, và cây alembic core vẫn tạo chúng. Giữ để còn đường lùi (dump trước khi cắt: `backups/wattprint-pre-m5-20261203.dump`, ngoài repo). Trả khi đã chạy ổn một tuần: một revision core xóa chúng; hai test contract đang cho account, copilot đọc DB test của core phải đổi theo.
+- **account-db, copilot-db chỉ có một role chủ sở hữu**; service nối bằng role đó, chưa tách quyền migrate và quyền chạy. Trả trước khi triển khai ngoài máy phát triển.
+- **Chưa có lịch backup cho account-db, copilot-db.** Trả cùng lúc với backup của `db`.
+- **Sơ đồ trong `docs/architecture/README.md` chưa vẽ lại** cho các service và database đã tách. Trả ở M7.4.
+- **`split_db.py` giữ từng bảng trong RAM** (`shortcut:` trong script). Trả nếu phải chạy lại trên bảng vài trăm MB.
+- **Đề xuất cho `.claude/sdlc.json` (chủ repo quyết):** thêm `services/*/alembic/versions/**` vào `approve` và `riskyPaths`.
+
 ### Quyền riêng tư: phần còn hoãn (2026-11-28)
 
 Chi tiết: wattprint-backend `docs/legal/privacy.md` mục "Chưa làm", `docs/legal/privacy/attacks.md` "Còn mở".

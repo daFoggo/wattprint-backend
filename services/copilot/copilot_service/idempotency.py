@@ -1,5 +1,6 @@
 """What the erase endpoint needs: its body, the required header and the Idempotency-Key bookkeeping
-in tb_idempotency (the same rows and wording as core's app/common/erase.py, a copy until M5)."""
+in tb_idempotency (the same rows and wording as core's app/common/erase.py, a copy: the services
+share no code but libs)."""
 
 import json
 import uuid
