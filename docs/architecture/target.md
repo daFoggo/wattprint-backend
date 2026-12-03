@@ -73,7 +73,7 @@ Route công khai hiện có là 56 (57 trừ `/health`): 15 + 2 + 30 + 9 = 56, c
 - Mô-đun home tách đôi: thành viên và lời mời sang account (mô-đun mới `membership`); hồ sơ nhà ở energy. GET `/homes/current` ghép hồ sơ với vai trò từ header gateway.
 - **Mart `ai.dim_*`/`ai.fact_*`** có người đọc là copilot cũ qua `ai.fact_estimate_1m` (design.md:78); với bản đọc riêng của text2sql, mart này có thể bỏ cùng đoạn xóa thô ở account.py:43-46. **Chưa kiểm ai còn đọc**: kiểm ở mốc M5 trước khi bỏ.
 - Tên bảng, hàm và role của copilot_ro giữ nguyên trong energy-db làm hợp đồng cho theo dõi tùy chỉnh (theo dõi chạy định kỳ trong `insight` ngay cạnh dữ liệu; gọi text2sql từ job nền 1 phút sẽ buộc job phụ thuộc một service LLM, nên chấp nhận hai bản view có test hợp đồng); schema analytics của text2sql dựng **cùng tên view, cùng cột**, có test hợp đồng so khớp (SQL đã lưu của theo dõi được sinh trên analytics nhưng chạy trên copilot_ro).
-- Chuyển dữ liệu: mỗi service một cây alembic riêng (`alembic/<service>/`), bản gốc là ảnh chụp lược đồ hiện tại của riêng nó; script `scripts/split_db.py` chép bảng theo danh sách và đối chiếu số dòng trước khi cắt.
+- Chuyển dữ liệu: mỗi service một cây alembic riêng (`alembic/<service>/`), bản gốc là ảnh chụp lược đồ hiện tại của riêng nó; script `scripts/split_db.py` chép bảng theo danh sách và đối chiếu số dòng trước khi cắt (đã chạy ở M5 rồi gỡ, xem lịch sử git).
 
 ## 4. Hợp đồng đồng bộ (HTTP trong mạng nội bộ)
 
@@ -274,7 +274,7 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 ### M5. Tách database (6 ngày)
 - **Đã làm (2026-12-03):** `docs/work/2026-12-03-soa-m5`. Khác bản đề: bỏ 5 FK thật (không phải 12); chưa tách role trong database mới; script seed và eval dừng khi thiếu URL của service, không rơi về `DATABASE_URL`; bản cũ của bảng account, copilot chưa xóa (`docs/debt.md`).
 - **5.1** `alembic/<service>/`: mỗi cây một revision gốc dựng từ lược đồ hiện tại **của riêng service đó**.
-- **5.2** `scripts/split_db.py`: chép bảng theo danh sách, đối chiếu số dòng trước khi cắt; chạy trên dữ liệu seed.
+- **5.2** `scripts/split_db.py`: chép bảng theo danh sách, đối chiếu số dòng trước khi cắt; chạy trên dữ liệu seed (đã gỡ sau khi cắt).
 - **5.3** Bỏ 12 FK (mục 3) cùng kiểm mồ côi; bộ kiểm sở hữu về 0.
 - **5.4** Compose: bốn Postgres, role và `DATABASE_URL` riêng, mật khẩu riêng (hôm nay bốn process đăng nhập bằng superuser nên phân quyền không có tác dụng); sửa `scripts/seed_demo_homes.py:130-206` và `seed_demo_plans.py` (ghi account-db và energy-db bằng hai kết nối). Kiểm mart `ai.*` còn ai đọc, bỏ nếu không. Chuyển job `cleanup` xóa `ai.ai_tool_call` (`jobs.py:34`) sang copilot; nếu không, job này lỗi vì thiếu bảng.
 - **5.5** Test theo service (`tests/<service>/`, fixture `make_member` ghi `tb_home`, `tb_home_member`, `tb_consent` ở nhiều DB); `tests/db/test_roles.py` thêm ca `svc_*`. Test: service account không kết nối được energy-db; `docker compose up` mọi container healthy.

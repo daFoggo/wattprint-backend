@@ -1,4 +1,4 @@
-"""What the energy and copilot erase endpoints share (until M4 splits them): the body, the
+"""What the energy and tools internal endpoints share: the erase body, the
 required header and the Idempotency-Key bookkeeping in tb_idempotency."""
 
 import json
