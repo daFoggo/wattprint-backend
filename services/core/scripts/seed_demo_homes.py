@@ -334,6 +334,10 @@ async def main(only: str | None) -> None:
     extra = [e.strip() for e in os.environ.get("DEMO_EXTRA_MEMBERS", "").split(",") if e.strip()]
     for i, home in enumerate(cfg["home"]):
         if only is None or str(home.get("key", home["house"])) == only:
+            # Only House 2 ships with the repo; the others are local data.
+            if only is None and not (ROOT / "dataset" / f"CLEAN_House{home['house']}.csv").exists():
+                print(f"house {home['house']}: no CSV in dataset/, skipped")
+                continue
             await seed_home(cfg, home, kc, password, extra if i == 0 else [])
 
 

@@ -1,4 +1,4 @@
-"""Extract the dataset and NILM training artifacts into the repository.
+"""Extract the dataset and NILM training artifacts and install the House 2 model.
 
 - dataset/archive.zip            -> dataset/ (REFIT CSVs); the REFIT seed revision reads
                                     dataset/CLEAN_House2.csv (mounted at /data in the api container)
@@ -13,6 +13,7 @@
                                     dataset/training/data/refit_house2_windows{,_L256,_L512}.npz
 """
 
+import shutil
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -27,3 +28,9 @@ if __name__ == "__main__":
         with ZipFile(archive_path) as archive:
             archive.extractall(ROOT)  # members are stored with repo-relative paths
         print(f"Extracted {archive_path.relative_to(ROOT)}")
+    # The House 2 demo home and the shared model: dataset/models/ is not in git.
+    house2 = ROOT / "dataset" / "models" / "nilm" / "house2"
+    house2.mkdir(parents=True, exist_ok=True)
+    for name in ("nilm_pipeline.pt", "nilm_pipeline.json"):
+        if not (house2 / name).exists():  # never replace a bundle trained on this machine
+            shutil.copy(ROOT / "dataset" / "training" / "artifacts" / name, house2 / name)
