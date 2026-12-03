@@ -547,12 +547,12 @@ async def forget_fine_watches(s: AsyncSession, user_id: uuid.UUID, home_id: uuid
 
 
 async def forget_user(s: AsyncSession, user_id: uuid.UUID) -> None:
-    """Everything of this user in every home: alerts, savings plans, and their verdicts on alerts
-    and suggestions, in the caller's transaction (account deletion)."""
+    """Everything of this user in every home: alerts, savings plans, their verdicts on alerts and
+    suggestions, and the outbound log, in the caller's transaction (account deletion)."""
     for model in (Watch, SavingsPlan, AlertFeedback):
         await s.execute(delete(model).where(model.user_id == user_id))
-    sql = "DELETE FROM public.tb_suggestion_feedback WHERE user_id = :u"
-    await s.execute(text(sql), {"u": user_id})
+    for table in ("tb_suggestion_feedback", "tb_outbound_log"):
+        await s.execute(text(f"DELETE FROM public.{table} WHERE user_id = :u"), {"u": user_id})
 
 
 async def forget_member(s: AsyncSession, user_id: uuid.UUID, home_id: uuid.UUID) -> None:

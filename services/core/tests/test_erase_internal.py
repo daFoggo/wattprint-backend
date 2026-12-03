@@ -177,3 +177,20 @@ async def test_a_failed_run_is_retried_by_the_same_key(client, make_member, monk
     assert (await erase(client, ENERGY, me.user_id, key)).status_code == 202
     assert await scalar(COUNTS, u=me.user_id) == 0
     assert (await erase(client, ENERGY, me.user_id, key)).status_code == 200
+
+
+async def test_energy_erase_removes_the_users_outbound_log(client, make_member):
+    """No cascade from tb_users once the databases are split: energy removes its own rows."""
+    me, other = await make_member(), await make_member()
+    for who in (me, other):
+        await run(
+            "INSERT INTO public.tb_outbound_log (user_id, party, purpose, data) "
+            "VALUES (:u, 'openrouter', 'wappi', ARRAY['question'])",
+            u=who.user_id,
+        )
+
+    await erase(client, ENERGY, me.user_id, f"{uuid.uuid4()}:energy", home_id=me.home_id)
+
+    count = "SELECT count(*) FROM public.tb_outbound_log WHERE user_id = :u"
+    assert await scalar(count, u=me.user_id) == 0
+    assert await scalar(count, u=other.user_id) == 1
