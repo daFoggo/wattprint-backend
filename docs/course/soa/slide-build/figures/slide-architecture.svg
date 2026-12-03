@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="slide-architecture-title slide-architecture-desc" id="slide-architecture-root">
+<title id="slide-architecture-title">Năm service sau một gateway</title>
+<desc id="slide-architecture-desc">Web và app gọi Envoy. Envoy kiểm JWT, hỏi account về quyền và định tuyến tới account, energy, notification, copilot. Copilot gọi text2sql. RabbitMQ chở sự kiện giữa các service. Mỗi service có database riêng.</desc>
+<defs><marker id="slide-architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker><marker id="slide-architecture-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker><marker id="slide-architecture-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="40" y="14" width="220" height="70" rx="6" fill="#ffffff"/><rect x="40" y="14" width="220" height="70" rx="6" fill="#526b5e" stroke="#5b6b63" stroke-width="1" fill-opacity="0.1"/>
+<text x="150.0" y="40" fill="#16392c" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Web, app</text>
+<text x="150.0" y="61" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Dashboard, Expo</text>
+<rect x="1030" y="14" width="220" height="70" rx="6" fill="#ffffff"/><rect x="1030" y="14" width="220" height="70" rx="6" fill="#526b5e" stroke="#5b6b63" stroke-width="1" fill-opacity="0.1"/>
+<text x="1140.0" y="40" fill="#16392c" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Keycloak</text>
+<text x="1140.0" y="61" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">đăng nhập, JWKS</text>
+<rect x="40" y="120" width="1210" height="66" rx="6" fill="#ffffff"/><rect x="40" y="120" width="1210" height="66" rx="6" fill="#155737" stroke="#155737" stroke-width="1.2" fill-opacity="0.08"/>
+<text x="645.0" y="146" fill="#16392c" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Envoy :11093</text>
+<text x="645.0" y="167" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">jwt_authn · ext_authz · timeout · trần tải</text>
+<path d="M 150,84 L 150,120" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-architecture-arrow-link)"/>
+<path d="M 1140,84 L 1140,120" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-architecture-arrow-link)"/>
+<rect x="40" y="260" width="210" height="120" rx="6" fill="#ffffff"/><rect x="40" y="260" width="210" height="120" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1" fill-opacity="1"/>
+<text x="145.0" y="286" fill="#16392c" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">account</text>
+<text x="145.0" y="307" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">account-db</text>
+<text x="145.0" y="326" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">15 route</text>
+<path d="M 110,186 L 110,260" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-architecture-arrow)"/>
+<rect x="290" y="260" width="210" height="120" rx="6" fill="#ffffff"/><rect x="290" y="260" width="210" height="120" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1" fill-opacity="1"/>
+<text x="395.0" y="286" fill="#16392c" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">energy</text>
+<text x="395.0" y="307" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">db (TimescaleDB)</text>
+<text x="395.0" y="326" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">30 route</text>
+<path d="M 360,186 L 360,260" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-architecture-arrow)"/>
+<rect x="540" y="260" width="210" height="120" rx="6" fill="#ffffff"/><rect x="540" y="260" width="210" height="120" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1" fill-opacity="1"/>
+<text x="645.0" y="286" fill="#16392c" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">notification</text>
+<text x="645.0" y="307" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">notification-db</text>
+<text x="645.0" y="326" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4 route</text>
+<path d="M 610,186 L 610,260" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-architecture-arrow)"/>
+<rect x="790" y="260" width="210" height="120" rx="6" fill="#ffffff"/><rect x="790" y="260" width="210" height="120" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1" fill-opacity="1"/>
+<text x="895.0" y="286" fill="#16392c" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">copilot</text>
+<text x="895.0" y="307" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">copilot-db</text>
+<text x="895.0" y="326" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">9 route</text>
+<path d="M 860,186 L 860,260" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-architecture-arrow)"/>
+<rect x="81.5" y="211" width="57" height="18" rx="2" fill="#ffffff"/>
+<text x="110" y="226" fill="#5b6b63" font-size="14" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ROUTE</text>
+<path d="M 180,260 L 180,186" fill="none" stroke="#0f6b62" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-architecture-arrow-link)"/>
+<rect x="189.5" y="211" width="57" height="18" rx="2" fill="#ffffff"/>
+<text x="218" y="226" fill="#0f6b62" font-size="14" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">AUTHZ</text>
+<rect x="1040" y="260" width="210" height="120" rx="6" fill="#ffffff"/><rect x="1040" y="260" width="210" height="120" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1" fill-opacity="1"/>
+<text x="1145.0" y="286" fill="#16392c" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">text2sql</text>
+<text x="1145.0" y="307" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Postgres, Qdrant</text>
+<text x="1145.0" y="326" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">repo wattprint-agent</text>
+<path d="M 1000,320 L 1040,320" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-architecture-arrow-link)"/>
+<rect x="40" y="470" width="960" height="70" rx="6" fill="#ffffff"/><rect x="40" y="470" width="960" height="70" rx="6" fill="#155737" stroke="#155737" stroke-width="1.2" fill-opacity="0.08"/>
+<text x="520.0" y="496" fill="#16392c" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">RabbitMQ · wattprint.events</text>
+<text x="520.0" y="517" fill="#526b5e" font-size="15" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">outbox ở bên phát · inbox ở bên nhận · hàng chết sau 5 lần giao</text>
+<path d="M 100,380 L 100,470" fill="none" stroke="#155737" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-architecture-arrow-accent)"/>
+<path d="M 350,380 L 350,470" fill="none" stroke="#155737" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-architecture-arrow-accent)"/>
+<path d="M 850,380 L 850,470" fill="none" stroke="#155737" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-architecture-arrow-accent)"/>
+<path d="M 440,470 L 440,380" fill="none" stroke="#155737" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-architecture-arrow-accent)"/>
+<path d="M 690,470 L 690,380" fill="none" stroke="#155737" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-architecture-arrow-accent)"/>
+<path d="M 940,470 L 940,380" fill="none" stroke="#155737" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-architecture-arrow-accent)"/>
+<rect x="156.5" y="415" width="47" height="18" rx="2" fill="#ffffff"/>
+<text x="180" y="430" fill="#155737" font-size="14" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PHÁT</text>
+<rect x="466.5" y="415" width="47" height="18" rx="2" fill="#ffffff"/>
+<text x="490" y="430" fill="#155737" font-size="14" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NHẬN</text>
+<line x1="40" y1="596" x2="1240" y2="596" stroke="#16392c" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="40" y="614" fill="#526b5e" font-size="12" font-weight="400" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">CHÚ GIẢI</text>
+<line x1="120" y1="610" x2="148" y2="610" stroke="#526b5e" stroke-width="1.2" marker-end="url(#slide-architecture-arrow)"/>
+<text x="156" y="614" fill="#526b5e" font-size="14" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Envoy định tuyến</text>
+<line x1="313" y1="610" x2="341" y2="610" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#slide-architecture-arrow-link)"/>
+<text x="349" y="614" fill="#526b5e" font-size="14" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">kiểm quyền, gọi HTTP</text>
+<line x1="539" y1="610" x2="567" y2="610" stroke="#155737" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#slide-architecture-arrow-accent)"/>
+<text x="575" y="614" fill="#526b5e" font-size="14" font-weight="400" font-family="'Geist', system-ui, sans-serif" text-anchor="start">sự kiện RabbitMQ</text>
+</svg>
