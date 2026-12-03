@@ -1,97 +1,76 @@
 # Bản đồ yêu cầu SOA
 
-Kiến trúc đích đáp ứng từng mục dưới đây: [target.md](../../architecture/target.md) mục 11.
-
-Doc này đối chiếu đề bài lớn môn SOA (đề bài lớn, bản gốc không giữ trong repo) với code đang chạy của WattPrint. Nhóm có 3 người, nên đề đòi 3 service nghiệp vụ. Envoy và RabbitMQ là phương án trong [target.md](../../architecture/target.md), chưa có trong code. Mỗi ô dưới đây ghi hiện trạng thật (đang chạy), kiểm ngày 2026-12-02. Kiến trúc năm service là **đề xuất chốt**, chưa triển khai: xem [target.md](../../architecture/target.md) và mục "Đề xuất kiến trúc mục tiêu" cuối doc này (chương 8 của báo cáo là bản cũ).
+Đối chiếu đề bài lớn môn SOA (bản gốc không giữ trong repo) với code ngày 2026-12-03. Hệ thống: bốn service trong repo này (account, energy = `services/core`, copilot, notification) và text2sql ở repo `wattprint-agent`. Kiến trúc: [report/08](report/08-kien-truc-muc-tieu.md), thiết kế và lộ trình: [target.md](../../architecture/target.md).
 
 Trạng thái: **Có** (đủ theo chữ của đề), **Một phần**, **Chưa**.
+
+Viết tắt đường dẫn: `A` = `services/account/account_service`, `C` = `services/copilot/copilot_service`, `N` = `services/notification/notification_service`, `E` = `services/core/app`, `L` = `libs/wattprint_common/wattprint_common`.
 
 ## Yêu cầu bắt buộc
 
 | # | Đề bài đòi | Hiện trạng | Trạng thái | Bằng chứng |
 |---|---|---|---|---|
-| M1 | Nêu bài toán, người dùng, ≥5 quy tắc nghiệp vụ | 9 quy tắc có mã lỗi riêng, liệt kê ở bảng "Quy tắc nghiệp vụ" bên dưới | Có | bảng dưới |
-| M2 | ≥3 service nghiệp vụ (nhóm 3 người), mỗi service có mã nguồn và dữ liệu riêng, giải thích lý do chia | Chỉ có 2 khối tách hẳn mã và dữ liệu: backend (api, insight, nilm, replay) và agent text2sql. Bốn tiến trình của backend chung một repo, một ảnh Docker và một TimescaleDB. Keycloak là thành phần có sẵn, không phải service nghiệp vụ | Một phần | `docker-compose.yml:121` (`build: .` cho api), `docker-compose.yml:164,181` (insight, replay dùng lại cùng build), `docker-compose.yml:203-209` (nilm), `app/config.py:88` (agent qua URL) |
-| M3 | Mỗi service ≥4 endpoint REST đúng quy ước, ≥1 endpoint trả 4xx theo quy tắc nghiệp vụ, mỗi service có tệp OpenAPI | API có 57 route (48 đường dẫn), agent có 97 route (71 đường dẫn), đếm từ `/openapi.json` đang chạy. 4xx theo quy tắc có thật trong code và đã chạy qua Postman (`home_read_only`, `guest_cannot_join`, `demo_forbidden`, `demo_home_not_found`). Hợp đồng OpenAPI chỉ khai 200, 201, 204, 422; không khai 4xx nghiệp vụ. Hai tệp OpenAPI đã xuất | Một phần | `app/common/exceptions.py:75`, `docs/course/soa/api/openapi-wattprint-api.json`, `docs/course/soa/api/openapi-wattprint-agent.json` |
-| M4 | API Gateway là điểm vào duy nhất, chỉ định tuyến và áp chính sách | Không có gateway. Trình duyệt gọi dashboard (Next.js), server của dashboard gọi thẳng FastAPI. Route handler Next.js chỉ chuyển tiếp chat Wappi | Chưa | `wattprint-nextjs:apps/dashboard/lib/http.ts:60` |
-| M5 | Mọi lời gọi có timeout và quy tắc thử lại; phân biệt 4xx và 503/504; địa chỉ từ biến môi trường; mỗi service có `GET /health` | Timeout: có ở mọi lời gọi ra ngoài (bảng "Độ tin cậy"), và đã đo: Text2SQL treo cắt đúng ở 120 s (K2), Keycloak xóa tài khoản cắt ở 10 s (K4), JWKS mất tới 4 s khi Keycloak dừng (K3). Thử lại: không có vòng retry; chuyển provider LLM khác (chỉ một provider cấu hình), cooldown 60 s (K5 đo: với một provider, cooldown không bỏ qua lời gọi), backoff của nilm. 503: có (Keycloak: K3, K4). LLM từ chối khi luồng đã mở trả 200 kèm sự kiện `error` `copilot_unavailable`, không phải 503 (K5). Mất database trả 500 thân văn bản, không phải 503 (K6). 504: không bao giờ trả. Địa chỉ: có, từ biến môi trường. `/health`: chỉ API có, ở `/api/v1/health` (K6: trả 500 khi database mất); agent không có route health trong OpenAPI | Một phần | bảng "Độ tin cậy", `docs/course/soa/api/fault-results.md` |
-| M6 | ≥1 luồng qua ≥2 service, có xử lý lỗi giữa chừng (hoàn tác ngược hoặc trạng thái chờ) | Tạo khách demo: api và Keycloak; lỗi sau khi tạo tài khoản thì xóa tài khoản vừa tạo. Xóa tài khoản: xóa dữ liệu trong DB trước, Keycloak sau; Keycloak lỗi thì trả 503 và gọi lại được. Chat Wappi qua agent text2sql: lỗi agent thành kết quả công cụ báo lỗi, không có hoàn tác (luồng chỉ đọc) | Có | `app/modules/auth/services/demo.py:255`, `app/modules/auth/services/account.py:22-73`, `app/modules/copilot/services/tools.py:809-850` |
-| M7 | Dockerfile cho từng service, `docker compose up` chạy cả hệ thống | Backend: 8 service trong compose (db, keycloak-db, keycloak, mailpit, api, replay, insight, nilm), một Dockerfile dùng chung. Agent: compose riêng, chạy ở project khác. Cả hệ thống cần hai lệnh `compose up` | Một phần | `docker-compose.yml` (`docker compose config --services` in 8 tên), `Dockerfile`, `wattprint-agent:compose.yaml` |
-| M8 | Postman ≥10 request (có lỗi nghiệp vụ); thử ≥2 tình huống lỗi, có số liệu trước và sau | Có bộ Postman 14 request (6 thành công, 1 lỗi xác thực, 5 lỗi nghiệp vụ, 2 lỗi đầu vào) với `pm.test` cho mã và `code`. newman: 14 request, 28 assertion, 0 thất bại. Đã đo sáu phép thử lỗi có số liệu trước, trong và sau: K1 agent dừng (chat vẫn 200), K2 agent treo (cắt ở 120 s), K3 Keycloak dừng, K4 Keycloak treo khi xóa tài khoản (503 sau 10,019 s, gọi lại 204), K5 LLM từ chối, K6 database dừng 50 s. Có pytest: 1073 ca được thu thập (đếm ngày 02/12/2026) | Có | `docs/course/soa/api/wattprint.postman_collection.json`, `docs/course/soa/api/newman-run.txt`, `docs/course/soa/api/fault-results.md`, `tests/test_members.py`, `tests/test_demo_api.py` |
+| M1 | Bài toán, người dùng, ≥5 quy tắc nghiệp vụ | 9 quy tắc có mã lỗi riêng (bảng dưới) | Có | bảng dưới |
+| M2 | ≥3 service nghiệp vụ, mã và dữ liệu riêng, giải thích cách chia | account, energy, copilot, notification: mỗi service một thư mục, một Dockerfile, một database. Text2sql là service thứ năm, repo và database riêng. Kiểm sở hữu: 0 khóa ngoại, 0 SQL, 0 import chéo. Còn lại: chung thư viện `L`; bản cũ của bảng account, copilot chưa xóa khỏi database energy; account-db và copilot-db chỉ có một role | Có | `docker-compose.yml:109,127,147,193,257,296,332`, `services/core/scripts/check_ownership.py`, [debt.md](../../debt.md), [target.md](../../architecture/target.md) mục 1, 3 |
+| M3 | Mỗi service ≥4 endpoint REST, ≥1 endpoint trả 4xx theo nghiệp vụ, một tệp OpenAPI | Không kể `/health`: account 15, energy 30, copilot 9 (2 route giọng nói đang trả 503), notification 4. Bốn tệp OpenAPI khai 4xx với thân `ErrorBody`. Tệp OpenAPI của text2sql chỉ khai 200, 201, 204, 422 | Một phần (thiếu ở text2sql) | `api/openapi-{account,energy,copilot,notification}.json`, `api/openapi-wattprint-agent.json`, `services/core/scripts/export_openapi.py` |
+| M4 | Gateway là điểm vào duy nhất, chỉ định tuyến và áp chính sách | Envoy là cổng duy nhất của bốn service (các service chỉ `expose`). `/api/v1/internal` trả 404. Text2sql chỉ được copilot và energy gọi, nhưng compose của agent có cổng riêng 11101 | Có | `docker-compose.yml:373`, `envoy/envoy.yaml:149` |
+| M5 | Timeout và thử lại cho mọi lời gọi; phân biệt 4xx và 503/504; địa chỉ từ biến môi trường; `GET /health` | Bảng "Độ tin cậy". Lời gọi giữa service qua `ServiceClient`: 4xx giữ nguyên, 503, 504. Bốn service có `/api/v1/health` (có `SELECT 1`); chỉ health của energy đi ra qua gateway. Giới hạn: lỗi text2sql và LLM khi luồng đã mở không thành 503/504; địa chỉ upstream của Envoy viết cứng trong `envoy.yaml` | Có | `L/http.py:31`, `L/exceptions.py:106`, `E/routers/health.py` |
+| M6 | Luồng qua ≥2 service có hoàn tác hoặc trạng thái chờ | Saga xóa tài khoản: account, energy, copilot, notification, Keycloak; energy từ chối thì `COMPENSATED`, bên khác lỗi thì chờ và quét lại, trả 202. Khách demo: lỗi giữa chừng thì xóa ngược, không xóa được thì `ORPHAN` | Có | `A/services/account.py:35,49,103,132,196`, `A/services/demo.py:231,254,305` |
+| M7 | Dockerfile mỗi service, `docker compose up` chạy cả hệ thống | Bốn Dockerfile, một lệnh cho backend WattPrint. Text2sql chạy bằng compose thứ hai, nối vào mạng `wattprint_default`; dashboard chạy ngoài compose | Một phần | `services/*/Dockerfile`, `docker-compose.yml`, `wattprint-agent:compose.wattprint.yaml` |
+| M8 | Postman ≥10 request có lỗi nghiệp vụ; ≥2 tình huống lỗi có số liệu trước và sau | Bốn bộ: 15, 16, 16, 13 request; lần chạy gần nhất 88 assertion, 0 lỗi. Đo sau khi tách: tắt account, copilot-db, db của energy, api, RabbitMQ, notification, SMTP, energy (với text2sql), Keycloak treo; "trước" lấy từ K1-K6 | Có | `api/postman/`, `api/newman-run.txt`, `api/fault-results.md` |
 
 ## Điểm cộng
 
 | # | Đề bài đòi | Hiện trạng | Trạng thái | Bằng chứng |
 |---|---|---|---|---|
-| B1 | Hàng đợi (RabbitMQ), consumer idempotent, DLQ (+0,5) | Không có broker. Nạp số đo chống trùng bằng bảng tạm và khóa duy nhất, nhưng không có hàng đợi hay DLQ | Chưa | `app/modules/ops/services/ingest.py:47-60` |
-| B2 | JWT kiểm ở gateway (+0,25) | Không có gateway. JWT kiểm ở FastAPI | Chưa | `app/modules/auth/dependencies.py:26` |
-| B3 | Circuit breaker hoặc bulkhead (+0,25) | Có một cơ chế gần giống breaker cho LLM: provider lỗi cứng nghỉ 60 s, lần gọi sau bỏ qua nó. Trạng thái nằm trong từng tiến trình. Không có bulkhead | Một phần | `app/modules/copilot/services/llm.py:28,92-125`, `app/config.py:80` |
-| B4 | CI chạy test tự động hoặc log tập trung (+0,25) | Repo web: CI chạy lint, typecheck, test, build. Repo backend: CI chỉ chạy ruff và kiểm ranh giới module, không chạy pytest. Không có log tập trung | Một phần | `wattprint-nextjs:.github/workflows/ci.yml:25`, `.github/workflows/ci.yml` |
+| B1 | RabbitMQ, consumer idempotent, DLQ (+0,5) | Outbox ở bên phát, inbox `tb_processed_message`, queue quorum giao tối đa 5 lần rồi vào `<queue>.dlq`, có script phát lại | Có | `L/events.py:37,88,162,185`, `services/core/scripts/replay_dlq.py` |
+| B2 | JWT kiểm ở gateway (+0,25) | `jwt_authn` (chữ ký, `iss`, `aud`), sau đó `ext_authz` gọi account | Có | `envoy/envoy.yaml:50,71` |
+| B3 | Circuit breaker hoặc bulkhead (+0,25) | Cả hai trong `ServiceClient` (mỗi đích một breaker và một semaphore); Envoy giới hạn số yêu cầu mỗi cluster. Lời gọi tới LLM, text2sql, Keycloak không qua `ServiceClient` | Có | `L/http.py:62,99`, `envoy/envoy.yaml:200` |
+| B4 | CI chạy test hoặc log tập trung (+0,25) | CI chạy lint, kiểm ranh giới và pytest. Lần chạy `main` gần nhất kiểm ngày 03/12 (run 47040769371) **đỏ**: 3 test contract; bản sửa chưa được CI chạy. Newman không nằm trong CI. Không có log tập trung | Có (hẹp) | `.github/workflows/ci.yml:23,63`, [debt.md](../../debt.md) |
 
 ## Quy tắc nghiệp vụ (M1)
 
-| Quy tắc | Mã HTTP và mã lỗi khi từ chối | Nguồn |
+| Quy tắc | Từ chối | Nguồn |
 |---|---|---|
-| Mỗi người có một nhà (ràng buộc `uq_home_member_user_id`); nhập mã mời khi đã có nhà | 409 `already_has_home` | `alembic/versions/public/20261101_7a91e4d2b6c8_initial_home_module.py:159`, `app/modules/home/services/members.py:95` |
-| Người xem (viewer) không ghi vào trạng thái chung của nhà | 403 `home_read_only` | `app/modules/home/dependencies.py:27` |
-| Thành viên mức `daily` không xem được số liệu mịn hơn ngày | 403 `detail_restricted` | `app/modules/home/dependencies.py:37`, `app/modules/energy/routes/dashboard.py:64` |
-| Chỉ chủ nhà sửa nhà, mời, xóa lịch sử; nhà demo không nhận thành viên và không xóa được lịch sử | 403 `home_owner_required`, 403 `demo_home_read_only` | `app/modules/home/services/home.py:41,96-99`, `app/modules/home/services/members.py:43,49` |
-| Mã mời sống 7 ngày; thử sai tối đa 10 lần trong 15 phút; khách demo không vào nhà | 404 `invite_invalid`, 429 `invite_rate_limited`, 403 `guest_cannot_join` | `app/modules/home/services/members.py:31-32,60,67,81` |
-| Chủ nhà còn thành viên khác thì không xóa được tài khoản | 409 `home_has_members` | `app/modules/auth/services/account.py:34-40` |
-| Khách demo sống 24 giờ, tối đa 500 khách cùng lúc, 20 khách mỗi phút, 5 khách mỗi người truy cập | 503 `demo_full`, 429 `demo_rate_limited`, 403 `demo_forbidden` | `app/modules/auth/services/demo.py:44-47,65,233,247` |
-| Tài khoản thật đã là thành viên thì không chuyển sang xem nhà demo | 409 `demo_not_for_members` | `app/modules/auth/services/demo.py:128` |
-| Phải đồng ý trước khi gửi dữ liệu ra AI (chỉ khi bật `CONSENT_ENFORCED`, mặc định tắt) | 403 `consent_required` | `app/common/outbound.py:37,100-102`, `app/config.py:87`, `app/modules/copilot/routes/copilot.py:54` |
+| Mỗi người một nhà (`uq_home_member_user_id`) | 409 `already_has_home` | `services/account/alembic/versions/20261203_7c4e2a91b6d3_initial.py:34`, `A/services/members.py:112` |
+| Người xem không ghi vào trạng thái chung của nhà | 403 `home_read_only` | `E/modules/home/dependencies.py:50` |
+| Thành viên mức `daily` không xem số mịn hơn ngày | 403 `detail_restricted` | `E/modules/home/dependencies.py:60` |
+| Chỉ chủ nhà mời, sửa nhà, xóa lịch sử; nhà demo không nhận thành viên, không xóa lịch sử | 403 `home_owner_required`, 403 `demo_home_read_only` | `A/services/members.py:43,49`, `E/modules/home/services/home.py:88-90` |
+| Mã mời sống 7 ngày, thử tối đa 10 lần trong 15 phút; khách demo không vào nhà | 404 `invite_invalid`, 429 `invite_rate_limited`, 403 `guest_cannot_join` | `A/services/members.py:31-32,60,67,98` |
+| Chủ nhà còn thành viên khác thì không xóa được tài khoản | 409 `home_has_members` | `A/services/account.py:49` |
+| Khách demo sống 24 giờ, tối đa 500 cùng lúc, 20 mỗi phút, 5 mỗi người truy cập | 503 `demo_full`, 429 `demo_rate_limited`, 403 `demo_forbidden` | `A/services/demo.py:47-50,57,305` |
+| Tài khoản đã là thành viên không chuyển sang xem nhà demo | 409 `demo_not_for_members` | `A/services/demo.py:132` |
+| Phải đồng ý trước khi gửi dữ liệu ra AI (khi bật `CONSENT_ENFORCED`, mặc định tắt) | 403 `consent_required` | `L/outbound.py:83`, `C/routes/copilot.py:58` |
 
-Có thêm 429 `copilot_rate_limited` cho chat (`app/modules/copilot/services/conversations.py:45`).
+Thêm: 429 `copilot_rate_limited`, 20 câu mỗi phút (`C/services/conversations.py:45`).
 
 ## Độ tin cậy (M5)
 
 | Lời gọi | Timeout | Thử lại | Khi lỗi | Nguồn |
 |---|---|---|---|---|
-| LLM (OpenRouter) | 20 s, nối 5 s | Không lặp; chuyển provider kế tiếp nếu chưa trả chữ nào | 503 `copilot_unavailable` nếu chưa có khóa; khi luồng đã mở (K5, khóa sai): 200 và sự kiện `error` `copilot_unavailable` | `app/modules/copilot/services/llm.py:146`, `app/config.py:76` |
-| Bộ lọc an toàn (guard) | 10 s, nối 5 s | Không | câu hỏi đi qua, ghi log | `app/modules/copilot/services/guard.py:45` |
-| Agent text2sql | 120 s (đo K2: 120,016 s) | Không | kết quả công cụ `text2sql is unreachable` hoặc `text2sql answered N`; câu trả lời chat vẫn là 200 (đo K1, K2). Không map ra 503 hay 504 | `app/modules/copilot/services/tools.py:828,833,850` |
-| Thời tiết (OpenWeather) | 5 s | Không | 503 `weather_unavailable` | `app/modules/energy/services/weather.py:25,102` |
-| Keycloak (JWKS) | 5 s | Không | 503 `identity_provider_unavailable` | `app/modules/auth/services/token.py:9`, `app/modules/auth/dependencies.py:26` |
-| Keycloak (khách demo, xóa tài khoản) | 10 s | Không | 503 `demo_unavailable`, 503 `account_delete_unavailable` | `app/modules/auth/services/demo.py:259`, `app/modules/auth/services/account.py:66-73` |
-| Telegram | 5 s | Không | bỏ qua | `app/common/notify.py:30` |
-| SMTP | 20 s | Gửi lại sau 1, 5, 30 phút, tối đa 5 lần | ghi log | `app/modules/notification/services/sender.py` |
-| Worker nilm, mỗi nhà | n/a | Backoff 1 đến 10 phút | ghi log | `app/modules/nilm/worker.py:17,42` |
+| Envoy tới account (`ext_authz`) | 2 s | Không | 503 | `envoy/envoy.yaml:71-79` |
+| Envoy tới service | 2-30 s theo route; SSE chỉ có idle 150 s, 300 s | Một lần, chỉ một số route GET, lỗi kết nối | 503, 504 | `envoy/envoy.yaml:99` |
+| Service tới service (mặc định) | nối 0,5 s, tổng 2 s | 2 lần cho GET hoặc có `Idempotency-Key` (account tới notification: 1) | 503 `<tên>_unavailable`, 504 `<tên>_timeout`; breaker mở 30 s sau 5 lỗi | `L/http.py:31-135`, `A/services/clients.py` |
+| Core hỏi account mức chi tiết, chủ nhà | như trên, nhớ 30 s | như trên | đóng: `daily`, không ai là chủ | `E/common/membership.py:30-48` |
+| Copilot tới công cụ của energy | nối 1 s, tổng 30 s; ghi 130 s | 1 lần, chỉ lời ghi có khóa | công cụ báo lỗi, chat vẫn trả lời | `C/services/tool_client.py:29-35` |
+| LLM (OpenRouter) | 20 s, nối 5 s | Không lặp; chuyển provider nếu chưa có chữ | 503 `copilot_unavailable`; luồng đã mở thì 200 và sự kiện `error` | `C/services/llm.py:101,146` |
+| Bộ lọc an toàn | 10 s, nối 5 s | Không | câu hỏi đi qua | `C/services/guard.py:45` |
+| Text2sql (copilot, energy) | 120 s | Không | công cụ báo lỗi, không map 503/504 | `C/services/tools.py:163-186`, `E/modules/tools/services/tools.py:761` |
+| OpenWeather | 5 s | Không | 503 `weather_unavailable` | `E/modules/energy/services/weather.py:102` |
+| Keycloak (JWKS ở account) | 5 s | Không | 503 `identity_provider_unavailable` | `A/services/token.py:9` |
+| Keycloak (khách demo, saga) | 10 s | Quét lại với backoff 1 phút đến 1 giờ | 503 `demo_unavailable`; saga chờ, 202 | `A/services/demo.py:318`, `A/services/account.py:132` |
+| SMTP | 20 s | Sau 1, 5, 30 phút, tối đa 5 lần | `DEAD` | `N/services/sender.py:32-33,48` |
+| Telegram | 5 s | cùng hàng gửi với thư | như trên | `N/services/sender.py:64` |
+| Database mất | | | 503 `database_unavailable`, có `Retry-After` | `L/exceptions.py:106-120` |
 
-Mã lỗi nghiệp vụ và hạ tầng cùng một dạng thân `{"detail", "code"}` khi đi qua `AppError`. Ba lỗi do FastAPI sinh ra không theo dạng đó: 401 thiếu token (`{"detail":"Not authenticated"}`), 404 không có route (`{"detail":"Not Found"}`) và 422 kiểm tra đầu vào (mảng `detail`).
-
-## Chỗ bảng ban đầu lệch với đề
-
-| Ô | Bảng ban đầu | Theo chữ của đề |
-|---|---|---|
-| M2 | Một phần, "modular monolith cộng worker" | Đề đòi dữ liệu riêng cho từng service; backend dùng chung một DB. Giữ Một phần, nêu rõ giới hạn |
-| M3 | Có | Đề đòi tệp OpenAPI cho mỗi service và 4xx có nghĩa; hợp đồng không khai 4xx nghiệp vụ. Đổi thành Một phần |
-| M5 | Đường `GET /health` | Đường thật là `/api/v1/health`; chỉ API có |
-| M7 | Có | Đề đòi một lệnh; agent chạy ở compose riêng. Đổi thành Một phần |
-| B4 | Có (hẹp) | Đề đòi CI chạy test. Backend không chạy test; web có. Đổi thành Một phần |
-
-## Đề xuất kiến trúc mục tiêu
-
-Cột "Đang chạy" lấy từ các bảng trên. Cột "Đề xuất" là mốc trong [target.md](../../architecture/target.md) mục 10-11. Chưa bước nào được triển khai.
-
-| # | Đang chạy | Đề xuất (mốc) |
-|---|---|---|
-| M2 | Một phần | M3 (account), M4 (copilot), M2 (notification), M5 (tách database) |
-| M3 | Một phần | M7.1 (OpenAPI mỗi service khai 4xx) |
-| M4 | Chưa | M1 (Envoy, `ext_authz`) |
-| M5 | Một phần | M1.3 (`app/common/http.py`: timeout, thử lại, 503/504, `/health`) |
-| M6 | Có | M3.3 (saga xóa tài khoản), M3.4 (khách demo, `ORPHAN`) |
-| M7 | Một phần | M5.4 (compose một lệnh, gồm agent) |
-| M8 | Có | M7.2-7.3 (Postman tách theo service, kịch bản lỗi trước/sau) |
-| B1 | Chưa | M2.1-2.3 (RabbitMQ, outbox, inbox, DLQ) |
-| B2 | Chưa | M1.2 (`jwt_authn` ở Envoy) |
-| B3 | Một phần | M1.2 (`outlier_detection`, `circuit_breakers`), M1.3 |
-| B4 | Một phần | M0.4 (CI pytest), M7.2 (newman) |
+Thân lỗi của service: `{"detail", "code"}`. Lỗi do gateway tự sinh (401, 429, 503) lại là `{"code", "message"}` (`envoy/envoy.yaml:20-33`).
 
 ## Kiểm lại
 
 | Việc | Lệnh |
 |---|---|
-| Đếm route | `curl -s localhost:11093/openapi.json` (đếm method trong `paths`); agent cổng 11101 |
-| Số service compose | `docker compose config --services` |
-| Số ca pytest | `docker compose exec -T api pytest --collect-only -q --ignore=tests/test_nilm_heating_context.py --ignore=tests/test_nilm_heating_groups.py \| tail -3` |
+| Xuất lại OpenAPI | `uv run python services/core/scripts/export_openapi.py` |
+| Sở hữu dữ liệu, ranh giới | `uv run python services/core/scripts/check_ownership.py`, `check_boundaries.py` cùng thư mục |
+| Postman | [api/postman/README.md](api/postman/README.md) |
+| Đo lỗi | `api/fault_m7.sh <kịch bản>` |
+| CI | `gh run list -R daFoggo/wattprint-backend` |
