@@ -11,6 +11,7 @@ from test_erase_history import OLD, seed
 
 from app.config import settings
 from app.database import SessionLocal
+from app.modules.tools.routes.export import TABLES, _series_sql
 
 CONTRACT = json.loads(Path(__file__).with_name("analytics_contract.json").read_text("utf-8"))
 KEY = {"x-service-key": "t2s-key"}
@@ -53,8 +54,11 @@ async def test_rows_carry_the_contract_columns_and_pages_do_not_repeat(client, m
     for name, columns in CONTRACT.items():
         r = await client.get(URL.format(name), headers=KEY, params={"limit": 20000})
         assert r.status_code == 200, name
-        for row in r.json()[:1]:
-            assert set(row) == set(columns) | {"home_id"}, name
+        # The query's own columns: a dataset with no rows is still checked.
+        sql = TABLES.get(name) or _series_sql(name, False, False)
+        async with SessionLocal() as s:
+            keys = (await s.execute(text(f"SELECT * FROM ({sql}) q LIMIT 0"), {"limit": 1})).keys()
+        assert set(keys) == set(columns) | {"home_id"}, name
     mine = [
         a
         for a in (await client.get(URL.format("alert"), headers=KEY)).json()

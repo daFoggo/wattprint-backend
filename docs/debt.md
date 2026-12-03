@@ -99,6 +99,7 @@ Chi tiết: wattprint-backend `docs/legal/privacy.md` mục "Chưa làm", `docs/
 - M3 (backend): `STALE` (15 min) in core `app/common/erase.py` and the 60 s sweeper for ORPHAN/EXPIRING guests are shortcuts; no concurrency test for the join-vs-delete advisory lock; `scripts/eval_wappi.py`, `wappi_eval.py`, `seed_demo_plans.py` read members by raw SQL until M5.
 
 ## M6 (2026-12-03, docs/work/2026-12-03-soa-m6)
+- Một khóa `TEXT2SQL_SERVICE_KEY` vừa xác thực API text2sql, vừa ký claim cho mọi nhà, vừa mở export: container copilot đọc được export của mọi nhà. Tách khóa export khỏi khóa ký trước khi triển khai ngoài máy phát triển.
 - Export nhỏ và `erased` trả toàn bộ mỗi lượt, không phân trang; `tb_erased_home` không được dọn. Trả khi vài chục nghìn dòng.
 
 ## M4 (2026-12-03)
