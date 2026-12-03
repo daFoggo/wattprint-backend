@@ -1,8 +1,9 @@
 """Copy account's and copilot's rows from the shared database into their own (M5), once.
 
 Source: DATABASE_URL. Targets: ACCOUNT_DATABASE_URL, COPILOT_SERVICE_DATABASE_URL, both already
-migrated and empty. Stop account and copilot first: rows written after
-the copy are not carried over. The source is only read. Not copied: tb_outbox, and the tb_outbound_log history (it stays in core).
+migrated and empty. Stop account and copilot first: what they write after the copy is not carried
+over. The source is only read. Not copied: tb_outbox, and the tb_outbound_log history (it stays in
+core).
 
 Usage: python -m scripts.split_db --check | --apply   (exit 1 = refused or counts differ)
 """
