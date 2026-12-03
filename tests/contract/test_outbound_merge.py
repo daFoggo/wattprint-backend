@@ -34,6 +34,15 @@ async def test_a_shared_thumbs_down_shows_in_my_outbound_log(client, make_member
     )
     monkeypatch.setattr(auth_clients, "_made", {})
     monkeypatch.setattr(auth_clients, "_transport", ASGITransport(app=notification))
+    from app.config import settings as core_settings
+    from app.main import app as core
+    from copilot_service.main import app as copilot
+    from copilot_service.settings import settings as copilot_settings
+
+    for s in (core_settings, copilot_settings):
+        monkeypatch.setattr(s, "internal_service_key", "svc-key")
+    monkeypatch.setattr(auth_clients, "_energy_transport", ASGITransport(app=core))
+    monkeypatch.setattr(auth_clients, "_copilot_transport", ASGITransport(app=copilot))
     me = await make_member("owner")
     fb = {
         "event_id": str(uuid.uuid4()),

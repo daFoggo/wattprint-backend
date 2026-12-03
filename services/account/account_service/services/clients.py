@@ -1,4 +1,4 @@
-"""The service account calls: notification, for the merged outbound log and erasure."""
+"""The services account calls, for the merged outbound log and erasure."""
 
 import httpx
 from wattprint_common.exceptions import ServiceUnavailableError

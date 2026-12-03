@@ -190,6 +190,8 @@ def energy(monkeypatch):
             raise httpx.ConnectError("down")
         Fake.seen.append(request)
         parts = request.url.path.split("/")
+        if parts[-1] == "outbound":  # no rows
+            return httpx.Response(200, json=[])
         async with SessionLocal() as s:
             if request.method == "POST" and parts[-1] == "erase":
                 body = json.loads(request.content)
@@ -259,6 +261,8 @@ def copilot_erase(monkeypatch):
         if Fake.down:
             raise httpx.ConnectError("down")
         Fake.seen.append(request)
+        if request.method == "GET":  # /internal/outbound: no rows
+            return httpx.Response(200, json=[])
         return httpx.Response(200, json={"status": "done"})
 
     Fake.down, Fake.seen = False, []

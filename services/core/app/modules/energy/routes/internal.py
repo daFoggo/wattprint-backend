@@ -4,6 +4,7 @@ import uuid
 from fastapi import APIRouter, BackgroundTasks, Response
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common import outbound
 from wattprint_common.identity import require_service_key
 
 from app.common.erase import EraseBody, IdempotencyKey, begin, finish
@@ -53,6 +54,12 @@ async def _work(key: str, user_id: uuid.UUID, body: EraseBody) -> None:
             await finish(db, key, "failed")
         else:
             await finish(db, key, "done")
+
+
+@router.get("/outbound")
+async def read_outbound(user_id: uuid.UUID) -> list[dict]:
+    """What this service sent out for one user in the last 30 days (account merges the lists)."""
+    return await outbound.recent(user_id)
 
 
 @router.post("/users/{user_id}/erase", status_code=202, summary="Erase a user's energy data")

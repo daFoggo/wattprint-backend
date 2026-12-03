@@ -3,6 +3,7 @@ import uuid
 
 from fastapi import APIRouter, Response
 from sqlalchemy import text
+from wattprint_common import outbound
 from wattprint_common.identity import require_service_key
 
 from copilot_service.database import DbSession
@@ -18,6 +19,12 @@ router = APIRouter(
     include_in_schema=False,
     dependencies=[require_service_key],
 )
+
+
+@router.get("/outbound")
+async def read_outbound(user_id: uuid.UUID) -> list[dict]:
+    """What this service sent out for one user in the last 30 days (account merges the lists)."""
+    return await outbound.recent(user_id)
 
 
 @router.post("/users/{user_id}/erase", summary="Erase a user's conversations and outbound log")
