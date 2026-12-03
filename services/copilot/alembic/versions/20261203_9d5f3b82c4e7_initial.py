@@ -107,3 +107,6 @@ def upgrade() -> None:
 def downgrade() -> None:
     for name in reversed(TABLES):
         op.execute(f"DROP TABLE {name}")
+    # the extensions stay: dropping them could take objects this tree did not make
+    op.execute("DROP FUNCTION public.immutable_unaccent(text)")
+    op.execute("DROP SCHEMA ai")
