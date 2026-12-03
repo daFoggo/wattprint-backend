@@ -15,20 +15,20 @@ static_resources:
                 stat_prefix: gateway
                 generate_request_id: true
                 always_set_request_id_in_response: true
-                # The gateway's own refusals keep the API's error shape ({code, message}).
+                # The gateway's own refusals keep the API's error shape ({detail, code}).
                 local_reply_config:
                   mappers:
                     - filter: { status_code_filter: { comparison: { op: EQ, value: { default_value: 401, runtime_key: gw_401 } } } }
                       body_format_override:
-                        json_format: { code: invalid_credentials, message: "Could not validate credentials" }
+                        json_format: { code: invalid_credentials, detail: "Could not validate credentials" }
                         content_type: application/json
                     - filter: { status_code_filter: { comparison: { op: EQ, value: { default_value: 503, runtime_key: gw_503 } } } }
                       body_format_override:
-                        json_format: { code: gateway_unavailable, message: "A service behind the gateway did not answer" }
+                        json_format: { code: gateway_unavailable, detail: "A service behind the gateway did not answer" }
                         content_type: application/json
                     - filter: { status_code_filter: { comparison: { op: EQ, value: { default_value: 429, runtime_key: gw_429 } } } }
                       body_format_override:
-                        json_format: { code: gateway_busy, message: "Too many requests" }
+                        json_format: { code: gateway_busy, detail: "Too many requests" }
                         content_type: application/json
                 use_remote_address: true
                 access_log:
