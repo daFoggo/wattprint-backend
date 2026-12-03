@@ -6,6 +6,7 @@ from pathlib import Path
 
 import torch
 
+from app.common.heartbeat import beat
 from app.config import settings
 from app.database import SessionLocal, engine
 
@@ -28,9 +29,11 @@ async def main() -> None:
     history = timedelta(days=settings.nilm_history_days)
     failures: dict = {}  # home_id -> (consecutive failures, monotonic time of next try)
     while True:
+        beat()
         async with SessionLocal() as session:
             homes = await targets(session)
         for t in homes:
+            beat()
             count, next_try = failures.get(t.home_id, (0, 0.0))
             if time.monotonic() < next_try:
                 continue
