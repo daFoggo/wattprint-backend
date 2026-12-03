@@ -178,3 +178,13 @@ async def test_old_tool_calls_go_and_the_messages_stay(make_member, monkeypatch)
     monkeypatch.setattr(settings, "retention_tiers", True)
     await upkeep.upkeep()
     assert (await scalar(messages, c=conv), await scalar(calls, c=conv)) == (2, 1)
+
+
+async def test_outbound_lists_one_users_rows_for_the_service_key_only(client, make_member):
+    me, other = await make_member("owner"), await make_member("owner")
+    await outbound_row(me.user_id)
+    await outbound_row(other.user_id)
+    url = f"/api/v1/internal/outbound?user_id={me.user_id}"
+    assert (await client.get(url)).status_code == 403
+    r = await client.get(url, headers=SVC)
+    assert r.status_code == 200 and len(r.json()) == 1

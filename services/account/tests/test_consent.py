@@ -61,83 +61,69 @@ async def test_withdrawing_is_a_new_row_that_reads_as_off(client, make_member):
     assert got == {"wappi": False, "voice": True, "email": False}
 
 
-async def test_the_outbound_log_lists_my_last_30_days(client, make_member):
-    from wattprint_common import outbound
-
-    me = await make_member("owner")
-    other = await make_member("owner")
-    await outbound.record("openrouter", "wappi", ["question"], "daily", user_id=me.user_id)
-    await outbound.record("openweather", "weather", ["province location"])  # names nobody
-    await outbound.record("openrouter", "wappi", ["question"], user_id=other.user_id)
-    async with SessionLocal() as s, s.begin():
-        await s.execute(
-            text(
-                "INSERT INTO public.tb_outbound_log (created_at, user_id, party, purpose, data) "
-                "VALUES (now() - interval '31 days', :u, 'astralx', 'voice', '{x}')"
-            ),
-            {"u": me.user_id},
-        )
-    r = await client.get("/api/v1/users/me/outbound", headers=me.headers)
-    assert r.status_code == 200
-    got = [(x["party"], x["purpose"], x["data"], x["detail"]) for x in r.json()]
-    assert got == [("openrouter", "wappi", ["question"], "daily")]
+def _row(party, purpose="wappi", minutes=0, detail=None):
+    at = datetime.now(UTC) + timedelta(minutes=minutes)
+    return {"created_at": at.isoformat(), "party": party, "purpose": purpose,
+            "data": ["question"], "detail": detail}  # fmt: skip
 
 
 @pytest.fixture
-def notification(monkeypatch):
-    """The notification service's /internal/outbound as a MockTransport, swappable per test."""
+def senders(monkeypatch):
+    """The /internal/outbound of the three services that send: rows and outage per service."""
     from account_service.services import clients
 
     class Fake:
-        rows: list[dict] = []
-        down = False
-        seen: list[httpx.Request] = []
+        rows: dict[str, list[dict]] = {}
+        down: set[str] = set()
+        seen: dict[str, httpx.Request] = {}
 
-    def handle(request):
-        Fake.seen.append(request)
-        if Fake.down:
-            raise httpx.ConnectError("down")
-        return httpx.Response(200, json=Fake.rows)
+    def transport(name):
+        def handle(request):
+            Fake.seen[name] = request
+            if name in Fake.down:
+                raise httpx.ConnectError("down")
+            return httpx.Response(200, json=Fake.rows.get(name, []))
 
-    Fake.rows, Fake.down, Fake.seen = [], False, []
-    monkeypatch.setattr(clients, "_transport", httpx.MockTransport(handle))
+        return httpx.MockTransport(handle)
+
+    Fake.rows, Fake.down, Fake.seen = {}, set(), {}
+    for name, attr in (
+        ("notification", "_transport"),
+        ("energy", "_energy_transport"),
+        ("copilot", "_copilot_transport"),
+    ):
+        monkeypatch.setattr(clients, attr, transport(name))
     monkeypatch.setattr(clients, "_made", {})
     monkeypatch.setattr(settings, "internal_service_key", "svc-key")
     return Fake
 
 
-async def test_outbound_merges_the_notification_rows_newest_first(
-    client, make_member, notification
-):
-    from wattprint_common import outbound
-
+async def test_outbound_merges_the_three_senders_newest_first(client, make_member, senders):
     me = await make_member("owner")
-    await outbound.record("openrouter", "wappi", ["question"], "daily", user_id=me.user_id)
-    now = datetime.now(UTC)
-    notification.rows = [
-        {"created_at": (now + timedelta(minutes=1)).isoformat(), "party": "smtp",
-         "purpose": "email", "data": ["email address", "alert"], "detail": None},
-        {"created_at": (now - timedelta(days=1)).isoformat(), "party": "telegram",
-         "purpose": "ops", "data": ["nilm_lag"], "detail": None},
-    ]  # fmt: skip
+    chat = _row("openrouter", detail="daily")
+    senders.rows = {
+        "notification": [_row("smtp", "email", minutes=1)],
+        # one table until the databases split: both services answer with the same row
+        "energy": [chat, _row("telegram", "ops", minutes=-60)],
+        "copilot": [chat],
+    }
     r = await client.get("/api/v1/users/me/outbound", headers=me.headers)
     assert r.status_code == 200 and "x-missing-services" not in r.headers
     assert [x["party"] for x in r.json()] == ["smtp", "openrouter", "telegram"]
-    (req,) = notification.seen
-    assert req.headers["x-service-key"] == "svc-key"
-    assert req.url.params["user_id"] == str(me.user_id)
-    assert req.url.path.endswith("/internal/outbound")
+    paths = {name: q.url.path for name, q in senders.seen.items()}
+    assert paths["energy"].endswith("/internal/energy/outbound")
+    assert paths["copilot"].endswith("/api/v1/internal/outbound")
+    assert paths["notification"].endswith("/api/v1/internal/outbound")
+    for q in senders.seen.values():
+        assert q.headers["x-service-key"] == "svc-key"
+        assert q.url.params["user_id"] == str(me.user_id)
 
 
-async def test_outbound_without_the_notification_service_is_ours_and_says_so(
-    client, make_member, notification
-):
-    from wattprint_common import outbound
-
+async def test_outbound_names_each_sender_that_cannot_answer(client, make_member, senders):
     me = await make_member("owner")
-    await outbound.record("openrouter", "wappi", ["question"], "daily", user_id=me.user_id)
-    notification.down = True
+    senders.rows = {"copilot": [_row("openrouter")]}
+    senders.down = {"energy", "notification"}
     r = await client.get("/api/v1/users/me/outbound", headers=me.headers)
     assert r.status_code == 200
     assert [x["party"] for x in r.json()] == ["openrouter"]
-    assert r.headers["x-missing-services"] == "notification"
+    assert r.headers["x-missing-services"] == "energy,notification"

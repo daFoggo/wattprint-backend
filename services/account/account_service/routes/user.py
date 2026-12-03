@@ -1,6 +1,7 @@
+import asyncio
+
 from fastapi import APIRouter, Response
 from fastapi.responses import JSONResponse
-from wattprint_common import outbound
 
 from account_service.database import DbSession
 
@@ -33,17 +34,30 @@ async def set_my_consent(
 
 @router.get("/me/outbound", summary="What was sent outside WattPrint in the last 30 days")
 async def read_my_outbound(user: CurrentUser, response: Response) -> list[OutboundRow]:
-    """Our rows plus the notification service's, newest first. When that service cannot answer
-    the list is ours alone and X-Missing-Services names it."""
-    rows = [OutboundRow(**r) for r in await outbound.recent(user.id)]
-    try:
-        r = await clients.notification().request(
-            "GET", "/internal/outbound", params={"user_id": str(user.id)}
-        )
-        rows += [OutboundRow(**x) for x in r.raise_for_status().json()]
-    except clients.UNAVAILABLE:
-        response.headers["X-Missing-Services"] = "notification"
-    return sorted(rows, key=lambda x: x.created_at, reverse=True)
+    """The rows of every service that sends, newest first. X-Missing-Services names the ones
+    that could not answer."""
+    senders = {
+        "energy": (clients.energy, "/internal/energy/outbound"),
+        "copilot": (clients.copilot, "/internal/outbound"),
+        "notification": (clients.notification, "/internal/outbound"),
+    }
+
+    async def ask(client, path) -> list[OutboundRow]:
+        r = await client().request("GET", path, params={"user_id": str(user.id)})
+        return [OutboundRow(**x) for x in r.raise_for_status().json()]
+
+    answers = await asyncio.gather(*(ask(*s) for s in senders.values()), return_exceptions=True)
+    rows, missing = {}, []
+    for name, got in zip(senders, answers, strict=True):
+        if isinstance(got, clients.UNAVAILABLE):
+            missing.append(name)
+        elif isinstance(got, BaseException):
+            raise got
+        else:  # until the databases split, energy and copilot read one table: keep a row once
+            rows |= {x.model_dump_json(): x for x in got}
+    if missing:
+        response.headers["X-Missing-Services"] = ",".join(missing)
+    return sorted(rows.values(), key=lambda x: x.created_at, reverse=True)
 
 
 @router.delete(

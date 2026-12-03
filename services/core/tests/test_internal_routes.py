@@ -21,6 +21,7 @@ def _key(monkeypatch):
     [
         "/homes/{h}/weekly-summary?week=2026-W47",
         "/alerts/{a}/status",
+        "/energy/outbound?user_id={u}",
     ],
 )
 async def test_internal_routes_refuse_without_the_service_key(client, path):
@@ -126,3 +127,38 @@ async def test_alert_status_is_the_current_one_or_404(client, make_member):
     }
     r = await client.get(f"/api/v1/internal/alerts/{uuid.uuid4()}/status", headers=KEY)
     assert r.status_code == 404
+
+
+async def test_energy_lists_what_left_about_one_user_in_30_days(client):
+    from sqlalchemy import text
+    from wattprint_common import outbound
+
+    from app.database import SessionLocal
+
+    async with SessionLocal() as s, s.begin():
+        me, other = [
+            await s.scalar(
+                text(
+                    "INSERT INTO public.tb_users (keycloak_sub, email, full_name) "
+                    "VALUES (:s, :e, 'Test') RETURNING id"
+                ),
+                {"s": str(uuid.uuid4()), "e": f"{uuid.uuid4()}@example.com"},
+            )
+            for _ in range(2)
+        ]
+    await outbound.record("openrouter", "wappi", ["question"], "daily", user_id=me)
+    await outbound.record("openrouter", "wappi", ["question"], user_id=other)
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO public.tb_outbound_log (created_at, user_id, party, purpose, data) "
+                "VALUES (now() - interval '31 days', :u, 'astralx', 'voice', '{x}')"
+            ),
+            {"u": me},
+        )
+    r = await client.get(f"/api/v1/internal/energy/outbound?user_id={me}", headers=KEY)
+    assert [(x["party"], x["detail"]) for x in r.json()] == [("openrouter", "daily")]
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text("DELETE FROM public.tb_users WHERE id IN (:a, :b)"), {"a": me, "b": other}
+        )
