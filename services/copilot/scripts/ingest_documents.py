@@ -2,16 +2,18 @@
 
 The folder is the whole corpus: a document with the same title is replaced, and one whose title is
 not in the folder any more (renamed or removed) is deleted. Embeds with OpenRouter (about a cent for
-the folder).
+the folder). Runs in the copilot container, whose COPILOT_SERVICE_DATABASE_URL is copilot's own
+database; without that variable it stops (any other database is one copilot never reads).
 
-    docker compose exec -T api rm -rf /tmp/sources  # else cp nests the folder inside the old one
-    docker compose cp docs/legal/sources api:/tmp/sources
-    docker compose exec -T -w /code/services/copilot -e PYTHONPATH=. api \
-        python -m scripts.ingest_documents /tmp/sources
+    docker compose exec -T copilot rm -rf /tmp/sources  # or cp nests the folder
+    docker compose cp docs/legal/sources copilot:/tmp/sources
+    docker compose exec -T copilot python -m scripts.ingest_documents /tmp/sources
 """
 
 import argparse
 import asyncio
+import os
+import sys
 from pathlib import Path
 
 from sqlalchemy import delete
@@ -38,4 +40,6 @@ async def main(folder: Path) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("folder", type=Path)
+    if "COPILOT_SERVICE_DATABASE_URL" not in os.environ:
+        sys.exit("set COPILOT_SERVICE_DATABASE_URL (run this in the copilot container)")
     asyncio.run(main(ap.parse_args().folder))

@@ -272,7 +272,7 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 - **Đạt:** service thứ ba tách mã.
 
 ### M5. Tách database (6 ngày)
-- **Đã làm (2026-12-03):** `docs/work/2026-12-03-soa-m5`. Khác bản đề: bỏ 5 FK thật (không phải 12); chưa tách role trong database mới; bản cũ của bảng account, copilot chưa xóa (`docs/debt.md`).
+- **Đã làm (2026-12-03):** `docs/work/2026-12-03-soa-m5`. Khác bản đề: bỏ 5 FK thật (không phải 12); chưa tách role trong database mới; script seed và eval dừng khi thiếu URL của service, không rơi về `DATABASE_URL`; bản cũ của bảng account, copilot chưa xóa (`docs/debt.md`).
 - **5.1** `alembic/<service>/`: mỗi cây một revision gốc dựng từ lược đồ hiện tại **của riêng service đó**.
 - **5.2** `scripts/split_db.py`: chép bảng theo danh sách, đối chiếu số dòng trước khi cắt; chạy trên dữ liệu seed.
 - **5.3** Bỏ 12 FK (mục 3) cùng kiểm mồ côi; bộ kiểm sở hữu về 0.

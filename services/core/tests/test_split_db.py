@@ -13,6 +13,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config import settings
+from scripts.seed_demo_homes import seed_members
 from scripts.split_db import split
 
 SERVICES = Path(__file__).resolve().parents[2]
@@ -126,3 +127,16 @@ async def test_unsent_events_stop_the_copy(targets, capsys):
         assert await _sql(targets[0], "SELECT count(*) FROM public.tb_users") == 0
     finally:
         await _sql(source, "DELETE FROM public.tb_outbox WHERE id = :i", i=row)
+
+
+async def test_seed_puts_members_in_account_s_database(targets, monkeypatch):
+    account = targets[0]
+    monkeypatch.setenv("ACCOUNT_DATABASE_URL", account)
+    email = f"seed-{uuid.uuid4().hex[:8]}@example.com"
+    await seed_members(uuid.uuid4(), 2, [({"email": email, "name": "Seed"}, "owner")], [], {})
+    members = (
+        "SELECT count(*) FROM public.tb_home_member m JOIN public.tb_users u "
+        "ON u.id = m.user_id WHERE u.email = :e"
+    )
+    assert await _sql(account, members, e=email) == 1
+    assert await _sql(settings.database_url, members, e=email) == 0
