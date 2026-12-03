@@ -26,7 +26,7 @@ Viết tắt đường dẫn: `A` = `services/account/account_service`, `C` = `s
 | B1 | RabbitMQ, consumer idempotent, DLQ (+0,5) | Outbox ở bên phát, inbox `tb_processed_message`, queue quorum giao tối đa 5 lần rồi vào `<queue>.dlq`, có script phát lại | Có | `L/events.py:39,90,178,201`, `services/core/scripts/replay_dlq.py` |
 | B2 | JWT kiểm ở gateway (+0,25) | `jwt_authn` (chữ ký, `iss`, `aud`), sau đó `ext_authz` gọi account | Có | `envoy/envoy.yaml:50,71` |
 | B3 | Circuit breaker hoặc bulkhead (+0,25) | Cả hai trong `ServiceClient` (mỗi đích một breaker và một semaphore); Envoy giới hạn số yêu cầu mỗi cluster. Lời gọi tới LLM, text2sql, Keycloak không qua `ServiceClient` | Có | `L/http.py:62,99`, `envoy/envoy.yaml:200` |
-| B4 | CI chạy test hoặc log tập trung (+0,25) | CI chạy lint, kiểm ranh giới và pytest. Lần chạy `main` gần nhất kiểm ngày 03/12 (run 47040769371) **đỏ**: 3 test contract; bản sửa chưa được CI chạy. Newman không nằm trong CI. Không có log tập trung | Có (hẹp) | `.github/workflows/ci.yml:9,23,63`, [debt.md](../../debt.md) |
+| B4 | CI chạy test hoặc log tập trung (+0,25) | CI chạy lint, kiểm ranh giới và pytest. Lần chạy `main` gần nhất kiểm ngày 04/12 (run 47190674551) **xanh**. Newman không nằm trong CI. Không có log tập trung | Có (hẹp) | `.github/workflows/ci.yml:9,23,63`, [debt.md](../../debt.md) |
 
 ## Quy tắc nghiệp vụ (M1)
 

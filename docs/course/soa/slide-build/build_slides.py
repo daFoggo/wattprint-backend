@@ -286,7 +286,7 @@ step(s, 680, 560, "Chạy", [
 step(s, 1274, 560, "CI và test", [
     "CI: lint, check_ownership, pytest với TimescaleDB và RabbitMQ.",
     "Lần chạy pytest đầy đủ 03/12: 1270 passed, 7 skipped.",
-    "CI trên main lần gần nhất đã kiểm đỏ (3 test contract). Newman ngoài CI.",
+    "CI trên main xanh (04/12, 1276 test). Newman ngoài CI.",
 ])
 summary(s, "M7: một phần, vì cần hai lệnh compose. B4: có, hẹp: chưa có log tập trung.")
 
@@ -365,7 +365,7 @@ panel(s, 1126, 548, 708, 262, "Chưa kiểm được", [
     "SSE khi db dừng, sau khi tách.",
     "Vì sao copilot có vài 503 khi energy dừng.",
 ], "FEF6EA", 24)
-summary(s, "Bắt buộc: 6 Có, 2 Một phần. Cả 4 điểm cộng có làm; CI còn đỏ ở lần chạy gần nhất đã kiểm.")
+summary(s, "Bắt buộc: 6 Có, 2 Một phần. Cả 4 điểm cộng có làm; CI trên main xanh.")
 
 prs.core_properties.title = "WattPrint: backend năm service sau một gateway"
 prs.core_properties.author = "Nhóm WattPrint"

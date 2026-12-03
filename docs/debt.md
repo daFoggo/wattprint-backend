@@ -78,7 +78,6 @@ Chi tiết: wattprint-backend `docs/legal/privacy.md` mục "Chưa làm", `docs/
   at the right season): its forecasts there stay weak until the recording has looped. Pay: a longer house, or accept.
 
 ## SOA migration debt (wattprint-fastapi, M2, 2026-12-02)
-- First green GitHub CI run of the `test` job not yet confirmed (`gh run list`).
 - Sender gives up on a parent after 5 non-outage errors without a spec; lease (60 s) is safe only with one notification process.
 - Event published just before account deletion can recreate a notification row after erase: closed by the M3.3 saga or a user-existence check at send time.
 - M3 (backend): `STALE` (15 min) in core `app/common/erase.py` and the 60 s sweeper for ORPHAN/EXPIRING guests are shortcuts (trigger: more than one deletion worker); `scripts/eval_wappi.py`, `wappi_eval.py`, `seed_demo_plans.py` still read members by raw SQL (offline scripts).

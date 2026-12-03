@@ -186,5 +186,5 @@ Nguồn: `services/*/README.md`, `services/*/.../settings.py`, `services/core/ap
 | 816, 93, 82, 41, 25 hàm `test_` | Đếm bằng grep, 04/12/2026 |
 | 60 request, 88 assertion, 0 lỗi | `docs/course/soa/api/newman-run.txt` |
 | K1 đến K6, bảng M7 | `docs/course/soa/api/fault-results.md` (02/12 và 03/12/2026) |
-| CI run 47040769371 đỏ | `gh run list -R daFoggo/wattprint-backend`, 04/12/2026 |
+| CI run 47190674551 xanh | `gh run list -R daFoggo/wattprint-backend`, 04/12/2026 |
 | 15 công cụ năng lượng, 17 công cụ cho LLM | `services/copilot/copilot_service/energy_tool_specs.json`, cộng `query_data` và `search_documents` |
