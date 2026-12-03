@@ -1,0 +1,368 @@
+{
+  "info": {
+    "name": "WattPrint notification service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "guestToken",
+      "value": ""
+    },
+    {
+      "key": "demoHome",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "setup: a demo guest -> 200",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-demo-secret",
+            "value": "{{demoSecret}}"
+          },
+          {
+            "key": "x-demo-visitor",
+            "value": "pm-notification"
+          }
+        ],
+        "url": "{{baseUrl}}/demo/homes/{{demoHome}}/guest"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"guestToken\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "no token -> 401 invalid_credentials",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"code invalid_credentials\", () => pm.expect(pm.response.json().code).to.eql(\"invalid_credentials\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "preferences without token -> 401 invalid_credentials",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me/preferences"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"code invalid_credentials\", () => pm.expect(pm.response.json().code).to.eql(\"invalid_credentials\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "my preferences -> 200",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/preferences"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "change a preference -> 200",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/preferences",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"weekly_summary\": false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "bad preference -> 422",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/preferences",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"weekly_summary\": \"maybe\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "my notifications -> 200",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consent email=False -> 200",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/consents/email",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"granted\": false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "test mail without consent -> 409 no_email_consent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "pm-{{$guid}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notifications/test"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"code no_email_consent\", () => pm.expect(pm.response.json().code).to.eql(\"no_email_consent\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "test mail without Idempotency-Key -> 422",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notifications/test"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consent email=True -> 200",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/consents/email",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"granted\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "test mail queued -> 202",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "pm-{{$guid}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notifications/test"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 202\", () => pm.response.to.have.status(202));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete the guest -> 204",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"deleted or accepted\", () => pm.expect(pm.response.code).to.be.oneOf([202, 204]));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

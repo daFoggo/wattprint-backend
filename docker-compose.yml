@@ -311,6 +311,7 @@ services:
       ENERGY_URL: http://api:11093/api/v1
       COPILOT_URL: http://copilot:11093/api/v1
       NOTIFICATION_URL: http://notification:11093/api/v1
+      CONSENT_ENFORCED: ${CONSENT_ENFORCED:-false} # recipients: who may be mailed
       WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-}
       DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-}
     expose: ["11093"]

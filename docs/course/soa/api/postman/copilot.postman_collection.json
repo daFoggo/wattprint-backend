@@ -1,0 +1,471 @@
+{
+  "info": {
+    "name": "WattPrint copilot service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "guestToken",
+      "value": ""
+    },
+    {
+      "key": "demoHome",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "setup: a demo guest -> 200",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-demo-secret",
+            "value": "{{demoSecret}}"
+          },
+          {
+            "key": "x-demo-visitor",
+            "value": "pm-copilot"
+          }
+        ],
+        "url": "{{baseUrl}}/demo/homes/{{demoHome}}/guest"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"guestToken\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "no token -> 401 invalid_credentials",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/copilot/conversations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"code invalid_credentials\", () => pm.expect(pm.response.json().code).to.eql(\"invalid_credentials\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consent wappi=False -> 200",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/consents/wappi",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"granted\": false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consent voice=False -> 200",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/consents/voice",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"granted\": false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "chat without consent -> 403 consent_required",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\": \"hi\", \"lang\": \"en\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"code consent_required\", () => pm.expect(pm.response.json().code).to.eql(\"consent_required\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "voice without consent -> 403 consent_required",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "audio/webm"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/voice/transcribe"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"code consent_required\", () => pm.expect(pm.response.json().code).to.eql(\"consent_required\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "my conversations -> 200",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/conversations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a missing conversation -> 404 conversation_not_found",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/conversations/00000000-0000-0000-0000-000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"code conversation_not_found\", () => pm.expect(pm.response.json().code).to.eql(\"conversation_not_found\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rename a missing conversation -> 404 conversation_not_found",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/conversations/00000000-0000-0000-0000-000000000000",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"code conversation_not_found\", () => pm.expect(pm.response.json().code).to.eql(\"conversation_not_found\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete a missing conversation -> 404 conversation_not_found",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/conversations/00000000-0000-0000-0000-000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"code conversation_not_found\", () => pm.expect(pm.response.json().code).to.eql(\"conversation_not_found\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rate a missing answer -> 404 message_not_found",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/messages/00000000-0000-0000-0000-000000000000/feedback",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"value\": null}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"code message_not_found\", () => pm.expect(pm.response.json().code).to.eql(\"message_not_found\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consent voice=True -> 200",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me/consents/voice",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"granted\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "unsupported audio -> 422 audio_type_unsupported",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/voice/transcribe"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"code audio_type_unsupported\", () => pm.expect(pm.response.json().code).to.eql(\"audio_type_unsupported\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty recording -> 422 audio_empty",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "audio/webm"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/voice/transcribe"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"code audio_empty\", () => pm.expect(pm.response.json().code).to.eql(\"audio_empty\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete all conversations -> 204",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/copilot/conversations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete the guest -> 204",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"deleted or accepted\", () => pm.expect(pm.response.code).to.be.oneOf([202, 204]));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
