@@ -5,9 +5,9 @@ Owns: users (`tb_users`), consent (`tb_consent`), home membership and invites (`
 Routes (`/api/v1`): `/users/*`, `/demo/*`, `/homes/invites/accept`, `/homes/current/{invites,members,membership}`, `/internal/authz`, `/internal/homes/{id}/recipients`, `/internal/users/{id}/{recipient,membership}` (X-Service-Key), `/health`.
 Emits `account.member.removed` and `account.member.changed` through the outbox (`outbox_running` in the lifespan). Reads home profiles from core (`GET /internal/homes/{id}`) and deletes accounts as a saga (`tb_deletion_saga`: energy, copilot and notification `erase`, then Keycloak; `DELETE /users/me` answers 204, or 202 with `saga_id` after `SAGA_WAIT_S`; `SAGA_SWEEP_S`, `SAGA_STALE_S` set the sweeper).
 
-Until M5 it shares the physical database with core: no migrations here (Alembic stays in `services/core`), no ForeignKey to `tb_home` in its models (the database keeps the constraint until M5.3).
+Its own database (`account-db`) with its own Alembic tree (`alembic/`, applied at container start). No key to `tb_home`: homes live in core. Tests use `account_test` on the test server.
 
-Env (`account_service/settings.py`): DATABASE_URL, RABBITMQ_URL, KEYCLOAK_ISSUER/JWKS_URL/AUDIENCE/CLIENT_IDS, DEMO_HOMES_FILE, WATTPRINT_WEB_CLIENT_SECRET, DEMO_ADMIN_CLIENT_SECRET, TRUST_GATEWAY_HEADERS, GATEWAY_KEY, INTERNAL_SERVICE_KEY, CONSENT_ENFORCED, ENERGY_URL, NOTIFICATION_URL, COPILOT_URL.
+Env (`account_service/settings.py`): ACCOUNT_DATABASE_URL (falls back to DATABASE_URL), RABBITMQ_URL, KEYCLOAK_ISSUER/JWKS_URL/AUDIENCE/CLIENT_IDS, DEMO_HOMES_FILE, WATTPRINT_WEB_CLIENT_SECRET, DEMO_ADMIN_CLIENT_SECRET, TRUST_GATEWAY_HEADERS, GATEWAY_KEY, INTERNAL_SERVICE_KEY, CONSENT_ENFORCED, ENERGY_URL, NOTIFICATION_URL, COPILOT_URL.
 
 Run: Dockerfile here, build context = repo root (compose wiring is stage 3.1c).
 Test: `docker compose exec -T api pytest -q services/account/tests` (uses `<db>_test`, migrated through `services/core/alembic.ini`).

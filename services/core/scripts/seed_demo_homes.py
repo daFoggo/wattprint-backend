@@ -44,6 +44,10 @@ def load_env() -> None:
                 **os.environ
             )
         )
+    if "ACCOUNT_DATABASE_URL" not in os.environ and "ACCOUNT_DB_PASSWORD" in os.environ:
+        os.environ["ACCOUNT_DATABASE_URL"] = (
+            f"postgresql+asyncpg://account:{os.environ['ACCOUNT_DB_PASSWORD']}@localhost:11102/account"
+        )
 
 
 class Keycloak:

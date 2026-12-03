@@ -1,4 +1,4 @@
-"""The copilot service's own engine and session; the tables are shared with core until M5."""
+"""The copilot service's own engine and session; over its own database."""
 
 from collections.abc import AsyncIterator
 from typing import Annotated

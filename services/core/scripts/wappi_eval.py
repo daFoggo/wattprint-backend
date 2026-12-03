@@ -107,6 +107,7 @@ def table(rows: list[dict]) -> str:
 
 
 async def main(name: str, split: str, runs: int, only: str | None, out: Path, judged: bool) -> None:
+    sessions("COPILOT_SERVICE_DATABASE_URL")  # copilot's own database, or stop here
     home_id, user_id = await owner(name)
     t = await truth(home_id)
     today = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y")
