@@ -412,6 +412,7 @@ async def test_a_long_tool_shows_its_progress_as_steps(client, make_member, scri
 
 async def test_query_data_reads_the_text2sql_stream(make_member, monkeypatch):
     import httpx
+    from wattprint_common import claims
 
     from copilot_service.services import tools
 
@@ -451,25 +452,26 @@ async def test_query_data_reads_the_text2sql_stream(make_member, monkeypatch):
         lambda **kw: real(**({"transport": httpx.MockTransport(reply)} | kw)),
     )
     monkeypatch.setattr(tools.settings, "text2sql_connection_id", str(uuid.uuid4()))
+    monkeypatch.setattr(tools.settings, "text2sql_service_key", "k" * 40)
     reports = []
     async with SessionLocal() as s:
         ctx = tools.Ctx(s, me.home_id, None, "vi", lambda *step: reports.append(step))
         out = await tools.query_data(ctx, "Giờ nào?")
-    assert sent["path"] == tools.T2S_STREAM and sent["body"]["scope_token"]
+    assert sent["path"] == tools.T2S_STREAM
+    claim = claims.verify(sent["body"]["claim"], "k" * 40)
+    assert (claim["home_id"], claim["detail"]) == (str(me.home_id), "daily")
     assert reports == [("Chạy truy vấn", "kWh theo giờ")]
     assert out.sql == "SELECT 2"  # the last query that ran cleanly
     assert out.data["rows"] == [[20]] and out.data["summary"] == "20 giờ"
     assert "daily" in out.data["detail_note"]  # default level: the model can say why hours lack
 
 
-async def test_query_data_without_energy_scope_token_says_unavailable(
-    make_member, monkeypatch, energy
-):
+async def test_query_data_without_a_signing_key_says_unavailable(make_member, monkeypatch):
     from copilot_service.services import tools
 
     me = await make_member("owner")
-    energy.down = True
     monkeypatch.setattr(tools.settings, "text2sql_connection_id", str(uuid.uuid4()))
+    monkeypatch.setattr(tools.settings, "text2sql_service_key", "")
     async with SessionLocal() as s:
         ctx = tools.Ctx(s, me.home_id, None, "vi", lambda *step: None)
         out = await tools.query_data(ctx, "Giờ nào?")

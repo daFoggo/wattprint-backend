@@ -274,7 +274,7 @@ async def test_wappi_saves_a_custom_watch_from_text2sqls_query(make_member, monk
         out = await tools.create_watch_tool(
             ctx, "custom", "gt", 2, "Số thiết bị", question="Nhà có bao nhiêu thiết bị?"
         )
-    assert sent["path"] == tools.T2S_CHAT and sent["body"]["scope_token"]
+    assert sent["path"] == tools.T2S_CHAT and sent["body"]["claim"]
     assert out.data["saved"] and out.data["value_now"] == 0 and out.sql == DEVICES
     assert [(w.kind, w.id, w.value) for w in out.widgets] == [("watch", out.data["watch_id"], 0)]
     async with SessionLocal() as s:

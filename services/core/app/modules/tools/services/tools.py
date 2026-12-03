@@ -14,7 +14,7 @@ import httpx
 import pandas as pd
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
-from wattprint_common import outbound
+from wattprint_common import claims, outbound
 
 from app.config import settings
 from app.modules.billing.api import (
@@ -28,7 +28,6 @@ from app.modules.energy.api import device_breakdown, stored_weather, weather_at
 from app.modules.expect.api import expected, hourly_actual
 from app.modules.home.api import Device, Home, Province
 from app.modules.insight.api import (
-    ScopeToken,
     WatchError,
     cancel_watch,
     cohort_for,
@@ -744,16 +743,18 @@ async def _one_number_sql(ctx: Ctx, question: str) -> tuple[str | None, str | No
     """(SQL, None) of the last query text2sql ran cleanly for `question`, or (None, why)."""
     if not settings.text2sql_connection_id:
         return None, "custom watches are not configured"
-    token = ScopeToken(home_id=ctx.home_id, detail=ctx.detail)
-    ctx.session.add(token)
-    await ctx.session.commit()  # text2sql reads it from its own connection
+    try:
+        claim = claims.sign(ctx.home_id, ctx.detail, settings.text2sql_service_key)
+    except claims.ClaimError:
+        return None, "custom watches are not configured"
+    await ctx.session.commit()  # no open transaction while text2sql works
     headers = (
         {"X-Service-Key": settings.text2sql_service_key} if settings.text2sql_service_key else {}
     )
     body = {
         "connection_id": settings.text2sql_connection_id,
         "question": f"{question[:400]} (một con số duy nhất, một dòng)",
-        "scope_token": str(token.token),
+        "claim": claim,
     }
     await outbound.record("openrouter", "wappi", ["question", "home numbers"], ctx.detail)
     try:
