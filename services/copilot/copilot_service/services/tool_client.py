@@ -16,6 +16,8 @@ from .toolkit import WRITES, Ctx, Outcome
 log = logging.getLogger("copilot.tool_client")
 WIDGETS = TypeAdapter(list[Widget])
 UNAVAILABLE = "this tool is unavailable; answer without it"
+BUSY = "the first attempt is still saving; do not repeat it, tell the user to check in a moment"
+WRITE_TOTAL_S = 130  # a custom watch asks text2sql inside energy (up to 120 s)
 READ_ONLY = "this is a read-only demo home: say alerts cannot be saved here"
 
 _made: dict[str, ServiceClient] = {}
@@ -62,24 +64,33 @@ async def call(
             f"/internal/tools/{name}",
             json=body,
             idempotency_key=key if name in WRITES else None,
+            total_s=WRITE_TOTAL_S if name in WRITES else None,
         )
     except AppError as e:  # down, slow or its breaker open: the chat answers without the tool
         log.warning("energy tool %s unavailable: %s", name, e.message)
         return Outcome({"error": UNAVAILABLE}, name), False, _since(started)
+    if r.status_code == 409 and name in WRITES:  # the same key is still running in energy
+        return Outcome({"error": BUSY}, name), False, _since(started)
     if r.status_code != 200:
         log.error("energy tool %s answered %s", name, r.status_code)
-        return Outcome({"error": f"invalid call: energy answered {r.status_code}"}, name), False, 0
-    d = r.json()
-    outcome = Outcome(
-        data=d["data"],
-        detail=d["detail"],
-        tier=d["tier"],
-        sources=d["sources"],
-        widgets=WIDGETS.validate_python(d["widgets"]),
-        links=d["links"],
-        sql=d["sql"],
-    )
-    return outcome, d["ok"], d["ms"]
+        error = f"invalid call: energy answered {r.status_code}"
+        return Outcome({"error": error}, name), False, _since(started)
+    try:
+        d = r.json()
+        outcome = Outcome(
+            data=d["data"],
+            detail=d["detail"],
+            tier=d["tier"],
+            sources=d["sources"],
+            widgets=WIDGETS.validate_python(d["widgets"]),
+            links=d["links"],
+            sql=d["sql"],
+        )
+        ok, ms = d["ok"], d["ms"]
+    except (ValueError, KeyError, TypeError) as e:  # ValidationError is a ValueError
+        log.error("energy tool %s answered an unreadable result: %s", name, e)
+        return Outcome({"error": UNAVAILABLE}, name), False, _since(started)
+    return outcome, ok, ms
 
 
 async def scope_token(ctx: Ctx) -> str | None:
