@@ -25,3 +25,13 @@ Trả nợ trong `debt.md` của các repo, trừ bài toán NILM.
 - Chưa được phép push; "CI xanh" chờ phép đó.
 - Chưa deploy; bảng account, copilot cũ trong `db` chỉ xóa sau khi chạy ổn một tuần.
 - Server đích chưa chọn: giả định một máy Linux có Docker và nginx kết thúc TLS.
+
+## Thêm (chủ repo, 03/12/2026): xóa hết những gì dư thừa, cũ
+Làm ở đợt 0, mọi repo: mã chết, shim và đường tạm của migration, script một lần, tài liệu và sơ đồ lỗi thời, tệp xuất cũ, biến env không dùng, image và container bỏ.
+
+| Loại | Cách xử lý |
+|---|---|
+| Tệp được git theo dõi | kiểm không còn nơi tham chiếu, xóa, commit theo nhóm (lấy lại được từ lịch sử) |
+| Không lấy lại được: tệp ngoài git, dataset, `backups/`, volume Docker, bảng và database, stash, nhánh | liệt kê kèm kích thước, hỏi chủ repo trước khi xóa |
+| NILM (mã, dataset, hồ sơ) | không đụng |
+| `docs/work/` | hỏi: giữ làm hồ sơ hay xóa |
