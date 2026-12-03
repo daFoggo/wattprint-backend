@@ -7,6 +7,7 @@ x-copilot-env: &copilot-env
   OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
   CONSENT_ENFORCED: ${CONSENT_ENFORCED:-false}
   RETENTION_TIERS: ${RETENTION_TIERS:-false}
+  COPILOT_AI_DETAIL_DEFAULT: ${COPILOT_AI_DETAIL_DEFAULT:-daily}
   COPILOT_DATABASE_URL: postgresql+asyncpg://wattprint_copilot_ro:${COPILOT_DB_PASSWORD:-}@db:11096/${POSTGRES_DB}
 
 services:
@@ -88,6 +89,8 @@ services:
       # Read by the WattPrint login theme (links home, terms, privacy).
       WATTPRINT_LANDING_URL: ${WATTPRINT_LANDING_URL:-http://localhost:11091}
       # Mail for sign-up verification and password reset. Dev default: the mailpit service below; production: real SMTP.
+      # Added to the web client's redirect URIs when the realm is first imported.
+      WATTPRINT_DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:11092}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_FROM: ${SMTP_FROM:-no-reply@wattprint.local}
@@ -350,6 +353,9 @@ services:
       ACCOUNT_URL: http://account:11093/api/v1
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-6-luna}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      COPILOT_LLM_ORDER: ${COPILOT_LLM_ORDER:-openrouter}
+      COPILOT_GUARD_MODEL: ${COPILOT_GUARD_MODEL-meta-llama/llama-guard-4-12b} # set but empty = no guard
       TEXT2SQL_URL: ${TEXT2SQL_URL:-http://host.docker.internal:11101}
       TEXT2SQL_CONNECTION_ID: ${TEXT2SQL_CONNECTION_ID:-}
       TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-}
