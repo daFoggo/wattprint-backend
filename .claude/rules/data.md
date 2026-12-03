@@ -14,4 +14,4 @@ Source of truth: docs/database/design.md "Quy tắc vận hành", README "Cấu 
 - NILM never changes or deletes `tb_reading`; rerun by moving the `'nilm'` checkpoint back. Data write and checkpoint advance share one transaction.
 - Missing minutes count as 0 Wh, never filled; a bill under 95 % coverage is `partial`. Days are cut in Vietnam time over UTC `timestamptz`.
 - Numbers (kWh, VND) are computed by SQL/services, never by the LLM. Cohort stats need `n_homes >= 10` (`MIN_COHORT_HOMES`).
-- A deliberate scale limit gets a `shortcut:` comment with its trigger, plus an entry in the debt file.
+- A deliberate scale limit gets a `shortcut:` comment with its trigger, plus an entry in `docs/debt.md`.
