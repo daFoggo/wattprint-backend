@@ -1,7 +1,6 @@
 ---
 paths:
   - "services/account/account_service/**"
-  - "services/core/app/core/security.py"
   - "keycloak/**"
 ---
 

@@ -59,7 +59,6 @@
     "envoy/**",
     "services/core/app/modules/billing/**",
     "services/copilot/**",
-    "services/core/app/core/**",
     "keycloak/realm/**"
   ],
   "secrets": true,
