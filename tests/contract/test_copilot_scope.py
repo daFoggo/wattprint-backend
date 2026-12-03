@@ -45,6 +45,7 @@ async def test_text2sql_tokens_carry_the_level(make_member, monkeypatch, detail)
         lambda **kw: real(**({"transport": httpx.MockTransport(refuse)} | kw)),
     )
     monkeypatch.setattr(copilot_tools.settings, "text2sql_connection_id", "x")
+    monkeypatch.setattr(tools.settings, "text2sql_connection_id", "x")
     async with SessionLocal() as s:
         ctx = tools.Ctx(s, me.home_id, datetime.now(UTC), "vi", detail=detail)
         await copilot_tools.query_data(
@@ -75,6 +76,7 @@ async def test_both_sides_send_text2sql_the_service_key(make_member, monkeypatch
         lambda **kw: real(**({"transport": httpx.MockTransport(refuse)} | kw)),
     )
     monkeypatch.setattr(copilot_tools.settings, "text2sql_connection_id", "x")
+    monkeypatch.setattr(tools.settings, "text2sql_connection_id", "x")
     monkeypatch.setattr(copilot_tools.settings, "text2sql_service_key", "k" * 40)
     monkeypatch.setattr(tools.settings, "text2sql_service_key", "k" * 40)
     async with SessionLocal() as s:
