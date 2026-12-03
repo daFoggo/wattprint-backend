@@ -53,9 +53,11 @@ def verify(token: str, key: str, now: float | None = None) -> dict:
         home_id, detail, exp = claim["home_id"], claim["detail"], claim["exp"]
     except (ValueError, KeyError, TypeError) as e:
         raise ClaimError("malformed claim") from e
-    left = exp - (time.time() if now is None else now)
-    if detail not in DETAILS or not isinstance(exp, int) or not isinstance(home_id, str):
+    if detail not in DETAILS or not isinstance(home_id, str):
         raise ClaimError("malformed claim")
+    if not isinstance(exp, int) or isinstance(exp, bool):
+        raise ClaimError("malformed claim")
+    left = exp - (time.time() if now is None else now)
     if left <= 0:
         raise ClaimError("expired")
     if left > MAX_TTL_S:

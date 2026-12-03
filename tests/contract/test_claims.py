@@ -47,6 +47,8 @@ def test_verify_rejects_a_validly_signed_claim_that_breaks_the_rules():
         {"home_id": "h", "detail": "minute", "exp": NOW + 10},
         {"home_id": "h", "detail": "daily", "exp": NOW + 301},
         {"home_id": "h", "detail": "daily"},
+        {"home_id": "h", "detail": "daily", "exp": "123"},
+        {"home_id": "h", "detail": "daily", "exp": True},
     ]:
         with pytest.raises(claims.ClaimError):
             claims.verify(_signed(payload), KEY, now=NOW)

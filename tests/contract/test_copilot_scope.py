@@ -1,5 +1,5 @@
-"""Copilot's query_data and energy's custom-watch question both mint a scope token with the level
-(until 4.3 moves the minting to energy): they cross the two services, so the test lives here."""
+"""Copilot's query_data (token from energy over HTTP) and energy's custom-watch question both
+get a scope token with the level: they cross the two services, so the test lives here."""
 
 from datetime import UTC, datetime
 
@@ -7,8 +7,22 @@ import pytest
 from sqlalchemy import text
 
 from app.database import SessionLocal
+from app.main import app
 from app.modules.tools.services import tools
+from copilot_service.services import tool_client
 from copilot_service.services import tools as copilot_tools
+
+
+@pytest.fixture(autouse=True)
+def energy_is_core(monkeypatch):
+    """Copilot's calls to energy reach core's app in process."""
+    from httpx import ASGITransport
+
+    monkeypatch.setattr(copilot_tools.settings, "internal_service_key", "svc-key")
+    monkeypatch.setattr(tool_client, "_transport", ASGITransport(app=app))
+    tool_client.reset()
+    yield
+    tool_client.reset()
 
 
 @pytest.mark.parametrize("detail", ["daily", "hourly"])
@@ -28,7 +42,7 @@ async def test_text2sql_tokens_carry_the_level(make_member, monkeypatch, detail)
     monkeypatch.setattr(
         copilot_tools.httpx,
         "AsyncClient",
-        lambda **kw: real(transport=httpx.MockTransport(refuse), **kw),
+        lambda **kw: real(**({"transport": httpx.MockTransport(refuse)} | kw)),
     )
     monkeypatch.setattr(copilot_tools.settings, "text2sql_connection_id", "x")
     async with SessionLocal() as s:
@@ -56,7 +70,9 @@ async def test_both_sides_send_text2sql_the_service_key(make_member, monkeypatch
 
     real = httpx.AsyncClient
     monkeypatch.setattr(
-        httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(refuse), **kw)
+        httpx,
+        "AsyncClient",
+        lambda **kw: real(**({"transport": httpx.MockTransport(refuse)} | kw)),
     )
     monkeypatch.setattr(copilot_tools.settings, "text2sql_connection_id", "x")
     monkeypatch.setattr(copilot_tools.settings, "text2sql_service_key", "k" * 40)
