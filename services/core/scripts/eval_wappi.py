@@ -24,10 +24,12 @@ from app.modules.billing.api import current_bill
 from app.modules.energy.api import device_breakdown
 from app.modules.home.api import Device, Home
 from app.modules.insight.api import Watch
+from copilot_service.database import SessionLocal as CopilotSession
 from copilot_service.dependencies import Member
 from copilot_service.models import Conversation, Message, ToolCall
 from copilot_service.services import answer, redact
 from copilot_service.services.chat import DECLINE
+from scripts.service_db import sessions
 
 PHONE = "0912345678"
 # The REFIT homes keep the dataset's English appliance names; Wappi names them in Vietnamese.
@@ -205,7 +207,7 @@ async def ask(home_id: uuid.UUID, user_id: uuid.UUID, question: str) -> dict:
     question, _ = redact(question, "vi")  # as the route does: personal data never reaches the model
     async with SessionLocal() as s:
         had = set(await s.scalars(select(Watch.id).where(Watch.home_id == home_id)))
-    async with SessionLocal() as s, s.begin():
+    async with CopilotSession() as s, s.begin():
         conv = Conversation(home_id=home_id, user_id=user_id, title="eval")
         s.add(conv)
         await s.flush()
@@ -226,7 +228,7 @@ async def ask(home_id: uuid.UUID, user_id: uuid.UUID, question: str) -> dict:
             elif name == "error":
                 error = data.get("code")
     finally:
-        async with SessionLocal() as s, s.begin():
+        async with CopilotSession() as s, s.begin():
             usage = (
                 await s.scalar(
                     select(Message.usage).where(
@@ -245,6 +247,7 @@ async def ask(home_id: uuid.UUID, user_id: uuid.UUID, question: str) -> dict:
                     )
                 ).all()
             ]
+        async with SessionLocal() as s, s.begin():
             # Watches the answer saved are read, then removed: the eval leaves no alert behind.
             # shortcut: any watch new on the home is taken as the eval's, so never run it on a home
             # a user is using or twice at once; upgrade by tagging the eval's watches.
@@ -267,6 +270,7 @@ async def ask(home_id: uuid.UUID, user_id: uuid.UUID, question: str) -> dict:
                 for w in made
             ]
             await s.execute(delete(Watch).where(Watch.id.in_([w.id for w in made])))
+        async with CopilotSession() as s, s.begin():
             await s.execute(delete(Conversation).where(Conversation.id == conv_id))
     return {
         "sent": question,
@@ -291,7 +295,8 @@ async def main(name: str, runs: int) -> None:
         home_id = await s.scalar(select(Home.id).where(Home.name == name))
         if home_id is None:
             raise SystemExit(f"no home named {name!r}")
-        # A viewer is read-only, so every alert would be refused: measure as the owner.
+    # A viewer is read-only, so every alert would be refused: measure as the owner.
+    async with sessions("ACCOUNT_DATABASE_URL")() as s:
         user_id = await s.scalar(
             text(
                 "SELECT user_id FROM public.tb_home_member WHERE home_id = :h AND role != 'viewer' "

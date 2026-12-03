@@ -25,6 +25,7 @@ from app.modules.expect.services.train import eligible, fit
 from app.modules.insight.models import SavingsPlan
 from app.modules.insight.services.plans import freeze_days, measure_days, model_error
 from scripts import refit
+from scripts.service_db import sessions
 
 MAX_ACTIONS = 3
 LABELS = {
@@ -79,13 +80,14 @@ async def main(key: str, cycles: int) -> None:
         ).first()
         if home is None:
             raise SystemExit(f"no demo home {key}")
-        owner = await s.scalar(
-            text(
-                "SELECT user_id FROM public.tb_home_member "
-                "WHERE home_id = :h AND role = 'owner' LIMIT 1"
-            ),
-            {"h": home.id},
-        )
+        async with sessions("ACCOUNT_DATABASE_URL")() as account:
+            owner = await account.scalar(
+                text(
+                    "SELECT user_id FROM public.tb_home_member "
+                    "WHERE home_id = :h AND role = 'owner' LIMIT 1"
+                ),
+                {"h": home.id},
+            )
         built: list[SavingsPlan] = []
         now = datetime.now(UTC)
         start = _cycle_start(now.astimezone(ICT).date(), home.cd)
