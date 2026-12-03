@@ -2,14 +2,18 @@
 
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # Shared with core until M5 (one physical database; the Alembic tree stays in services/core).
-    database_url: str = "postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint"
+    # ACCOUNT_DATABASE_URL is account's own database; DATABASE_URL until the M5 cutover.
+    database_url: str = Field(
+        "postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint",
+        validation_alias=AliasChoices("ACCOUNT_DATABASE_URL", "database_url"),
+    )
     rabbitmq_url: str = ""  # empty = no broker: events pile up in tb_outbox
 
     # Keycloak realm URL exactly as clients see it: it must equal the token's `iss` claim.
