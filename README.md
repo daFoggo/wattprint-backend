@@ -48,7 +48,7 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 - **Vòng lặp**: tối đa 4 lần gọi công cụ, rồi một lượt trả lời không có công cụ. Lịch sử giữ 12 tin nhắn, kết quả công cụ cắt ở 6.000 ký tự.
 - **Nhà cung cấp LLM** theo thứ tự `COPILOT_LLM_ORDER` (mặc định `openrouter`, tên lạ bị bỏ qua): nhà cung cấp lỗi cứng được nghỉ 60 giây; lỗi trước chữ đầu tiên thì chuyển sang nhà tiếp theo.
 - **An toàn**: dữ liệu cá nhân (email, thẻ, CCCD, số điện thoại, số tài khoản) trong câu hỏi gõ vào được thay bằng nhãn theo mẫu trước khi lưu hay gửi (`services/privacy.py`; không áp cho âm thanh gốc, không nhận ra tên và địa chỉ, câu trả lời cũ và kết quả công cụ gửi lại không che); regex chặn prompt injection chạy trước, Llama Guard (`COPILOT_GUARD_MODEL`) chạy song song với lượt LLM đầu và không chữ nào hiện ra trước khi guard trả lời (`services/guard.py`). Công cụ chỉ đọc nhà đang hỏi.
-- **Câu hỏi dữ liệu tự do** (`query_data`): tạo token phạm vi 5 phút rồi gọi dịch vụ text2sql (header `X-Service-Key`); dữ liệu đi qua role `wattprint_copilot_ro` và view `copilot_ro` chỉ thấy đúng một nhà, không có số theo phút; số theo giờ chỉ khi nhà đặt "theo giờ" (`ai_detail`, mặc định `COPILOT_AI_DETAIL_DEFAULT=daily`).
+- **Câu hỏi dữ liệu tự do** (`query_data`): gửi dịch vụ text2sql một claim ký (nhà, mức chi tiết, hạn 5 phút) cùng `X-Service-Key`. text2sql không chạm database nào ở đây: nó trả lời từ bản đọc riêng, kéo qua `GET /internal/export/{dataset}`; số theo giờ chỉ khi nhà đặt "theo giờ" (`ai_detail`, mặc định `COPILOT_AI_DETAIL_DEFAULT=daily`). View `copilot_ro` ở đây chỉ còn phục vụ SQL của theo dõi tùy chỉnh.
 - **Đồng ý và gửi ra ngoài**: lời gọi tới OpenRouter, OpenWeather, Telegram, text2sql đi qua `libs/wattprint_common/wattprint_common/outbound.py` (ghi `tb_outbound_log`, không ghi nội dung); thư và Telegram do service notification gửi và tự ghi nhật ký (`/users/me/outbound` ghép hai nguồn); đăng nhập và mail tài khoản của Keycloak/Google không ghi. Lời gọi OpenRouter yêu cầu không lưu, không huấn luyện. Trước 02/12/2026 chat dự phòng và giọng nói đi qua AstralX, không kèm yêu cầu đó; nhật ký cũ vẫn ghi `astralx`. Đồng ý theo mục đích `wappi`, `voice`, `email` (`/users/me/consents`; chặn khi `CONSENT_ENFORCED=true`, đang bật trên prod; mặc định tắt); người dùng xem 30 ngày nhật ký ở `/users/me/outbound`, hệ thống giữ 90 ngày.
 - **Xóa lịch sử**: `DELETE /homes/current/history?before=YYYY-MM-DD` (chủ nhà, không áp cho nhà demo), `DELETE /copilot/conversations` (trò chuyện của người gọi).
 - **Quyền riêng tư**: thời hạn theo bậc đã áp ngày 28/11/2026 (số thô 30 ngày, phút 90, giờ 400, ngày 800, lượt bật/tắt 90); việc dọn hằng đêm cho bảng thường bật bằng `RETENTION_TIERS=true` (đang bật trên prod, mặc định tắt). Hiện trạng và giới hạn: [docs/legal/privacy.md](docs/legal/privacy.md).
@@ -130,7 +130,7 @@ Dọn hằng đêm cho bảng thường (cảnh báo, kết quả công cụ...)
 
 ### Wappi
 
-Điền khóa vào `.env` rồi `docker compose up -d api insight`. Câu hỏi dữ liệu tự do cần thêm dịch vụ text2sql (`TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY`; container gọi tới `host.docker.internal:11101`).
+Điền khóa vào `.env` rồi `docker compose up -d api insight`. Câu hỏi dữ liệu tự do cần thêm dịch vụ text2sql (cài đặt: `docs/handbook/modules/text2sql/ban-doc.md` của wattprint-agent) (`TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY`; container gọi tới `host.docker.internal:11101`).
 
 ## Kiểm thử, lint và CI
 
