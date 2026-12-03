@@ -16,14 +16,13 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from copilot_service.settings import settings
 
-# The copilot service shares core's database until M5: its tests use the same "<db>_test" that
-# core's migrate (this conftest runs core's Alembic itself, so it works on its own). Set before
-# copilot_service.database builds its engine.
-_dev = make_url(settings.database_url)
-settings.database_url = os.environ.get("TEST_DATABASE_URL") or (
-    _dev if _dev.database.endswith("_test") else _dev.set(database=f"{_dev.database}_test")
-).render_as_string(hide_password=False)
-os.environ["DATABASE_URL"] = settings.database_url  # the alembic subprocess reads it
+# Copilot's own test database, "copilot_test" on the same server as core's test database. Set before
+# copilot_service.database builds its engine; DATABASE_URL stays core's (one process runs both).
+settings.database_url = (
+    make_url(os.environ.get("TEST_DATABASE_URL") or settings.database_url)
+    .set(database="copilot_test")
+    .render_as_string(hide_password=False)
+)
 
 from copilot_service.database import engine as _engine  # noqa: E402
 
@@ -48,13 +47,10 @@ async def _ensure_test_database(db_url: str) -> None:
 
 def pytest_configure(config):
     asyncio.run(_ensure_test_database(settings.database_url))
-    env = {k: v for k, v in os.environ.items() if not k.endswith("_DB_PASSWORD")}
-    env["SEED_REFIT"] = "0"
-    core = Path(__file__).resolve().parents[2] / "core"  # the one Alembic tree, until M5.1
     proc = subprocess.run(
-        [sys.executable, "-m", "alembic", "-c", "alembic.ini", "upgrade", "head"],
-        cwd=core,
-        env=env,
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=Path(__file__).resolve().parents[1],
+        env=os.environ | {"COPILOT_SERVICE_DATABASE_URL": settings.database_url},
         capture_output=True,
         text=True,
     )
@@ -169,33 +165,15 @@ async def client():
 @pytest.fixture
 async def make_member():
     """Factory: a member of a home (a new one, or `home_id`), as the gateway would name them.
-    Homes are cleaned up (their conversations go with them). `detail` is the gateway's value."""
+    Users and homes are ids only (their rows live elsewhere); their chats are cleaned up.
+    `detail` is the gateway's value."""
     from copilot_service.database import SessionLocal
 
-    homes_made: list = []
     users_made: list = []
 
-    async def make(
-        role: str = "owner", home_id=None, consent=("wappi", "voice"), detail="full", **home_cols
-    ):
-        async with SessionLocal() as s, s.begin():
-            # the database keeps its key to tb_users until M5.3: a conversation needs the row
-            user_id = await s.scalar(
-                text("INSERT INTO public.tb_users (email) VALUES (:e) RETURNING id"),
-                {"e": f"copilot-{uuid.uuid4().hex[:8]}@example.com"},
-            )
-            users_made.append(user_id)
-        if home_id is None:
-            async with SessionLocal() as s, s.begin():
-                cols = {"name": "Test home", **home_cols}
-                home_id = await s.scalar(
-                    text(
-                        f"INSERT INTO public.tb_home ({', '.join(cols)}) "
-                        f"VALUES ({', '.join(':' + k for k in cols)}) RETURNING id"
-                    ),
-                    cols,
-                )
-                homes_made.append(home_id)
+    async def make(role: str = "owner", home_id=None, consent=("wappi", "voice"), detail="full"):
+        user_id, home_id = uuid.uuid4(), home_id or uuid.uuid4()
+        users_made.append(user_id)
         return SimpleNamespace(
             headers=gateway_headers(user_id, home_id, role, detail, consent),
             user_id=user_id,
@@ -204,7 +182,5 @@ async def make_member():
 
     yield make
     async with SessionLocal() as s, s.begin():
-        for h in homes_made:
-            await s.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": h})
         for u in users_made:
-            await s.execute(text("DELETE FROM public.tb_users WHERE id = :u"), {"u": u})
+            await s.execute(text("DELETE FROM ai.ai_conversation WHERE user_id = :u"), {"u": u})

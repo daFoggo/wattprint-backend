@@ -63,7 +63,7 @@ async def test_a_call_needs_the_service_key_and_an_idempotency_key(client):
 
 async def test_erase_takes_every_home_of_the_user_and_their_outbound_log(client, make_member):
     me, other = await make_member(), await make_member()
-    second_home = await run("INSERT INTO public.tb_home (name) VALUES ('2') RETURNING id")
+    second_home = uuid.uuid4()
     for h in (me.home_id, second_home):
         await conversation(me.user_id, h)
     await conversation(other.user_id, other.home_id)
@@ -83,7 +83,6 @@ async def test_erase_takes_every_home_of_the_user_and_their_outbound_log(client,
 
     again = await erase(client, me.user_id, key)  # the same key: done once, answered again
     assert (again.status_code, again.json()) == (200, {"status": "done"})
-    await run("DELETE FROM public.tb_home WHERE name = '2'")
     await run("DELETE FROM public.tb_outbound_log WHERE user_id = :u", u=other.user_id)
 
 

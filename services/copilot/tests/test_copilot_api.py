@@ -209,7 +209,9 @@ async def test_personal_data_never_reaches_the_model_or_the_database(client, mak
     assert (r.json()["title"], r.json()["messages"][0]["content"]) == (asked, asked)
 
 
-async def test_the_guard_declines_before_any_word_or_tool(client, make_member, script, monkeypatch):
+async def test_the_guard_declines_before_any_word_or_tool(
+    client, make_member, script, monkeypatch, energy
+):
     turns, seen = script
     me = await make_member("owner")
     decline = chat.DECLINE["vi"]
@@ -229,11 +231,7 @@ async def test_the_guard_declines_before_any_word_or_tool(client, make_member, s
     assert [n for n, _ in events] == ["meta", "token", "done"]
     reply = events[-1][1]["reply"]
     assert (reply["text"], reply["steps"], reply["widgets"]) == (decline, [], [])
-    async with SessionLocal() as s:
-        plans = await s.scalar(
-            text("SELECT count(*) FROM public.tb_suggestion WHERE home_id = :h"), {"h": me.home_id}
-        )
-    assert plans == 0
+    assert not [r for r in energy.seen if r.url.path.endswith("/propose_plan")]  # never written
 
 
 def test_injection_phrases_not_energy_words():
@@ -290,7 +288,9 @@ async def test_questions_are_rate_limited_and_bounded(client, make_member, scrip
     assert (r.status_code, r.json()["code"]) == (429, "copilot_rate_limited")
 
 
-async def test_a_demo_viewer_s_chat_reaches_the_read_only_block(client, make_member, script):
+async def test_a_demo_viewer_s_chat_reaches_the_read_only_block(
+    client, make_member, script, energy
+):
     turns, seen = script
     owner = await make_member("owner")
     viewer = await make_member("viewer", home_id=owner.home_id)
@@ -299,12 +299,7 @@ async def test_a_demo_viewer_s_chat_reaches_the_read_only_block(client, make_mem
     _, events = await ask(client, viewer, "Báo tôi khi quá 1 kW")
     assert not [w for w in events[-1][1]["reply"]["widgets"] if w["kind"] == "watch"]
     assert "read-only" in seen[-1][-1]["content"]  # what the model was told
-    async with SessionLocal() as s:
-        n = await s.scalar(
-            text("SELECT count(*) FROM public.tb_watch WHERE home_id = :h"),
-            {"h": owner.home_id},
-        )
-    assert n == 0
+    assert not [r for r in energy.seen if r.url.path.endswith("/create_watch")]  # never written
 
 
 async def test_an_unexpected_failure_still_ends_the_stream(client, make_member, script):
