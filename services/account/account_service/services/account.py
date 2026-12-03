@@ -153,6 +153,8 @@ async def _forget(db, saga) -> str:
     await db.execute(
         update(HomeInvite).where(HomeInvite.used_by == saga.user_id).values(used_by=None)
     )
+    if saga.owner_alone and saga.home_id:  # the home is gone: its invites go too
+        await db.execute(delete(HomeInvite).where(HomeInvite.home_id == saga.home_id))
     await db.execute(delete(User).where(User.id == saga.user_id))
     await _touch(db, saga, state="DONE")
     return STOP

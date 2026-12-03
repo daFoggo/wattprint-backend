@@ -233,3 +233,15 @@ async def test_the_gateway_sees_a_deletion_in_progress_not_a_disabled_account(
     )
 
     assert r.status_code == 409 and r.json()["code"] == "account_deleting"
+
+
+async def test_deleting_a_homes_only_member_removes_its_invites(client, make_member, energy):
+    """Once energy has its own database, no cascade from the home row removes them."""
+    owner = await make_member()
+    await invite(client, owner)
+    energy.keep_home = True
+
+    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 204
+
+    sql = "SELECT count(*) FROM public.tb_home_invite WHERE home_id = :h"
+    assert await scalar(sql, h=owner.home_id) == 0

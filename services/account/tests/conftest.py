@@ -183,6 +183,7 @@ def energy(monkeypatch):
         status = 200  # what an erase answers: 200 done, 202 running, 4xx refusal
         seen: list[httpx.Request] = []
         keys: list[str] = []
+        keep_home = False  # energy in its own database: no cascade into account's rows
 
     async def handle(request: httpx.Request) -> httpx.Response:
         if Fake.down:
@@ -195,7 +196,7 @@ def energy(monkeypatch):
                 Fake.keys.append(request.headers["idempotency-key"])
                 if Fake.status != 200:  # a refusal (4xx) or "still running" (202)
                     return httpx.Response(Fake.status, json={"status": "running"})
-                if body["owner_alone"]:
+                if body["owner_alone"] and not Fake.keep_home:
                     await s.execute(
                         text("DELETE FROM public.tb_home WHERE id = :h"), {"h": body["home_id"]}
                     )
