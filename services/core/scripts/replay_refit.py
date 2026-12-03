@@ -128,7 +128,9 @@ async def main(once: bool) -> None:
 
 async def _run(once: bool) -> None:
     # Not __file__: piped in through `python -` the script has none.
-    data_dir = Path(os.environ.get("REFIT_SEED_DIR") or "dataset")
+    data_dir = Path(
+        os.environ.get("REFIT_SEED_DIR") or Path(__file__).resolve().parents[3] / "dataset"
+    )
     hs = await homes(data_dir)
     if not hs:
         sys.exit("No demo homes: run `python -m scripts.seed_demo_homes` first")
