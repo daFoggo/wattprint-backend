@@ -1,4 +1,13 @@
-from .dependencies import DetailedMembership, Identity, Member, Membership, WritableMembership
+from .dependencies import (
+    DETAILED_ERRORS,
+    MEMBERSHIP_ERRORS,
+    WRITABLE_ERRORS,
+    DetailedMembership,
+    Identity,
+    Member,
+    Membership,
+    WritableMembership,
+)
 from .models import (
     Device,
     DeviceAlertRule,
@@ -13,6 +22,9 @@ from .services import ai_detail, erase_home, read_home
 from .utils import HomeNotFoundError
 
 __all__ = [
+    "DETAILED_ERRORS",
+    "MEMBERSHIP_ERRORS",
+    "WRITABLE_ERRORS",
     "ai_detail",
     "erase_home",
     "DetailedMembership",

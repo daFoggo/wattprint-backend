@@ -2,9 +2,10 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
+from wattprint_common.exceptions import errors
 
 from app.dependencies import DbSession
-from app.modules.home.api import Home, Province
+from app.modules.home.api import MEMBERSHIP_ERRORS, Home, Province
 
 from .. import services
 from ..dependencies import CurrentHome
@@ -14,7 +15,11 @@ from ..utils import HomeLocationUnsetError
 router = APIRouter()
 
 
-@router.get("/weather", summary="Weather now and the next 24 hours at the home's province")
+@router.get(
+    "/weather",
+    summary="Weather now and the next 24 hours at the home's province",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "home_location_unset"}),
+)
 async def weather(
     home_id: CurrentHome, db: DbSession, lang: Annotated[Literal["vi", "en"], Query()] = "vi"
 ) -> Weather:

@@ -2,10 +2,10 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter
-from wattprint_common.exceptions import ConflictError, NotFoundError, UnprocessableError
+from wattprint_common.exceptions import ConflictError, NotFoundError, UnprocessableError, errors
 
 from app.dependencies import DbSession
-from app.modules.home.api import Membership
+from app.modules.home.api import MEMBERSHIP_ERRORS, Membership
 
 from .. import services
 from ..models import SavingsPlan
@@ -31,7 +31,15 @@ def _read(plan: SavingsPlan) -> PlanRead:
 
 
 # Any member, a demo viewer too: a plan is the person's own, it changes nothing of the home.
-@router.post("/plans", status_code=201, summary="Start a savings plan for this billing cycle")
+@router.post(
+    "/plans",
+    status_code=201,
+    summary="Start a savings plan for this billing cycle",
+    responses=errors(
+        MEMBERSHIP_ERRORS,
+        {404: "tariff_not_found", 409: "plan_exists", 422: "bad_actions, bad_start, no_forecast"},
+    ),
+)
 async def create(body: PlanCreate, member: Membership, db: DbSession) -> PlanRead:
     try:
         plan = await services.create_plan(
@@ -51,7 +59,11 @@ async def create(body: PlanCreate, member: Membership, db: DbSession) -> PlanRea
     return _read(plan)
 
 
-@router.get("/plans/basis", summary="What a plan started now is measured against")
+@router.get(
+    "/plans/basis",
+    summary="What a plan started now is measured against",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "tariff_not_found", 422: "no_forecast"}),
+)
 async def basis(member: Membership, db: DbSession) -> PlanBasis:
     try:
         b = await services.plan_basis(db, member.home_id, datetime.now(UTC))
@@ -62,13 +74,21 @@ async def basis(member: Membership, db: DbSession) -> PlanBasis:
     return PlanBasis.model_validate(b, from_attributes=True)
 
 
-@router.get("/plans/history", summary="The home's finished plans: the caller's and the owners'")
+@router.get(
+    "/plans/history",
+    summary="The home's finished plans: the caller's and the owners'",
+    responses=errors(MEMBERSHIP_ERRORS),
+)
 async def history(member: Membership, db: DbSession) -> list[PlanHistoryItem]:
     plans = await services.plan_history(db, member.user_id, member.home_id, datetime.now(UTC))
     return [_item(p, member.user_id) for p in plans]
 
 
-@router.get("/plans/current", summary="The user's running savings plan with its frozen days")
+@router.get(
+    "/plans/current",
+    summary="The user's running savings plan with its frozen days",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "plan_not_found"}),
+)
 async def current(member: Membership, db: DbSession) -> PlanRead:
     plan = await services.current_plan(db, member.user_id, member.home_id)
     if plan is None:
@@ -76,7 +96,12 @@ async def current(member: Membership, db: DbSession) -> PlanRead:
     return _read(plan)
 
 
-@router.delete("/plans/current", status_code=204, summary="Stop the running savings plan")
+@router.delete(
+    "/plans/current",
+    status_code=204,
+    summary="Stop the running savings plan",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "plan_not_found"}),
+)
 async def stop(member: Membership, db: DbSession) -> None:
     if not await services.stop_plan(db, member.user_id, member.home_id, datetime.now(UTC)):
         raise NotFoundError("No running plan", code="plan_not_found")
@@ -84,7 +109,11 @@ async def stop(member: Membership, db: DbSession) -> None:
 
 
 # After the fixed paths (`basis`, `history`, `current`), which would otherwise read as an id.
-@router.get("/plans/{plan_id}", summary="One plan the caller may open: theirs or a home owner's")
+@router.get(
+    "/plans/{plan_id}",
+    summary="One plan the caller may open: theirs or a home owner's",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "plan_not_found"}),
+)
 async def one(plan_id: uuid.UUID, member: Membership, db: DbSession) -> PlanHistoryItem:
     plan = await services.visible_plan(db, member.user_id, member.home_id, plan_id)
     if plan is None:

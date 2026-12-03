@@ -3,6 +3,7 @@ from typing import Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 
 
@@ -66,6 +67,25 @@ class ServiceUnavailableError(AppError):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     code = "service_unavailable"
     message = "Service unavailable"
+
+
+class ErrorBody(BaseModel):
+    detail: str
+    code: str
+
+
+def codes(*maps: dict[int, str]) -> dict[int, str]:
+    """Merge {status: "code, code"} maps; codes sharing a status are listed together."""
+    out: dict[int, str] = {}
+    for m in maps:
+        for status_code, names in m.items():
+            out[status_code] = f"{out[status_code]}, {names}" if status_code in out else names
+    return out
+
+
+def errors(*maps: dict[int, str]) -> dict[int | str, dict[str, Any]]:
+    """A route's `responses=`: each 4xx it answers, with the `code` values of the body."""
+    return {s: {"model": ErrorBody, "description": d} for s, d in codes(*maps).items()}
 
 
 async def app_error_handler(_: Request, exc: Exception) -> JSONResponse:

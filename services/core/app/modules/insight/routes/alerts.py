@@ -3,10 +3,10 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Query
-from wattprint_common.exceptions import NotFoundError
+from wattprint_common.exceptions import NotFoundError, errors
 
 from app.dependencies import DbSession
-from app.modules.home.api import Membership, WritableMembership
+from app.modules.home.api import MEMBERSHIP_ERRORS, WRITABLE_ERRORS, Membership, WritableMembership
 
 from .. import services
 from ..schemas import AlertDevice, AlertFeedbackIn, AlertRead, AlertUpdate
@@ -14,7 +14,11 @@ from ..schemas import AlertDevice, AlertFeedbackIn, AlertRead, AlertUpdate
 router = APIRouter()
 
 
-@router.get("/alerts", summary="The home's alerts, unresolved first, then newest first")
+@router.get(
+    "/alerts",
+    summary="The home's alerts, unresolved first, then newest first",
+    responses=errors(MEMBERSHIP_ERRORS),
+)
 async def alerts(
     member: Membership,
     db: DbSession,
@@ -58,6 +62,7 @@ def _by_day(alert: AlertRead) -> AlertRead:
     "/alerts/{alert_id}",
     status_code=204,
     summary="Mark an alert seen (any member of the home)",
+    responses=errors(WRITABLE_ERRORS, {404: "alert_not_found"}),
 )
 async def update_alert(
     alert_id: uuid.UUID, body: AlertUpdate, member: WritableMembership, db: DbSession
@@ -70,6 +75,7 @@ async def update_alert(
     "/alerts/{alert_id}/feedback",
     status_code=204,
     summary="A member says whether an alert was useful; 'not_anomaly' makes that kind less eager",
+    responses=errors(WRITABLE_ERRORS, {404: "alert_not_found"}),
 )
 async def feedback(
     alert_id: uuid.UUID, body: AlertFeedbackIn, member: WritableMembership, db: DbSession

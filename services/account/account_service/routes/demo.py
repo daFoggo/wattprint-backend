@@ -1,10 +1,11 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Header
+from wattprint_common.exceptions import errors
 
 from account_service.database import DbSession
 
-from ..dependencies import CurrentUser
+from ..dependencies import USER_ERRORS, CurrentUser
 from ..schemas import DemoHome, DemoTokens, HomeRead
 from ..services import demo
 
@@ -20,6 +21,7 @@ async def list_demo_homes(db: DbSession) -> list[DemoHome]:
 @router.post(
     "/homes/{key}/view",
     summary="View a demo home read-only from this account (not for members of a real home)",
+    responses=errors(USER_ERRORS, {404: "demo_home_not_found", 409: "demo_not_for_members"}),
 )
 async def view_demo_home(key: str, user: CurrentUser, db: DbSession) -> HomeRead:
     return await demo.view_demo_home(db, user, key)
@@ -30,6 +32,7 @@ async def view_demo_home(key: str, user: CurrentUser, db: DbSession) -> HomeRead
 @router.post(
     "/homes/{key}/guest",
     summary="A new guest account viewing that demo home, signed in for the dashboard (its tokens)",
+    responses=errors({403: "demo_forbidden", 404: "demo_home_not_found", 429: "demo_rate_limited"}),
 )
 async def create_guest(
     key: str,

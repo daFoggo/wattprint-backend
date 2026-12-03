@@ -4,9 +4,11 @@ from typing import Annotated
 import pandas as pd
 from fastapi import APIRouter, Query
 from fastapi.exceptions import RequestValidationError
+from wattprint_common.exceptions import errors
 
 from app.dependencies import DbSession
 from app.modules.energy.api import DetailedHome
+from app.modules.home.api import DETAILED_ERRORS
 
 from ..schemas import ExpectedHour
 from ..services import expected, hourly_actual
@@ -15,7 +17,11 @@ router = APIRouter(prefix="/expected", tags=["expected"])
 MAX_SPAN = timedelta(days=8)
 
 
-@router.get("", summary="Expected kWh per hour (P10–P90, P50 the mean) and measured kWh")
+@router.get(
+    "",
+    summary="Expected kWh per hour (P10–P90, P50 the mean) and measured kWh",
+    responses=errors(DETAILED_ERRORS),
+)
 async def hours(
     home_id: DetailedHome,
     db: DbSession,

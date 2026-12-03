@@ -5,6 +5,7 @@ from fastapi import Depends, Request
 from fastapi.security import OAuth2AuthorizationCodeBearer
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
+from wattprint_common.exceptions import codes
 from wattprint_common.identity import gateway_identity
 
 from account_service.database import DbSession
@@ -95,3 +96,7 @@ async def get_membership(user: CurrentUser, db: DbSession) -> HomeMember:
 
 
 Membership = Annotated[HomeMember, Depends(get_membership)]
+
+# What these dependencies answer, for the routes' `responses=`.
+USER_ERRORS = {401: "invalid_credentials", 403: "inactive_user"}
+MEMBERSHIP_ERRORS = codes(USER_ERRORS, {404: "home_not_found"})

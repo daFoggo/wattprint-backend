@@ -1,8 +1,9 @@
 from fastapi import APIRouter
-from wattprint_common.exceptions import NotFoundError
+from wattprint_common.exceptions import NotFoundError, errors
 
 from app.dependencies import DbSession
 from app.modules.energy.api import CurrentHome
+from app.modules.home.api import MEMBERSHIP_ERRORS
 
 from .. import services
 from ..schemas import CurrentBill, DeviceForecasts, Forecast, PastBill
@@ -11,7 +12,9 @@ router = APIRouter()
 
 
 @router.get(
-    "/current", summary="The running billing cycle so far, priced by the tariff tiers; reads only"
+    "/current",
+    summary="The running billing cycle so far, priced by the tariff tiers; reads only",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "tariff_not_found"}),
 )
 async def current(home_id: CurrentHome, db: DbSession) -> CurrentBill:
     try:
@@ -22,7 +25,9 @@ async def current(home_id: CurrentHome, db: DbSession) -> CurrentBill:
 
 
 @router.get(
-    "/history", summary="Bills of the ended cycles, oldest first (the insight worker stores them)"
+    "/history",
+    summary="Bills of the ended cycles, oldest first (the insight worker stores them)",
+    responses=errors(MEMBERSHIP_ERRORS),
 )
 async def history(home_id: CurrentHome, db: DbSession) -> list[PastBill]:
     return [
@@ -38,7 +43,11 @@ async def history(home_id: CurrentHome, db: DbSession) -> list[PastBill]:
     ]
 
 
-@router.get("/forecast", summary="The running cycle's bill at its end, from the weekday pattern")
+@router.get(
+    "/forecast",
+    summary="The running cycle's bill at its end, from the weekday pattern",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "tariff_not_found, forecast_unavailable"}),
+)
 async def forecast(home_id: CurrentHome, db: DbSession) -> Forecast:
     try:
         f = await services.forecast_bill(db, home_id)
@@ -54,6 +63,7 @@ async def forecast(home_id: CurrentHome, db: DbSession) -> Forecast:
 @router.get(
     "/devices/forecast",
     summary="Each device to the cycle's end and the next 7 days: range, why, certainty, advice",
+    responses=errors(MEMBERSHIP_ERRORS, {404: "tariff_not_found, forecast_unavailable"}),
 )
 async def device_forecast(home_id: CurrentHome, db: DbSession) -> DeviceForecasts:
     try:
