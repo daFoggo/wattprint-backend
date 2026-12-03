@@ -1,6 +1,6 @@
 # Kiến trúc đích của WattPrint (bản chốt)
 
-Trạng thái: đề xuất đã soát. **M0 và M1 đã làm** (CI, bộ kiểm sở hữu, Envoy, `/internal/authz`, `http.py`, request id); các mốc còn lại chưa có mã. Mọi con số hiện trạng kiểm ngày 2026-12-02; bằng chứng file:line ở [research.md](../work/2026-12-02-soa-final/research.md). Mục 12 liệt kê điều chưa kiểm. Đề bài đòi: ≥3 service nghiệp vụ có mã và dữ liệu riêng, gateway, timeout/thử lại, luồng hoàn tác, Docker một lệnh, Postman, điểm cộng RabbitMQ/JWT/breaker/CI; ngôn ngữ và stack tự chọn. Mỗi quyết định dưới đây xuất phát từ một bài toán của sản phẩm, rồi mới đối chiếu với đề (mục 11).
+Trạng thái (2026-12-03): **M0-M6 đã làm**; M7 đang làm (còn newman trong CI). Phần "hiện trạng" trong tài liệu là hệ thống **trước khi tách**, kiểm ngày 2026-12-02; hệ thống đang chạy: [README.md](README.md). Bằng chứng file:line ở [research.md](../work/2026-12-02-soa-final/research.md). Mục 12 liệt kê điều chưa kiểm. Đề bài đòi: ≥3 service nghiệp vụ có mã và dữ liệu riêng, gateway, timeout/thử lại, luồng hoàn tác, Docker một lệnh, Postman, điểm cộng RabbitMQ/JWT/breaker/CI; ngôn ngữ và stack tự chọn. Mỗi quyết định dưới đây xuất phát từ một bài toán của sản phẩm, rồi mới đối chiếu với đề (mục 11).
 
 ## 1. Những điều đã chốt
 

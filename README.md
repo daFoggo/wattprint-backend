@@ -9,21 +9,23 @@ FastAPI, TimescaleDB và Keycloak, chạy bằng Docker Compose.
 
 ## Kiến trúc
 
-Kiến trúc đang chạy là một ứng dụng FastAPI theo mô-đun (modular monolith) cộng ba worker (`replay`, `insight`, `nilm`), dùng chung một TimescaleDB nhiều schema.
-Không có API gateway hay message broker. Chỉ dịch vụ text2sql là service độc lập, ở repo khác.
-Sơ đồ container, bảng tác vụ nền và các giới hạn đã biết: [docs/architecture/README.md](docs/architecture/README.md). Kiến trúc đích (năm service, Envoy, RabbitMQ, mỗi service một cơ sở dữ liệu): [docs/architecture/target.md](docs/architecture/target.md); đối chiếu với code: [docs/course/soa/README.md](docs/course/soa/README.md).
+Năm service: account, energy (`services/core`), copilot, notification và text2sql (repo `wattprint-agent`). Envoy là cổng vào duy nhất, RabbitMQ chở sự kiện, mỗi service một cơ sở dữ liệu.
+Chi tiết: [docs/architecture/README.md](docs/architecture/README.md); thiết kế: [docs/architecture/target.md](docs/architecture/target.md); đối chiếu đề môn SOA: [docs/course/soa/README.md](docs/course/soa/README.md).
 
-![Web và app Expo đăng nhập qua Keycloak rồi gọi api; api ghi TimescaleDB, gọi Text2SQL bằng token phạm vi và gọi dịch vụ ngoài; ba worker ghi cùng database](docs/diagrams/architecture-containers.svg)
+![Web và app gọi Envoy; Envoy kiểm JWT, hỏi account về quyền rồi định tuyến tới account, energy, copilot, notification; copilot gọi energy và text2sql; RabbitMQ chở sự kiện; mỗi service có database riêng](docs/diagrams/target-architecture.svg)
 
 | Dịch vụ | Công nghệ | Cổng | Vai trò |
 |---|---|---|---|
-| `envoy` | Envoy 1.34 | 11093 | Cổng vào duy nhất: kiểm JWT, tra quyền theo nhà (`ext_authz` gọi `/internal/authz` của api), timeout theo route, breaker, `X-Request-Id`. Cấu hình `envoy/envoy.yaml` |
-| `api` | FastAPI, SQLAlchemy 2 async, Alembic | không mở ra ngoài | API nghiệp vụ `/api/v1`, OpenAPI ở `/docs` (qua envoy) |
+| `envoy` | Envoy 1.34 | 11093 | Cổng vào duy nhất: kiểm JWT, tra quyền theo nhà (`ext_authz` gọi `/internal/authz` của account), timeout theo route, breaker, `X-Request-Id`. Cấu hình `envoy/envoy.yaml` |
+| `api` | FastAPI, SQLAlchemy 2 async, Alembic (`services/core`) | không mở ra ngoài | Service energy; OpenAPI của nó ở `/docs` (qua envoy) |
+| `account` | FastAPI (`services/account`) | không mở ra ngoài | Người dùng, đồng ý, thành viên, khách demo, saga xóa tài khoản |
+| `copilot` | FastAPI (`services/copilot`) | không mở ra ngoài | Wappi |
+| `rabbitmq` | RabbitMQ 4 | 11100 (giao diện, loopback) | Sự kiện giữa các service |
 | `notification` | FastAPI, SQLAlchemy 2 async, Alembic (`services/notification`) | không mở ra ngoài | Tùy chọn thông báo (`/users/me/preferences`) và danh sách thông báo (`/notifications`); envoy chuyển các route này sang đây. Service này cũng nhận sự kiện từ RabbitMQ rồi gửi thư cảnh báo, thư tuần và tin Telegram cho người bảo trì (hai pha, `docs/architecture/target.md` mục 7.1). Image riêng `services/notification/Dockerfile` |
 | `notification-db` | PostgreSQL 18 | 11098 (trong mạng compose) | Cơ sở dữ liệu riêng của notification, migrate bằng `alembic -c services/notification/alembic.ini` |
 | `account-db` | PostgreSQL 18 | 11112 (loopback) | Cơ sở dữ liệu riêng của account; container account tự chạy `alembic upgrade head` (`services/account/alembic`) |
 | `copilot-db` | PostgreSQL 18 + pgvector | 11113 (loopback) | Cơ sở dữ liệu riêng của copilot; container copilot tự chạy `alembic upgrade head` (`services/copilot/alembic`) |
-| `db` | TimescaleDB 2.31 trên PostgreSQL 18, pgvector | 11096 | Cơ sở dữ liệu ứng dụng |
+| `db` | TimescaleDB 2.31 trên PostgreSQL 18, pgvector | 11096 | Cơ sở dữ liệu của energy |
 | `keycloak` + `keycloak-db` | Keycloak 26.2 và Postgres riêng | 11095 | Đăng nhập, người dùng, vai trò. Realm `wattprint` được nạp từ `keycloak/realm/` ở lần chạy đầu |
 | `mailpit` | Mailpit | 11099 | Hộp thư thử: thư xác nhận, đặt lại mật khẩu, cảnh báo |
 | `replay` | `scripts.replay_refit` | không | Phát lại dữ liệu CSV của các nhà demo như công tơ thật, mỗi 5 giây |
@@ -40,8 +42,6 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 
 ### Trợ lý Wappi
 
-![Một lượt chat Wappi: api kiểm tra đồng ý, hỏi LLM, lặp tối đa 4 lượt gọi công cụ, gọi Text2SQL khi dùng query_data, rồi stream SSE về web](docs/diagrams/wappi-copilot-sequence.svg)
-
 `POST /api/v1/copilot/chat` trả luồng SSE với các sự kiện `meta`, `step`, `token`, `done` và `error` (`services/copilot/copilot_service/services/chat.py`).
 
 - **Công cụ trước, mô hình sau**: mọi con số đến từ 17 công cụ xác định (`services/copilot/copilot_service/services/tools.py`): `devices_breakdown`, `current_bill`, `bill_forecast`, `bill_history`, `device_forecast`, `explain_usage`, `compare_periods`, `weather`, `cohort`, `alerts`, `standby`, `query_data`, `search_documents`, `propose_plan`, `create_watch`, `list_watches`, `cancel_watch`. Mô hình chỉ lập kế hoạch và diễn đạt.
@@ -49,7 +49,7 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 - **Nhà cung cấp LLM** theo thứ tự `COPILOT_LLM_ORDER` (mặc định `openrouter`, tên lạ bị bỏ qua): nhà cung cấp lỗi cứng được nghỉ 60 giây; lỗi trước chữ đầu tiên thì chuyển sang nhà tiếp theo.
 - **An toàn**: dữ liệu cá nhân (email, thẻ, CCCD, số điện thoại, số tài khoản) trong câu hỏi gõ vào được thay bằng nhãn theo mẫu trước khi lưu hay gửi (`services/privacy.py`; không áp cho âm thanh gốc, không nhận ra tên và địa chỉ, câu trả lời cũ và kết quả công cụ gửi lại không che); regex chặn prompt injection chạy trước, Llama Guard (`COPILOT_GUARD_MODEL`) chạy song song với lượt LLM đầu và không chữ nào hiện ra trước khi guard trả lời (`services/guard.py`). Công cụ chỉ đọc nhà đang hỏi.
 - **Câu hỏi dữ liệu tự do** (`query_data`): gửi dịch vụ text2sql một claim ký (nhà, mức chi tiết, hạn 5 phút) cùng `X-Service-Key`. text2sql không chạm database nào ở đây: nó trả lời từ bản đọc riêng, kéo qua `GET /internal/export/{dataset}`; số theo giờ chỉ khi nhà đặt "theo giờ" (`ai_detail`, mặc định `COPILOT_AI_DETAIL_DEFAULT=daily`). View `copilot_ro` ở đây chỉ còn phục vụ SQL của theo dõi tùy chỉnh.
-- **Đồng ý và gửi ra ngoài**: lời gọi tới OpenRouter, OpenWeather, Telegram, text2sql đi qua `libs/wattprint_common/wattprint_common/outbound.py` (ghi `tb_outbound_log`, không ghi nội dung); thư và Telegram do service notification gửi và tự ghi nhật ký (`/users/me/outbound` ghép hai nguồn); đăng nhập và mail tài khoản của Keycloak/Google không ghi. Lời gọi OpenRouter yêu cầu không lưu, không huấn luyện. Trước 02/12/2026 chat dự phòng và giọng nói đi qua AstralX, không kèm yêu cầu đó; nhật ký cũ vẫn ghi `astralx`. Đồng ý theo mục đích `wappi`, `voice`, `email` (`/users/me/consents`; chặn khi `CONSENT_ENFORCED=true`, đang bật trên prod; mặc định tắt); người dùng xem 30 ngày nhật ký ở `/users/me/outbound`, hệ thống giữ 90 ngày.
+- **Đồng ý và gửi ra ngoài**: lời gọi tới OpenRouter, OpenWeather, Telegram, text2sql đi qua `libs/wattprint_common/wattprint_common/outbound.py` (ghi `tb_outbound_log`, không ghi nội dung); thư cảnh báo, thư tuần và Telegram do service notification gửi và tự ghi nhật ký (`/users/me/outbound` ghép hai nguồn); đăng nhập và mail tài khoản của Keycloak/Google không ghi. Lời gọi OpenRouter yêu cầu không lưu, không huấn luyện. Trước 02/12/2026 chat dự phòng và giọng nói đi qua AstralX, không kèm yêu cầu đó; nhật ký cũ vẫn ghi `astralx`. Đồng ý theo mục đích `wappi`, `voice`, `email` (`/users/me/consents`; chặn khi `CONSENT_ENFORCED=true`, đang bật trên prod; mặc định tắt); người dùng xem 30 ngày nhật ký ở `/users/me/outbound`, hệ thống giữ 90 ngày.
 - **Xóa lịch sử**: `DELETE /homes/current/history?before=YYYY-MM-DD` (chủ nhà, không áp cho nhà demo), `DELETE /copilot/conversations` (trò chuyện của người gọi).
 - **Quyền riêng tư**: thời hạn theo bậc đã áp ngày 28/11/2026 (số thô 30 ngày, phút 90, giờ 400, ngày 800, lượt bật/tắt 90); việc dọn hằng đêm cho bảng thường bật bằng `RETENTION_TIERS=true` (đang bật trên prod, mặc định tắt). Hiện trạng và giới hạn: [docs/legal/privacy.md](docs/legal/privacy.md).
 - **Hỏi đáp văn bản pháp luật** (`search_documents`): tìm kết hợp từ khóa và vector trong `tb_chunk` (embedding `baai/bge-m3` qua OpenRouter), luôn ưu tiên biểu giá mới nhất. Chi tiết: `docs/wappi/rag.md`. Nạp văn bản: `services/copilot/scripts/ingest_documents.py` (chạy trong container `copilot`) từ `docs/legal/sources/`.
@@ -57,13 +57,13 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 
 ### Mô-đun
 
-Service account (`services/account/account_service`) giữ người dùng, đồng ý, khách demo, lời mời và thành viên; core chỉ nhận danh tính từ header gateway.
-
-`services/core/app/modules/` có tám mô-đun (`home`, `energy`, `billing`, `expect`, `insight`, `copilot`, `nilm`, `ops`); mô-đun này chỉ import mô-đun khác qua `api.py` của nó (`services/core/scripts/check_boundaries.py` kiểm tra). Vai trò và phụ thuộc từng mô-đun: [services/core/app/modules/README.md](services/core/app/modules/README.md).
+`services/core/app/modules/` có tám mô-đun (`home`, `energy`, `billing`, `expect`, `insight`, `tools`, `nilm`, `ops`); mô-đun này chỉ import mô-đun khác qua `api.py` của nó (`services/core/scripts/check_boundaries.py` kiểm tra). Vai trò và phụ thuộc: [services/core/app/modules/README.md](services/core/app/modules/README.md). Code dùng chung giữa các service: `libs/wattprint_common`.
 
 ### Cơ sở dữ liệu
 
-- Extension: `timescaledb`, `vector`, `unaccent`, `pg_trgm`. Schema: `public` (nghiệp vụ), `ai` (hội thoại, tin nhắn, lệnh gọi công cụ, giọng nói), `etl` (mốc nạp dữ liệu), `copilot_ro` (view chỉ đọc cho Wappi).
+Phần này nói về database `db` của energy; account, copilot, notification có cây alembic riêng trong `services/<tên>/alembic`.
+
+- Extension: `timescaledb`, `vector`, `unaccent`, `pg_trgm`. Schema: `public` (nghiệp vụ), `ai` (dữ liệu tham chiếu; bản cũ của bảng hội thoại chưa xóa), `etl` (mốc nạp dữ liệu), `copilot_ro` (view chỉ đọc cho Wappi).
 - Hypertable `tb_reading`, `tb_device_estimate`, `tb_device_cycle`; bảng tổng hợp liên tục nói ở trên.
 - Role: `wattprint_app`, `wattprint_ingest`, `wattprint_copilot_ro` (`statement_timeout` 5 giây), `wattprint_ai` (chỉ đọc dữ liệu tham chiếu). Thiết kế: [docs/database/design.md](docs/database/design.md).
 - Migration viết tay (hypertable, bảng tổng hợp, quyền và view cần DDL tường minh): 3 revision nền ở `services/core/alembic/versions/` và các revision còn lại ở `services/core/alembic/versions/{public,ai,updates}`, cùng một chuỗi, một head. Đếm: `find services/core/alembic/versions -name "*.py" | wc -l`.
@@ -94,13 +94,15 @@ cp .env.example .env
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Bắt buộc không rỗng. Không dùng Google thì điền giá trị bất kỳ |
 | `APP_DB_PASSWORD`, `INGEST_DB_PASSWORD`, `COPILOT_DB_PASSWORD`, `AI_DB_PASSWORD` | Mật khẩu các role cơ sở dữ liệu ít quyền (để trống thì role bị khóa đăng nhập) |
 | `DEMO_PASSWORD` | Mật khẩu các tài khoản demo (chính sách như `WATTPRINT_ADMIN_PASSWORD`) |
+| `NOTIFICATION_DB_PASSWORD`, `ACCOUNT_DB_PASSWORD`, `COPILOT_SERVICE_DB_PASSWORD` | Mật khẩu ba cơ sở dữ liệu của notification, account, copilot |
+| `GATEWAY_KEY`, `INTERNAL_SERVICE_KEY` | Khóa gateway và khóa gọi nội bộ giữa service |
 | `OPENROUTER_API_KEY`, `OPENWEATHER_API_KEY` | Tùy chọn. Không có khóa thì chat Wappi và thời tiết trả 503, các phần khác vẫn chạy. Giọng nói (`/copilot/voice/transcribe`, `/copilot/messages/{id}/speech`) tạm ngưng, trả 503 `voice_unavailable` cho tới khi có nhà cung cấp mới; bản đọc đã lưu vẫn phát |
 
 ```bash
 docker compose up --build -d
 ```
 
-Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). Kiểm tra: http://localhost:11093/docs và http://localhost:11095 (Keycloak, người dùng `admin`).
+Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). `account`, `copilot`, `notification` không gắn mã nguồn: sửa mã của chúng thì `docker compose up -d --build <tên>`. Kiểm tra: http://localhost:11093/docs và http://localhost:11095 (Keycloak, người dùng `admin`).
 
 ### Nạp nhà demo
 
@@ -130,7 +132,7 @@ Dọn hằng đêm cho bảng thường (cảnh báo, kết quả công cụ...)
 
 ### Wappi
 
-Điền khóa vào `.env` rồi `docker compose up -d api insight`. Câu hỏi dữ liệu tự do cần thêm dịch vụ text2sql (cài đặt: `docs/handbook/modules/text2sql/ban-doc.md` của wattprint-agent) (`TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY`; container gọi tới `host.docker.internal:11101`).
+Điền khóa vào `.env` rồi `docker compose up -d api insight copilot`. Câu hỏi dữ liệu tự do cần thêm dịch vụ text2sql (cài đặt: `docs/handbook/modules/text2sql/ban-doc.md` của wattprint-agent) (`TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY`; container gọi tới `host.docker.internal:11101`).
 
 ## Kiểm thử, lint và CI
 
@@ -139,7 +141,7 @@ docker compose exec -T api pytest -q                                   # dùng c
 uv run ruff check services libs tests
 uv run ruff format --check services libs tests
 uv run python services/core/scripts/check_boundaries.py                              # ranh giới mô-đun
-uv run python services/core/scripts/check_ownership.py                              # FK, SQL, import chéo service (mục tiêu 0 ở M5)
+uv run python services/core/scripts/check_ownership.py                              # FK, SQL, import chéo service (phải bằng 0)
 ```
 
 `.github/workflows/ci.yml` chạy bốn lệnh kiểm (ruff check, ruff format, ranh giới, sở hữu dữ liệu) và một job `test` chạy pytest trên container TimescaleDB, trên mỗi push và pull request. Cục bộ vẫn chạy bộ test trong container `api`. Lưu ý: `services/core/alembic/versions/**` không được format lại.
@@ -147,13 +149,16 @@ uv run python services/core/scripts/check_ownership.py                          
 ## Cấu trúc thư mục
 
 ```
+services/{account,copilot,notification}/   ba service còn lại, mỗi thư mục có Dockerfile, alembic, tests
+libs/wattprint_common/   lỗi, ServiceClient, outbox/inbox, danh tính gateway
+envoy/envoy.yaml     gateway
 services/core/app/
   main.py            điểm vào, gắn router của từng mô-đun dưới /api/v1
   config.py          cấu hình từ biến môi trường
   database.py        engine async, session, Base
   dependencies.py    dependency dùng chung (phiên cơ sở dữ liệu)
   modules/<tên>/     models, schemas, services, routes, api.py (phần mô-đun khác được import)
-  models/            bảng dùng chung: knowledge (tb_document, tb_chunk), privacy (tb_consent, tb_outbound_log)
+  models/            bảng dùng chung của core: events (outbox, inbox), privacy (tb_outbound_log), idempotency
   ml/nilm/           mã suy luận NILM (mô hình GRU, NILMFormer)
   routers/           health
   core/              ba file rỗng, không ai import
@@ -170,10 +175,10 @@ Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `
 
 ## Tài liệu
 
-- [Mục lục tài liệu](docs/README.md), [kiến trúc hiện tại](docs/architecture/README.md), và [báo cáo SOA](docs/course/soa/README.md).
+- [Mục lục tài liệu](docs/README.md), [kiến trúc](docs/architecture/README.md), và [báo cáo SOA](docs/course/soa/README.md).
 - [Bàn giao workspace](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/handoff.md): các repo và cách chạy cùng nhau.
 - [docs/legal/privacy.md](docs/legal/privacy.md): quyền riêng tư; kèm [bảng mối đe dọa](docs/legal/privacy/threats.md) và [quy trình sự cố](docs/legal/privacy/incident-72h.md).
-- [docs/database/design.md](docs/database/design.md): thiết kế cơ sở dữ liệu hiện tại; mục "Phương án tách database" là thiết kế đích microservices, chưa có trong mã.
+- [docs/database/design.md](docs/database/design.md): thiết kế cơ sở dữ liệu hiện tại; mục "Phương án tách database" viết trước khi tách và đã cũ.
 - [docs/auth/keycloak.md](docs/auth/keycloak.md): đăng nhập và phân quyền.
 - [docs/wappi/eval.md](docs/wappi/eval.md), [docs/wappi/rag.md](docs/wappi/rag.md): đánh giá Wappi và tìm kiếm văn bản.
 - [docs/nilm/datasets.md](docs/nilm/datasets.md), [docs/nilm/eval.md](docs/nilm/eval.md): dữ liệu và đánh giá NILM.
