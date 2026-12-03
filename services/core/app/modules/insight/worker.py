@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from sqlalchemy import text
 from wattprint_common.events import outbox_running
 
+from app.common.heartbeat import beat
 from app.config import settings
 from app.database import SessionLocal, engine
 
@@ -63,6 +64,7 @@ async def main() -> None:
     async with outbox_running(SessionLocal, settings.rabbitmq_url):  # alerts and lag events
         while True:
             for job in JOBS:
+                beat()
                 if time.monotonic() >= job.next_at:
                     job.next_at = time.monotonic() + job.every_s
                     await run_due(job)

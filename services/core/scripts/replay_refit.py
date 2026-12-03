@@ -21,6 +21,7 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy import text
 
+from app.common.heartbeat import beat
 from app.database import SessionLocal, engine
 from app.modules.energy.api import weather_inputs
 from app.modules.ops.api import ingest_readings, scenarios_between
@@ -133,12 +134,14 @@ async def _run(once: bool) -> None:
         sys.exit("No demo homes: run `python -m scripts.seed_demo_homes` first")
     now = datetime.now(UTC)
     for h in hs:
+        beat()
         print(
             f"home {h.key}: gap {h.last} -> {now}: {await replay(h, h.last, now)} new",
             flush=True,
         )
     while not once:
         await asyncio.sleep(TAIL_S)
+        beat()
         start, now = now, datetime.now(UTC)
         for h in hs:
             new = await replay(h, start, now)

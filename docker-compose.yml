@@ -423,6 +423,13 @@ services:
       - ./libs:/code/libs
       - ./services/core/scripts:/code/services/core/scripts
       - ./dataset:/data:ro
+    healthcheck:
+      # the worker touches the file each time round (app/common/heartbeat.py)
+      test: ["CMD-SHELL", "find /tmp/heartbeat -mmin -10 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     command: python -m scripts.replay_refit
 
   insight:
@@ -448,6 +455,13 @@ services:
       - ./services/core/app:/code/services/core/app
       - ./libs:/code/libs
     restart: unless-stopped
+    healthcheck:
+      # the worker touches the file each time round (app/common/heartbeat.py)
+      test: ["CMD-SHELL", "find /tmp/heartbeat -mmin -15 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     command: python -m app.modules.insight.worker
 
   nilm:
@@ -475,6 +489,13 @@ services:
       - ./services/core/scripts:/code/services/core/scripts # scripts.backfill_nilm needs torch, which only this image has
       - ./dataset:/data:ro
     restart: unless-stopped
+    healthcheck:
+      # the worker touches the file each time round (app/common/heartbeat.py)
+      test: ["CMD-SHELL", "find /tmp/heartbeat -mmin -15 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     command: python -m app.modules.nilm.worker
 
 networks:
