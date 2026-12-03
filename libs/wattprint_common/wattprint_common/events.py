@@ -10,6 +10,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import time
 import uuid
 from collections.abc import Awaitable, Callable, Iterable
 from datetime import UTC, datetime
@@ -26,6 +27,7 @@ EXCHANGE = "wattprint.events"
 DLX = "wattprint.dlx"
 DELIVERY_LIMIT = 5
 CONNECT_TIMEOUT_S = 5
+OUTBOX_KEEP_DAYS = 7
 
 Handler = Callable[[AsyncSession, dict], Awaitable[None]]
 
@@ -121,16 +123,30 @@ async def drain_outbox(
     return sent
 
 
+async def prune_outbox(session_factory: async_sessionmaker[AsyncSession]) -> int:
+    """Delete rows published more than OUTBOX_KEEP_DAYS ago; unpublished rows always stay."""
+    async with session_factory() as s, s.begin():
+        done = await s.execute(
+            text(
+                "DELETE FROM public.tb_outbox "
+                "WHERE published_at < now() - make_interval(days => :d)"
+            ),
+            {"d": OUTBOX_KEEP_DAYS},
+        )
+    return done.rowcount
+
+
 async def run_outbox(
     session_factory: async_sessionmaker[AsyncSession], broker: Broker, interval_s: float = 1.0
 ) -> None:
-    """Drain forever; sleeps only when a pass sent nothing. Never returns, cancel it to stop.
-
-    shortcut: tb_outbox rows are kept after publishing (no pruning job yet); add a delete of rows
-    published more than N days ago before the table gets large.
-    """
+    """Drain forever, pruning once an hour; sleeps only when a pass sent nothing. Never returns,
+    cancel it to stop."""
+    prune_at = 0.0
     while True:
         try:
+            if time.monotonic() >= prune_at:
+                prune_at = time.monotonic() + 3600
+                await prune_outbox(session_factory)
             sent = await drain_outbox(session_factory, broker)
         except Exception:
             log.exception("outbox drain failed")

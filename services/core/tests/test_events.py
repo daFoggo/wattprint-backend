@@ -108,6 +108,24 @@ async def test_failing_broker_keeps_rows_and_a_later_drain_sends_them(sf):
     assert [m for _, _, m in broker.sent] == [str(i) for i in ids]
 
 
+async def test_prune_drops_only_rows_published_long_ago(sf):
+    old, new, unsent = await _emit_committed(sf, "t.prune", 3)
+    async with sf() as s, s.begin():
+        for event_id, days in ((old, 8), (new, 6)):
+            await s.execute(
+                text(
+                    "UPDATE public.tb_outbox SET published_at = now() - make_interval(days => :d) "
+                    "WHERE id = :i"
+                ),
+                {"d": days, "i": event_id},
+            )
+        await s.execute(text("UPDATE public.tb_outbox SET created_at = now() - interval '30 days'"))
+    assert await events.prune_outbox(sf) == 1
+    async with sf() as s:
+        left = set(await s.scalars(text("SELECT id FROM public.tb_outbox")))
+    assert left == {new, unsent}
+
+
 async def test_handle_message_dedupes_per_consumer(sf):
     event_id = uuid.uuid4()
     calls = []
