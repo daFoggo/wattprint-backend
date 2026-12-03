@@ -23,7 +23,7 @@ Backend là một ứng dụng FastAPI theo mô-đun (modular monolith). Ba cont
 | `nilm` | Mỗi `nilm_poll_s` đọc công tơ chính của từng nhà, chạy mô hình, ghi `tb_device_estimate`. Nhà lỗi bị lùi 60 giây, gấp đôi mỗi lần, tối đa 600 giây. Khóa advisory theo nhà nằm trong `runner.py` | `app/modules/nilm/worker.py`, `services/runner.py:26` |
 | `db` | TimescaleDB 2.31 trên PostgreSQL 18, pgvector. Schema `public`, `ai`, `etl`, `copilot_ro` | `docker-compose.yml:17-44` |
 | Keycloak | Realm `wattprint`, nạp từ `keycloak/realm/`, có Postgres riêng. Chi tiết: [keycloak.md](../auth/keycloak.md) | `docker-compose.yml:46-111` |
-| `wattprint-agent` | Dịch vụ Text2SQL riêng: backend, frontend, worker lập chỉ mục, Postgres metadata, Qdrant. WattPrint gọi `POST /api/v1/text2sql/chat/stream` và `/chat` | agent `compose.yaml`, `copilot/services/tools.py:686,955` |
+| `wattprint-agent` | Dịch vụ Text2SQL riêng: backend, frontend, worker, Postgres (metadata và bản đọc), Qdrant. Copilot và energy gọi `POST /api/v1/text2sql/chat/stream` và `/chat`; worker kéo số liệu qua `/internal/export` | agent `compose.yaml`, `compose.wattprint.yaml` |
 
 ## Tác vụ nền
 

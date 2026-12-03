@@ -98,7 +98,9 @@ Chi tiết: wattprint-backend `docs/legal/privacy.md` mục "Chưa làm", `docs/
 - `DELETE /users/me` can now answer 202 `{saga_id}` (saga not finished in 8 s); the web (`features/auth/server.ts`) still waits for 204 only.
 - M3 (backend): `STALE` (15 min) in core `app/common/erase.py` and the 60 s sweeper for ORPHAN/EXPIRING guests are shortcuts; no concurrency test for the join-vs-delete advisory lock; `scripts/eval_wappi.py`, `wappi_eval.py`, `seed_demo_plans.py` read members by raw SQL until M5.
 
+## M6 (2026-12-03, docs/work/2026-12-03-soa-m6)
+- Export nhỏ và `erased` trả toàn bộ mỗi lượt, không phân trang; `tb_erased_home` không được dọn. Trả khi vài chục nghìn dòng.
+
 ## M4 (2026-12-03)
-- `wattprint_common.claims` is signed but nothing verifies it until M6.2; text2sql still uses the energy-minted scope token and reads `copilot_ro` (temporary path, removed at M6.4).
 - `ctx.report` progress of long energy tools is dropped (`shortcut:` NDJSON streaming if users miss it); `create_watch` dedupe not checked beyond the idempotency key.
 - `copilot_service/idempotency.py` copies core's erase helper until M5; `scripts/eval_wappi.py` imports both services (EXEMPT in check_boundaries).

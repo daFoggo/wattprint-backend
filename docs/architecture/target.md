@@ -281,6 +281,7 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 - **Đạt:** M2 (dữ liệu riêng), M7 (Docker một lệnh).
 
 ### M6. Text2SQL (6 ngày)
+- **Đã làm (2026-12-03):** `docs/work/2026-12-03-soa-m6`. Khác bản đề ở 7.5: view của bản đọc nằm trong schema `copilot_ro` (bảng nền ở `analytics`) để SQL không phải đổi tên; tám tập nhỏ thay toàn bộ nên bill không cần `lookback`.
 - **6.1** Energy: `/internal/export/{dataset}`, `/internal/export/erased`, `tb_erased_home`, `lookback` (mục 7.5).
 - **6.2** Agent: schema `analytics`, chủ đề kéo trong worker nạp, view `security_barrier` theo `app.home_id`/`app.detail`, role `analytics_ro`, bỏ `SCOPE_TOKEN`, hội thoại theo claim; đăng ký kết nối tự động bằng script.
 - **6.3** Test hợp đồng: cột view `analytics` = cột `copilot_ro`; test rò: thành viên `daily` không đọc được giờ; test xóa: nhà bị xóa thì `analytics` sạch; tắt energy → trả lời bằng bản cũ. Kiểm `compose include` của agent.
