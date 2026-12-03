@@ -19,14 +19,27 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from account_service.settings import settings
 
-# The account service shares core's database until M5: its tests use the same "<db>_test" that
-# core's migrate (this conftest runs core's Alembic itself, so it works on its own). Set before
-# account_service.database builds its engine.
-_dev = make_url(settings.database_url)
-settings.database_url = os.environ.get("TEST_DATABASE_URL") or (
-    _dev if _dev.database.endswith("_test") else _dev.set(database=f"{_dev.database}_test")
-).render_as_string(hide_password=False)
-os.environ["DATABASE_URL"] = settings.database_url  # the alembic subprocess reads it
+# Account's own test database, "account_test" on the same server as core's test database. Set before
+# account_service.database builds its engine; DATABASE_URL stays core's (one process runs both).
+settings.database_url = (
+    make_url(os.environ.get("TEST_DATABASE_URL") or settings.database_url)
+    .set(database="account_test")
+    .render_as_string(hide_password=False)
+)
+
+# A stand-in for energy's home table, which the energy fake below reads and writes.
+_ENERGY_HOME = """
+CREATE TABLE IF NOT EXISTS public.tb_home (
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    name varchar(255) NOT NULL,
+    home_type varchar(16),
+    floor_area_m2 numeric(8,2),
+    occupants smallint,
+    billing_cycle_day smallint NOT NULL DEFAULT 1,
+    province_code varchar(16),
+    ai_detail varchar(8)
+)
+"""
 
 from account_service.database import engine as _engine  # noqa: E402
 
@@ -52,20 +65,25 @@ async def _ensure_test_database(db_url: str) -> None:
         await admin.dispose()
 
 
+async def _create_energy_stand_in(db_url: str) -> None:
+    engine = create_async_engine(db_url)
+    async with engine.begin() as c:
+        await c.execute(text(_ENERGY_HOME))
+    await engine.dispose()
+
+
 def pytest_configure(config):
     asyncio.run(_ensure_test_database(settings.database_url))
-    env = {k: v for k, v in os.environ.items() if not k.endswith("_DB_PASSWORD")}
-    env["SEED_REFIT"] = "0"
-    core = Path(__file__).resolve().parents[2] / "core"  # the one Alembic tree, until M5.1
     proc = subprocess.run(
-        [sys.executable, "-m", "alembic", "-c", "alembic.ini", "upgrade", "head"],
-        cwd=core,
-        env=env,
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=Path(__file__).resolve().parents[1],
+        env=os.environ | {"ACCOUNT_DATABASE_URL": settings.database_url},
         capture_output=True,
         text=True,
     )
     if proc.returncode != 0:
         raise RuntimeError(f"migrating the test database failed:\n{proc.stdout}\n{proc.stderr}")
+    asyncio.run(_create_energy_stand_in(settings.database_url))
 
 
 _KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -173,7 +191,7 @@ def gateway_trusted(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def energy(monkeypatch):
-    """Core as the account service sees it (MockTransport over the shared database): the home
+    """Core as the account service sees it (MockTransport over a stand-in table): the home
     profile, and the temporary home erase, which deletes the home row (its members cascade).
     `down` makes the calls fail."""
     from account_service.database import SessionLocal
