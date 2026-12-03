@@ -1,5 +1,5 @@
 # The account service: only its own code and libs/wattprint_common. Build context is the repo root.
-# No migrations here: the Alembic tree stays in services/core until M5.1 (one shared database).
+# Starts by migrating the service's own database (alembic/ next to the code).
 FROM python:3.14-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /usr/local/bin/uv
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 \
@@ -13,4 +13,4 @@ COPY services/account /code/services/account
 COPY services/core/scripts/demo_homes.toml /code/services/core/scripts/demo_homes.toml
 WORKDIR /code/services/account
 EXPOSE 11093
-CMD ["sh", "-c", "exec uvicorn account_service.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*'"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn account_service.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*'"]

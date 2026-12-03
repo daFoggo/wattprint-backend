@@ -291,6 +291,7 @@ def pct(values: list[float], p: float) -> float:
 
 
 async def main(name: str, runs: int) -> None:
+    sessions("COPILOT_SERVICE_DATABASE_URL")  # copilot's own database, or stop here
     async with SessionLocal() as s:
         home_id = await s.scalar(select(Home.id).where(Home.name == name))
         if home_id is None:

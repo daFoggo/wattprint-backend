@@ -134,6 +134,8 @@ services:
       POSTGRES_PASSWORD: ${ACCOUNT_DB_PASSWORD:?ACCOUNT_DB_PASSWORD is required}
       POSTGRES_DB: account
       PGPORT: "11102"
+    ports:
+      - "127.0.0.1:11102:11102" # host scripts (seed, eval)
     volumes:
       - wattprint_account_pg18data:/var/lib/postgresql
     healthcheck:
@@ -152,6 +154,8 @@ services:
       POSTGRES_PASSWORD: ${COPILOT_SERVICE_DB_PASSWORD:?COPILOT_SERVICE_DB_PASSWORD is required}
       POSTGRES_DB: copilot
       PGPORT: "11103"
+    ports:
+      - "127.0.0.1:11103:11103" # host scripts (seed, eval)
     volumes:
       - wattprint_copilot_pg18data:/var/lib/postgresql
     healthcheck:
@@ -290,15 +294,14 @@ services:
       start_period: 30s
 
   account:
-    # Users, consent, demo guests, invites, members and the gateway's /internal/authz. Own image; shares the
-    # physical database with core until M5 (alembic stays in core).
+    # Users, consent, demo guests, invites, members and the gateway's /internal/authz. Own image, own database.
     build:
       context: .
       dockerfile: services/account/Dockerfile
     container_name: wattprint-account
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
+      ACCOUNT_DATABASE_URL: postgresql+asyncpg://account:${ACCOUNT_DB_PASSWORD}@account-db:11102/account
       KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:11095/realms/wattprint}
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
       TRUST_GATEWAY_HEADERS: "true"
@@ -312,6 +315,8 @@ services:
       DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-}
     expose: ["11093"]
     depends_on:
+      account-db:
+        condition: service_healthy
       api:
         condition: service_healthy
       rabbitmq:
@@ -324,15 +329,14 @@ services:
       start_period: 30s
 
   copilot:
-    # Wappi: LLM loop, conversations, documents. Numbers come from energy over HTTP. Own image; shares the
-    # physical database with core until M5 (alembic stays in core).
+    # Wappi: LLM loop, conversations, documents. Numbers come from energy over HTTP. Own image, own database.
     build:
       context: .
       dockerfile: services/copilot/Dockerfile
     container_name: wattprint-copilot
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
+      COPILOT_SERVICE_DATABASE_URL: postgresql+asyncpg://copilot:${COPILOT_SERVICE_DB_PASSWORD}@copilot-db:11103/copilot
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
@@ -352,7 +356,7 @@ services:
       - "host.docker.internal:host-gateway" # text2sql runs in its own compose project
     expose: ["11093"]
     depends_on:
-      db:
+      copilot-db:
         condition: service_healthy
       api:
         condition: service_healthy
