@@ -21,6 +21,7 @@ from app.database import SessionLocal
 from app.modules.home.api import Home
 from copilot_service.services import chat, tools
 from scripts.eval_wappi import ask, truth
+from scripts.service_db import sessions
 from scripts.wappi_judges import CRITERIA, JUDGES, judge_all
 from scripts.wappi_scenarios import SCENARIOS, evaluate
 from scripts.wappi_speak import speak_lint
@@ -64,7 +65,8 @@ async def owner(name: str):
         home_id = await s.scalar(select(Home.id).where(Home.name == name))
         if home_id is None:
             raise SystemExit(f"no home named {name!r}")
-        # A viewer is read-only, so every alert would be refused: measure as the owner.
+    # A viewer is read-only, so every alert would be refused: measure as the owner.
+    async with sessions("ACCOUNT_DATABASE_URL")() as s:
         user_id = await s.scalar(
             text(
                 "SELECT user_id FROM public.tb_home_member WHERE home_id = :h AND role != 'viewer' "
