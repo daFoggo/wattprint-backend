@@ -34,43 +34,45 @@ class Settings(BaseSettings):
     text2sql_job_timeout_seconds: int = Field(default=900, ge=30)
     text2sql_job_retention_days: int = Field(default=7, ge=1)
     text2sql_topic_intervals: str = Field(default="")
-    text2sql_query_timeout_seconds: int = Field(
-        default=15, ge=1, le=300
-    )
+    text2sql_query_timeout_seconds: int = Field(default=15, ge=1, le=300)
     text2sql_query_max_rows: int = Field(default=200, ge=1, le=5000)
-    text2sql_agent_max_rows_to_llm: int = Field(
-        default=50, ge=1, le=1000
-    )
+    text2sql_agent_max_rows_to_llm: int = Field(default=50, ge=1, le=1000)
     text2sql_agent_max_steps: int = Field(default=12, ge=1, le=50)
     text2sql_timezone: str = Field(default="Asia/Ho_Chi_Minh")
-    text2sql_clarification_ttl_minutes: int = Field(
-        default=1440, ge=5, le=43200
-    )
+    text2sql_clarification_ttl_minutes: int = Field(default=1440, ge=5, le=43200)
     text2sql_chart_types_enabled: str = Field(default="")
     text2sql_rerank_model: str = Field(default="typesafe/jev-1.14")
     text2sql_rerank_pool: int = Field(default=20, ge=1, le=50)
     text2sql_rerank_concurrency: int = Field(default=8, ge=1, le=16)
-    text2sql_rerank_timeout_seconds: float = Field(
-        default=20.0, gt=0
-    )
+    text2sql_rerank_timeout_seconds: float = Field(default=20.0, gt=0)
 
     @property
     def text2sql_chart_types(self) -> frozenset[str] | None:
-        names = {name.strip() for name in self.text2sql_chart_types_enabled.split(",") if name.strip()}
+        names = {
+            name.strip() for name in self.text2sql_chart_types_enabled.split(",") if name.strip()
+        }
         return frozenset(names | {"table"}) if names else None
 
     def require_database_url(self) -> str:
         if self.database_url is None or not self.database_url.get_secret_value().strip():
-            raise RuntimeError("DATABASE_URL is required for database migrations and backend startup")
+            raise RuntimeError(
+                "DATABASE_URL is required for database migrations and backend startup"
+            )
         return self.database_url.get_secret_value()
 
     def require_connection_encryption_key(self) -> str:
-        if self.connection_encryption_key is None or not self.connection_encryption_key.get_secret_value().strip():
+        if (
+            self.connection_encryption_key is None
+            or not self.connection_encryption_key.get_secret_value().strip()
+        ):
             raise RuntimeError("CONNECTION_ENCRYPTION_KEY is required to register source databases")
         return self.connection_encryption_key.get_secret_value()
 
     def require_openrouter_api_key(self) -> str:
-        if self.openrouter_api_key is None or not self.openrouter_api_key.get_secret_value().strip():
+        if (
+            self.openrouter_api_key is None
+            or not self.openrouter_api_key.get_secret_value().strip()
+        ):
             raise RuntimeError("OPENROUTER_API_KEY is required for AI autofill")
         return self.openrouter_api_key.get_secret_value()
 

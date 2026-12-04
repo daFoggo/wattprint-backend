@@ -40,7 +40,7 @@ from text2sql_service.modules.text2sql.services.catalog_context import (
 )
 from text2sql_service.modules.text2sql.services.index_documents import TOPIC_BUILDERS
 from text2sql_service.modules.text2sql.services.ingestion_triggers import enqueue_for_changes
-from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlIndexUnavailable
+from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlIndexUnavailableError
 from text2sql_service.modules.text2sql.utils.topics import TOPICS, validate_topics
 from text2sql_service.worker import IngestionWorker, parse_topic_intervals
 
@@ -52,7 +52,9 @@ def make_engine():
 
 
 def seed_catalog(session: Session):
-    connection = DatabaseConnection(name=f"Weather {uuid4()}", dialect="postgresql", uri_ciphertext="x")
+    connection = DatabaseConnection(
+        name=f"Weather {uuid4()}", dialect="postgresql", uri_ciphertext="x"
+    )
     session.add(connection)
     session.flush()
     schema = DatabaseSchema(connection_id=connection.id, name="public")
@@ -91,33 +93,63 @@ class TopicDocumentTests(unittest.TestCase):
         with Session(self.engine) as session:
             connection, table, column, metric = seed_catalog(session)
             service = GlossaryService(session)
-            approved = service.create_term({
-                "connection_id": connection.id, "canonical_name": "Doanh số",
-                "definition": "Tổng tiền bán được", "synonyms": ["sales"],
-                "links": [{"kind": "table", "id": table.id}, {"kind": "metric", "id": metric.id}],
-            })
+            approved = service.create_term(
+                {
+                    "connection_id": connection.id,
+                    "canonical_name": "Doanh số",
+                    "definition": "Tổng tiền bán được",
+                    "synonyms": ["sales"],
+                    "links": [
+                        {"kind": "table", "id": table.id},
+                        {"kind": "metric", "id": metric.id},
+                    ],
+                }
+            )
             service.approve(approved["id"], 1)
-            service.create_term({
-                "connection_id": connection.id, "canonical_name": "Nháp",
-                "definition": "Chưa duyệt", "synonyms": [], "links": [],
-            })
+            service.create_term(
+                {
+                    "connection_id": connection.id,
+                    "canonical_name": "Nháp",
+                    "definition": "Chưa duyệt",
+                    "synonyms": [],
+                    "links": [],
+                }
+            )
             rules = ExpertRuleService(session)
-            rule = rules.create_rule({
-                "connection_id": connection.id, "table_id": table.id, "name": "Miền Bắc",
-                "description": "Chỉ tính miền Bắc",
-                "conditions": [{"column_id": column.id, "operator": "equals", "value_type": "string",
-                                "value": "Bắc"}],
-                "exceptions": [{"when": "báo cáo quý", "outcome": "bỏ lọc"}],
-                "examples": [{"question": "doanh thu miền Bắc", "intent": "lọc theo vùng"}],
-                "glossary_term_ids": [UUID(str(approved["id"]))], "metric_ids": [metric.id],
-            })
+            rule = rules.create_rule(
+                {
+                    "connection_id": connection.id,
+                    "table_id": table.id,
+                    "name": "Miền Bắc",
+                    "description": "Chỉ tính miền Bắc",
+                    "conditions": [
+                        {
+                            "column_id": column.id,
+                            "operator": "equals",
+                            "value_type": "string",
+                            "value": "Bắc",
+                        }
+                    ],
+                    "exceptions": [{"when": "báo cáo quý", "outcome": "bỏ lọc"}],
+                    "examples": [{"question": "doanh thu miền Bắc", "intent": "lọc theo vùng"}],
+                    "glossary_term_ids": [UUID(str(approved["id"]))],
+                    "metric_ids": [metric.id],
+                }
+            )
             rules.approve(rule["id"], 1)
             session.flush()
             documents = self.build(session, connection.id)
 
-        self.assertEqual({topic: len(items) for topic, items in documents.items()}, {
-            "table": 1, "column": 1, "metric": 1, "glossary": 1, "expert_rule": 1,
-        })
+        self.assertEqual(
+            {topic: len(items) for topic, items in documents.items()},
+            {
+                "table": 1,
+                "column": 1,
+                "metric": 1,
+                "glossary": 1,
+                "expert_rule": 1,
+            },
+        )
         glossary = documents["glossary"][0]
         self.assertIn("Doanh số", glossary.text)
         self.assertIn("Tổng tiền bán được", glossary.text)
@@ -130,7 +162,6 @@ class TopicDocumentTests(unittest.TestCase):
         self.assertIn("khi báo cáo quý thì bỏ lọc", expert_rule.text)
         self.assertIn("Thuật ngữ: Doanh số", expert_rule.text)
         self.assertEqual(expert_rule.table_id, str(table.id))
-
 
 
 class JobQueueTests(unittest.TestCase):
@@ -243,30 +274,40 @@ class TriggerTests(unittest.TestCase):
         self.addCleanup(self.engine.dispose)
         self.session = Session(self.engine)
         from sqlalchemy import event
+
         event.listen(self.session, "after_flush", enqueue_for_changes)
         self.addCleanup(self.session.close)
 
     def pending(self):
         return sorted(
             (str(job.connection_id), job.topic)
-            for job in self.session.scalars(select(IngestionJob).where(IngestionJob.status == PENDING))
+            for job in self.session.scalars(
+                select(IngestionJob).where(IngestionJob.status == PENDING)
+            )
         )
 
     def test_structure_change_queues_every_topic_once(self) -> None:
         connection, *_ = seed_catalog(self.session)
         self.session.commit()
         self.assertEqual(self.pending(), sorted((str(connection.id), topic) for topic in TOPICS))
-        self.assertEqual({job.source for job in self.session.scalars(select(IngestionJob))}, {EVENT})
+        self.assertEqual(
+            {job.source for job in self.session.scalars(select(IngestionJob))}, {EVENT}
+        )
 
     def test_glossary_change_queues_only_dependent_topics(self) -> None:
         connection, table, _, metric = seed_catalog(self.session)
         self.session.commit()
         self.session.execute(IngestionJob.__table__.update().values(status=SUCCEEDED))
         self.session.commit()
-        GlossaryService(self.session).create_term({
-            "connection_id": connection.id, "canonical_name": "Doanh số",
-            "definition": "Tổng tiền", "synonyms": [], "links": [],
-        })
+        GlossaryService(self.session).create_term(
+            {
+                "connection_id": connection.id,
+                "canonical_name": "Doanh số",
+                "definition": "Tổng tiền",
+                "synonyms": [],
+                "links": [],
+            }
+        )
         self.session.commit()
         self.assertEqual(
             self.pending(),
@@ -339,7 +380,9 @@ class WorkerTests(unittest.TestCase):
         for item in patches:
             item.start()
             self.addCleanup(item.stop)
-        self.worker = IngestionWorker(self.factory, intervals={topic: 300 for topic in TOPICS}, concurrency=2)
+        self.worker = IngestionWorker(
+            self.factory, intervals={topic: 300 for topic in TOPICS}, concurrency=2
+        )
 
     def only_job(self) -> IngestionJob:
         with self.factory() as session:
@@ -356,7 +399,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(FakeSync.calls, [(self.connection.id, ("metric",))])
 
     def test_failed_sync_is_retried_without_leaking_details(self) -> None:
-        FakeSync.error = Text2SqlIndexUnavailable()
+        FakeSync.error = Text2SqlIndexUnavailableError()
         self.worker.execute(*self.worker.claim())
         job = self.only_job()
         self.assertEqual((job.status, job.attempts), (PENDING, 1))
@@ -372,7 +415,9 @@ class WorkerTests(unittest.TestCase):
         self.worker.schedule_due_topics()
         self.worker.schedule_due_topics()
         with self.factory() as session:
-            scheduled = [job.topic for job in session.scalars(select(IngestionJob)) if job.source == SCHEDULE]
+            scheduled = [
+                job.topic for job in session.scalars(select(IngestionJob)) if job.source == SCHEDULE
+            ]
         self.assertEqual(sorted(scheduled), sorted(topic for topic in TOPICS if topic != "metric"))
 
     def test_topic_interval_parsing(self) -> None:

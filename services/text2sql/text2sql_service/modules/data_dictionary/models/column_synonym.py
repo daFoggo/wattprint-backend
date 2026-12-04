@@ -11,6 +11,9 @@ class ColumnSynonym(AuditedModel):
     __table_args__ = (UniqueConstraint("column_dictionary_id", "synonym"),)
 
     column_dictionary_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("column_dictionaries.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True),
+        ForeignKey("column_dictionaries.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     synonym: Mapped[str] = mapped_column(String(100), nullable=False)

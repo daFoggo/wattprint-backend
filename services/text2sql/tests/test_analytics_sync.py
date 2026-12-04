@@ -32,7 +32,9 @@ class FakeEnergy:
         return rows[: params.get("limit", len(rows))]
 
 
-@unittest.skipUnless(URL, "Đặt ANALYTICS_TEST_DATABASE_URL trỏ tới database tạm đã chạy alembic upgrade head.")
+@unittest.skipUnless(
+    URL, "Đặt ANALYTICS_TEST_DATABASE_URL trỏ tới database tạm đã chạy alembic upgrade head."
+)
 class AnalyticsSyncTests(unittest.TestCase):
     def setUp(self) -> None:
         self.engine = create_engine(URL)
@@ -54,7 +56,8 @@ class AnalyticsSyncTests(unittest.TestCase):
 
     def averages(self) -> list[float]:
         rows = self.session.execute(
-            text("SELECT avg_w FROM analytics.reading_1d WHERE home_id = :h ORDER BY bucket"), {"h": self.home}
+            text("SELECT avg_w FROM analytics.reading_1d WHERE home_id = :h ORDER BY bucket"),
+            {"h": self.home},
         )
         return list(rows.scalars())
 
@@ -80,7 +83,9 @@ class AnalyticsSyncTests(unittest.TestCase):
 
     def test_a_day_old_copy_is_replaced_whole(self) -> None:
         self.run_sync()
-        self.session.execute(text("UPDATE analytics.sync_state SET full_at = now() - interval '25 hours'"))
+        self.session.execute(
+            text("UPDATE analytics.sync_state SET full_at = now() - interval '25 hours'")
+        )
         self.energy.data["reading_1d"] = [self.reading(0, 5.0)]
         self.run_sync()
         self.assertEqual(self.averages(), [5.0])
@@ -89,7 +94,9 @@ class AnalyticsSyncTests(unittest.TestCase):
         self.run_sync()
         # energy không còn trả dòng cũ hơn cửa sổ, chỉ mốc xóa mới dọn được nó trong ngày.
         self.energy.data["reading_1d"] = [self.reading(0)]
-        self.energy.data["erased"] = [{"home_id": self.home, "before": (NOW - timedelta(days=30)).isoformat()}]
+        self.energy.data["erased"] = [
+            {"home_id": self.home, "before": (NOW - timedelta(days=30)).isoformat()}
+        ]
         self.run_sync()
         self.assertEqual(len(self.averages()), 1)
         self.energy.data = {"erased": [{"home_id": self.home, "before": None}]}
@@ -104,7 +111,9 @@ class AnalyticsSyncTests(unittest.TestCase):
             self.reading(0) | {"bucket": at.isoformat()} for at in (hour - timedelta(hours=1), hour)
         ]
         self.run_sync()
-        self.energy.data = {"erased": [{"home_id": self.home, "before": (hour + timedelta(minutes=23)).isoformat()}]}
+        self.energy.data = {
+            "erased": [{"home_id": self.home, "before": (hour + timedelta(minutes=23)).isoformat()}]
+        }
         analytics_sync._apply_erased(self.session, self.energy("erased", {}))
         for table, kept in (("reading_1d", NOW), ("reading_1h", hour)):
             rows = self.session.execute(
@@ -141,7 +150,9 @@ class PullKeyTests(unittest.TestCase):
             patch.object(config, "energy_export_url", "http://energy.test"),
             patch.object(config, "text2sql_export_key", SecretStr("export-key")),
             patch.object(config, "text2sql_service_key", SecretStr("claim-key"), create=True),
-            patch.object(analytics_sync.httpx, "Client", lambda **kw: real(transport=transport, **kw)),
+            patch.object(
+                analytics_sync.httpx, "Client", lambda **kw: real(transport=transport, **kw)
+            ),
             patch.object(analytics_sync, "sync", lambda _s, fetch: {"x": len(fetch("homes", {}))}),
         ):
             analytics_sync.pull(lambda: MagicMock())

@@ -10,6 +10,9 @@ class BusinessCanvas(AuditedModel):
     __tablename__ = "business_canvases"
 
     connection_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("database_connections.id", ondelete="CASCADE"), nullable=False, unique=True
+        Uuid(as_uuid=True),
+        ForeignKey("database_connections.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
     )
     layout: Mapped[str] = mapped_column(Text, nullable=False)

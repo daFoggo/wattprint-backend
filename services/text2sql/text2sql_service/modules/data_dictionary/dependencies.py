@@ -8,7 +8,9 @@ from text2sql_service.database import get_database
 from .services import DataDictionaryAutofillService, DataDictionaryService
 
 
-def get_data_dictionary_service(session: Annotated[Session, Depends(get_database)]) -> DataDictionaryService:
+def get_data_dictionary_service(
+    session: Annotated[Session, Depends(get_database)],
+) -> DataDictionaryService:
     return DataDictionaryService(session)
 
 

@@ -15,7 +15,7 @@ from ..schemas import ChatIn, ChatOut
 from ..services import ChatService
 from ..services.chat_stream import ChatServiceFactory, ChatStream
 from ..services.claim_scope import open_scope
-from ..utils.exceptions import Text2SqlConnectionNotFound
+from ..utils.exceptions import Text2SqlConnectionNotFoundError
 
 router = APIRouter()
 
@@ -29,14 +29,18 @@ ChatServiceFactoryDep = Annotated[ChatServiceFactory, Depends(get_chat_service_f
 @router.post("/chat", response_model=ChatOut)
 def chat(body: ChatIn, session: SessionDep, chat_service: ChatServiceDep) -> ChatOut:
     if session.get(DatabaseConnection, body.connection_id) is None:
-        raise Text2SqlConnectionNotFound()
+        raise Text2SqlConnectionNotFoundError()
     # Sync route: runs in a worker thread with its own copy of the context, so nothing leaks.
     SCOPE_TOKEN.set(open_scope(session, body.claim))
-    return chat_service.chat(body.connection_id, body.question, body.chat_history, body.user_id, body.resume_id)
+    return chat_service.chat(
+        body.connection_id, body.question, body.chat_history, body.user_id, body.resume_id
+    )
 
 
 @router.post("/chat/stream", response_class=StreamingResponse)
-async def chat_stream(body: ChatIn, request: Request, factory: ChatServiceFactoryDep) -> StreamingResponse:
+async def chat_stream(
+    body: ChatIn, request: Request, factory: ChatServiceFactoryDep
+) -> StreamingResponse:
     stream = ChatStream(factory, body, request.is_disconnected)
     await stream.start()
     return StreamingResponse(stream.events(), media_type="text/event-stream", headers=SSE_HEADERS)

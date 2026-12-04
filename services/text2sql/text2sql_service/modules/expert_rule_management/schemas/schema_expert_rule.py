@@ -10,8 +10,18 @@ from text2sql_service.modules.business_model.api import (
 )
 
 Operator = Literal[
-    "equals", "not_equals", "contains", "not_contains", "greater_than", "greater_than_or_equal",
-    "less_than", "less_than_or_equal", "in", "not_in", "is_null", "is_not_null",
+    "equals",
+    "not_equals",
+    "contains",
+    "not_contains",
+    "greater_than",
+    "greater_than_or_equal",
+    "less_than",
+    "less_than_or_equal",
+    "in",
+    "not_in",
+    "is_null",
+    "is_not_null",
 ]
 ValueType = Literal["string", "number", "boolean", "null", "array"]
 
@@ -23,15 +33,17 @@ class RuleCondition(BaseModel):
     value: Any = None
 
     @model_validator(mode="after")
-    def validate_value(self) -> "RuleCondition":
+    def validate_value(self) -> RuleCondition:
         value = self.value
         valid = {
             "string": isinstance(value, str),
-            "number": isinstance(value, (int, float)) and not isinstance(value, bool)
+            "number": isinstance(value, (int, float))
+            and not isinstance(value, bool)
             and (not isinstance(value, float) or math.isfinite(value)),
             "boolean": isinstance(value, bool),
             "null": value is None,
-            "array": isinstance(value, list) and bool(value)
+            "array": isinstance(value, list)
+            and bool(value)
             and all(
                 isinstance(item, (str, int, float, bool))
                 and (not isinstance(item, float) or math.isfinite(item))
@@ -48,8 +60,11 @@ class RuleCondition(BaseModel):
             raise ValueError("Giá trị mảng chỉ dùng với điều kiện tập hợp.")
         if self.operator in ("contains", "not_contains") and self.value_type != "string":
             raise ValueError("Điều kiện chứa cần chuỗi.")
-        if self.operator in ("greater_than", "greater_than_or_equal", "less_than", "less_than_or_equal") \
-                and self.value_type != "number":
+        if (
+            self.operator
+            in ("greater_than", "greater_than_or_equal", "less_than", "less_than_or_equal")
+            and self.value_type != "number"
+        ):
             raise ValueError("Điều kiện so sánh độ lớn cần số.")
         return self
 

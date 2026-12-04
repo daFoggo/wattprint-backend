@@ -7,5 +7,9 @@ from .expert_rule import (
 )
 
 __all__ = [
-    "ExpertRule", "ExpertRuleRevision", "ExpertRuleGlossaryLink", "ExpertRuleMetricLink", "expert_rule_domains",
+    "ExpertRule",
+    "ExpertRuleRevision",
+    "ExpertRuleGlossaryLink",
+    "ExpertRuleMetricLink",
+    "expert_rule_domains",
 ]

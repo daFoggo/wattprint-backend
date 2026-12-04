@@ -20,21 +20,32 @@ SYNTHESIZE_STARTED = "synthesize_started"
 
 
 def sse(event: str, data: dict[str, Any]) -> str:
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=to_jsonable_python)
+    payload = json.dumps(
+        data, ensure_ascii=False, separators=(",", ":"), default=to_jsonable_python
+    )
     return f"event: {event}\ndata: {payload}\n\n"
 
 
 def preprocess_event(preprocess: PreprocessOut) -> dict[str, Any]:
     return {
-        "rewritten_question": preprocess.rewritten_question, "is_split": preprocess.is_split,
-        "execution_mode": preprocess.execution_mode, "stages": preprocess.stages,
+        "rewritten_question": preprocess.rewritten_question,
+        "is_split": preprocess.is_split,
+        "execution_mode": preprocess.execution_mode,
+        "stages": preprocess.stages,
         "questions": [
             {
-                "position": item.position, "question": item.question, "depends_on": item.depends_on,
-                "question_type": item.question_type, "business_concepts": item.business_concepts,
-                "metrics": [{"name": metric.name, "label": metric.label} for metric in item.knowledge.metrics],
+                "position": item.position,
+                "question": item.question,
+                "depends_on": item.depends_on,
+                "question_type": item.question_type,
+                "business_concepts": item.business_concepts,
+                "metrics": [
+                    {"name": metric.name, "label": metric.label}
+                    for metric in item.knowledge.metrics
+                ],
                 **{
-                    field: [hit.display_name for hit in getattr(item.knowledge, field)] for field in KNOWLEDGE_NAMES
+                    field: [hit.display_name for hit in getattr(item.knowledge, field)]
+                    for field in KNOWLEDGE_NAMES
                 },
             }
             for item in preprocess.questions
@@ -46,7 +57,9 @@ def step_event(position: int, step: AgentStepOut) -> dict[str, Any]:
     return {"position": position, **step.model_dump(mode="json")}
 
 
-def lookup_event(position: int, tool: str, arguments: dict[str, Any], output: Any) -> dict[str, Any]:
+def lookup_event(
+    position: int, tool: str, arguments: dict[str, Any], output: Any
+) -> dict[str, Any]:
     error = output.get("error") if isinstance(output, dict) else None
     return step_event(position, AgentStepOut(tool=tool, arguments=arguments, error=error))
 
@@ -65,7 +78,9 @@ def reset_event(position: int | None, round_: int) -> dict[str, Any]:
 
 def answered_event(answer: QuestionAnswerOut) -> dict[str, Any]:
     return {
-        "position": answer.position, "question": answer.question, "answer": answer.answer,
+        "position": answer.position,
+        "question": answer.question,
+        "answer": answer.answer,
         "exhausted": answer.exhausted,
     }
 
@@ -80,32 +95,47 @@ def update_events(node: str, update: dict[str, Any] | None) -> list[Event]:
     if node != "answer_question":
         return []
     events: list[Event] = [
-        ("question_waiting", {"position": position, "question": pending.question, "options": pending.options})
-        for position, pending in update.get("pending", {}).items() if pending is not None
+        (
+            "question_waiting",
+            {"position": position, "question": pending.question, "options": pending.options},
+        )
+        for position, pending in update.get("pending", {}).items()
+        if pending is not None
     ]
-    events.extend(("question_answered", answered_event(answer)) for answer in update.get("answers", {}).values())
+    events.extend(
+        ("question_answered", answered_event(answer))
+        for answer in update.get("answers", {}).values()
+    )
     return events
 
 
 def clarification_event(out: ChatOut) -> dict[str, Any]:
     return {
-        "question": out.clarification_question, "options": out.clarification_options, "resume_id": out.resume_id,
+        "question": out.clarification_question,
+        "options": out.clarification_options,
+        "resume_id": out.resume_id,
         "expires_at": out.resume_expires_at,
     }
 
 
 def done_event(out: ChatOut) -> dict[str, Any]:
     return {
-        "status": out.status, "answer": out.answer, "clarification_question": out.clarification_question,
-        "clarification_options": out.clarification_options, "resume_id": out.resume_id,
+        "status": out.status,
+        "answer": out.answer,
+        "clarification_question": out.clarification_question,
+        "clarification_options": out.clarification_options,
+        "resume_id": out.resume_id,
         "resume_expires_at": out.resume_expires_at,
         "history_answer": out.history_answer,
     }
 
 
-# Trường gửi người dùng có thể chứa nhãn thay thế, được đổi về giá trị thật; sql và arguments giữ đúng thứ đã chạy.
+# Trường gửi người dùng có thể chứa nhãn thay thế, được đổi về giá trị thật; sql và arguments giữ
+# đúng thứ đã chạy.
 UNMASKED_FIELDS = {
-    "answer": ("answer",), "question_answered": ("answer",), "question_waiting": ("question", "options"),
+    "answer": ("answer",),
+    "question_answered": ("answer",),
+    "question_waiting": ("question", "options"),
     "tool": ("rows", "chart", "explanations"),
 }
 
@@ -134,16 +164,22 @@ class UnmaskingEmit:
 def unmasked_step(step: AgentStepOut, masker: PiiMasker) -> AgentStepOut:
     if not masker.values:
         return step
-    return step.model_copy(update={
-        "rows": masker.unmask_value(step.rows),
-        "chart": masker.unmask_value(step.chart),
-        "explanations": [
-            ExplanationOut.model_validate(masker.unmask_value(item.model_dump())) for item in step.explanations
-        ],
-    })
+    return step.model_copy(
+        update={
+            "rows": masker.unmask_value(step.rows),
+            "chart": masker.unmask_value(step.chart),
+            "explanations": [
+                ExplanationOut.model_validate(masker.unmask_value(item.model_dump()))
+                for item in step.explanations
+            ],
+        }
+    )
 
 
 def unmasked_answer(answer: QuestionAnswerOut, masker: PiiMasker) -> QuestionAnswerOut:
-    return answer.model_copy(update={
-        "answer": masker.unmask(answer.answer), "steps": [unmasked_step(step, masker) for step in answer.steps],
-    })
+    return answer.model_copy(
+        update={
+            "answer": masker.unmask(answer.answer),
+            "steps": [unmasked_step(step, masker) for step in answer.steps],
+        }
+    )

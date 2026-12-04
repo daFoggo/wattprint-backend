@@ -40,18 +40,25 @@ class TextIndexTests(unittest.TestCase):
         self.assertTrue(text_index_is_current({"params": TEXT_INDEX_SCHEMA}))
         legacy = {key: value for key, value in TEXT_INDEX_SCHEMA.items() if key != "ascii_folding"}
         self.assertFalse(text_index_is_current({"params": legacy}))
-        self.assertFalse(text_index_is_current({"params": {**TEXT_INDEX_SCHEMA, "scoring": {"type": "tf"}}}))
+        self.assertFalse(
+            text_index_is_current({"params": {**TEXT_INDEX_SCHEMA, "scoring": {"type": "tf"}}})
+        )
         self.assertFalse(text_index_is_current({}))
 
     def test_ensure_collection_rebuilds_legacy_text_index_once(self) -> None:
         legacy = {key: value for key, value in TEXT_INDEX_SCHEMA.items() if key != "ascii_folding"}
         service, requests = service_with(collection_info(legacy))
         service.ensure_collection()
-        writes = [(request.method, request.url.path) for request in requests if request.method != "GET"]
-        self.assertEqual(writes, [
-            ("DELETE", f"/collections/{service.collection}/index/text"),
-            ("PUT", f"/collections/{service.collection}/index"),
-        ])
+        writes = [
+            (request.method, request.url.path) for request in requests if request.method != "GET"
+        ]
+        self.assertEqual(
+            writes,
+            [
+                ("DELETE", f"/collections/{service.collection}/index/text"),
+                ("PUT", f"/collections/{service.collection}/index"),
+            ],
+        )
         created = json.loads(requests[-1].content)
         self.assertEqual(created["field_name"], "text")
         self.assertTrue(created["field_schema"]["ascii_folding"])
@@ -85,45 +92,70 @@ class SearchFilterTests(unittest.TestCase):
         self.assertEqual(len(self.body()["prefetch"][0]["filter"]["must"]), 2)
 
 
-@unittest.skipUnless(os.environ.get("QDRANT_TEST_URL"), "Đặt QDRANT_TEST_URL tới một Qdrant dùng để thử nghiệm.")
+@unittest.skipUnless(
+    os.environ.get("QDRANT_TEST_URL"), "Đặt QDRANT_TEST_URL tới một Qdrant dùng để thử nghiệm."
+)
 class HybridSearchIntegrationTests(unittest.TestCase):
     def setUp(self) -> None:
         url = os.environ["QDRANT_TEST_URL"].rstrip("/")
         self.service = QdrantRepository(httpx.Client(base_url=url, timeout=30))
         self.service.collection = f"text2sql_test_{uuid4().hex}"
-        self.addCleanup(lambda: (self.service.client.delete(f"/collections/{self.service.collection}"),
-                                 self.service.close()))
+        self.addCleanup(
+            lambda: (
+                self.service.client.delete(f"/collections/{self.service.collection}"),
+                self.service.close(),
+            )
+        )
         self.service.ensure_collection()
         self.dimensions = self.service.dimensions
 
-    def point(self, number: int, text: str, vector: list[float], topic: str = "metric", connection: str = "c1"):
+    def point(
+        self,
+        number: int,
+        text: str,
+        vector: list[float],
+        topic: str = "metric",
+        connection: str = "c1",
+    ):
         return {
-            "id": f"00000000-0000-0000-0000-{number:012d}", "vector": vector,
-            "payload": {"connection_id": connection, "topic": topic, "entity_id": str(number), "text": text},
+            "id": f"00000000-0000-0000-0000-{number:012d}",
+            "vector": vector,
+            "payload": {
+                "connection_id": connection,
+                "topic": topic,
+                "entity_id": str(number),
+                "text": text,
+            },
         }
 
     def entity_ids(
         self, question: str, vector: list[float], connection: str = "c1", topic: str = "metric"
     ) -> list[str]:
-        return [point["payload"]["entity_id"] for point in
-                self.service.search(question, vector, connection, topic, 10)]
+        return [
+            point["payload"]["entity_id"]
+            for point in self.service.search(question, vector, connection, topic, 10)
+        ]
 
     def test_bm25_ranks_by_keywords_when_dense_vectors_are_equal(self) -> None:
         flat = [0.1] * self.dimensions
-        self.service.upsert([
-            self.point(1, "Metric: Doanh thu | Bảng: Bán hàng", flat),
-            self.point(2, "Metric: Số đơn hàng | Bảng: Bán hàng", flat),
-            self.point(3, "Metric: Nhiệt độ trung bình | Bảng: Thời tiết", flat),
-        ])
+        self.service.upsert(
+            [
+                self.point(1, "Metric: Doanh thu | Bảng: Bán hàng", flat),
+                self.point(2, "Metric: Số đơn hàng | Bảng: Bán hàng", flat),
+                self.point(3, "Metric: Nhiệt độ trung bình | Bảng: Thời tiết", flat),
+            ]
+        )
         self.assertEqual(self.entity_ids("doanh thu", flat)[0], "1")
         self.assertEqual(self.entity_ids("số đơn hàng", flat)[0], "2")
 
     def test_matching_ignores_vietnamese_diacritics_and_case(self) -> None:
         flat = [0.1] * self.dimensions
-        self.service.upsert([
-            self.point(1, "Metric: Nhiệt độ trung bình | Bảng: Thời tiết", flat),
-            self.point(2, "Cột: Mã khu vực | Bảng: Đường dẫn", flat),
-        ])
+        self.service.upsert(
+            [
+                self.point(1, "Metric: Nhiệt độ trung bình | Bảng: Thời tiết", flat),
+                self.point(2, "Cột: Mã khu vực | Bảng: Đường dẫn", flat),
+            ]
+        )
         self.assertEqual(self.entity_ids("nhiet do", flat)[0], "1")
         self.assertEqual(self.entity_ids("NHIỆT ĐỘ", flat)[0], "1")
         self.assertEqual(self.entity_ids("duong dan", flat)[0], "2")
@@ -137,20 +169,24 @@ class HybridSearchIntegrationTests(unittest.TestCase):
     def test_hybrid_fuses_dense_and_keyword_signals(self) -> None:
         near = [1.0] + [0.0] * (self.dimensions - 1)
         far = [0.0, 1.0] + [0.0] * (self.dimensions - 2)
-        self.service.upsert([
-            self.point(1, "Metric: Doanh thu", far),
-            self.point(2, "Metric: Số lượng tồn kho", near),
-        ])
+        self.service.upsert(
+            [
+                self.point(1, "Metric: Doanh thu", far),
+                self.point(2, "Metric: Số lượng tồn kho", near),
+            ]
+        )
         ranked = self.entity_ids("doanh thu", near)
         self.assertEqual(set(ranked), {"1", "2"})
 
     def test_search_is_scoped_by_connection_and_topic(self) -> None:
         flat = [0.1] * self.dimensions
-        self.service.upsert([
-            self.point(1, "Metric: Doanh thu", flat, connection="c1"),
-            self.point(2, "Metric: Doanh thu", flat, connection="c2"),
-            self.point(3, "Bảng: Doanh thu", flat, topic="table", connection="c1"),
-        ])
+        self.service.upsert(
+            [
+                self.point(1, "Metric: Doanh thu", flat, connection="c1"),
+                self.point(2, "Metric: Doanh thu", flat, connection="c2"),
+                self.point(3, "Bảng: Doanh thu", flat, topic="table", connection="c1"),
+            ]
+        )
         self.assertEqual(self.entity_ids("doanh thu", flat, connection="c1", topic="metric"), ["1"])
 
     def test_ensure_collection_upgrades_legacy_text_index_in_place(self) -> None:
@@ -158,13 +194,20 @@ class HybridSearchIntegrationTests(unittest.TestCase):
         path = f"/collections/{self.service.collection}"
         self.service.client.delete(f"{path}/index/text")
         legacy = {key: value for key, value in TEXT_INDEX_SCHEMA.items() if key != "ascii_folding"}
-        self.service.client.put(f"{path}/index?wait=true", json={"field_name": "text", "field_schema": legacy})
+        self.service.client.put(
+            f"{path}/index?wait=true", json={"field_name": "text", "field_schema": legacy}
+        )
         self.service.upsert([self.point(1, "Metric: Nhiệt độ", flat)])
 
         def keyword_hits() -> int:
-            response = self.service.client.post(f"{path}/points/query", json={
-                "query": {"text": "nhiet do"}, "using": "text", "limit": 5,
-            })
+            response = self.service.client.post(
+                f"{path}/points/query",
+                json={
+                    "query": {"text": "nhiet do"},
+                    "using": "text",
+                    "limit": 5,
+                },
+            )
             return len(response.json()["result"]["points"])
 
         self.assertEqual(keyword_hits(), 0)

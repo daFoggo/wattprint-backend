@@ -10,7 +10,10 @@ class ColumnDictionary(AuditedModel):
     __tablename__ = "column_dictionaries"
 
     column_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("database_columns.id", ondelete="CASCADE"), nullable=False, unique=True
+        Uuid(as_uuid=True),
+        ForeignKey("database_columns.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
     )
     display_name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
@@ -20,8 +23,12 @@ class ColumnDictionary(AuditedModel):
     unit: Mapped[str | None] = mapped_column(String(128))
     format: Mapped[str | None] = mapped_column(String(128))
     is_primary_key: Mapped[bool | None] = mapped_column(Boolean)
-    is_unique: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    is_unique: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
     referenced_column_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("database_columns.id", ondelete="SET NULL"), index=True
     )
-    contains_pii: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    contains_pii: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )

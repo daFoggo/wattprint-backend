@@ -13,7 +13,9 @@ def _expected_key() -> str:
 
 def check_service_key_configured() -> None:
     if not _expected_key() and not settings.allow_insecure_dev:
-        raise RuntimeError("Đặt TEXT2SQL_SERVICE_KEY, hoặc ALLOW_INSECURE_DEV=1 khi chạy dev cục bộ.")
+        raise RuntimeError(
+            "Đặt TEXT2SQL_SERVICE_KEY, hoặc ALLOW_INSECURE_DEV=1 khi chạy dev cục bộ."
+        )
 
 
 def require_service_key(x_service_key: Annotated[str | None, Header()] = None) -> None:

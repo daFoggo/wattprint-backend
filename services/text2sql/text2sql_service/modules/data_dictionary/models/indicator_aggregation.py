@@ -11,7 +11,10 @@ class IndicatorAggregation(AuditedModel):
     __table_args__ = (UniqueConstraint("table_dictionary_id", "source_code"),)
 
     table_dictionary_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("table_dictionaries.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True),
+        ForeignKey("table_dictionaries.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     source_code: Mapped[str] = mapped_column(String(64), nullable=False)
     aggregation: Mapped[str] = mapped_column(String(16), nullable=False)

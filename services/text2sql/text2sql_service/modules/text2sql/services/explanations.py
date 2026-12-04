@@ -16,13 +16,23 @@ from .sql_guard import DIALECT
 DESCRIPTION_LENGTH = 160
 GRAIN_WORDS = {"day": "ngày", "week": "tuần", "month": "tháng", "quarter": "quý", "year": "năm"}
 WORDS = {
-    "not_equals": "khác", "greater_than": "trên", "greater_than_or_equal": "từ", "less_than": "dưới",
-    "less_than_or_equal": "đến", "in": "là một trong", "not_in": "không thuộc", "contains": "chứa",
+    "not_equals": "khác",
+    "greater_than": "trên",
+    "greater_than_or_equal": "từ",
+    "less_than": "dưới",
+    "less_than_or_equal": "đến",
+    "in": "là một trong",
+    "not_in": "không thuộc",
+    "contains": "chứa",
     "not_contains": "không chứa",
 }
 SQL_OPERATORS: dict[type[exp.Expression], str] = {
-    exp.EQ: "equals", exp.NEQ: "not_equals", exp.GT: "greater_than", exp.GTE: "greater_than_or_equal",
-    exp.LT: "less_than", exp.LTE: "less_than_or_equal",
+    exp.EQ: "equals",
+    exp.NEQ: "not_equals",
+    exp.GT: "greater_than",
+    exp.GTE: "greater_than_or_equal",
+    exp.LT: "less_than",
+    exp.LTE: "less_than_or_equal",
 }
 
 
@@ -48,7 +58,7 @@ class Condition:
 
 
 def _clip(text: str, limit: int) -> str:
-    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
 def _day(value: Any) -> date | None:
@@ -70,7 +80,7 @@ def _value_text(value: Any, column: ColumnInfo, today: date) -> str:
     if category == "numeric" and not isinstance(value, bool):
         try:
             text = vi_number(float(value), None)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return str(value)
         return f"{text} {column.unit}" if column.unit else text
     if isinstance(value, bool):
@@ -96,7 +106,9 @@ def _filter_item(condition: Condition, today: date) -> ExplanationOut:
         text = f"{label} {WORDS[operator]} «{joined}»"
     else:
         text = f"{label} {WORDS.get(operator, operator)} {joined}"
-    return ExplanationOut(kind="filter", text=text, field=label, values=[str(item) for item in values])
+    return ExplanationOut(
+        kind="filter", text=text, field=label, values=[str(item) for item in values]
+    )
 
 
 def _conditions(conditions: list[Condition], today: date) -> list[ExplanationOut]:
@@ -104,9 +116,21 @@ def _conditions(conditions: list[Condition], today: date) -> list[ExplanationOut
     others: list[Condition] = []
     for item in conditions:
         category = type_category(item.column.data_type)
-        day = _day(item.value) if not isinstance(item.value, list) and item.value is not None else None
-        if category in ("date", "timestamp") and day is not None and item.operator in (
-            "equals", "greater_than_or_equal", "less_than", "less_than_or_equal",
+        day = (
+            _day(item.value)
+            if not isinstance(item.value, list) and item.value is not None
+            else None
+        )
+        if (
+            category in ("date", "timestamp")
+            and day is not None
+            and item.operator
+            in (
+                "equals",
+                "greater_than_or_equal",
+                "less_than",
+                "less_than_or_equal",
+            )
         ):
             bounds = temporal.setdefault(item.column.name, {"column": item.column, "items": []})
             bounds["items"].append(item)
@@ -128,33 +152,53 @@ def _conditions(conditions: list[Condition], today: date) -> list[ExplanationOut
             others.extend(bounds["items"])
             continue
         label = column.label or column.name
-        found.append(ExplanationOut(
-            kind="period", text=f"Thời gian: {period_label(start, end + timedelta(days=1), today)}", field=label,
-            start=start.isoformat(), end=end.isoformat(),
-        ))
+        found.append(
+            ExplanationOut(
+                kind="period",
+                text=f"Thời gian: {period_label(start, end + timedelta(days=1), today)}",
+                field=label,
+                start=start.isoformat(),
+                end=end.isoformat(),
+            )
+        )
     found.extend(_filter_item(item, today) for item in others)
     return found
 
 
 def metric_explanations(
-    catalog: AgentCatalog, args: QueryMetricArgs, built: BuiltQuery, matches: list[ValueMatch],
-    data_range: DataRange | None, aggregated: bool, truncated: bool, row_count: int, today: date,
+    catalog: AgentCatalog,
+    args: QueryMetricArgs,
+    built: BuiltQuery,
+    matches: list[ValueMatch],
+    data_range: DataRange | None,
+    aggregated: bool,
+    truncated: bool,
+    row_count: int,
+    today: date,
 ) -> list[ExplanationOut]:
     metric = catalog.metric(args.metric)
     table = catalog.tables[metric.table_id]
     label = metric.label or metric.name
     items: list[ExplanationOut] = []
-    description = f" – {_clip(metric.description, DESCRIPTION_LENGTH)}" if metric.description else ""
-    items.append(ExplanationOut(kind="metric", text=f"Chỉ số: {label}{description}", name=metric.name))
+    description = (
+        f" – {_clip(metric.description, DESCRIPTION_LENGTH)}" if metric.description else ""
+    )
+    items.append(
+        ExplanationOut(kind="metric", text=f"Chỉ số: {label}{description}", name=metric.name)
+    )
     grain = f" (mỗi dòng: {table.grain})" if table.grain else ""
     items.append(ExplanationOut(kind="source", text=f"Nguồn: {table.label}{grain}"))
-    conditions = [Condition(table.column(item.column), item.operator, item.value) for item in args.filters]
+    conditions = [
+        Condition(table.column(item.column), item.operator, item.value) for item in args.filters
+    ]
     items.extend(_conditions(conditions, today))
     if args.group_by:
         names = ", ".join(dict.fromkeys(table.column(item).label for item in args.group_by))
         items.append(ExplanationOut(kind="group", text=f"Chia theo: {names}"))
     if args.time_grain is not None:
-        items.append(ExplanationOut(kind="group", text=f"Gộp theo: {GRAIN_WORDS[args.time_grain.grain]}"))
+        items.append(
+            ExplanationOut(kind="group", text=f"Gộp theo: {GRAIN_WORDS[args.time_grain.grain]}")
+        )
     order = _order_text(table, args, label)
     if order:
         items.append(ExplanationOut(kind="order", text=order))
@@ -162,19 +206,31 @@ def metric_explanations(
     for match in matches:
         column = table.column(match.column)
         shown = ", ".join(f"«{value}»" for value in match.matched)
-        items.append(ExplanationOut(
-            kind="value_match", text=f"«{match.requested}» được hiểu là {shown} trong dữ liệu",
-            field=column.label, values=None if column.contains_pii else list(match.matched),
-        ))
+        items.append(
+            ExplanationOut(
+                kind="value_match",
+                text=f"«{match.requested}» được hiểu là {shown} trong dữ liệu",
+                field=column.label,
+                values=None if column.contains_pii else list(match.matched),
+            )
+        )
     if data_range is not None:
         column = table.column(data_range.column)
         start, end = _day(data_range.start), _day(data_range.end)
         if start is not None and end is not None:
-            items.append(ExplanationOut(
-                kind="data_range", field=column.label, start=start.isoformat(), end=end.isoformat(),
-                text=(f"Không giới hạn thời gian: tính trên toàn bộ dữ liệu từ {date_display(start, today, False)} "
-                      f"đến {date_display(end, today, False)}"),
-            ))
+            items.append(
+                ExplanationOut(
+                    kind="data_range",
+                    field=column.label,
+                    start=start.isoformat(),
+                    end=end.isoformat(),
+                    text=(
+                        "Không giới hạn thời gian: tính trên toàn bộ dữ liệu từ "
+                        f"{date_display(start, today, False)} "
+                        f"đến {date_display(end, today, False)}"
+                    ),
+                )
+            )
     if aggregated:
         items.append(ExplanationOut(kind="scope", text="Số gộp chung, không chia theo đối tượng"))
     items.extend(_common(args.assumption, truncated, row_count))
@@ -228,7 +284,11 @@ def _common(assumption: str | None, truncated: bool, row_count: int) -> list[Exp
     if assumption and assumption.strip():
         items.append(ExplanationOut(kind="assumption", text=assumption.strip()))
     if truncated:
-        items.append(ExplanationOut(kind="truncated", text=f"Chỉ lấy {row_count} dòng đầu theo giới hạn truy vấn"))
+        items.append(
+            ExplanationOut(
+                kind="truncated", text=f"Chỉ lấy {row_count} dòng đầu theo giới hạn truy vấn"
+            )
+        )
     return items
 
 
@@ -252,8 +312,12 @@ def _sql_tables(tree: exp.Expression, catalog: AgentCatalog) -> list[TableInfo]:
     for node in tree.find_all(exp.Table):
         if not node.name or (not node.db and node.name.lower() in ctes):
             continue
-        qualified = catalog.table_names.get(f"{node.db}.{node.name}".lower() if node.db else node.name.lower())
-        table = next((item for item in catalog.tables.values() if item.qualified_name == qualified), None)
+        qualified = catalog.table_names.get(
+            f"{node.db}.{node.name}".lower() if node.db else node.name.lower()
+        )
+        table = next(
+            (item for item in catalog.tables.values() if item.qualified_name == qualified), None
+        )
         if table is not None and table not in found:
             found.append(table)
     return found
@@ -276,7 +340,12 @@ def _where_conditions(select: exp.Select, tables: list[TableInfo]) -> list[Condi
 def _column(node: exp.Expression, tables: list[TableInfo]) -> ColumnInfo | None:
     if not isinstance(node, exp.Column):
         return None
-    matches = [column for table in tables for column in table.columns if column.name.lower() == node.name.lower()]
+    matches = [
+        column
+        for table in tables
+        for column in table.columns
+        if column.name.lower() == node.name.lower()
+    ]
     return matches[0] if matches and len({item.label for item in matches}) == 1 else None
 
 
@@ -305,7 +374,10 @@ def _condition(part: exp.Expression, tables: list[TableInfo]) -> list[Condition]
         high_ok, high = _literal(part.args["high"])
         if column is None or not (low_ok and high_ok):
             return None
-        return [Condition(column, "greater_than_or_equal", low), Condition(column, "less_than_or_equal", high)]
+        return [
+            Condition(column, "greater_than_or_equal", low),
+            Condition(column, "less_than_or_equal", high),
+        ]
     if isinstance(part, exp.In) and not part.args.get("query"):
         column = _column(part.this, tables)
         values = [_literal(item) for item in part.expressions]
@@ -316,26 +388,37 @@ def _condition(part: exp.Expression, tables: list[TableInfo]) -> list[Condition]
 
 
 def sql_explanations(
-    catalog: AgentCatalog, sql: str, purpose: str, assumption: str | None, rules_applied: list[str],
-    truncated: bool, row_count: int, today: date,
+    catalog: AgentCatalog,
+    sql: str,
+    purpose: str,
+    assumption: str | None,
+    rules_applied: list[str],
+    truncated: bool,
+    row_count: int,
+    today: date,
 ) -> tuple[list[ExplanationOut], list[str]]:
-    items = [ExplanationOut(kind="method", text=purpose.strip())] if purpose and purpose.strip() else []
+    items = (
+        [ExplanationOut(kind="method", text=purpose.strip())] if purpose and purpose.strip() else []
+    )
     notes: list[str] = []
     try:
         tree = parse_one(sql, read=DIALECT)
-    except (SqlglotError, RecursionError, ValueError):
+    except SqlglotError, RecursionError, ValueError:
         tree = None
     if tree is not None:
         try:
             tables = _sql_tables(tree, catalog)
             if tables:
-                items.append(ExplanationOut(
-                    kind="source", text=f"Nguồn: {', '.join(table.label for table in tables)}",
-                ))
+                items.append(
+                    ExplanationOut(
+                        kind="source",
+                        text=f"Nguồn: {', '.join(table.label for table in tables)}",
+                    )
+                )
             conditions = _where_conditions(tree, tables) if isinstance(tree, exp.Select) else None
             if conditions:
                 items.extend(_conditions(conditions, today))
-        except (SqlglotError, ValueError, TypeError, KeyError):
+        except SqlglotError, ValueError, TypeError, KeyError:
             pass
     seen: set[str] = set()
     for name in rules_applied:
@@ -347,8 +430,13 @@ def sql_explanations(
         if normalized(rule.name) in seen:
             continue
         seen.add(normalized(rule.name))
-        items.append(ExplanationOut(
-            kind="rule", text=f"Áp dụng quy tắc «{rule.name}»", name=rule.name, status="applied",
-        ))
+        items.append(
+            ExplanationOut(
+                kind="rule",
+                text=f"Áp dụng quy tắc «{rule.name}»",
+                name=rule.name,
+                status="applied",
+            )
+        )
     items.extend(_common(assumption, truncated, row_count))
     return items, notes

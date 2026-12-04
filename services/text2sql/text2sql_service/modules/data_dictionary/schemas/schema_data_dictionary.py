@@ -39,7 +39,9 @@ class TableDictionaryIn(BaseModel):
     contains_pii: bool = False
     column_roles: list[ColumnRoleIn] = Field(default_factory=list, max_length=50)
     time_grains: list[TimeGrainIn] = Field(default_factory=list, max_length=50)
-    indicator_aggregations: list[IndicatorAggregationIn] = Field(default_factory=list, max_length=50)
+    indicator_aggregations: list[IndicatorAggregationIn] = Field(
+        default_factory=list, max_length=50
+    )
 
 
 class ColumnDictionaryIn(BaseModel):

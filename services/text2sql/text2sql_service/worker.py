@@ -37,7 +37,12 @@ def parse_topic_intervals(raw: str) -> dict[str, int]:
     for item in filter(None, (part.strip() for part in raw.split(","))):
         topic, separator, seconds = item.partition("=")
         topic = topic.strip()
-        if not separator or topic not in TOPICS or not seconds.strip().isdigit() or int(seconds) < 30:
+        if (
+            not separator
+            or topic not in TOPICS
+            or not seconds.strip().isdigit()
+            or int(seconds) < 30
+        ):
             raise ValueError(f"TEXT2SQL_TOPIC_INTERVALS không hợp lệ ở mục '{item}'.")
         intervals[topic] = int(seconds)
     return intervals
@@ -51,7 +56,9 @@ def _error_text(error: Exception) -> str:
 
 class IngestionWorker:
     def __init__(
-        self, session_factory: sessionmaker[Session], intervals: dict[str, int] | None = None,
+        self,
+        session_factory: sessionmaker[Session],
+        intervals: dict[str, int] | None = None,
         concurrency: int | None = None,
     ) -> None:
         self.session_factory = session_factory
@@ -66,7 +73,9 @@ class IngestionWorker:
 
     def run(self) -> None:
         logger.info("Worker ingestion khởi động, tối đa %d job song song.", self.concurrency)
-        with ThreadPoolExecutor(max_workers=self.concurrency, thread_name_prefix="ingestion") as executor:
+        with ThreadPoolExecutor(
+            max_workers=self.concurrency, thread_name_prefix="ingestion"
+        ) as executor:
             while not self.stop_event.is_set():
                 self._running = {future for future in self._running if not future.done()}
                 try:
@@ -116,12 +125,16 @@ class IngestionWorker:
     def maintain(self) -> None:
         with self.session_factory() as session:
             queue = IngestionJobRepository(session)
-            recovered = queue.recover_stale(settings.text2sql_job_timeout_seconds, settings.text2sql_job_max_attempts)
+            recovered = queue.recover_stale(
+                settings.text2sql_job_timeout_seconds, settings.text2sql_job_max_attempts
+            )
             if recovered:
                 logger.warning("Đã đưa %d job quá hạn về hàng đợi.", recovered)
             now = time.monotonic()
             if now >= self._next_purge:
-                queue.purge_finished(utc_now() - timedelta(days=settings.text2sql_job_retention_days))
+                queue.purge_finished(
+                    utc_now() - timedelta(days=settings.text2sql_job_retention_days)
+                )
                 self._next_purge = now + PURGE_INTERVAL_SECONDS
             session.commit()
 
@@ -141,12 +154,17 @@ class IngestionWorker:
         try:
             with self.session_factory() as session:
                 try:
-                    result = IngestionService(session, index, embedding).sync(connection_id, [topic])
+                    result = IngestionService(session, index, embedding).sync(
+                        connection_id, [topic]
+                    )
                 finally:
                     session.rollback()
             outcome: dict[str, object] | None = {
-                "total": result.total, "indexed": result.indexed, "unchanged": result.unchanged,
-                "deleted": result.deleted, "seconds": round(time.monotonic() - started, 3),
+                "total": result.total,
+                "indexed": result.indexed,
+                "unchanged": result.unchanged,
+                "deleted": result.deleted,
+                "seconds": round(time.monotonic() - started, 3),
             }
             error: str | None = None
             logger.info("Ingest %s/%s: %s", connection_id, topic, outcome)

@@ -17,7 +17,7 @@ def get_session_factory() -> sessionmaker[Session]:
     return sessionmaker(bind=get_engine(), expire_on_commit=False)
 
 
-def get_database() -> Generator[Session, None, None]:
+def get_database() -> Generator[Session]:
     session = get_session_factory()()
     try:
         yield session

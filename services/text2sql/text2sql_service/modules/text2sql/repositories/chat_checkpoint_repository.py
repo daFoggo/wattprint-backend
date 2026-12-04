@@ -27,5 +27,7 @@ class ChatCheckpointRepository:
         self.session.flush()
 
     def purge_expired(self, now: datetime) -> int:
-        result = self.session.execute(delete(ChatCheckpoint).where(ChatCheckpoint.expires_at <= now))
+        result = self.session.execute(
+            delete(ChatCheckpoint).where(ChatCheckpoint.expires_at <= now)
+        )
         return result.rowcount or 0

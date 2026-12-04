@@ -23,7 +23,14 @@ VN_TAX_CODE = "VN_TAX_CODE"
 VN_BANK_ACCOUNT = "VN_BANK_ACCOUNT"
 
 # Phát hiện theo giá trị, không cần gợi ý từ tên cột.
-VALUE_ENTITIES = ["EMAIL_ADDRESS", "PHONE_NUMBER", VN_PHONE, "CREDIT_CARD", "IBAN_CODE", "IP_ADDRESS"]
+VALUE_ENTITIES = [
+    "EMAIL_ADDRESS",
+    "PHONE_NUMBER",
+    VN_PHONE,
+    "CREDIT_CARD",
+    "IBAN_CODE",
+    "IP_ADDRESS",
+]
 # Chuỗi số trần nên chỉ nhận khi tên cột gợi ý đúng loại giấy tờ.
 HINTED_ENTITIES = [VN_CITIZEN_ID, VN_IDENTITY_CARD, VN_TAX_CODE, VN_BANK_ACCOUNT]
 
@@ -42,7 +49,7 @@ COLUMN_HINTS: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
 )
 
 
-def build_analyzer() -> "AnalyzerEngine":
+def build_analyzer() -> AnalyzerEngine:
     # Nạp lười: spaCy và Presidio mất vài giây và nhiều bộ nhớ, chỉ cần khi thật sự che dữ liệu.
     import spacy
     from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer, RecognizerRegistry
@@ -60,6 +67,7 @@ def build_analyzer() -> "AnalyzerEngine":
         logging.getLogger(name).setLevel(logging.WARNING)
 
     if "lowercase_lemma" not in Language.factories:
+
         @Language.component("lowercase_lemma")
         def lowercase_lemma(doc: Any) -> Any:
             for token in doc:
@@ -75,7 +83,9 @@ def build_analyzer() -> "AnalyzerEngine":
 
     def pattern(entity: str, regex: str, score: float) -> PatternRecognizer:
         return PatternRecognizer(
-            supported_entity=entity, patterns=[Pattern(entity.lower(), regex, score)], supported_language=LANGUAGE,
+            supported_entity=entity,
+            patterns=[Pattern(entity.lower(), regex, score)],
+            supported_language=LANGUAGE,
         )
 
     registry = RecognizerRegistry(supported_languages=[LANGUAGE])
@@ -84,9 +94,13 @@ def build_analyzer() -> "AnalyzerEngine":
         CreditCardRecognizer(supported_language=LANGUAGE),
         IbanRecognizer(supported_language=LANGUAGE),
         IpRecognizer(supported_language=LANGUAGE),
-        PhoneRecognizer(supported_language=LANGUAGE, supported_regions=("VN", "US", "GB", "SG", "JP", "KR", "CN")),
+        PhoneRecognizer(
+            supported_language=LANGUAGE,
+            supported_regions=("VN", "US", "GB", "SG", "JP", "KR", "CN"),
+        ),
         pattern(
-            VN_PHONE, r"(?<!\d)(?:\+84|84|0)[\s.\-]?(?:3[2-9]|5[25689]|7[06-9]|8[1-9]|9\d)(?:[\s.\-]?\d){7}(?!\d)",
+            VN_PHONE,
+            r"(?<!\d)(?:\+84|84|0)[\s.\-]?(?:3[2-9]|5[25689]|7[06-9]|8[1-9]|9\d)(?:[\s.\-]?\d){7}(?!\d)",
             0.75,
         ),
         pattern(VN_CITIZEN_ID, r"(?<!\d)\d{12}(?!\d)", 0.3),
@@ -101,19 +115,20 @@ def build_analyzer() -> "AnalyzerEngine":
 
 
 @lru_cache(maxsize=1)
-def get_analyzer() -> "AnalyzerEngine":
+def get_analyzer() -> AnalyzerEngine:
     return build_analyzer()
 
 
 @lru_cache(maxsize=1)
-def get_anonymizer() -> "AnonymizerEngine":
+def get_anonymizer() -> AnonymizerEngine:
     from presidio_anonymizer import AnonymizerEngine
 
     return AnonymizerEngine()
 
 
 def warm_up_masker() -> None:
-    # Nạp sẵn khi khởi động để câu hỏi đầu tiên không phải chờ vài giây; lỗi thì để lần che đầu tiên nạp lại.
+    # Nạp sẵn khi khởi động để câu hỏi đầu tiên không phải chờ vài giây; lỗi thì để lần che đầu tiên
+    # nạp lại.
     try:
         get_analyzer()
         get_anonymizer()
@@ -123,7 +138,9 @@ def warm_up_masker() -> None:
 
 def _plain(value: str) -> str:
     decomposed = unicodedata.normalize("NFD", value.casefold().replace("đ", "d"))
-    return " ".join("".join(char for char in decomposed if unicodedata.category(char) != "Mn").split())
+    return " ".join(
+        "".join(char for char in decomposed if unicodedata.category(char) != "Mn").split()
+    )
 
 
 def hinted_entities(column_label: str, column_name: str) -> list[str]:
@@ -159,7 +176,7 @@ def split_placeholder_tail(text: str) -> tuple[str, str]:
 
 def anonymous_placeholders(text: str) -> str:
     # Bỏ số thứ tự: lượt sau đánh số lại từ đầu nên <PII_1> của lượt trước có thể là người khác.
-    return PLACEHOLDER.sub(lambda match: f"<{match.group(2).replace("\\", "")}>", text)
+    return PLACEHOLDER.sub(lambda match: f"<{match.group(2).replace('\\', '')}>", text)
 
 
 class _Placeholders:
@@ -188,7 +205,8 @@ class _Placeholders:
             self.counts[entity] = max(self.counts[entity], number)
 
 
-# Một masker dùng cho một lượt hỏi: cùng một giá trị luôn nhận cùng một nhãn ở mọi kết quả của lượt, và câu trả lời
+# Một masker dùng cho một lượt hỏi: cùng một giá trị luôn nhận cùng một nhãn ở mọi kết quả của lượt,
+# và câu trả lời
 # cuối được thay nhãn về giá trị thật trước khi tới người dùng.
 class PiiMasker:
     def __init__(self, threshold: float = 0.5, values: dict[str, str] | None = None) -> None:
@@ -209,13 +227,14 @@ class PiiMasker:
             return text
 
         def replace(match: re.Match[str]) -> str:
-            placeholder = f"<{match.group(2).replace("\\", "")}_{match.group(3)}>"
+            placeholder = f"<{match.group(2).replace('\\', '')}_{match.group(3)}>"
             return values.get(placeholder, match.group(0))
 
         return PLACEHOLDER.sub(replace, text)
 
     def unmask_value(self, value: Any) -> Any:
-        # Dữ liệu JSON (dòng, spec biểu đồ): thay trong mọi chuỗi, kể cả khóa (ví dụ colors.assign theo giá trị).
+        # Dữ liệu JSON (dòng, spec biểu đồ): thay trong mọi chuỗi, kể cả khóa (ví dụ colors.assign
+        # theo giá trị).
         if isinstance(value, str):
             return self.unmask(value)
         if isinstance(value, list):
@@ -224,11 +243,15 @@ class PiiMasker:
             return {self.unmask_value(key): self.unmask_value(item) for key, item in value.items()}
         return value
 
-    def mask(self, columns: list[MaskColumn], rows: list[list[Any]]) -> tuple[list[list[Any]], PiiReport]:
+    def mask(
+        self, columns: list[MaskColumn], rows: list[list[Any]]
+    ) -> tuple[list[list[Any]], PiiReport]:
         with self.lock:
             return self._mask(columns, rows)
 
-    def _mask(self, columns: list[MaskColumn], rows: list[list[Any]]) -> tuple[list[list[Any]], PiiReport]:
+    def _mask(
+        self, columns: list[MaskColumn], rows: list[list[Any]]
+    ) -> tuple[list[list[Any]], PiiReport]:
         seen: set[tuple[str, str]] = set()
         hints = [hinted_entities(column.label, column.name) for column in columns]
         analyzed: dict[tuple[str, tuple[str, ...]], list[Any]] = {}
@@ -252,14 +275,20 @@ class PiiMasker:
         for entity, _ in seen:
             detected[entity] += 1
         report = PiiReport(
-            masked_columns=[column.label for index, column in enumerate(columns) if index in touched],
+            masked_columns=[
+                column.label for index, column in enumerate(columns) if index in touched
+            ],
             detected=dict(sorted(detected.items())),
         )
         return masked_rows, report
 
     def _mask_value(
-        self, value: str, column: MaskColumn, hints: list[str],
-        analyzed: dict[tuple[str, tuple[str, ...]], list[Any]], seen: set[tuple[str, str]],
+        self,
+        value: str,
+        column: MaskColumn,
+        hints: list[str],
+        analyzed: dict[tuple[str, tuple[str, ...]], list[Any]],
+        seen: set[tuple[str, str]],
     ) -> str:
         key = (value, tuple(hints))
         if key not in analyzed:
@@ -274,11 +303,16 @@ class PiiMasker:
     def _analyze(self, value: str, hints: list[str]) -> list[Any]:
         analyzer = get_analyzer()
         results = analyzer.analyze(
-            text=value, language=LANGUAGE, entities=VALUE_ENTITIES, score_threshold=self.threshold,
+            text=value,
+            language=LANGUAGE,
+            entities=VALUE_ENTITIES,
+            score_threshold=self.threshold,
         )
         wanted = [entity for entity in hints if entity in HINTED_ENTITIES]
         if wanted:
-            results += analyzer.analyze(text=value, language=LANGUAGE, entities=wanted, score_threshold=0.0)
+            results += analyzer.analyze(
+                text=value, language=LANGUAGE, entities=wanted, score_threshold=0.0
+            )
         return self._without_overlaps(results)
 
     @staticmethod
@@ -295,8 +329,13 @@ class PiiMasker:
         entities = {result.entity_type for result in results}
         operators = {
             entity: OperatorConfig(
-                "custom", {"lambda": lambda raw, entity=entity: self.placeholders.get(entity, raw, seen)},
+                "custom",
+                {"lambda": lambda raw, entity=entity: self.placeholders.get(entity, raw, seen)},
             )
             for entity in entities
         }
-        return get_anonymizer().anonymize(text=value, analyzer_results=results, operators=operators).text
+        return (
+            get_anonymizer()
+            .anonymize(text=value, analyzer_results=results, operators=operators)
+            .text
+        )

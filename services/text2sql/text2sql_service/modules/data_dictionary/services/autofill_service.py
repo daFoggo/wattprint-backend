@@ -43,7 +43,10 @@ class AutofillPlan:
     @property
     def batches(self) -> list[dict[str, Any]]:
         return [
-            {**self.table_context, "columns": self.column_contexts[start:start + COLUMN_BATCH_SIZE]}
+            {
+                **self.table_context,
+                "columns": self.column_contexts[start : start + COLUMN_BATCH_SIZE],
+            }
             for start in range(0, len(self.column_contexts), COLUMN_BATCH_SIZE)
         ]
 
@@ -69,7 +72,9 @@ def _checked_provider_error(error: Exception) -> None:
     if status in (401, 403):
         raise DictionaryAutofillUnavailableError("Nhà cung cấp mô hình từ chối API key.") from error
     if status == 402:
-        raise DictionaryAutofillUnavailableError("API key của nhà cung cấp mô hình đã hết hạn mức.") from error
+        raise DictionaryAutofillUnavailableError(
+            "API key của nhà cung cấp mô hình đã hết hạn mức."
+        ) from error
 
 
 class DataDictionaryAutofillService:
@@ -82,9 +87,13 @@ class DataDictionaryAutofillService:
         current = self.dictionary.get_table_dictionary(table_id)
         columns = current["columns"]
         if not columns:
-            raise DataDictionaryValidationError("Bảng chưa có cột nào để mô tả; hãy đồng bộ metadata trước.")
+            raise DataDictionaryValidationError(
+                "Bảng chưa có cột nào để mô tả; hãy đồng bộ metadata trước."
+            )
         if len(columns) > MAX_AUTOFILL_COLUMNS:
-            raise DataDictionaryValidationError(f"Tự động điền hỗ trợ tối đa {MAX_AUTOFILL_COLUMNS} cột mỗi bảng.")
+            raise DataDictionaryValidationError(
+                f"Tự động điền hỗ trợ tối đa {MAX_AUTOFILL_COLUMNS} cột mỗi bảng."
+            )
         try:
             self.suggester.ensure_ready()
         except RuntimeError as error:
@@ -113,7 +122,8 @@ class DataDictionaryAutofillService:
                 for column in columns
             ],
         )
-        # The read transaction ends here so no connection sits idle in a transaction while the model answers.
+        # The read transaction ends here so no connection sits idle in a transaction while the model
+        # answers.
         self.session.rollback()
         return plan
 
@@ -125,7 +135,9 @@ class DataDictionaryAutofillService:
     def events(self, plan: AutofillPlan) -> Iterator[AutofillEvent]:
         total = len(plan.column_contexts)
         batches = plan.batches
-        yield AutofillEvent("status", {"processed": 0, "total": total, "message": "Đang chuẩn bị gợi ý"})
+        yield AutofillEvent(
+            "status", {"processed": 0, "total": total, "message": "Đang chuẩn bị gợi ý"}
+        )
 
         suggestions: dict[str, ColumnSuggestion] = {}
         processed = failed = 0
@@ -140,28 +152,38 @@ class DataDictionaryAutofillService:
             failed += len(names) - len(accepted)
             suggestions.update(accepted)
             self._fill_columns(plan.table_id, accepted)
-            yield AutofillEvent("columns", {
-                "columns": self._describe_columns(plan.table_id, set(accepted)),
-                "processed": processed,
-                "total": total,
-            })
+            yield AutofillEvent(
+                "columns",
+                {
+                    "columns": self._describe_columns(plan.table_id, set(accepted)),
+                    "processed": processed,
+                    "total": total,
+                },
+            )
 
-        yield AutofillEvent("status", {"processed": processed, "total": total, "message": "Đang gợi ý mô tả bảng"})
+        yield AutofillEvent(
+            "status", {"processed": processed, "total": total, "message": "Đang gợi ý mô tả bảng"}
+        )
         table_suggestion = self._suggest_table(plan, suggestions)
         if not suggestions and table_suggestion is None:
             raise DictionaryAutofillFailedError()
         if table_suggestion is not None:
             self._fill_table(plan.table_id, table_suggestion)
         yield AutofillEvent("table", self.dictionary.get_table_dictionary(plan.table_id))
-        yield AutofillEvent("done", {
-            "processed": processed,
-            "total": total,
-            "failed_columns": failed,
-            "table_filled": table_suggestion is not None,
-        })
+        yield AutofillEvent(
+            "done",
+            {
+                "processed": processed,
+                "total": total,
+                "failed_columns": failed,
+                "table_filled": table_suggestion is not None,
+            },
+        )
 
     @staticmethod
-    def _accepted(result: ColumnSuggestions | None, names: list[str]) -> dict[str, ColumnSuggestion]:
+    def _accepted(
+        result: ColumnSuggestions | None, names: list[str]
+    ) -> dict[str, ColumnSuggestion]:
         accepted: dict[str, ColumnSuggestion] = {}
         for suggestion in result.suggestions if result else []:
             if suggestion.column_name in names and _clip(suggestion.display_name, 255):
@@ -175,16 +197,21 @@ class DataDictionaryAutofillService:
         return [column for column in columns if column["name"] in names]
 
     def _suggest_table(
-        self, plan: AutofillPlan, column_suggestions: dict[str, ColumnSuggestion],
+        self,
+        plan: AutofillPlan,
+        column_suggestions: dict[str, ColumnSuggestion],
     ) -> TableSuggestion | None:
         columns = []
         for column in plan.column_contexts:
             suggestion = column_suggestions.get(column["column_name"])
-            columns.append({
-                **column,
-                "display_name": suggestion.display_name if suggestion else None,
-                "description": (suggestion.description if suggestion else None) or column["description"],
-            })
+            columns.append(
+                {
+                    **column,
+                    "display_name": suggestion.display_name if suggestion else None,
+                    "description": (suggestion.description if suggestion else None)
+                    or column["description"],
+                }
+            )
         try:
             suggestion = self.suggester.suggest_table({**plan.table_context, "columns": columns})
         except Exception as error:
@@ -201,19 +228,25 @@ class DataDictionaryAutofillService:
         columns = [column for column in table_columns if column.name in suggestions]
         stored = {
             entry.column_id: entry
-            for entry in self.dictionary.column_dictionaries.read_by_column_ids(column.id for column in columns)
+            for entry in self.dictionary.column_dictionaries.read_by_column_ids(
+                column.id for column in columns
+            )
         }
         for column in columns:
             entry = stored.get(column.id)
             values = self._column_values(column, entry, suggestions[column.name])
             if entry is None:
-                self.dictionary.column_dictionaries.create(ColumnDictionary(column_id=column.id, **values))
+                self.dictionary.column_dictionaries.create(
+                    ColumnDictionary(column_id=column.id, **values)
+                )
             elif values:
                 self.dictionary.column_dictionaries.update(entry, values)
 
     @staticmethod
     def _column_values(
-        column: DatabaseColumn, entry: ColumnDictionary | None, suggestion: ColumnSuggestion,
+        column: DatabaseColumn,
+        entry: ColumnDictionary | None,
+        suggestion: ColumnSuggestion,
     ) -> dict[str, Any]:
         display_name = _clip(suggestion.display_name, 255)
         description = _clip(suggestion.description, semantics.MAX_DESCRIPTION_LENGTH)
@@ -246,12 +279,14 @@ class DataDictionaryAutofillService:
 
         dictionary = self.dictionary.table_dictionaries.read_by_table_id(table.id)
         if dictionary is None:
-            dictionary = self.dictionary.table_dictionaries.create(TableDictionary(
-                table_id=table.id,
-                display_name=display_name or table.name,
-                description=table.description or description,
-                grain_description=grain_description,
-            ))
+            dictionary = self.dictionary.table_dictionaries.create(
+                TableDictionary(
+                    table_id=table.id,
+                    display_name=display_name or table.name,
+                    description=table.description or description,
+                    grain_description=grain_description,
+                )
+            )
         else:
             values: dict[str, Any] = {}
             if display_name and dictionary.display_name.strip() in ("", table.name):
@@ -264,18 +299,26 @@ class DataDictionaryAutofillService:
                 self.dictionary.table_dictionaries.update(dictionary, values)
         self._fill_created_at(dictionary, table_id, suggestion.created_at_column)
 
-    def _fill_created_at(self, dictionary: TableDictionary, table_id: UUID, column_name: str | None) -> None:
+    def _fill_created_at(
+        self, dictionary: TableDictionary, table_id: UUID, column_name: str | None
+    ) -> None:
         if not column_name:
             return
         roles = self.dictionary.column_roles.read_by_parent_ids([dictionary.id])
         if any(role.role == "created_at" for role in roles):
             return
         column = next(
-            (column for column in self.dictionary.columns.read_by_table_id(table_id) if column.name == column_name),
+            (
+                column
+                for column in self.dictionary.columns.read_by_table_id(table_id)
+                if column.name == column_name
+            ),
             None,
         )
         if column is None or semantics.default_temporal_kind(column.data_type) is None:
             return
         self.dictionary.column_roles.create(
-            TableColumnRole(table_dictionary_id=dictionary.id, role="created_at", column_id=column.id)
+            TableColumnRole(
+                table_dictionary_id=dictionary.id, role="created_at", column_id=column.id
+            )
         )

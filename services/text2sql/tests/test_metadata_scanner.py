@@ -3,7 +3,9 @@ from unittest.mock import MagicMock, patch
 
 from sqlalchemy.engine import make_url
 
-from text2sql_service.modules.database_connection.services.metadata_service import scan_source_database
+from text2sql_service.modules.database_connection.services.metadata_service import (
+    scan_source_database,
+)
 
 SCANNER = "text2sql_service.modules.database_connection.services.metadata_service"
 
@@ -18,7 +20,9 @@ class MetadataScannerTests(unittest.TestCase):
         inspector.get_table_names.side_effect = lambda schema: (
             ["orders", "secret"] if schema == "public" else ["hidden"]
         )
-        inspector.get_view_names.side_effect = lambda schema: ["order_view"] if schema == "public" else []
+        inspector.get_view_names.side_effect = lambda schema: (
+            ["order_view"] if schema == "public" else []
+        )
         inspector.get_materialized_view_names.return_value = []
         inspector.get_pk_constraint.return_value = {"constrained_columns": ["id"]}
         inspector.get_columns.return_value = [{"name": "id", "type": "INTEGER"}]
@@ -28,7 +32,9 @@ class MetadataScannerTests(unittest.TestCase):
             patch(f"{SCANNER}.create_engine", return_value=engine),
             patch(f"{SCANNER}.inspect", return_value=inspector),
         ):
-            schemas = scan_source_database(make_url("postgresql+psycopg://reader@example.test/source"))
+            schemas = scan_source_database(
+                make_url("postgresql+psycopg://reader@example.test/source")
+            )
 
         self.assertEqual([schema.name for schema in schemas], ["public"])
         self.assertEqual([table.name for table in schemas[0].tables], ["order_view", "orders"])
@@ -49,7 +55,9 @@ class MetadataScannerTests(unittest.TestCase):
             patch(f"{SCANNER}.create_engine", return_value=engine),
             patch(f"{SCANNER}.inspect", return_value=inspector),
         ):
-            schemas = scan_source_database(make_url("postgresql+psycopg://reader@example.test/source"))
+            schemas = scan_source_database(
+                make_url("postgresql+psycopg://reader@example.test/source")
+            )
 
         self.assertEqual(schemas, [])
         inspector.get_table_names.assert_not_called()

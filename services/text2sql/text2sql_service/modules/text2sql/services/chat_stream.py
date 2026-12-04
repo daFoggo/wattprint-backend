@@ -15,7 +15,7 @@ from text2sql_service.modules.database_connection.api import (
 
 from ..repositories.source_query_repository import SCOPE_TOKEN
 from ..schemas import ChatIn
-from ..utils.exceptions import Text2SqlClientDisconnected, Text2SqlConnectionNotFound
+from ..utils.exceptions import Text2SqlClientDisconnectedError, Text2SqlConnectionNotFoundError
 from .chat_events import clarification_event, done_event, sse
 from .chat_service import ChatService
 from .claim_scope import open_scope
@@ -39,7 +39,9 @@ def error_payload(error: Exception) -> dict[str, Any]:
 
 
 class ChatStream:
-    def __init__(self, factory: ChatServiceFactory, body: ChatIn, disconnected: Disconnected | None = None) -> None:
+    def __init__(
+        self, factory: ChatServiceFactory, body: ChatIn, disconnected: Disconnected | None = None
+    ) -> None:
         self.factory = factory
         self.body = body
         self.disconnected = disconnected
@@ -76,11 +78,16 @@ class ChatStream:
             with self.factory() as service:
                 body = self.body
                 if service.session.get(DatabaseConnection, body.connection_id) is None:
-                    raise Text2SqlConnectionNotFound()
-                # A new thread starts with an empty context, so the token is set here, not in the route.
+                    raise Text2SqlConnectionNotFoundError()
+                # A new thread starts with an empty context, so the token is set here, not in the
+                # route.
                 SCOPE_TOKEN.set(open_scope(service.session, body.claim))
                 prepared = service.prepare(
-                    body.connection_id, body.question, body.chat_history, body.user_id, body.resume_id,
+                    body.connection_id,
+                    body.question,
+                    body.chat_history,
+                    body.user_id,
+                    body.resume_id,
                 )
                 ready = True
                 self._put(READY)
@@ -92,7 +99,7 @@ class ChatStream:
             if not ready:
                 self._put(error)
                 return
-            if isinstance(error, Text2SqlClientDisconnected):
+            if isinstance(error, Text2SqlClientDisconnectedError):
                 logger.info("Client ngắt kết nối giữa lượt chat")
             elif not isinstance(error, AppError):
                 logger.exception("Lượt chat lỗi")
@@ -103,7 +110,7 @@ class ChatStream:
 
     def _emit(self, event: str, data: dict[str, Any]) -> None:
         if self.stopped.is_set():
-            raise Text2SqlClientDisconnected()
+            raise Text2SqlClientDisconnectedError()
         self._put(sse(event, data))
 
     def _put(self, item: Any) -> None:

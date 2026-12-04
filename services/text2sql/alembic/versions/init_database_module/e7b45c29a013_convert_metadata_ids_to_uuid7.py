@@ -1,9 +1,9 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid7
 
 import sqlalchemy as sa
-from alembic import op
 
+from alembic import op
 
 revision = "e7b45c29a013"
 down_revision = "a4dc134bf7ac"
@@ -90,7 +90,7 @@ def _convert(uuid_ids):
     for name in reversed(TABLES):
         op.drop_table(name)
     tables = _create_tables(uuid_ids)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for name, table, parent in zip(TABLES, tables, PARENTS):
         converted = []
         for row in rows[name]:

@@ -28,7 +28,9 @@ from ..services.autofill_service import AutofillPlan
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1", tags=["data-dictionary"])
 DataDictionaryServiceDep = Annotated[DataDictionaryService, Depends(get_data_dictionary_service)]
-AutofillServiceDep = Annotated[DataDictionaryAutofillService, Depends(get_data_dictionary_autofill_service)]
+AutofillServiceDep = Annotated[
+    DataDictionaryAutofillService, Depends(get_data_dictionary_autofill_service)
+]
 
 
 @router.get("/tables/{table_id}/dictionary", response_model=TableDictionaryOut)
@@ -38,16 +40,22 @@ def get_table_dictionary(table_id: UUID, service: DataDictionaryServiceDep) -> T
 
 @router.put("/tables/{table_id}/dictionary", response_model=TableDictionaryOut)
 def save_table_dictionary(
-    table_id: UUID, body: TableDictionaryIn, service: DataDictionaryServiceDep,
+    table_id: UUID,
+    body: TableDictionaryIn,
+    service: DataDictionaryServiceDep,
 ) -> TableDictionaryOut:
-    response = TableDictionaryOut.model_validate(service.save_table_dictionary(table_id, body.model_dump()))
+    response = TableDictionaryOut.model_validate(
+        service.save_table_dictionary(table_id, body.model_dump())
+    )
     service.session.commit()
     return response
 
 
 @router.put("/tables/{table_id}/dictionary/columns", response_model=TableDictionaryOut)
 def save_column_dictionaries(
-    table_id: UUID, body: ColumnDictionariesIn, service: DataDictionaryServiceDep,
+    table_id: UUID,
+    body: ColumnDictionariesIn,
+    service: DataDictionaryServiceDep,
 ) -> TableDictionaryOut:
     items = [item.model_dump() for item in body.columns]
     response = TableDictionaryOut.model_validate(service.save_column_dictionaries(table_id, items))
@@ -80,18 +88,32 @@ def _autofill_stream(service: DataDictionaryAutofillService, plan: AutofillPlan)
     except Exception:
         service.session.rollback()
         logger.exception("Data dictionary autofill failed (table_id=%s)", plan.table_id)
-        yield _sse("error", {"code": "dictionary_autofill_failed", "message": "Không thể tạo gợi ý từ điển dữ liệu."})
+        yield _sse(
+            "error",
+            {
+                "code": "dictionary_autofill_failed",
+                "message": "Không thể tạo gợi ý từ điển dữ liệu.",
+            },
+        )
     finally:
         service.release(plan)
 
 
-@router.get("/database-connections/{connection_id}/dictionary-summary", response_model=DictionarySummaryOut)
-def get_dictionary_summary(connection_id: UUID, service: DataDictionaryServiceDep) -> DictionarySummaryOut:
+@router.get(
+    "/database-connections/{connection_id}/dictionary-summary", response_model=DictionarySummaryOut
+)
+def get_dictionary_summary(
+    connection_id: UUID, service: DataDictionaryServiceDep
+) -> DictionarySummaryOut:
     return DictionarySummaryOut.model_validate(service.get_connection_summary(connection_id))
 
 
-@router.get("/database-connections/{connection_id}/dictionary-stats", response_model=DictionaryStatsOut)
+@router.get(
+    "/database-connections/{connection_id}/dictionary-stats", response_model=DictionaryStatsOut
+)
 def get_dictionary_stats(
-    connection_id: UUID, service: DataDictionaryServiceDep, limit: Annotated[int, Query(ge=1, le=20)] = 5,
+    connection_id: UUID,
+    service: DataDictionaryServiceDep,
+    limit: Annotated[int, Query(ge=1, le=20)] = 5,
 ) -> DictionaryStatsOut:
     return DictionaryStatsOut.model_validate(service.get_connection_stats(connection_id, limit))

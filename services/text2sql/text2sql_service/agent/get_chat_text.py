@@ -17,12 +17,16 @@ TextCallback = Callable[[str], None]
 
 
 def get_chat_text(
-    system_prompt: str, params: dict[str, Any], on_text: TextCallback | None = None,
+    system_prompt: str,
+    params: dict[str, Any],
+    on_text: TextCallback | None = None,
     model: BaseChatModel | None = None,
 ) -> str:
     messages = [
         SystemMessage(content=system_prompt),
-        HumanMessage(content=json.dumps(params, ensure_ascii=False, indent=2, default=to_jsonable_python)),
+        HumanMessage(
+            content=json.dumps(params, ensure_ascii=False, indent=2, default=to_jsonable_python)
+        ),
     ]
     chat_model = model or get_chat_model()
     start = time.perf_counter()
@@ -37,5 +41,9 @@ def get_chat_text(
                     parts.append(piece)
                     on_text(piece)
         text = "".join(parts)
-    logger.info("[Timing] LLM text streaming=%s took %.2fs", on_text is not None, time.perf_counter() - start)
+    logger.info(
+        "[Timing] LLM text streaming=%s took %.2fs",
+        on_text is not None,
+        time.perf_counter() - start,
+    )
     return text.strip()

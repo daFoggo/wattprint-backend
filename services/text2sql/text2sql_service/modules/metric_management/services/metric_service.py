@@ -89,9 +89,7 @@ class MetricService:
 
     def _require_table(self, table_id: UUID | None) -> None:
         if table_id is None or self.session.get(DatabaseTable, table_id) is None:
-            raise InvalidMetricError(
-                "Bảng của metric không tồn tại trong metadata standalone."
-            )
+            raise InvalidMetricError("Bảng của metric không tồn tại trong metadata standalone.")
 
     def _domain_ids(self, domain_ids: list[UUID]) -> list[UUID]:
         if self.domains.unknown(domain_ids):
@@ -102,7 +100,8 @@ class MetricService:
         if domain_ids is None or self.domains.ids(row.id) == set(domain_ids):
             return
         self.domains.replace(row.id, domain_ids)
-        # The join table is not an ORM entity; touching the row lets the ingestion trigger see the change.
+        # The join table is not an ORM entity; touching the row lets the ingestion trigger see the
+        # change.
         row.updated_at = utc_now()
 
     @staticmethod
@@ -146,4 +145,8 @@ class MetricService:
                 "is_active",
                 "table_id",
             )
-        } | {"business_domains": domains, "created_at": row.created_at, "updated_at": row.updated_at}
+        } | {
+            "business_domains": domains,
+            "created_at": row.created_at,
+            "updated_at": row.updated_at,
+        }

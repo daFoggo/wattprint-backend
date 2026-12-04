@@ -30,7 +30,7 @@ from ..schemas import (
     QuestionAnswerOut,
     QuestionKnowledgeOut,
 )
-from ..utils.exceptions import Text2SqlAgentUnavailable
+from ..utils.exceptions import Text2SqlAgentUnavailableError
 from .agent_catalog import AgentCatalog, load_catalog
 from .agent_tools import QueryCache, Text2SqlToolkit
 from .answer_stream import DeltaBuffer
@@ -57,7 +57,10 @@ TOPIC_FIELDS = ("tables", "columns", "glossary", "expert_rules")
 EMPTY_ANSWER = "Chưa trả lời được câu hỏi này."
 SUBJECT_LENGTH = 80
 SUBJECT_KEYS = {
-    "get_metric": "metric", "query_metric": "metric", "get_table": "table", "get_expert_rule": "rule",
+    "get_metric": "metric",
+    "query_metric": "metric",
+    "get_table": "table",
+    "get_expert_rule": "rule",
     "get_column_values": "column",
 }
 
@@ -79,26 +82,47 @@ __all__ = [
 def knowledge_context(knowledge: QuestionKnowledgeOut) -> dict[str, Any]:
     return {
         "metrics": [
-            {"id": str(item.metric_id), "name": item.name, "label": item.label, "description": item.description}
+            {
+                "id": str(item.metric_id),
+                "name": item.name,
+                "label": item.label,
+                "description": item.description,
+            }
             for item in knowledge.metrics
         ],
         **{
-            field: [{"name": hit.display_name, "text": hit.text} for hit in getattr(knowledge, field)]
+            field: [
+                {"name": hit.display_name, "text": hit.text} for hit in getattr(knowledge, field)
+            ]
             for field in TOPIC_FIELDS
         },
     }
 
 
-def prior_context(answer: QuestionAnswerOut, max_rows: int, today: date | None = None) -> dict[str, Any]:
+def prior_context(
+    answer: QuestionAnswerOut, max_rows: int, today: date | None = None
+) -> dict[str, Any]:
     data = next((step for step in reversed(answer.steps) if step.error is None and step.sql), None)
     payload = None
     if data is not None:
         rows = data.rows[:max_rows]
         payload = {"columns": data.columns, "rows": rows}
         if data.fields and today is not None:
-            fields = [FieldOut.model_validate(item) if isinstance(item, dict) else item for item in data.fields]
-            payload = {"fields": llm_fields(fields), "columns": data.columns, "rows": llm_rows(rows, fields, today)}
-    return {"position": answer.position, "question": answer.question, "answer": answer.answer, "data": payload}
+            fields = [
+                FieldOut.model_validate(item) if isinstance(item, dict) else item
+                for item in data.fields
+            ]
+            payload = {
+                "fields": llm_fields(fields),
+                "columns": data.columns,
+                "rows": llm_rows(rows, fields, today),
+            }
+    return {
+        "position": answer.position,
+        "question": answer.question,
+        "answer": answer.answer,
+        "data": payload,
+    }
 
 
 def replied_steps(pending: PendingQuestion | None, reply: str | None) -> list[AgentStepOut]:
@@ -107,7 +131,9 @@ def replied_steps(pending: PendingQuestion | None, reply: str | None) -> list[Ag
     steps = list(pending.steps)
     for index in range(len(steps) - 1, -1, -1):
         if steps[index].tool == "ask_user":
-            steps[index] = steps[index].model_copy(update={"notes": [f"Người dùng trả lời: {reply}"]})
+            steps[index] = steps[index].model_copy(
+                update={"notes": [f"Người dùng trả lời: {reply}"]}
+            )
             break
     return steps
 
@@ -158,7 +184,9 @@ def tool_subject(catalog: AgentCatalog, tool: str, arguments: dict[str, Any]) ->
 
 def tool_starter(position: int, catalog: AgentCatalog, emit: Emit) -> ToolStartCallback:
     def start(tool: str, arguments: dict[str, Any]) -> None:
-        emit(TOOL_STARTED, tool_started_event(position, tool, tool_subject(catalog, tool, arguments)))
+        emit(
+            TOOL_STARTED, tool_started_event(position, tool, tool_subject(catalog, tool, arguments))
+        )
 
     return start
 
@@ -173,18 +201,30 @@ class AgentRun:
     masker: PiiMasker = field(default_factory=PiiMasker)
 
     def answer(
-        self, preprocess: PreprocessOut, item: PreprocessedQuestionOut, prior: Sequence[QuestionAnswerOut],
-        pending: PendingQuestion | None = None, reply: str | None = None, emit: Emit | None = None,
+        self,
+        preprocess: PreprocessOut,
+        item: PreprocessedQuestionOut,
+        prior: Sequence[QuestionAnswerOut],
+        pending: PendingQuestion | None = None,
+        reply: str | None = None,
+        emit: Emit | None = None,
     ) -> QuestionAnswerOut | PendingQuestion:
         max_rows = settings.text2sql_agent_max_rows_to_llm
         toolkit = Text2SqlToolkit(
-            self.catalog, self.cache, max_rows, replied_steps(pending, reply), position=item.position,
-            today=self.today, question_type=item.question_type, masker=self.masker,
+            self.catalog,
+            self.cache,
+            max_rows,
+            replied_steps(pending, reply),
+            position=item.position,
+            today=self.today,
+            question_type=item.question_type,
+            masker=self.masker,
         )
         context = {
             "today": today_label(self.today),
             "dates": dates_context(self.today),
-            "question": item.question, "question_type": item.question_type,
+            "question": item.question,
+            "question_type": item.question_type,
             "business_concepts": item.business_concepts,
             "knowledge": knowledge_context(item.knowledge),
             "prior_results": [prior_context(answer, max_rows, self.today) for answer in prior],
@@ -199,27 +239,41 @@ class AgentRun:
             }
         try:
             result = run_tool_agent(
-                text2sql_agent_prompt, context, toolkit.tools(), settings.text2sql_agent_max_steps, self.model,
-                resume=ToolAgentResume(pending.pause, reply) if pending is not None else None, **streams,
+                text2sql_agent_prompt,
+                context,
+                toolkit.tools(),
+                settings.text2sql_agent_max_steps,
+                self.model,
+                resume=ToolAgentResume(pending.pause, reply) if pending is not None else None,
+                **streams,
             )
         except OpenAIError as error:
             logger.warning("Agent lỗi ở câu %s: %s", item.position, type(error).__name__)
-            raise Text2SqlAgentUnavailable() from error
+            raise Text2SqlAgentUnavailableError() from error
         if result.pause is not None:
             payload = result.pause.payload
             return PendingQuestion(
-                position=item.position, question=payload["question"], options=list(payload.get("options") or []),
-                pause=result.pause, steps=[*toolkit.steps, AgentStepOut(tool="ask_user", arguments=payload)],
+                position=item.position,
+                question=payload["question"],
+                options=list(payload.get("options") or []),
+                pause=result.pause,
+                steps=[*toolkit.steps, AgentStepOut(tool="ask_user", arguments=payload)],
             )
         return QuestionAnswerOut(
-            position=item.position, question=item.question, answer=result.answer or EMPTY_ANSWER,
-            exhausted=result.exhausted, steps=toolkit.steps,
+            position=item.position,
+            question=item.question,
+            answer=result.answer or EMPTY_ANSWER,
+            exhausted=result.exhausted,
+            steps=toolkit.steps,
         )
 
 
 class Text2SqlAgentService:
     def __init__(
-        self, session: Session, model: BaseChatModel | None = None, runner: SourceRunner = run_read_only,
+        self,
+        session: Session,
+        model: BaseChatModel | None = None,
+        runner: SourceRunner = run_read_only,
     ) -> None:
         self.session = session
         self.model = model

@@ -14,7 +14,8 @@ NAME = "wattprint"
 ROLE = "analytics_ro"
 
 
-# Đặt mật khẩu role đọc, trỏ connection "wattprint" (giữ nguyên id nếu đã có) vào bản đọc và đồng bộ metadata.
+# Đặt mật khẩu role đọc, trỏ connection "wattprint" (giữ nguyên id nếu đã có) vào bản đọc và đồng bộ
+# metadata.
 def main() -> None:
     register_all_models()
     if not settings.analytics_ro_password:
@@ -24,7 +25,8 @@ def main() -> None:
     uri = url.render_as_string(hide_password=False)
     with get_session_factory()() as session:
         statement = session.execute(
-            text(f"SELECT format('ALTER ROLE {ROLE} PASSWORD %L', CAST(:p AS text))"), {"p": password}
+            text(f"SELECT format('ALTER ROLE {ROLE} PASSWORD %L', CAST(:p AS text))"),
+            {"p": password},
         ).scalar_one()
         session.connection().exec_driver_sql(statement)
         session.execute(text(f"ALTER ROLE {ROLE} SET statement_timeout = '15s'"))
@@ -38,7 +40,10 @@ def main() -> None:
         session.commit()
         result = MetadataService(session).sync(summary.id)
         session.commit()
-    print(f"TEXT2SQL_CONNECTION_ID={summary.id} ({result.table_count} bảng, {result.column_count} cột)")
+    print(
+        f"TEXT2SQL_CONNECTION_ID={summary.id} ({result.table_count} bảng, {result.column_count} "
+        "cột)"
+    )
 
 
 if __name__ == "__main__":

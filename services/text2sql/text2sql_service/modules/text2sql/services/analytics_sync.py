@@ -14,11 +14,22 @@ logger = logging.getLogger("text2sql.analytics")
 
 PAGE = 5000
 TIMEOUT = httpx.Timeout(30.0, connect=1.0)
-WHOLE = ("home", "device", "series", "bill", "bill_item", "alert", "suggestion", "forecast_snapshot")
+WHOLE = (
+    "home",
+    "device",
+    "series",
+    "bill",
+    "bill_item",
+    "alert",
+    "suggestion",
+    "forecast_snapshot",
+)
 # Cửa sổ energy còn tính lại: kéo lại đúng chừng đó, còn mỗi ngày một lần thì thay toàn bộ.
 LOOKBACK = {
-    "reading_1h": timedelta(days=30), "reading_1d": timedelta(days=60),
-    "device_estimate_1h": timedelta(days=30), "device_estimate_1d": timedelta(days=60),
+    "reading_1h": timedelta(days=30),
+    "reading_1d": timedelta(days=60),
+    "device_estimate_1h": timedelta(days=30),
+    "device_estimate_1d": timedelta(days=60),
 }
 FULL_EVERY = timedelta(hours=24)
 
@@ -30,7 +41,8 @@ def _insert(session: Session, table: str, rows: list[dict[str, Any]]) -> None:
         session.execute(
             text(
                 f"INSERT INTO analytics.{table} "
-                f"SELECT * FROM jsonb_populate_recordset(NULL::analytics.{table}, CAST(:rows AS jsonb))"
+                f"SELECT * FROM jsonb_populate_recordset(NULL::analytics.{table}, CAST(:rows AS "
+                "jsonb))"
             ),
             {"rows": json.dumps(rows)},
         )
@@ -40,13 +52,19 @@ def _apply_erased(session: Session, marks: list[dict[str, Any]]) -> None:
     for mark in marks:
         if mark["before"] is None:
             for table in (*WHOLE, *LOOKBACK):
-                session.execute(text(f"DELETE FROM analytics.{table} WHERE home_id = :h"), {"h": mark["home_id"]})
+                session.execute(
+                    text(f"DELETE FROM analytics.{table} WHERE home_id = :h"),
+                    {"h": mark["home_id"]},
+                )
         else:
             for table in LOOKBACK:
                 # Chỉ ô kết thúc trước mốc: ô chứa mốc còn số đo mới, energy tính lại và trả về nó.
                 width = "1 hour" if table.endswith("_1h") else "1 day"
                 session.execute(
-                    text(f"DELETE FROM analytics.{table} WHERE home_id = :h AND bucket + interval '{width}' <= :b"),
+                    text(
+                        f"DELETE FROM analytics.{table} WHERE home_id = :h AND bucket + interval "
+                        f"'{width}' <= :b"
+                    ),
                     {"h": mark["home_id"], "b": mark["before"]},
                 )
 

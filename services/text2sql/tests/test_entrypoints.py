@@ -1,6 +1,7 @@
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 
 CHECK = """
 import {module}
@@ -16,7 +17,11 @@ assert "data_layers" in tables and "text2sql_ingestion_jobs" in tables, tables
 class EntrypointModelTests(unittest.TestCase):
     def check_in_clean_process(self, module: str) -> None:
         result = subprocess.run(
-            [sys.executable, "-c", CHECK.format(module=module)], capture_output=True, text=True, timeout=120,
+            [sys.executable, "-c", CHECK.format(module=module)],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            cwd=Path(__file__).parents[1],  # the folder the service runs from
         )
         self.assertEqual(result.returncode, 0, result.stderr[-800:])
 

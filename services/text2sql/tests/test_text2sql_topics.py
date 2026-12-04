@@ -8,9 +8,9 @@ from text2sql_service.modules.text2sql.services.topic_search_service import (
     TopicSearchService,
 )
 from text2sql_service.modules.text2sql.utils.exceptions import (
-    Text2SqlConnectionNotFound,
-    Text2SqlInvalidRequest,
-    Text2SqlRerankUnavailable,
+    Text2SqlConnectionNotFoundError,
+    Text2SqlInvalidRequestError,
+    Text2SqlRerankUnavailableError,
 )
 from text2sql_service.settings import settings
 
@@ -18,10 +18,17 @@ register_all_models()
 
 
 def point(entity_id, text, table_id=None, score=1.0, **payload):
-    return {"score": score, "payload": {
-        "entity_id": str(entity_id), "table_id": str(table_id) if table_id else None, "text": text,
-        "name": payload.pop("name", text), "display_name": payload.pop("display_name", text), **payload,
-    }}
+    return {
+        "score": score,
+        "payload": {
+            "entity_id": str(entity_id),
+            "table_id": str(table_id) if table_id else None,
+            "text": text,
+            "name": payload.pop("name", text),
+            "display_name": payload.pop("display_name", text),
+            **payload,
+        },
+    }
 
 
 class RecordingIndex:
@@ -29,7 +36,14 @@ class RecordingIndex:
         self.points = points or []
         self.calls = []
 
-    def search(self, question, vector, connection_id, topic, limit, ):
+    def search(
+        self,
+        question,
+        vector,
+        connection_id,
+        topic,
+        limit,
+    ):
         self.calls.append({"topic": topic, "limit": limit, "connection_id": connection_id})
         return list(self.points)
 
@@ -66,10 +80,15 @@ class TopicSearchTests(unittest.TestCase):
 
     def test_searches_the_requested_topic_inside_the_connection(self) -> None:
         connection_id, first, second = uuid4(), uuid4(), uuid4()
-        index = RecordingIndex([point(first, "Bảng A", score=0.9), point(second, "Bảng B", score=0.5)])
+        index = RecordingIndex(
+            [point(first, "Bảng A", score=0.9), point(second, "Bảng B", score=0.5)]
+        )
         outcome = self.service(index).search(connection_id, "table", "câu hỏi", 5)
         self.assertEqual([hit.entity_id for hit in outcome.hits], [first, second])
-        self.assertEqual((index.calls[0]["topic"], index.calls[0]["connection_id"]), ("table", str(connection_id)))
+        self.assertEqual(
+            (index.calls[0]["topic"], index.calls[0]["connection_id"]),
+            ("table", str(connection_id)),
+        )
         self.assertFalse(outcome.reranked)
 
     def test_k_limits_results_and_the_query_when_not_reranking(self) -> None:
@@ -79,10 +98,12 @@ class TopicSearchTests(unittest.TestCase):
         self.assertEqual(index.calls[0]["limit"], 2)
 
     def test_unknown_topic_and_missing_connection_are_rejected(self) -> None:
-        with self.assertRaises(Text2SqlInvalidRequest):
+        with self.assertRaises(Text2SqlInvalidRequestError):
             self.service(RecordingIndex()).search(uuid4(), "bogus", "q", 3)
-        with self.assertRaises(Text2SqlConnectionNotFound):
-            self.service(RecordingIndex(), MissingConnectionSession()).search(uuid4(), "table", "q", 3)
+        with self.assertRaises(Text2SqlConnectionNotFoundError):
+            self.service(RecordingIndex(), MissingConnectionSession()).search(
+                uuid4(), "table", "q", 3
+            )
 
     def test_reranker_reorders_by_its_score_and_names_the_topic(self) -> None:
         ids = [uuid4(), uuid4(), uuid4()]
@@ -98,7 +119,9 @@ class TopicSearchTests(unittest.TestCase):
         ids = [uuid4() for _ in range(3)]
         index = RecordingIndex([point(entity, "x") for entity in ids])
         with patch.object(settings, "text2sql_rerank_pool", 12):
-            outcome = self.service(index).search(uuid4(), "column", "q", 2, StaticReranker(scores=[0.5] * 3))
+            outcome = self.service(index).search(
+                uuid4(), "column", "q", 2, StaticReranker(scores=[0.5] * 3)
+            )
         self.assertEqual(index.calls[0]["limit"], 12)
         self.assertEqual([hit.entity_id for hit in outcome.hits], ids[:2])
 
@@ -106,13 +129,12 @@ class TopicSearchTests(unittest.TestCase):
         ids = [uuid4(), uuid4()]
         index = RecordingIndex([point(ids[0], "a"), point(ids[1], "b")])
         outcome = self.service(index).search(
-            uuid4(), "table", "q", 2, StaticReranker(error=Text2SqlRerankUnavailable())
+            uuid4(), "table", "q", 2, StaticReranker(error=Text2SqlRerankUnavailableError())
         )
         self.assertFalse(outcome.reranked)
         self.assertEqual(outcome.rerank_error, "text2sql_rerank_unavailable")
         self.assertEqual([hit.entity_id for hit in outcome.hits], ids)
         self.assertEqual({hit.rerank_score for hit in outcome.hits}, {None})
-
 
 
 if __name__ == "__main__":

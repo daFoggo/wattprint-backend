@@ -6,7 +6,7 @@ from wattprint_common import claims
 
 from text2sql_service.settings import settings
 
-from ..utils.exceptions import Text2SqlClaimRejected
+from ..utils.exceptions import Text2SqlClaimRejectedError
 
 
 # Claim đúng đổi thành một token mờ: SQL do LLM sinh không tự nâng được quyền bằng set_config.
@@ -18,7 +18,7 @@ def open_scope(session: Session, claim: str | None) -> str | None:
         verified = claims.verify(claim, key)
         home_id = uuid.UUID(verified["home_id"])
     except ValueError:
-        raise Text2SqlClaimRejected() from None
+        raise Text2SqlClaimRejectedError() from None
     token = session.execute(
         text("INSERT INTO analytics.scope_token (home_id, detail) VALUES (:h, :d) RETURNING token"),
         {"h": home_id, "d": verified["detail"]},

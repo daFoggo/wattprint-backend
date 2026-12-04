@@ -4,7 +4,14 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Response
 
 from ..dependencies import get_expert_rule_service
-from ..schemas.schema_expert_rule import DiscoveryRule, ReviewIn, RevisionOut, RuleCreate, RuleOut, RuleUpdate
+from ..schemas.schema_expert_rule import (
+    DiscoveryRule,
+    ReviewIn,
+    RevisionOut,
+    RuleCreate,
+    RuleOut,
+    RuleUpdate,
+)
 from ..services import ExpertRuleService
 
 router = APIRouter(prefix="/api/v1/expert-rules", tags=["expert-rule-management"])

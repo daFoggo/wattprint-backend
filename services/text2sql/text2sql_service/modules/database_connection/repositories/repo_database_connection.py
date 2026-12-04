@@ -14,5 +14,7 @@ class DatabaseConnectionRepository(BaseRepository[DatabaseConnection]):
         return self.session.scalar(select(self.model).where(self.model.name == name))
 
     def read_active(self) -> list[DatabaseConnection]:
-        statement = select(self.model).where(self.model.is_active.is_(True)).order_by(self.model.name)
+        statement = (
+            select(self.model).where(self.model.is_active.is_(True)).order_by(self.model.name)
+        )
         return list(self.session.scalars(statement).all())

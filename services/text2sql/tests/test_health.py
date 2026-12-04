@@ -11,7 +11,9 @@ from text2sql_service.main import app
 
 class HealthTests(unittest.TestCase):
     def test_health_answers_without_the_service_key(self) -> None:
-        engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        engine = create_engine(
+            "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+        )
 
         def database():
             with Session(engine) as session:

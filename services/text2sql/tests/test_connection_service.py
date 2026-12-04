@@ -46,7 +46,9 @@ class ConnectionServiceTests(unittest.TestCase):
         self.assertEqual(summary.driver, "psycopg")
         self.assertNotIn("uri", vars(summary))
         self.assertNotIn("secret", entity.uri_ciphertext)
-        self.assertEqual(Fernet(self.key).decrypt(entity.uri_ciphertext.encode()).decode(), SOURCE_URI)
+        self.assertEqual(
+            Fernet(self.key).decrypt(entity.uri_ciphertext.encode()).decode(), SOURCE_URI
+        )
         self.assertEqual(len(self.probed), 1)
         self.assertEqual(self.service.get_connection(summary.id).id, summary.id)
         self.assertEqual([item.id for item in self.service.list_connections()], [summary.id])
@@ -69,7 +71,9 @@ class ConnectionServiceTests(unittest.TestCase):
         def unavailable(_url):
             raise OSError("secret connection detail")
 
-        service = ConnectionService(self.session, encryption_key=self.key.decode(), probe=unavailable)
+        service = ConnectionService(
+            self.session, encryption_key=self.key.decode(), probe=unavailable
+        )
         with self.assertRaises(SourceDatabaseUnavailableError) as error:
             service.register(name="Unavailable", uri=SOURCE_URI)
         self.assertNotIn("secret", str(error.exception))

@@ -2,13 +2,10 @@ import threading
 import unittest
 from datetime import date
 from decimal import Decimal
-from types import SimpleNamespace
-from uuid import uuid4
 
 from langchain_core.messages import HumanMessage
-
-from tests.test_text2sql_agent import ValueRunner, make_catalog
-from tests.test_text2sql_chat import (
+from test_text2sql_agent import ValueRunner, make_catalog
+from test_text2sql_chat import (
     CONNECTION_ID,
     SINGLE_REWRITE,
     FakeAgent,
@@ -16,10 +13,15 @@ from tests.test_text2sql_chat import (
     clarifying_service,
     make_service,
 )
+
 from text2sql_service.agent.tool_agent import ToolAgentPause, ToolError
 from text2sql_service.modules.text2sql.repositories.source_query_repository import QueryRows
 from text2sql_service.modules.text2sql.schemas import AgentStepOut, QuestionAnswerOut
-from text2sql_service.modules.text2sql.services.agent_tools import PII_HINT, QueryCache, Text2SqlToolkit
+from text2sql_service.modules.text2sql.services.agent_tools import (
+    PII_HINT,
+    QueryCache,
+    Text2SqlToolkit,
+)
 from text2sql_service.modules.text2sql.services.chat_events import UnmaskingEmit
 from text2sql_service.modules.text2sql.services.chat_graph import PendingQuestion
 from text2sql_service.modules.text2sql.services.pii_masker import (
@@ -42,7 +44,14 @@ def mask_one(value: object, label: str = "Ghi chú", **kwargs) -> object:
 
 class ValueDetectionTests(unittest.TestCase):
     def test_vietnamese_mobile_numbers_in_common_formats(self) -> None:
-        for number in ("0912345678", "0912 345 678", "091.234.5678", "+84 912 345 678", "+84912345678", "84912345678"):
+        for number in (
+            "0912345678",
+            "0912 345 678",
+            "091.234.5678",
+            "+84 912 345 678",
+            "+84912345678",
+            "84912345678",
+        ):
             with self.subTest(number):
                 masked = mask_one(f"gọi {number} nhé")
                 self.assertNotIn("912", masked.replace("<", ""))
@@ -53,7 +62,17 @@ class ValueDetectionTests(unittest.TestCase):
         self.assertEqual(masked, "mail <EMAIL_ADDRESS_1>, thẻ <CREDIT_CARD_1>, ip <IP_ADDRESS_1>")
 
     def test_ordinary_business_values_are_left_alone(self) -> None:
-        for value in ("Hà Nội", "2026-01", "Q1/2026", "ORD-12345", "1234567890", "100.50", "Bắc", "12345", "x"):
+        for value in (
+            "Hà Nội",
+            "2026-01",
+            "Q1/2026",
+            "ORD-12345",
+            "1234567890",
+            "100.50",
+            "Bắc",
+            "12345",
+            "x",
+        ):
             with self.subTest(value):
                 self.assertEqual(mask_one(value), value)
 
@@ -66,7 +85,9 @@ class ValueDetectionTests(unittest.TestCase):
         self.assertEqual(mask_one("190012345678", label="Số tài khoản"), "<VN_BANK_ACCOUNT_1>")
 
     def test_column_hints_ignore_accents_and_case(self) -> None:
-        self.assertEqual(hinted_entities("Căn cước công dân", "x"), ["VN_CITIZEN_ID", "VN_IDENTITY_CARD"])
+        self.assertEqual(
+            hinted_entities("Căn cước công dân", "x"), ["VN_CITIZEN_ID", "VN_IDENTITY_CARD"]
+        )
         self.assertEqual(hinted_entities("MÃ SỐ THUẾ", "x"), ["VN_TAX_CODE"])
         self.assertEqual(hinted_entities("Điện thoại", "x"), ["VN_PHONE_NUMBER", "PHONE_NUMBER"])
         self.assertEqual(hinted_entities("Khu vực", "region"), [])
@@ -84,7 +105,9 @@ class ColumnPolicyTests(unittest.TestCase):
         self.assertEqual(report.detected, {"PII": 2})
 
     def test_flagged_column_uses_the_specific_entity_when_one_is_recognized(self) -> None:
-        rows, _ = PiiMasker().mask([column("Khách hàng", flagged=True)], [["0912345678"], ["Lê Văn C"]])
+        rows, _ = PiiMasker().mask(
+            [column("Khách hàng", flagged=True)], [["0912345678"], ["Lê Văn C"]]
+        )
         self.assertEqual([row[0] for row in rows], ["<VN_PHONE_NUMBER_1>", "<PII_1>"])
 
     def test_same_value_gets_the_same_placeholder_across_columns_and_rows(self) -> None:
@@ -164,14 +187,18 @@ class ToolkitMaskingTests(unittest.TestCase):
         return Text2SqlToolkit(make_catalog(), cache, 50, today=date(2026, 11, 20), masker=masker)
 
     def test_run_sql_masks_rows_for_the_llm_the_step_and_the_fields(self) -> None:
-        runner = PiiRunner([
-            ("Nguyễn Văn A", "gọi 0912345678", Decimal(5)),
-            ("Trần Thị B", "Huế", Decimal(3)),
-        ])
+        runner = PiiRunner(
+            [
+                ("Nguyễn Văn A", "gọi 0912345678", Decimal(5)),
+                ("Trần Thị B", "Huế", Decimal(3)),
+            ]
+        )
         toolkit = self.make(runner)
         output = toolkit.run_sql("SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "xem")
         step = toolkit.steps[0]
-        self.assertEqual(step.rows, [["<PII_1>", "gọi <VN_PHONE_NUMBER_1>", 5], ["<PII_2>", "Huế", 3]])
+        self.assertEqual(
+            step.rows, [["<PII_1>", "gọi <VN_PHONE_NUMBER_1>", 5], ["<PII_2>", "Huế", 3]]
+        )
         self.assertEqual([row[:2] for row in output["rows"]], [row[:2] for row in step.rows])
         text = repr(output) + step.model_dump_json()
         self.assertNotIn("Nguyễn", text)
@@ -219,11 +246,11 @@ class ToolkitMaskingTests(unittest.TestCase):
         toolkit = self.make(ValueRunner(["a@example.com", "Huế"]))
         with self.assertRaises(ToolError) as caught:
             toolkit.query_metric(
-                metric="tong_luong_mua", filters=[{"column": "thanh_pho", "operator": "equals", "value": "Vinh"}],
+                metric="tong_luong_mua",
+                filters=[{"column": "thanh_pho", "operator": "equals", "value": "Vinh"}],
             )
         self.assertNotIn("example.com", str(caught.exception))
         self.assertIn("<EMAIL_ADDRESS_1>", str(caught.exception))
-
 
 
 class UnmaskTests(unittest.TestCase):
@@ -246,12 +273,15 @@ class UnmaskTests(unittest.TestCase):
 
     def test_restored_masker_continues_numbering_and_reuses_labels(self) -> None:
         restored = PiiMasker(values=self.masker.values)
-        rows, _ = restored.mask([column("Khách", flagged=True)], [["Trần Thị B"], ["Nguyễn Văn An"]])
+        rows, _ = restored.mask(
+            [column("Khách", flagged=True)], [["Trần Thị B"], ["Nguyễn Văn An"]]
+        )
         self.assertEqual(rows, [["<PII_2>"], ["<PII_1>"]])
 
     def test_history_drops_label_numbers(self) -> None:
         self.assertEqual(
-            anonymous_placeholders(r"**<PII_1>** gọi \<VN\_PHONE\_NUMBER\_2\>"), "**<PII>** gọi <VN_PHONE_NUMBER>",
+            anonymous_placeholders(r"**<PII_1>** gọi \<VN\_PHONE\_NUMBER\_2\>"),
+            "**<PII>** gọi <VN_PHONE_NUMBER>",
         )
 
     def test_stream_tail_holds_only_a_possible_label_start(self) -> None:
@@ -275,7 +305,8 @@ class UnmaskingEmitTests(unittest.TestCase):
         for piece in ("Người mưa nhiều nhất là <PI", "I_1", "> rồi đến <PII_2>."):
             emit("answer_delta", self.delta(piece))
         self.assertEqual(
-            "".join(data["text"] for _, data in sent), "Người mưa nhiều nhất là Nguyễn Văn An rồi đến Trần Thị B.",
+            "".join(data["text"] for _, data in sent),
+            "Người mưa nhiều nhất là Nguyễn Văn An rồi đến Trần Thị B.",
         )
         self.assertFalse(any("<" in data["text"] for _, data in sent))
 
@@ -294,13 +325,21 @@ class UnmaskingEmitTests(unittest.TestCase):
         emit("answer_delta", self.delta("bỏ <PII"))
         emit("answer_reset", {"position": 1, "round": 0})
         emit("answer_delta", self.delta("_1> mới", round_=1))
-        self.assertEqual([data["text"] for event, data in sent if event == "answer_delta"], ["bỏ ", "_1> mới"])
+        self.assertEqual(
+            [data["text"] for event, data in sent if event == "answer_delta"], ["bỏ ", "_1> mới"]
+        )
 
     def test_text_events_are_unmasked_and_others_untouched(self) -> None:
         emit, sent = self.make()
         emit("answer", {"answer": "<PII_1> nhiều nhất"})
-        emit("question_answered", {"position": 1, "question": "q", "answer": "<PII_2>", "exhausted": False})
-        emit("question_waiting", {"position": 2, "question": "Ý bạn là <PII_1>?", "options": ["<PII_1>", "Khác"]})
+        emit(
+            "question_answered",
+            {"position": 1, "question": "q", "answer": "<PII_2>", "exhausted": False},
+        )
+        emit(
+            "question_waiting",
+            {"position": 2, "question": "Ý bạn là <PII_1>?", "options": ["<PII_1>", "Khác"]},
+        )
         emit("preprocess", {"rewritten_question": "<PII_1>"})
         self.assertEqual(sent[0][1]["answer"], "Nguyễn Văn An nhiều nhất")
         self.assertEqual(sent[1][1]["answer"], "Trần Thị B")
@@ -310,18 +349,31 @@ class UnmaskingEmitTests(unittest.TestCase):
 
     def test_tool_rows_chart_and_explanations_are_unmasked_but_sql_is_kept(self) -> None:
         emit, sent = self.make()
-        emit("tool", {
-            "position": 1, "sql": "SELECT '<PII_1>'", "arguments": {"sql": "SELECT '<PII_1>'"},
-            "rows": [["<PII_1>", 5], ["gọi <PII_2>", None]],
-            "chart": {"title": "Mưa của <PII_1>", "colors": {"assign": {"<PII_2>": "c1"}, "highlight": ["<PII_1>"]}},
-            "explanations": [{"kind": "group", "text": "Theo <PII_1>"}],
-        })
+        emit(
+            "tool",
+            {
+                "position": 1,
+                "sql": "SELECT '<PII_1>'",
+                "arguments": {"sql": "SELECT '<PII_1>'"},
+                "rows": [["<PII_1>", 5], ["gọi <PII_2>", None]],
+                "chart": {
+                    "title": "Mưa của <PII_1>",
+                    "colors": {"assign": {"<PII_2>": "c1"}, "highlight": ["<PII_1>"]},
+                },
+                "explanations": [{"kind": "group", "text": "Theo <PII_1>"}],
+            },
+        )
         data = sent[0][1]
         self.assertEqual(data["rows"], [["Nguyễn Văn An", 5], ["gọi Trần Thị B", None]])
         self.assertEqual(data["chart"]["title"], "Mưa của Nguyễn Văn An")
-        self.assertEqual(data["chart"]["colors"], {"assign": {"Trần Thị B": "c1"}, "highlight": ["Nguyễn Văn An"]})
+        self.assertEqual(
+            data["chart"]["colors"],
+            {"assign": {"Trần Thị B": "c1"}, "highlight": ["Nguyễn Văn An"]},
+        )
         self.assertEqual(data["explanations"][0]["text"], "Theo Nguyễn Văn An")
-        self.assertEqual((data["sql"], data["arguments"]["sql"]), ("SELECT '<PII_1>'", "SELECT '<PII_1>'"))
+        self.assertEqual(
+            (data["sql"], data["arguments"]["sql"]), ("SELECT '<PII_1>'", "SELECT '<PII_1>'")
+        )
 
 
 class PiiAgent(FakeAgent):
@@ -331,30 +383,45 @@ class PiiAgent(FakeAgent):
 
     @property
     def masker(self) -> PiiMasker:
-        # Đọc lúc trả lời như AgentRun thật: lượt chạy tiếp được gán masker đã khôi phục sau start().
+        # Đọc lúc trả lời như AgentRun thật: lượt chạy tiếp được gán masker đã khôi phục sau
+        # start().
         return self.run.masker
 
     def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
         self.prior[item.position] = [
-            (answer.answer, [step.rows for step in answer.steps], [step.chart for step in answer.steps])
+            (
+                answer.answer,
+                [step.rows for step in answer.steps],
+                [step.chart for step in answer.steps],
+            )
             for answer in prior
         ]
-        rows, _ = self.masker.mask([MaskColumn("Khách hàng", "khach_hang", True)], [[f"Khách {item.position}"]])
+        rows, _ = self.masker.mask(
+            [MaskColumn("Khách hàng", "khach_hang", True)], [[f"Khách {item.position}"]]
+        )
         label = rows[0][0]
         step = AgentStepOut(
-            tool="run_sql", arguments={"sql": "SELECT khach_hang"}, sql="SELECT khach_hang", columns=["khach_hang"],
+            tool="run_sql",
+            arguments={"sql": "SELECT khach_hang"},
+            sql="SELECT khach_hang",
+            columns=["khach_hang"],
             rows=rows,
             row_count=1,
             result_id=f"{item.position}-1",
             chart={"type": "table", "title": f"Đơn của {label}"},
         )
         return QuestionAnswerOut(
-            position=item.position, question=item.question, answer=f"{label} mua nhiều nhất", steps=[step],
+            position=item.position,
+            question=item.question,
+            answer=f"{label} mua nhiều nhất",
+            steps=[step],
         )
 
 
 class ChatUnmaskTests(unittest.TestCase):
-    def test_tables_and_charts_are_unmasked_for_the_user_but_not_for_the_next_question(self) -> None:
+    def test_tables_and_charts_are_unmasked_for_the_user_but_not_for_the_next_question(
+        self,
+    ) -> None:
         agent = PiiAgent()
         service = make_service(FakeCompletion(), agent=agent)
         result = service.chat(CONNECTION_ID, "câu hỏi", [])
@@ -362,7 +429,9 @@ class ChatUnmaskTests(unittest.TestCase):
         self.assertEqual((step.rows, step.chart["title"]), ([["Khách 1"]], "Đơn của Khách 1"))
         self.assertEqual(step.sql, "SELECT khach_hang")
         masked_chart = {"type": "table", "title": "Đơn của <PII_1>"}
-        self.assertEqual(agent.prior[2], [("<PII_1> mua nhiều nhất", [[["<PII_1>"]]], [masked_chart])])
+        self.assertEqual(
+            agent.prior[2], [("<PII_1> mua nhiều nhất", [[["<PII_1>"]]], [masked_chart])]
+        )
 
     def test_answer_is_unmasked_for_the_user_and_kept_masked_for_history(self) -> None:
         service = make_service(FakeCompletion(rewrite=SINGLE_REWRITE), agent=PiiAgent())
@@ -384,15 +453,21 @@ class PausingPiiAgent(PiiAgent):
 
     def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
         if item.position == 2 and pending is None:
-            rows, _ = self.masker.mask([MaskColumn("Khách hàng", "khach_hang", True)], [["Khách 1"]])
+            rows, _ = self.masker.mask(
+                [MaskColumn("Khách hàng", "khach_hang", True)], [["Khách 1"]]
+            )
             question = f"Ý bạn là {rows[0][0]}?"
-            pause = ToolAgentPause("ask", "ask_user", {"question": question}, [HumanMessage("ngữ cảnh")], 1)
+            pause = ToolAgentPause(
+                "ask", "ask_user", {"question": question}, [HumanMessage("ngữ cảnh")], 1
+            )
             step = AgentStepOut(tool="ask_user", arguments={"question": question})
             return PendingQuestion(item.position, question, [rows[0][0]], pause, [step])
         name = "Khách 1" if item.position == 1 else "Khách 2"
         rows, _ = self.masker.mask([MaskColumn("Khách hàng", "khach_hang", True)], [[name]])
         self.labels.append(rows[0][0])
-        return QuestionAnswerOut(position=item.position, question=item.question, answer=f"{rows[0][0]} mua nhiều nhất")
+        return QuestionAnswerOut(
+            position=item.position, question=item.question, answer=f"{rows[0][0]} mua nhiều nhất"
+        )
 
 
 class ClarificationUnmaskTests(unittest.TestCase):

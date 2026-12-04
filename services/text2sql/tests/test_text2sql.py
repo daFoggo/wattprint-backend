@@ -32,7 +32,7 @@ from text2sql_service.modules.text2sql.services.index_documents import (
 )
 from text2sql_service.modules.text2sql.services.ingestion_service import IngestionService
 from text2sql_service.modules.text2sql.services.retrieval_service import RetrievalService
-from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlRerankUnavailable
+from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlRerankUnavailableError
 from text2sql_service.settings import settings
 
 
@@ -42,13 +42,20 @@ class EmbeddingTests(unittest.TestCase):
 
         def respond(request):
             requests.append(request)
-            return httpx.Response(200, json={"data": [
-                {"index": 1, "embedding": [2.0] * 1536},
-                {"index": 0, "embedding": [1.0] * 1536},
-            ]})
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {"index": 1, "embedding": [2.0] * 1536},
+                        {"index": 0, "embedding": [1.0] * 1536},
+                    ]
+                },
+            )
 
         client = httpx.Client(transport=httpx.MockTransport(respond))
-        with patch.object(settings, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key")):
+        with patch.object(
+            settings, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key")
+        ):
             vectors = OpenRouterEmbedding(client).embed(["bảng", "metric"])
         self.assertEqual([vector[0] for vector in vectors], [1.0, 2.0])
         self.assertEqual(requests[0].url.path, "/api/v1/embeddings")
@@ -61,7 +68,9 @@ class CatalogTests(unittest.TestCase):
         Base.metadata.create_all(engine)
         try:
             with Session(engine) as session:
-                connection = DatabaseConnection(name="Weather", dialect="postgresql", uri_ciphertext="x")
+                connection = DatabaseConnection(
+                    name="Weather", dialect="postgresql", uri_ciphertext="x"
+                )
                 session.add(connection)
                 session.flush()
                 schema = DatabaseSchema(connection_id=connection.id, name="public")
@@ -71,22 +80,40 @@ class CatalogTests(unittest.TestCase):
                 session.add(table)
                 session.flush()
                 column = DatabaseColumn(
-                    table_id=table.id, name="amount", data_type="NUMERIC", ordinal_position=1, is_nullable=False
+                    table_id=table.id,
+                    name="amount",
+                    data_type="NUMERIC",
+                    ordinal_position=1,
+                    is_nullable=False,
                 )
-                session.add_all([
-                    column,
-                    TableDictionary(table_id=table.id, display_name="Bán hàng", description="Số liệu doanh thu"),
-                    Metric(table_id=table.id, name="revenue", label="Doanh thu", expression="SUM(amount)"),
-                ])
+                session.add_all(
+                    [
+                        column,
+                        TableDictionary(
+                            table_id=table.id,
+                            display_name="Bán hàng",
+                            description="Số liệu doanh thu",
+                        ),
+                        Metric(
+                            table_id=table.id,
+                            name="revenue",
+                            label="Doanh thu",
+                            expression="SUM(amount)",
+                        ),
+                    ]
+                )
                 session.flush()
                 session.add(ColumnDictionary(column_id=column.id, display_name="Số tiền"))
                 session.flush()
                 context = load_context(session, connection.id)
                 documents = [
-                    document for topic in ("table", "column", "metric")
+                    document
+                    for topic in ("table", "column", "metric")
                     for document in TOPIC_BUILDERS[topic](session, context)
                 ]
-            self.assertEqual({document.topic for document in documents}, {"table", "column", "metric"})
+            self.assertEqual(
+                {document.topic for document in documents}, {"table", "column", "metric"}
+            )
             metric_document = next(document for document in documents if document.topic == "metric")
             self.assertEqual(metric_document.payload["column_ids"], [str(column.id)])
             self.assertIn("Doanh thu", metric_document.text)
@@ -103,7 +130,9 @@ class CatalogTests(unittest.TestCase):
 
     def test_metric_expression_links_to_known_columns(self) -> None:
         amount_id = uuid4()
-        self.assertEqual(_referenced_columns("SUM(amount)", {"amount": amount_id}), [str(amount_id)])
+        self.assertEqual(
+            _referenced_columns("SUM(amount)", {"amount": amount_id}), [str(amount_id)]
+        )
         self.assertEqual(_referenced_columns("SUM(missing)", {"amount": amount_id}), [])
 
 
@@ -149,7 +178,11 @@ class FakeSession:
         return SimpleNamespace(id=entity_id)
 
     def scalars(self, statement):
-        rows = self.columns if statement.column_descriptions[0]["entity"] is DatabaseColumn else self.metrics
+        rows = (
+            self.columns
+            if statement.column_descriptions[0]["entity"] is DatabaseColumn
+            else self.metrics
+        )
         return FakeScalarRows(rows)
 
 
@@ -158,17 +191,32 @@ class ServiceTests(unittest.TestCase):
         connection_id = uuid4()
         first = _document("table", uuid4(), connection_id, uuid4(), "Bảng thời tiết")
         second = _document("metric", uuid4(), connection_id, uuid4(), "Nhiệt độ trung bình")
-        index = FakeIndex(existing={
-            first.point_id: {"content_hash": first.content_hash},
-            str(uuid4()): {"content_hash": "old"},
-        })
-        builders = {"table": lambda session, context: [first], "metric": lambda session, context: [second]}
+        index = FakeIndex(
+            existing={
+                first.point_id: {"content_hash": first.content_hash},
+                str(uuid4()): {"content_hash": "old"},
+            }
+        )
+        builders = {
+            "table": lambda session, context: [first],
+            "metric": lambda session, context: [second],
+        }
         with (
-            patch("text2sql_service.modules.text2sql.services.ingestion_service.load_context", return_value=None),
-            patch.dict("text2sql_service.modules.text2sql.services.ingestion_service.TOPIC_BUILDERS", builders),
+            patch(
+                "text2sql_service.modules.text2sql.services.ingestion_service.load_context",
+                return_value=None,
+            ),
+            patch.dict(
+                "text2sql_service.modules.text2sql.services.ingestion_service.TOPIC_BUILDERS",
+                builders,
+            ),
         ):
-            result = IngestionService(FakeSession(), index, FakeEmbedding()).sync(connection_id, ["table", "metric"])
-        self.assertEqual((result.total, result.indexed, result.unchanged, result.deleted), (2, 1, 1, 1))
+            result = IngestionService(FakeSession(), index, FakeEmbedding()).sync(
+                connection_id, ["table", "metric"]
+            )
+        self.assertEqual(
+            (result.total, result.indexed, result.unchanged, result.deleted), (2, 1, 1, 1)
+        )
         self.assertEqual([point["id"] for point in index.upserted], [second.point_id])
         self.assertEqual(len(index.deleted), 1)
 
@@ -176,23 +224,33 @@ class ServiceTests(unittest.TestCase):
         connection_id = uuid4()
         table_id = uuid4()
         matching = SimpleNamespace(
-            id=uuid4(), table_id=table_id, name="revenue", label="Doanh thu", description=None,
+            id=uuid4(),
+            table_id=table_id,
+            name="revenue",
+            label="Doanh thu",
+            description=None,
             expression="SUM(amount)",
         )
         other = SimpleNamespace(
-            id=uuid4(), table_id=table_id, name="order_count", label="Số đơn", description=None,
+            id=uuid4(),
+            table_id=table_id,
+            name="order_count",
+            label="Số đơn",
+            description=None,
             expression="COUNT(*)",
         )
-        index = FakeIndex(hits={
-            "metric": [
-                {"payload": {"entity_id": str(matching.id), "column_ids": []}},
-                {"payload": {"entity_id": str(other.id), "column_ids": []}},
-            ],
-            "table": [{"payload": {"table_id": str(table_id)}}],
-        })
-        result = RetrievalService(FakeSession([matching, other]), index, FakeEmbedding()).top_metrics(
-            connection_id, "doanh thu", 1
+        index = FakeIndex(
+            hits={
+                "metric": [
+                    {"payload": {"entity_id": str(matching.id), "column_ids": []}},
+                    {"payload": {"entity_id": str(other.id), "column_ids": []}},
+                ],
+                "table": [{"payload": {"table_id": str(table_id)}}],
+            }
         )
+        result = RetrievalService(
+            FakeSession([matching, other]), index, FakeEmbedding()
+        ).top_metrics(connection_id, "doanh thu", 1)
         self.assertEqual([candidate.metric_id for candidate in result], [matching.id])
         self.assertEqual(result[0].matched_topics, ["metric", "table"])
 
@@ -201,14 +259,18 @@ class ServiceTests(unittest.TestCase):
         table_id = uuid4()
         column_id = uuid4()
         metric = SimpleNamespace(
-            id=uuid4(), table_id=table_id, name="revenue", label="Doanh thu",
-            description=None, expression="SUM(amount)",
+            id=uuid4(),
+            table_id=table_id,
+            name="revenue",
+            label="Doanh thu",
+            description=None,
+            expression="SUM(amount)",
         )
         column = SimpleNamespace(id=column_id, table_id=table_id, name="amount")
         index = FakeIndex(hits={"column": [{"payload": {"entity_id": str(column_id)}}]})
-        result = RetrievalService(FakeSession([metric], [column]), index, FakeEmbedding()).top_metrics(
-            connection_id, "số tiền", 5
-        )
+        result = RetrievalService(
+            FakeSession([metric], [column]), index, FakeEmbedding()
+        ).top_metrics(connection_id, "số tiền", 5)
         self.assertEqual([candidate.metric_id for candidate in result], [metric.id])
         self.assertEqual(result[0].matched_topics, ["column"])
 
@@ -234,20 +296,39 @@ class RerankRetrievalTests(unittest.TestCase):
         table_id = uuid4()
         self.metrics = [
             SimpleNamespace(
-                id=uuid4(), table_id=table_id, name=name, label=label, description=None, expression="COUNT(*)"
+                id=uuid4(),
+                table_id=table_id,
+                name=name,
+                label=label,
+                description=None,
+                expression="COUNT(*)",
             )
-            for name, label in (("order_count", "Số đơn"), ("revenue", "Doanh thu"), ("avg_ticket", "Giá trị đơn"))
+            for name, label in (
+                ("order_count", "Số đơn"),
+                ("revenue", "Doanh thu"),
+                ("avg_ticket", "Giá trị đơn"),
+            )
         ]
-        self.index = FakeIndex(hits={"metric": [
-            {"payload": {"entity_id": str(metric.id), "column_ids": []}} for metric in self.metrics
-        ]})
+        self.index = FakeIndex(
+            hits={
+                "metric": [
+                    {"payload": {"entity_id": str(metric.id), "column_ids": []}}
+                    for metric in self.metrics
+                ]
+            }
+        )
         documents = [
-            SimpleNamespace(entity_id=str(metric.id), text=f"Metric: {metric.label}") for metric in self.metrics
+            SimpleNamespace(entity_id=str(metric.id), text=f"Metric: {metric.label}")
+            for metric in self.metrics
         ]
         for target, value in (("load_context", None), ("build_metric_documents", documents)):
             patcher = patch(
                 f"text2sql_service.modules.text2sql.services.retrieval_service.{target}",
-                **({"return_value": value} if target == "build_metric_documents" else {"return_value": value}),
+                **(
+                    {"return_value": value}
+                    if target == "build_metric_documents"
+                    else {"return_value": value}
+                ),
             )
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -257,13 +338,17 @@ class RerankRetrievalTests(unittest.TestCase):
 
     def test_without_reranker_keeps_retrieval_order_and_has_no_rerank_score(self) -> None:
         outcome = self.service().search(self.connection_id, "doanh thu", 3)
-        self.assertEqual([candidate.name for candidate in outcome.candidates],
-                         ["order_count", "revenue", "avg_ticket"])
+        self.assertEqual(
+            [candidate.name for candidate in outcome.candidates],
+            ["order_count", "revenue", "avg_ticket"],
+        )
         self.assertFalse(outcome.reranked)
         self.assertEqual({candidate.rerank_score for candidate in outcome.candidates}, {None})
 
     def test_reranker_reorders_candidates_by_its_score(self) -> None:
-        reranker = FakeReranker(scores=lambda passages: [1.0 if "Doanh thu" in text else 0.1 for text in passages])
+        reranker = FakeReranker(
+            scores=lambda passages: [1.0 if "Doanh thu" in text else 0.1 for text in passages]
+        )
         outcome = self.service().search(self.connection_id, "doanh thu", 3, reranker)
         self.assertTrue(outcome.reranked)
         self.assertEqual(outcome.candidates[0].name, "revenue")
@@ -271,13 +356,20 @@ class RerankRetrievalTests(unittest.TestCase):
         self.assertEqual(reranker.received[0][0], "Metric: Số đơn")
 
     def test_rerank_score_ties_fall_back_to_retrieval_order(self) -> None:
-        outcome = self.service().search(self.connection_id, "q", 3, FakeReranker(scores=[0.5, 0.5, 0.5]))
-        self.assertEqual([candidate.name for candidate in outcome.candidates],
-                         ["order_count", "revenue", "avg_ticket"])
+        outcome = self.service().search(
+            self.connection_id, "q", 3, FakeReranker(scores=[0.5, 0.5, 0.5])
+        )
+        self.assertEqual(
+            [candidate.name for candidate in outcome.candidates],
+            ["order_count", "revenue", "avg_ticket"],
+        )
 
     def test_k_applies_after_reranking(self) -> None:
         reranker = FakeReranker(scores=[0.0, 0.2, 0.9])
-        names = [candidate.name for candidate in self.service().top_metrics(self.connection_id, "q", 1, reranker)]
+        names = [
+            candidate.name
+            for candidate in self.service().top_metrics(self.connection_id, "q", 1, reranker)
+        ]
         self.assertEqual(names, ["avg_ticket"])
 
     def test_pool_is_capped_by_configuration_but_never_below_k(self) -> None:
@@ -288,11 +380,13 @@ class RerankRetrievalTests(unittest.TestCase):
         self.assertEqual(outcome.candidates[0].name, "revenue")
 
     def test_reranker_failure_falls_back_to_retrieval_order_with_warning(self) -> None:
-        reranker = FakeReranker(error=Text2SqlRerankUnavailable())
+        reranker = FakeReranker(error=Text2SqlRerankUnavailableError())
         outcome = self.service().search(self.connection_id, "q", 2, reranker)
         self.assertFalse(outcome.reranked)
         self.assertEqual(outcome.rerank_error, "text2sql_rerank_unavailable")
-        self.assertEqual([candidate.name for candidate in outcome.candidates], ["order_count", "revenue"])
+        self.assertEqual(
+            [candidate.name for candidate in outcome.candidates], ["order_count", "revenue"]
+        )
         self.assertEqual({candidate.rerank_score for candidate in outcome.candidates}, {None})
 
     def test_no_candidates_means_no_rerank_call(self) -> None:

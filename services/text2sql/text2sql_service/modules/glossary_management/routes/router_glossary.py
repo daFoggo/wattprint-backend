@@ -4,7 +4,13 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Response
 
 from ..dependencies import get_glossary_service
-from ..schemas.schema_glossary import GlossaryCreate, GlossaryOut, GlossaryUpdate, ReviewIn, RevisionOut
+from ..schemas.schema_glossary import (
+    GlossaryCreate,
+    GlossaryOut,
+    GlossaryUpdate,
+    ReviewIn,
+    RevisionOut,
+)
 from ..services import GlossaryService
 
 router = APIRouter(prefix="/api/v1/glossary", tags=["glossary-management"])

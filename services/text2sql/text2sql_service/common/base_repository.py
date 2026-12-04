@@ -1,5 +1,5 @@
 from collections.abc import Iterable, Mapping
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 from uuid import UUID
 
 from sqlalchemy import func, inspect, select
@@ -11,7 +11,7 @@ ModelType = TypeVar("ModelType", bound=Base)
 EntityId = UUID | int
 
 
-class BaseRepository(Generic[ModelType]):
+class BaseRepository[ModelType: Base]:
     def __init__(self, session: Session, model: type[ModelType]) -> None:
         mapper = inspect(model)
         if len(mapper.primary_key) != 1 or mapper.primary_key[0].key != "id":
@@ -30,7 +30,7 @@ class BaseRepository(Generic[ModelType]):
         if not ordered_ids:
             return []
         rows = self.session.scalars(select(self.model).where(self.id_column.in_(ordered_ids))).all()
-        rows_by_id = {getattr(row, "id"): row for row in rows}
+        rows_by_id = {row.id: row for row in rows}
         return [rows_by_id[entity_id] for entity_id in ordered_ids if entity_id in rows_by_id]
 
     def read_all(self, *, offset: int = 0, limit: int = 100) -> list[ModelType]:
@@ -55,10 +55,15 @@ class BaseRepository(Generic[ModelType]):
             self.session.flush()
         return rows
 
-    def update(self, entity: ModelType, values: Mapping[str, Any], *, flush: bool = True) -> ModelType:
+    def update(
+        self, entity: ModelType, values: Mapping[str, Any], *, flush: bool = True
+    ) -> ModelType:
         unknown_columns = values.keys() - self.editable_columns
         if unknown_columns:
-            raise ValueError(f"Cannot update unmapped or primary-key columns: {', '.join(sorted(unknown_columns))}")
+            raise ValueError(
+                "Cannot update unmapped or primary-key columns: "
+                f"{', '.join(sorted(unknown_columns))}"
+            )
         for attribute, value in values.items():
             setattr(entity, attribute, value)
         if flush:

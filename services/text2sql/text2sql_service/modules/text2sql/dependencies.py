@@ -15,7 +15,9 @@ from .services.chat_stream import ChatServiceFactory
 IndexServices = tuple[QdrantRepository, OpenRouterEmbedding, Session]
 
 
-def get_index_services(session: Annotated[Session, Depends(get_database)]) -> Generator[IndexServices]:
+def get_index_services(
+    session: Annotated[Session, Depends(get_database)],
+) -> Generator[IndexServices]:
     index = QdrantRepository()
     embedding = OpenRouterEmbedding()
     try:
@@ -25,7 +27,9 @@ def get_index_services(session: Annotated[Session, Depends(get_database)]) -> Ge
         embedding.close()
 
 
-def get_chat_service(services: Annotated[IndexServices, Depends(get_index_services)]) -> ChatService:
+def get_chat_service(
+    services: Annotated[IndexServices, Depends(get_index_services)],
+) -> ChatService:
     index, embedding, session = services
     return ChatService(session, index, embedding)
 

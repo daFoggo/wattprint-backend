@@ -34,8 +34,21 @@ STYLE_CHECKS = {
 }
 BASELINE = HERE / "results" / "a2-final-x2.json"
 ASSUMPTION_CUES = (
-    "gia dinh", "hieu la", "mac dinh", "tam hieu", "tam lay", "chua ro", "khong noi ro", "chua noi ro", "chua neu",
-    "khong neu", "so gop", "gop chung", "gop ca", "gop tat ca", "chung cho",
+    "gia dinh",
+    "hieu la",
+    "mac dinh",
+    "tam hieu",
+    "tam lay",
+    "chua ro",
+    "khong noi ro",
+    "chua noi ro",
+    "chua neu",
+    "khong neu",
+    "so gop",
+    "gop chung",
+    "gop ca",
+    "gop tat ca",
+    "chung cho",
 )
 ALIASES = {"ho chi minh": ("tp.hcm", "tphcm", "tp hcm", "sai gon")}
 CHAT_STREAM = "/api/v1/text2sql/chat/stream"
@@ -50,17 +63,29 @@ def normalized(value: str) -> str:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Chạy bộ câu hỏi text2sql qua HTTP trên database nguồn và LLM thật.")
+    parser = argparse.ArgumentParser(
+        description="Chạy bộ câu hỏi text2sql qua HTTP trên database nguồn và LLM thật."
+    )
     parser.add_argument("--connection-id", required=True)
-    parser.add_argument("--base-url", default="http://127.0.0.1:18100", help="Backend đang chạy (xem serve.py)")
+    parser.add_argument(
+        "--base-url", default="http://127.0.0.1:18100", help="Backend đang chạy (xem serve.py)"
+    )
     parser.add_argument("--endpoint", choices=("stream", "json"), default="stream")
     parser.add_argument("--questions", default=str(HERE / "questions.json"))
-    parser.add_argument("--only", default="", help="Danh sách id hoặc loại, cách nhau bằng dấu phẩy")
+    parser.add_argument(
+        "--only", default="", help="Danh sách id hoặc loại, cách nhau bằng dấu phẩy"
+    )
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--repeat", type=int, default=1, help="Chạy mỗi câu N lần để đo độ ổn định")
-    parser.add_argument("--trace-file", default="", help="File JSONL mà serve.py --trace-file đang ghi")
-    parser.add_argument("--out", default="", help="File JSON kết quả; mặc định results/<thời điểm>.json")
-    parser.add_argument("--baseline", default=str(BASELINE), help="File kết quả cũ để so độ trễ; rỗng thì bỏ qua")
+    parser.add_argument(
+        "--trace-file", default="", help="File JSONL mà serve.py --trace-file đang ghi"
+    )
+    parser.add_argument(
+        "--out", default="", help="File JSON kết quả; mặc định results/<thời điểm>.json"
+    )
+    parser.add_argument(
+        "--baseline", default=str(BASELINE), help="File kết quả cũ để so độ trễ; rỗng thì bỏ qua"
+    )
     add_local_arguments(parser)
     return parser.parse_args()
 
@@ -77,7 +102,9 @@ def local_today() -> date:
     return datetime.now(ZoneInfo(settings.text2sql_timezone)).date()
 
 
-def gold_rows(remap: Any, connection_id: UUID, sqls: list[str], today: date) -> list[dict[str, Any]]:
+def gold_rows(
+    remap: Any, connection_id: UUID, sqls: list[str], today: date
+) -> list[dict[str, Any]]:
     from text2sql_service.database import get_session_factory
     from text2sql_service.modules.text2sql.repositories.source_query_repository import (
         run_read_only,
@@ -110,8 +137,11 @@ def paused_connection() -> Any:
     key = settings.require_connection_encryption_key()
     session = get_session_factory()()
     connection = DatabaseConnection(
-        name=f"text2sql-eval paused {uuid4().hex[:8]}", dialect="postgresql", driver="psycopg",
-        uri_ciphertext=Fernet(key.encode()).encrypt(PAUSED_URI.encode()).decode("ascii"), is_active=False,
+        name=f"text2sql-eval paused {uuid4().hex[:8]}",
+        dialect="postgresql",
+        driver="psycopg",
+        uri_ciphertext=Fernet(key.encode()).encrypt(PAUSED_URI.encode()).decode("ascii"),
+        is_active=False,
     )
     session.add(connection)
     session.commit()
@@ -148,7 +178,13 @@ def check_gold(item: dict[str, Any], answer: str, gold: dict[str, Any]) -> list[
     if kind == "bool":
         expected = bool(rows and rows[0][0])
         first = normalized(re.split(r"[.!\n]", answer.strip(), maxsplit=1)[0])
-        said = False if re.search(r"\bkhong\b", first) else True if re.search(r"\bco\b", first) else None
+        said = (
+            False
+            if re.search(r"\bkhong\b", first)
+            else True
+            if re.search(r"\bco\b", first)
+            else None
+        )
         if said is not expected:
             problems.append(f"có/không: mong đợi {expected}, câu đầu là '{first[:80]}'")
         return problems
@@ -156,7 +192,9 @@ def check_gold(item: dict[str, Any], answer: str, gold: dict[str, Any]) -> list[
         names = [str(row[0]) for row in rows if row and row[0] is not None]
         if kind == "first_entity":
             names = names[:1]
-        if not names and not re.search(r"khong co|khong thanh pho nao|khong noi nao|khong ghi nhan", text):
+        if not names and not re.search(
+            r"khong co|khong thanh pho nao|khong noi nao|khong ghi nhan", text
+        ):
             problems.append("gold rỗng nhưng câu trả lời không nói là không có")
         for name in names:
             key = normalized(name)
@@ -169,10 +207,13 @@ def check_gold(item: dict[str, Any], answer: str, gold: dict[str, Any]) -> list[
                 continue
             if isinstance(value, (int, float)):
                 zero_in_words = value == 0 and re.search(r"\bkhong co\b|\bkhong\b.*\bnao\b", text)
-                if not zero_in_words and not has_number(numbers, float(value), item.get("tolerance")):
+                if not zero_in_words and not has_number(
+                    numbers, float(value), item.get("tolerance")
+                ):
                     problems.append(f"thiếu số {round(float(value), 3)}")
             elif (
-                isinstance(value, str) and not re.fullmatch(r"\d{4}-\d{2}-\d{2}.*", value)
+                isinstance(value, str)
+                and not re.fullmatch(r"\d{4}-\d{2}-\d{2}.*", value)
                 and normalized(value) not in text
             ):
                 problems.append(f"thiếu '{value}'")
@@ -181,30 +222,49 @@ def check_gold(item: dict[str, Any], answer: str, gold: dict[str, Any]) -> list[
     return problems
 
 
-def evaluate(item: dict[str, Any], output: dict[str, Any], golds: list[dict[str, Any]]) -> dict[str, Any]:
+def evaluate(
+    item: dict[str, Any], output: dict[str, Any], golds: list[dict[str, Any]]
+) -> dict[str, Any]:
     answer = output.get("answer") or ""
-    sql_steps = [step for answer_item in output.get("answers", []) for step in answer_item.get("steps", [])
-                 if step.get("sql") and not step.get("error")]
+    sql_steps = [
+        step
+        for answer_item in output.get("answers", [])
+        for step in answer_item.get("steps", [])
+        if step.get("sql") and not step.get("error")
+    ]
     notes = []
     kind = item["check"]
     if kind == "keywords":
         text = normalized(answer)
-        problems = [f"thiếu ý {group}" for group in item["keywords"] if not any(word in text for word in group)]
+        problems = [
+            f"thiếu ý {group}"
+            for group in item["keywords"]
+            if not any(word in text for word in group)
+        ]
     elif kind in ("clarify", "clarify_or_assume"):
         text = normalized(answer)
         asked = output.get("status") == "needs_clarification" or "?" in answer
         assumed = any(cue in text for cue in ASSUMPTION_CUES) or any(
             explanation.get("kind") == "assumption"
-            for answer_item in output.get("answers", []) for step in answer_item.get("steps", [])
+            for answer_item in output.get("answers", [])
+            for step in answer_item.get("steps", [])
             for explanation in step.get("explanations") or []
         )
-        broken_down = bool(item.get("breakdown")) and len(answer_numbers(answer)) >= item["breakdown"]
+        broken_down = (
+            bool(item.get("breakdown")) and len(answer_numbers(answer)) >= item["breakdown"]
+        )
         ok = asked or (kind == "clarify_or_assume" and (assumed or broken_down))
         problems = [] if ok else ["không hỏi lại và không nêu giả định"]
         notes.append(
-            "hỏi lại (ask_user)" if output.get("status") == "needs_clarification"
-            else "hỏi lại bằng văn bản" if asked else "nêu giả định" if assumed
-            else "trả theo từng đối tượng" if broken_down else "trả lời thẳng"
+            "hỏi lại (ask_user)"
+            if output.get("status") == "needs_clarification"
+            else "hỏi lại bằng văn bản"
+            if asked
+            else "nêu giả định"
+            if assumed
+            else "trả theo từng đối tượng"
+            if broken_down
+            else "trả lời thẳng"
         )
     else:
         attempts = [check_gold(item, answer, gold) for gold in golds]
@@ -214,7 +274,9 @@ def evaluate(item: dict[str, Any], output: dict[str, Any], golds: list[dict[str,
     preprocess = output.get("preprocess") or {}
     if item.get("expect_split") and not preprocess.get("is_split"):
         notes.append("không tách câu")
-    if item.get("expect_dependent") and not any(q.get("depends_on") for q in preprocess.get("questions", [])):
+    if item.get("expect_dependent") and not any(
+        q.get("depends_on") for q in preprocess.get("questions", [])
+    ):
         notes.append("không có depends_on")
     return {"passed": not problems, "problems": problems, "notes": notes}
 
@@ -254,20 +316,28 @@ def stream_output(response: httpx.Response, started: float) -> dict[str, Any]:
         if name == "preprocess":
             output["preprocess"] = data
         elif name == "question_started":
-            question(data["position"]).update(question=data["question"], started_t=offset, resumed=data["resumed"])
+            question(data["position"]).update(
+                question=data["question"], started_t=offset, resumed=data["resumed"]
+            )
         elif name == "tool":
             question(data["position"])["steps"].append(data)
         elif name == "question_waiting":
             question(data["position"]).update(waiting=data, ended_t=offset)
         elif name == "question_answered":
-            question(data["position"]).update(answer=data["answer"], exhausted=data["exhausted"], ended_t=offset)
+            question(data["position"]).update(
+                answer=data["answer"], exhausted=data["exhausted"], ended_t=offset
+            )
         elif name in ("answer", "clarification", "done", "error"):
             output[name] = data
     done = output.get("done") or {}
     output.update(
-        status=done.get("status"), answer=done.get("answer"), resume_id=done.get("resume_id"),
+        status=done.get("status"),
+        answer=done.get("answer"),
+        resume_id=done.get("resume_id"),
         history_answer=done.get("history_answer"),
-        answers=[questions[position] for position in sorted(questions)], events=events, delta_count=deltas,
+        answers=[questions[position] for position in sorted(questions)],
+        events=events,
+        delta_count=deltas,
     )
     return output
 
@@ -292,7 +362,10 @@ class Client:
             with self.http.stream("POST", CHAT_STREAM, json=body) as response:
                 if response.status_code != 200:
                     response.read()
-                    output = {"http_status": response.status_code, "detail": response.json().get("detail")}
+                    output = {
+                        "http_status": response.status_code,
+                        "detail": response.json().get("detail"),
+                    }
                 else:
                     output = stream_output(response, started)
         output["seconds"] = round(time.perf_counter() - started, 2)
@@ -308,11 +381,14 @@ def timings(output: dict[str, Any]) -> dict[str, Any]:
         "preprocess": first.get("preprocess"),
         "questions": [
             {"position": item["position"], "seconds": round(item["ended_t"] - item["started_t"], 2)}
-            for item in output.get("answers", []) if "started_t" in item and "ended_t" in item
+            for item in output.get("answers", [])
+            if "started_t" in item and "ended_t" in item
         ],
         "tool_steps": sum(len(item.get("steps", [])) for item in output.get("answers", [])),
         "make_chart": sum(
-            1 for item in output.get("answers", []) for step in item.get("steps", [])
+            1
+            for item in output.get("answers", [])
+            for step in item.get("steps", [])
             if step.get("tool") == "make_chart"
         ),
         "first_text": output.get("first_delta_t", first.get("answer")),
@@ -331,13 +407,21 @@ def middle(values: list[float | None]) -> float | None:
 
 def acceptance(records: list[dict[str, Any]]) -> dict[str, Any]:
     single = [
-        record for record in records if not record["item"].get("expect_split") and not record["item"].get("turns")
+        record
+        for record in records
+        if not record["item"].get("expect_split") and not record["item"].get("turns")
     ]
     charted = [
-        record for record in single
+        record
+        for record in single
         if any(timing.get("make_chart") for turn in record["turns"] for timing in turn["timings"])
     ]
-    texts = [timing.get("first_text") for record in records for turn in record["turns"] for timing in turn["timings"]]
+    texts = [
+        timing.get("first_text")
+        for record in records
+        for turn in record["turns"]
+        for timing in turn["timings"]
+    ]
     passed = sum(record["verdict"]["passed"] for record in records)
     return {
         "make_chart_share": round(len(charted) / len(single), 3) if single else None,
@@ -354,15 +438,26 @@ def baseline_acceptance(path: str) -> dict[str, Any] | None:
     for record in records:
         for turn in record["turns"]:
             for timing, exchange in zip(turn["timings"], turn["exchanges"], strict=False):
-                answered = [event["t"] for event in exchange["output"].get("events", []) if event["event"] == "answer"]
+                answered = [
+                    event["t"]
+                    for event in exchange["output"].get("events", [])
+                    if event["event"] == "answer"
+                ]
                 timing.setdefault("first_text", answered[0] if answered else None)
     return acceptance(records)
 
 
 def run_turn(
-    client: Client, connection_id: UUID, history: list[dict[str, Any]], turn: dict[str, Any],
+    client: Client,
+    connection_id: UUID,
+    history: list[dict[str, Any]],
+    turn: dict[str, Any],
 ) -> dict[str, Any]:
-    body: dict[str, Any] = {"connection_id": str(connection_id), "question": turn["question"], "chat_history": history}
+    body: dict[str, Any] = {
+        "connection_id": str(connection_id),
+        "question": turn["question"],
+        "chat_history": history,
+    }
     if turn.get("bogus_resume"):
         body["resume_id"] = str(uuid4())
     today = local_today()
@@ -376,22 +471,34 @@ def run_turn(
     return {"today": today.isoformat(), "exchanges": exchanges}
 
 
-def check_turn(turn: dict[str, Any], record: dict[str, Any], golds: list[dict[str, Any]]) -> dict[str, Any]:
+def check_turn(
+    turn: dict[str, Any], record: dict[str, Any], golds: list[dict[str, Any]]
+) -> dict[str, Any]:
     exchanges = record["exchanges"]
     final = exchanges[-1]["output"]
     expected_error = turn.get("expect_http_status")
     if expected_error is not None:
         status = final.get("http_status")
         problems = [] if status == expected_error else [f"HTTP {status}, mong đợi {expected_error}"]
-        return {"passed": not problems, "problems": problems, "notes": [str(final.get("detail"))[:120]]}
+        return {
+            "passed": not problems,
+            "problems": problems,
+            "notes": [str(final.get("detail"))[:120]],
+        }
     if final.get("http_status") != 200:
-        return {"passed": False, "problems": [f"HTTP {final.get('http_status')}: {final.get('detail')}"], "notes": []}
+        return {
+            "passed": False,
+            "problems": [f"HTTP {final.get('http_status')}: {final.get('detail')}"],
+            "notes": [],
+        }
     if final.get("error"):
         return {"passed": False, "problems": [f"event error: {final['error']}"], "notes": []}
     if not final.get("done") and final.get("events"):
         return {"passed": False, "problems": ["stream kết thúc không có done"], "notes": []}
     verdict = evaluate(turn, final, golds)
-    paused = sum(1 for exchange in exchanges if exchange["output"].get("status") == "needs_clarification")
+    paused = sum(
+        1 for exchange in exchanges if exchange["output"].get("status") == "needs_clarification"
+    )
     if turn.get("expect_pause") and not paused:
         verdict["problems"].append("không hỏi lại bằng ask_user")
     if paused:
@@ -431,7 +538,11 @@ def main() -> None:
         wanted = {value.strip() for value in args.only.split(",") if value.strip()}
         items = [item for item in items if item["id"] in wanted or item["type"] in wanted]
     if args.repeat > 1:
-        items = [{**item, "id": f"{item['id']}#{run}"} for item in items for run in range(1, args.repeat + 1)]
+        items = [
+            {**item, "id": f"{item['id']}#{run}"}
+            for item in items
+            for run in range(1, args.repeat + 1)
+        ]
     local = threading.local()
     print_lock = threading.Lock()
 
@@ -450,30 +561,47 @@ def main() -> None:
             answer = final.get("history_answer") or final.get("answer")
             history = [*history, {"question": turn["question"], "answer": answer}]
             day = date.fromisoformat(record["today"])
-            golds = gold_rows(remap, connection_id, turn.get("gold", []), day) if turn.get("gold") else []
+            golds = (
+                gold_rows(remap, connection_id, turn.get("gold", []), day)
+                if turn.get("gold")
+                else []
+            )
             record.update(
-                question=turn["question"], gold=golds, verdict=check_turn(turn, record, golds),
+                question=turn["question"],
+                gold=golds,
+                verdict=check_turn(turn, record, golds),
                 timings=[timings(exchange["output"]) for exchange in record["exchanges"]],
                 style=style_flags(final.get("answer") or "", day),
             )
             turn_records.append(record)
-        problems = [f"lượt {index + 1}: {problem}" if len(turn_records) > 1 else problem
-                    for index, record in enumerate(turn_records) for problem in record["verdict"]["problems"]]
+        problems = [
+            f"lượt {index + 1}: {problem}" if len(turn_records) > 1 else problem
+            for index, record in enumerate(turn_records)
+            for problem in record["verdict"]["problems"]
+        ]
         notes = [note for record in turn_records for note in record["verdict"]["notes"]]
         questions = {
-            answer.get("question") for record in turn_records for exchange in record["exchanges"]
+            answer.get("question")
+            for record in turn_records
+            for exchange in record["exchanges"]
             for answer in exchange["output"].get("answers", [])
         }
         result = {
-            "item": item, "turns": turn_records, "verdict": {"passed": not problems, "problems": problems,
-                                                             "notes": notes},
-            "seconds": round(sum(t["total"] or 0 for record in turn_records for t in record["timings"]), 2),
+            "item": item,
+            "turns": turn_records,
+            "verdict": {"passed": not problems, "problems": problems, "notes": notes},
+            "seconds": round(
+                sum(t["total"] or 0 for record in turn_records for t in record["timings"]), 2
+            ),
             "agent_runs": agent_traces(args.trace_file, questions),
         }
         mark = "PASS" if not problems else "FAIL"
         with print_lock:
-            print(f"[{mark}] {item['id']:7} {result['seconds']:6.1f}s {'; '.join(problems)} "
-                  f"{'| ' + ', '.join(notes) if notes else ''}", flush=True)
+            print(
+                f"[{mark}] {item['id']:7} {result['seconds']:6.1f}s {'; '.join(problems)} "
+                f"{'| ' + ', '.join(notes) if notes else ''}",
+                flush=True,
+            )
         return result
 
     started = time.perf_counter()
@@ -493,11 +621,19 @@ def main() -> None:
     for kind, bucket in summary.items():
         print(f"  {kind:13} {bucket['passed']}/{bucket['total']}")
     events = Counter(
-        event["event"] for record in records for turn in record["turns"] for exchange in turn["exchanges"]
+        event["event"]
+        for record in records
+        for turn in record["turns"]
+        for exchange in turn["exchanges"]
         for event in exchange["output"].get("events", [])
     )
-    styles = Counter(flag for record in records for turn in record["turns"] for flag in turn.get("style", []))
-    print("Văn phong (số câu trả lời có):", ", ".join(f"{name} {styles[name]}" for name in STYLE_CHECKS))
+    styles = Counter(
+        flag for record in records for turn in record["turns"] for flag in turn.get("style", [])
+    )
+    print(
+        "Văn phong (số câu trả lời có):",
+        ", ".join(f"{name} {styles[name]}" for name in STYLE_CHECKS),
+    )
     current = acceptance(records)
     before = baseline_acceptance(args.baseline)
     print("Nghiệm thu:      hiện tại | bản cũ")
@@ -505,11 +641,26 @@ def main() -> None:
         print(f"  {key:18} {current[key]!s:>8} | {(before or {}).get(key)!s:>8}")
     out = Path(args.out) if args.out else HERE / "results" / f"{datetime.now():%Y%m%d-%H%M%S}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({
-        "today": local_today().isoformat(), "model": settings.openrouter_model, "endpoint": args.endpoint,
-        "summary": summary, "passed": passed, "total": len(records), "events": dict(events),
-        "style": dict(styles), "acceptance": {"current": current, "baseline": before}, "records": records,
-    }, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    out.write_text(
+        json.dumps(
+            {
+                "today": local_today().isoformat(),
+                "model": settings.openrouter_model,
+                "endpoint": args.endpoint,
+                "summary": summary,
+                "passed": passed,
+                "total": len(records),
+                "events": dict(events),
+                "style": dict(styles),
+                "acceptance": {"current": current, "baseline": before},
+                "records": records,
+            },
+            ensure_ascii=False,
+            indent=2,
+            default=str,
+        ),
+        encoding="utf-8",
+    )
     print(f"Kết quả: {out}")
 
 

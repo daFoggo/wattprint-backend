@@ -7,13 +7,33 @@ DIALECT = "postgres"
 MAX_SQL_LENGTH = 20000
 BLOCKED_PREFIXES = ("pg_", "dblink", "lo_", "txid_", "crosstab")
 BLOCKED_SUBSTRINGS = ("to_xml",)
-BLOCKED_FUNCTIONS = frozenset({
-    "set_config", "current_setting", "nextval", "setval", "currval", "copy", "ts_stat", "ts_rewrite", "connectby",
-})
+BLOCKED_FUNCTIONS = frozenset(
+    {
+        "set_config",
+        "current_setting",
+        "nextval",
+        "setval",
+        "currval",
+        "copy",
+        "ts_stat",
+        "ts_rewrite",
+        "connectby",
+    }
+)
 TABLE_FUNCTIONS = (exp.GenerateSeries, exp.ExplodingGenerateSeries, exp.Unnest)
 WRITES = (
-    exp.Insert, exp.Update, exp.Delete, exp.Merge, exp.Create, exp.Drop, exp.Alter, exp.Command, exp.Into,
-    exp.Lock, exp.TruncateTable, exp.Copy,
+    exp.Insert,
+    exp.Update,
+    exp.Delete,
+    exp.Merge,
+    exp.Create,
+    exp.Drop,
+    exp.Alter,
+    exp.Command,
+    exp.Into,
+    exp.Lock,
+    exp.TruncateTable,
+    exp.Copy,
 )
 
 
@@ -23,7 +43,8 @@ def _function_name(node: exp.Func) -> str:
 
 def _blocked_function(name: str) -> bool:
     return (
-        name.startswith(BLOCKED_PREFIXES) or name in BLOCKED_FUNCTIONS
+        name.startswith(BLOCKED_PREFIXES)
+        or name in BLOCKED_FUNCTIONS
         or any(part in name for part in BLOCKED_SUBSTRINGS)
     )
 
@@ -54,7 +75,9 @@ def validate_select(sql: str, table_names: dict[str, str]) -> str:
     try:
         statements = [item for item in parse(text, read=DIALECT) if item is not None]
     except SqlglotError as error:
-        raise ToolError(f"Không đọc được cú pháp SQL (PostgreSQL): {str(error).splitlines()[0]}") from None
+        raise ToolError(
+            f"Không đọc được cú pháp SQL (PostgreSQL): {str(error).splitlines()[0]}"
+        ) from None
     except RecursionError:
         raise ToolError("SQL lồng quá sâu.") from None
     if len(statements) != 1:
@@ -72,7 +95,10 @@ def validate_select(sql: str, table_names: dict[str, str]) -> str:
     for table in list(tree.find_all(exp.Table)):
         if not isinstance(table.this, exp.Identifier):
             if not isinstance(table.this, TABLE_FUNCTIONS):
-                raise ToolError("Trong FROM chỉ được dùng bảng của connection, CTE, generate_series hoặc unnest.")
+                raise ToolError(
+                    "Trong FROM chỉ được dùng bảng của connection, CTE, generate_series hoặc "
+                    "unnest."
+                )
             continue
         if table.args.get("catalog"):
             raise ToolError(f"Không dùng tên database trong '{table.sql(dialect=DIALECT)}'.")
@@ -83,7 +109,9 @@ def validate_select(sql: str, table_names: dict[str, str]) -> str:
         qualified = table_names.get(key)
         if qualified is None:
             hint = "Ghi đủ schema.bảng." if not table.db else "Dùng get_table để xem bảng có sẵn."
-            raise ToolError(f"Bảng '{table.sql(dialect=DIALECT)}' không có trong connection này. {hint}")
+            raise ToolError(
+                f"Bảng '{table.sql(dialect=DIALECT)}' không có trong connection này. {hint}"
+            )
         schema, _, table_name = qualified.partition(".")
         table.set("db", exp.to_identifier(schema, quoted=True))
         table.set("this", exp.to_identifier(table_name, quoted=True))

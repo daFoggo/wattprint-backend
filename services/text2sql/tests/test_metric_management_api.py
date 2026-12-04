@@ -39,9 +39,7 @@ class MetricManagementApiTests(unittest.TestCase):
             schema = DatabaseSchema(connection_id=connection.id, name="public")
             session.add(schema)
             session.flush()
-            table = DatabaseTable(
-                schema_id=schema.id, name="orders", table_type="TABLE"
-            )
+            table = DatabaseTable(schema_id=schema.id, name="orders", table_type="TABLE")
             weather, rain = BusinessDomain(name="Thời tiết"), BusinessDomain(name="Mưa")
             session.add_all([table, weather, rain])
             session.commit()
@@ -71,13 +69,9 @@ class MetricManagementApiTests(unittest.TestCase):
         self.assertEqual(created.status_code, 201, created.text)
         metric_id = created.json()["id"]
         self.assertEqual(self.client.post(BASE, json=body).status_code, 409)
-        listed = self.client.get(
-            BASE, params={"connection_id": str(self.connection_id)}
-        )
+        listed = self.client.get(BASE, params={"connection_id": str(self.connection_id)})
         self.assertEqual([row["id"] for row in listed.json()], [metric_id])
-        changed = self.client.patch(
-            f"{BASE}/{metric_id}", json={"expression": "COUNT(*)"}
-        )
+        changed = self.client.patch(f"{BASE}/{metric_id}", json={"expression": "COUNT(*)"})
         self.assertEqual(changed.status_code, 200, changed.text)
         self.assertEqual(changed.json()["expression"], "COUNT(*)")
         self.assertEqual(
@@ -88,12 +82,19 @@ class MetricManagementApiTests(unittest.TestCase):
         self.assertEqual(self.client.get(f"{BASE}/{metric_id}").status_code, 404)
 
     def test_business_domains(self) -> None:
-        created = self.client.post(BASE, json={
-            "table_id": str(self.table_id), "name": "rain_total", "expression": "SUM(rain_mm)",
-            "business_domain_ids": [str(self.weather_id), str(self.rain_id)],
-        })
+        created = self.client.post(
+            BASE,
+            json={
+                "table_id": str(self.table_id),
+                "name": "rain_total",
+                "expression": "SUM(rain_mm)",
+                "business_domain_ids": [str(self.weather_id), str(self.rain_id)],
+            },
+        )
         self.assertEqual(created.status_code, 201, created.text)
-        self.assertEqual([domain["name"] for domain in created.json()["business_domains"]], ["Mưa", "Thời tiết"])
+        self.assertEqual(
+            [domain["name"] for domain in created.json()["business_domains"]], ["Mưa", "Thời tiết"]
+        )
         patched = self.client.patch(f"{BASE}/{created.json()['id']}", json={"label": "Tổng mưa"})
         self.assertEqual(len(patched.json()["business_domains"]), 2)
         patched = self.client.patch(

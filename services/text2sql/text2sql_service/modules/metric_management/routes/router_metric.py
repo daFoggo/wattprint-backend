@@ -12,12 +12,8 @@ ServiceDep = Annotated[MetricService, Depends(get_metric_service)]
 
 
 @router.get("", response_model=list[MetricOut])
-def list_metrics(
-    service: ServiceDep, connection_id: UUID | None = None
-) -> list[MetricOut]:
-    return [
-        MetricOut.model_validate(row) for row in service.list_metrics(connection_id)
-    ]
+def list_metrics(service: ServiceDep, connection_id: UUID | None = None) -> list[MetricOut]:
+    return [MetricOut.model_validate(row) for row in service.list_metrics(connection_id)]
 
 
 @router.post("", response_model=MetricOut, status_code=201)

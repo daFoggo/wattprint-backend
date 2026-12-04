@@ -18,7 +18,9 @@ def _measure(column: ColumnProfile, **extra: Any) -> dict[str, Any]:
     return {"field": column.field.name, **extra}
 
 
-def _shape(data: ResultProfile) -> tuple[list[ColumnProfile], list[ColumnProfile], list[ColumnProfile]]:
+def _shape(
+    data: ResultProfile,
+) -> tuple[list[ColumnProfile], list[ColumnProfile], list[ColumnProfile]]:
     return data.by_kind("T"), data.by_kind("C"), data.by_kind("N")
 
 
@@ -42,8 +44,15 @@ def _sorted_bar(kind: str, data: ResultProfile, limit: int) -> dict[str, Any] | 
     if not numbers:
         return None
     if texts:
-        transform = {"sort": {"by": "y", "order": "desc"}, **_top(texts[0], limit, _other_ok(numbers[0]))}
-        return {"type": kind, "encoding": {"x": _ref(texts[0]), "y": [_measure(numbers[0])]}, "transform": transform}
+        transform = {
+            "sort": {"by": "y", "order": "desc"},
+            **_top(texts[0], limit, _other_ok(numbers[0])),
+        }
+        return {
+            "type": kind,
+            "encoding": {"x": _ref(texts[0]), "y": [_measure(numbers[0])]},
+            "transform": transform,
+        }
     if times and kind != "bar_horizontal":
         return {"type": kind, "encoding": {"x": _ref(times[0]), "y": [_measure(numbers[0])]}}
     return None
@@ -64,9 +73,15 @@ def _multi(kind: str, data: ResultProfile, limit: int) -> dict[str, Any] | None:
         return None
     others = [item for item in texts if item is not x]
     if others and len(numbers) == 1:
-        return {"type": kind, "encoding": {"x": _ref(x), "y": [_measure(numbers[0])], "series": _ref(others[0])}}
+        return {
+            "type": kind,
+            "encoding": {"x": _ref(x), "y": [_measure(numbers[0])], "series": _ref(others[0])},
+        }
     if len(numbers) >= 2:
-        return {"type": kind, "encoding": {"x": _ref(x), "y": [_measure(item) for item in numbers[:limit]]}}
+        return {
+            "type": kind,
+            "encoding": {"x": _ref(x), "y": [_measure(item) for item in numbers[:limit]]},
+        }
     return None
 
 
@@ -81,8 +96,14 @@ def _kpi(data: ResultProfile) -> dict[str, Any] | None:
 
 def _bullet(data: ResultProfile) -> dict[str, Any] | None:
     _, texts, numbers = _shape(data)
-    goals = [item for item in numbers if any(word in folded(f"{item.field.name} {item.field.label}").replace(
-        "_", " ") for word in GOAL_WORDS)]
+    goals = [
+        item
+        for item in numbers
+        if any(
+            word in folded(f"{item.field.name} {item.field.label}").replace("_", " ")
+            for word in GOAL_WORDS
+        )
+    ]
     values = [item for item in numbers if item not in goals]
     if not goals or not values:
         return None
@@ -97,11 +118,19 @@ def _dumbbell(data: ResultProfile) -> dict[str, Any] | None:
     if not texts or not numbers:
         return None
     if len(numbers) == 2:
-        return {"type": "dumbbell", "encoding": {"x": _ref(texts[0]), "y": [_measure(item) for item in numbers]}}
+        return {
+            "type": "dumbbell",
+            "encoding": {"x": _ref(texts[0]), "y": [_measure(item) for item in numbers]},
+        }
     if len(texts) >= 2 and texts[1].distinct == 2:
-        return {"type": "dumbbell", "encoding": {
-            "x": _ref(texts[0]), "y": [_measure(numbers[0])], "series": _ref(texts[1]),
-        }}
+        return {
+            "type": "dumbbell",
+            "encoding": {
+                "x": _ref(texts[0]),
+                "y": [_measure(numbers[0])],
+                "series": _ref(texts[1]),
+            },
+        }
     return None
 
 
@@ -110,9 +139,18 @@ def _radar(data: ResultProfile) -> dict[str, Any] | None:
     if not texts or not numbers:
         return None
     if len(texts) >= 2:
-        return {"type": "radar", "encoding": {"x": _ref(texts[0]), "y": [_measure(numbers[0])], "series": _ref(
-            texts[1])}}
-    return {"type": "radar", "encoding": {"x": _ref(texts[0]), "y": [_measure(item) for item in numbers[:3]]}}
+        return {
+            "type": "radar",
+            "encoding": {
+                "x": _ref(texts[0]),
+                "y": [_measure(numbers[0])],
+                "series": _ref(texts[1]),
+            },
+        }
+    return {
+        "type": "radar",
+        "encoding": {"x": _ref(texts[0]), "y": [_measure(item) for item in numbers[:3]]},
+    }
 
 
 def _pie(kind: str, data: ResultProfile) -> dict[str, Any] | None:
@@ -122,7 +160,11 @@ def _pie(kind: str, data: ResultProfile) -> dict[str, Any] | None:
     transform = {"sort": {"by": "y", "order": "desc"}}
     if texts[0].distinct > 6:
         transform["top_n"] = {"n": 5, "other": True}
-    return {"type": kind, "encoding": {"x": _ref(texts[0]), "y": [_measure(numbers[0])]}, "transform": transform}
+    return {
+        "type": kind,
+        "encoding": {"x": _ref(texts[0]), "y": [_measure(numbers[0])]},
+        "transform": transform,
+    }
 
 
 def _hierarchy(kind: str, data: ResultProfile) -> dict[str, Any] | None:
@@ -133,7 +175,10 @@ def _hierarchy(kind: str, data: ResultProfile) -> dict[str, Any] | None:
     if kind == "sunburst":
         if len(ordered) < 2:
             return None
-        return {"type": kind, "encoding": {"path": [_ref(item) for item in ordered[:3]], "y": [_measure(numbers[0])]}}
+        return {
+            "type": kind,
+            "encoding": {"path": [_ref(item) for item in ordered[:3]], "y": [_measure(numbers[0])]},
+        }
     encoding: dict[str, Any] = {"x": _ref(ordered[-1]), "y": [_measure(numbers[0])]}
     if len(ordered) >= 2:
         encoding["path"] = [_ref(ordered[0])]
@@ -148,12 +193,17 @@ def _line(kind: str, data: ResultProfile) -> dict[str, Any] | None:
     if x is None or not numbers:
         return None
     if texts and len(numbers) == 1 and kind != "area":
-        return {"type": kind, "encoding": {"x": _ref(x), "y": [_measure(numbers[0])], "series": _ref(texts[0])}}
+        return {
+            "type": kind,
+            "encoding": {"x": _ref(x), "y": [_measure(numbers[0])], "series": _ref(texts[0])},
+        }
     limit = 3 if kind == "area" else 8
     if kind in ("area_stacked", "area_stacked_100") and len(numbers) < 2:
         return None
-    spec: dict[str, Any] = {"type": kind, "encoding": {"x": _ref(x), "y": [_measure(item) for item in
-                                                                           numbers[:limit]]}}
+    spec: dict[str, Any] = {
+        "type": kind,
+        "encoding": {"x": _ref(x), "y": [_measure(item) for item in numbers[:limit]]},
+    }
     if len(numbers) > 1 and _units_differ(numbers[:limit]):
         if kind != "line":
             return None
@@ -167,9 +217,13 @@ def _combo(data: ResultProfile) -> dict[str, Any] | None:
     if x is None or len(numbers) < 2:
         return None
     marks = ["bar", *(["line"] * (min(len(numbers), 4) - 1))]
-    spec: dict[str, Any] = {"type": "combo", "encoding": {
-        "x": _ref(x), "y": [_measure(item, mark=mark) for item, mark in zip(numbers, marks, strict=False)],
-    }}
+    spec: dict[str, Any] = {
+        "type": "combo",
+        "encoding": {
+            "x": _ref(x),
+            "y": [_measure(item, mark=mark) for item, mark in zip(numbers, marks, strict=False)],
+        },
+    }
     if _units_differ(numbers[:4]):
         spec["transform"] = {"index_to": "first"}
     return spec
@@ -179,17 +233,29 @@ def _sparkline(data: ResultProfile) -> dict[str, Any] | None:
     times, texts, numbers = _shape(data)
     if not times or not texts or not numbers:
         return None
-    return {"type": "sparkline_table", "encoding": {
-        "x": _ref(times[0]), "y": [_measure(numbers[0])], "series": _ref(texts[0]),
-    }}
+    return {
+        "type": "sparkline_table",
+        "encoding": {
+            "x": _ref(times[0]),
+            "y": [_measure(numbers[0])],
+            "series": _ref(texts[0]),
+        },
+    }
 
 
 def _calendar(data: ResultProfile) -> dict[str, Any] | None:
     times, _, numbers = _shape(data)
-    days = [item for item in times if item.field.type == "date" and item.field.time_unit in (None, "day")]
+    days = [
+        item
+        for item in times
+        if item.field.type == "date" and item.field.time_unit in (None, "day")
+    ]
     if not days or not numbers:
         return None
-    return {"type": "calendar_heatmap", "encoding": {"x": _ref(days[0]), "color": _measure(numbers[0])}}
+    return {
+        "type": "calendar_heatmap",
+        "encoding": {"x": _ref(days[0]), "color": _measure(numbers[0])},
+    }
 
 
 def _histogram(data: ResultProfile) -> dict[str, Any] | None:
@@ -212,9 +278,14 @@ def _heatmap(data: ResultProfile) -> dict[str, Any] | None:
     dims = [*texts, *times]
     if len(dims) < 2 or not numbers:
         return None
-    return {"type": "heatmap", "encoding": {
-        "x": _ref(dims[0]), "row": _ref(dims[1]), "color": _measure(numbers[0]),
-    }}
+    return {
+        "type": "heatmap",
+        "encoding": {
+            "x": _ref(dims[0]),
+            "row": _ref(dims[1]),
+            "color": _measure(numbers[0]),
+        },
+    }
 
 
 def _scatter(kind: str, data: ResultProfile) -> dict[str, Any] | None:
@@ -235,9 +306,14 @@ def _sankey(data: ResultProfile) -> dict[str, Any] | None:
     _, texts, numbers = _shape(data)
     if len(texts) < 2 or not numbers:
         return None
-    return {"type": "sankey", "encoding": {
-        "source": _ref(texts[0]), "target": _ref(texts[1]), "y": [_measure(numbers[0])],
-    }}
+    return {
+        "type": "sankey",
+        "encoding": {
+            "source": _ref(texts[0]),
+            "target": _ref(texts[1]),
+            "y": [_measure(numbers[0])],
+        },
+    }
 
 
 BUILDERS: dict[str, Builder] = {
@@ -286,24 +362,48 @@ def _preferences(data: ResultProfile, question_type: str | None) -> list[str]:
     elif len(numbers) >= 2 and not texts and not times:
         order = ["bubble", "scatter"] if len(numbers) >= 3 else ["scatter", "histogram"]
     elif len(numbers) == 1 and texts and not times and texts[0].distinct < rows:
-        order = (["heatmap", "bar_stacked", "bar_grouped", "treemap", "sunburst", "sankey"]
-                 if len(texts) >= 2 else ["box_plot", "histogram"])
+        order = (
+            ["heatmap", "bar_stacked", "bar_grouped", "treemap", "sunburst", "sankey"]
+            if len(texts) >= 2
+            else ["box_plot", "histogram"]
+        )
     elif len(numbers) == 1 and not texts and not times:
         order = ["histogram", "box_plot"]
     elif times and texts and len(numbers) == 1:
-        order = ["line", "bar_grouped", "bar_stacked", "area_stacked", "bar_stacked_100", "area_stacked_100",
-                 "heatmap", "sparkline_table"]
+        order = [
+            "line",
+            "bar_grouped",
+            "bar_stacked",
+            "area_stacked",
+            "bar_stacked_100",
+            "area_stacked_100",
+            "heatmap",
+            "sparkline_table",
+        ]
     elif times and len(numbers) == 1:
         points = times[0].distinct
         additive = numbers[0].field.additive is True
-        order = (["bar", "dumbbell"] if points == 2 else
-                 ["bar" if additive and points <= 31 else "line", "line", "area", "lollipop", "calendar_heatmap",
-                  "kpi", "waterfall"])
+        order = (
+            ["bar", "dumbbell"]
+            if points == 2
+            else [
+                "bar" if additive and points <= 31 else "line",
+                "line",
+                "area",
+                "lollipop",
+                "calendar_heatmap",
+                "kpi",
+                "waterfall",
+            ]
+        )
     elif times and len(numbers) >= 2:
         order = ["line", "combo", "area_stacked"]
     elif texts and len(numbers) >= 2:
-        order = (["table", "bar_grouped", "combo"] if _units_differ(numbers[:4]) else
-                 ["bar_grouped", "bar_stacked", "dumbbell", "radar", "combo"])
+        order = (
+            ["table", "bar_grouped", "combo"]
+            if _units_differ(numbers[:4])
+            else ["bar_grouped", "bar_stacked", "dumbbell", "radar", "combo"]
+        )
     else:
         distinct = texts[0].distinct
         if distinct <= 3:
@@ -314,8 +414,17 @@ def _preferences(data: ResultProfile, question_type: str | None) -> list[str]:
             order = ["bar_horizontal", "lollipop", "bar"]
         else:
             order = ["table", "bar_horizontal"]
-        order += ["lollipop", "radial_bar", "treemap", "funnel", "donut", "pie", "diverging_bar", "waterfall",
-                  "bullet"]
+        order += [
+            "lollipop",
+            "radial_bar",
+            "treemap",
+            "funnel",
+            "donut",
+            "pie",
+            "diverging_bar",
+            "waterfall",
+            "bullet",
+        ]
     if question_type == "T13":
         order = ["scatter", *order]
     elif question_type == "T11":
@@ -338,8 +447,13 @@ def _candidate(kind: str, data: ResultProfile, question_type: str | None) -> dic
 
 
 def _checked(
-    kind: str, fields: list[ChartField], rows: list[list[Any]], data: ResultProfile, question_type: str | None,
-    enabled: frozenset[str] | None, rows_complete: bool = True,
+    kind: str,
+    fields: list[ChartField],
+    rows: list[list[Any]],
+    data: ResultProfile,
+    question_type: str | None,
+    enabled: frozenset[str] | None,
+    rows_complete: bool = True,
 ) -> ValidatedChart | None:
     if enabled is not None and kind not in enabled and kind != "table":
         return None
@@ -353,22 +467,30 @@ def _checked(
 
 
 def compatible_types(
-    fields: list[ChartField], rows: list[list[Any]], question_type: str | None = None,
-    enabled: frozenset[str] | None = None, rows_complete: bool = True,
+    fields: list[ChartField],
+    rows: list[list[Any]],
+    question_type: str | None = None,
+    enabled: frozenset[str] | None = None,
+    rows_complete: bool = True,
 ) -> list[str]:
     data = profile(fields, rows)
     preferred = _preferences(data, question_type)
     ordered = [*preferred, *(item.type for item in TYPES if item.type not in preferred)]
     found = [
-        kind for kind in ordered if kind != "table"
+        kind
+        for kind in ordered
+        if kind != "table"
         and _checked(kind, fields, rows, data, question_type, enabled, rows_complete) is not None
     ]
     return [*found, "table"]
 
 
 def suggest_chart(
-    fields: list[ChartField], rows: list[list[Any]], question_type: str | None = None,
-    enabled: frozenset[str] | None = None, rows_complete: bool = True,
+    fields: list[ChartField],
+    rows: list[list[Any]],
+    question_type: str | None = None,
+    enabled: frozenset[str] | None = None,
+    rows_complete: bool = True,
 ) -> ValidatedChart:
     data = profile(fields, rows)
     for kind in _preferences(data, question_type):

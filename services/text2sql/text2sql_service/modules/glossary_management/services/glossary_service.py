@@ -55,7 +55,9 @@ class GlossaryService:
             raise GlossaryConflictError("Tên thuật ngữ đã tồn tại trong kết nối này.")
         content = self._content(values, connection_id, name)
         domain_ids = self._domain_ids(values.get("business_domain_ids") or [])
-        term = GlossaryTerm(connection_id=connection_id, canonical_name=name, normalized_name=name.casefold())
+        term = GlossaryTerm(
+            connection_id=connection_id, canonical_name=name, normalized_name=name.casefold()
+        )
         self.session.add(term)
         self.session.flush()
         self.domains.replace(term.id, domain_ids)
@@ -104,10 +106,16 @@ class GlossaryService:
         if serving is None:
             raise GlossaryConflictError("Thuật ngữ chưa có bản được duyệt để thu hồi.")
         term.updated_at = utc_now()
-        self._add_revision(term.id, revisions[0].number + 1, {
-            "definition": serving.definition, "synonyms": list(serving.synonyms),
-            "links": self._links(serving.id),
-        }, status="revoked")
+        self._add_revision(
+            term.id,
+            revisions[0].number + 1,
+            {
+                "definition": serving.definition,
+                "synonyms": list(serving.synonyms),
+                "links": self._links(serving.id),
+            },
+            status="revoked",
+        )
         return self._serialize(term)
 
     def delete_term(self, term_id: UUID) -> None:
@@ -121,11 +129,16 @@ class GlossaryService:
         for term in self.repository.list(connection_id):
             serving = self._serving(self.repository.revisions(term.id))
             if serving is not None:
-                result.append({
-                    "id": term.id, "name": term.canonical_name, "definition": serving.definition,
-                    "business_domains": self.domains.read_one(term.id),
-                    "synonyms": serving.synonyms, "links": self._live_links(term.connection_id, serving.id),
-                })
+                result.append(
+                    {
+                        "id": term.id,
+                        "name": term.canonical_name,
+                        "definition": serving.definition,
+                        "business_domains": self.domains.read_one(term.id),
+                        "synonyms": serving.synonyms,
+                        "links": self._live_links(term.connection_id, serving.id),
+                    }
+                )
         return result
 
     def _content(self, values: dict[str, Any], connection_id: UUID, name: str) -> dict[str, Any]:
@@ -154,18 +167,26 @@ class GlossaryService:
         links.sort(key=lambda link: (link["kind"], link["id"]))
         return {"definition": definition, "synonyms": synonyms, "links": links}
 
-    def _add_revision(self, term_id: UUID, number: int, content: dict[str, Any], status: str = "draft") -> None:
+    def _add_revision(
+        self, term_id: UUID, number: int, content: dict[str, Any], status: str = "draft"
+    ) -> None:
         revision = GlossaryRevision(
-            term_id=term_id, number=number, definition=content["definition"],
-            synonyms=content["synonyms"], status=status,
+            term_id=term_id,
+            number=number,
+            definition=content["definition"],
+            synonyms=content["synonyms"],
+            status=status,
         )
         self.session.add(revision)
         self.session.flush()
         for link in content["links"]:
-            self.session.add(GlossaryLink(
-                revision_id=revision.id, kind=link["kind"],
-                **{f"{link['kind']}_id": UUID(link["id"])},
-            ))
+            self.session.add(
+                GlossaryLink(
+                    revision_id=revision.id,
+                    kind=link["kind"],
+                    **{f"{link['kind']}_id": UUID(link["id"])},
+                )
+            )
         self.session.flush()
 
     def _links(self, revision_id: UUID) -> list[dict[str, str]]:
@@ -195,9 +216,12 @@ class GlossaryService:
             metric = self.session.get(Metric, object_id)
             table_id = metric.table_id if metric and metric.is_active else None
         if table_id is None:
-            raise GlossaryValidationError("Liên kết phải trỏ đến bảng, cột hoặc metric còn tồn tại.")
+            raise GlossaryValidationError(
+                "Liên kết phải trỏ đến bảng, cột hoặc metric còn tồn tại."
+            )
         owner = self.session.scalar(
-            select(DatabaseSchema.connection_id).join(DatabaseTable, DatabaseTable.schema_id == DatabaseSchema.id)
+            select(DatabaseSchema.connection_id)
+            .join(DatabaseTable, DatabaseTable.schema_id == DatabaseSchema.id)
             .where(DatabaseTable.id == table_id)
         )
         if owner != connection_id:
@@ -235,15 +259,22 @@ class GlossaryService:
     def _serialize(self, term: GlossaryTerm) -> dict[str, Any]:
         revisions = self.repository.revisions(term.id)
         return {
-            "id": term.id, "connection_id": term.connection_id,
-            "canonical_name": term.canonical_name, "business_domains": self.domains.read_one(term.id),
+            "id": term.id,
+            "connection_id": term.connection_id,
+            "canonical_name": term.canonical_name,
+            "business_domains": self.domains.read_one(term.id),
             "current": self._revision(revisions[0]),
             "serving": self._revision(serving) if (serving := self._serving(revisions)) else None,
-            "created_at": term.created_at, "updated_at": term.updated_at,
+            "created_at": term.created_at,
+            "updated_at": term.updated_at,
         }
 
     def _revision(self, revision: GlossaryRevision) -> dict[str, Any]:
         return {
-            "number": revision.number, "status": revision.status, "definition": revision.definition,
-            "synonyms": revision.synonyms, "links": self._links(revision.id), "created_at": revision.created_at,
+            "number": revision.number,
+            "status": revision.status,
+            "definition": revision.definition,
+            "synonyms": revision.synonyms,
+            "links": self._links(revision.id),
+            "created_at": revision.created_at,
         }

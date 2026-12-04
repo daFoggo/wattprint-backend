@@ -5,14 +5,50 @@ from pydantic import BaseModel, ConfigDict, Field
 CHART_VERSION = 1
 
 ChartType = Literal[
-    "kpi", "bullet", "bar", "bar_horizontal", "bar_grouped", "lollipop", "dumbbell", "diverging_bar", "radial_bar",
-    "radar", "bar_stacked", "bar_stacked_100", "pie", "donut", "treemap", "sunburst", "waterfall", "funnel", "line",
-    "area", "area_stacked", "area_stacked_100", "combo", "sparkline_table", "calendar_heatmap", "histogram",
-    "box_plot", "heatmap", "scatter", "bubble", "sankey", "table",
+    "kpi",
+    "bullet",
+    "bar",
+    "bar_horizontal",
+    "bar_grouped",
+    "lollipop",
+    "dumbbell",
+    "diverging_bar",
+    "radial_bar",
+    "radar",
+    "bar_stacked",
+    "bar_stacked_100",
+    "pie",
+    "donut",
+    "treemap",
+    "sunburst",
+    "waterfall",
+    "funnel",
+    "line",
+    "area",
+    "area_stacked",
+    "area_stacked_100",
+    "combo",
+    "sparkline_table",
+    "calendar_heatmap",
+    "histogram",
+    "box_plot",
+    "heatmap",
+    "scatter",
+    "bubble",
+    "sankey",
+    "table",
 ]
 CHART_TYPES: tuple[str, ...] = ChartType.__args__
 PaletteToken = Literal[
-    "series-1", "series-2", "series-3", "series-4", "series-5", "series-6", "series-7", "series-8", "muted",
+    "series-1",
+    "series-2",
+    "series-3",
+    "series-4",
+    "series-5",
+    "series-6",
+    "series-7",
+    "series-8",
+    "muted",
 ]
 PALETTE: tuple[str, ...] = PaletteToken.__args__
 FieldType = Literal["number", "date", "datetime", "text", "boolean", "other"]
@@ -46,7 +82,9 @@ class NumberFormat(Strict):
 
 
 class DateFormat(Strict):
-    style: Literal["auto", "day", "day_weekday", "week", "month", "quarter", "year", "datetime"] = "auto"
+    style: Literal["auto", "day", "day_weekday", "week", "month", "quarter", "year", "datetime"] = (
+        "auto"
+    )
 
 
 class FieldRef(Strict):
@@ -59,7 +97,9 @@ class Dimension(FieldRef):
 
 
 class Measure(FieldRef):
-    aggregate: Literal["auto", "none", "sum", "avg", "min", "max", "count", "count_distinct"] = "auto"
+    aggregate: Literal["auto", "none", "sum", "avg", "min", "max", "count", "count_distinct"] = (
+        "auto"
+    )
     mark: Literal["bar", "line", "area"] | None = None
     color: PaletteToken | None = None
     format: NumberFormat | None = None
