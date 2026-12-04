@@ -18,7 +18,7 @@ Sơ đồ nói ba điều. Thứ nhất, Envoy là cổng duy nhất; các servi
 | energy | `services/core`: bốn process `api`, `insight`, `nilm`, `replay` | Nhà, công tơ, số đo, hóa đơn, dự báo, NILM, cảnh báo, công cụ dữ liệu của Wappi | `db` (TimescaleDB 2.31) |
 | copilot | `services/copilot` | Chat Wappi, vòng lặp LLM, bộ lọc an toàn, hội thoại, kho tài liệu | `copilot-db` (pgvector) |
 | notification | `services/notification` | Tùy chọn thông báo, hàng gửi, thư, Telegram | `notification-db` (Postgres 18) |
-| text2sql | repo `wattprint-agent` | Sinh và chạy SQL cho câu hỏi tự do | Postgres 17 và Qdrant riêng |
+| text2sql | `services/text2sql`: `text2sql`, `text2sql-worker` | Sinh và chạy SQL cho câu hỏi tự do | `text2sql-db` (Postgres 18) và Qdrant |
 
 Mỗi service có thư mục, Dockerfile, cây Alembic và bộ test riêng, chỉ import `wattprint_common` (thư viện dùng chung: `ServiceClient`, outbox, claim, nhận diện danh tính). Script `services/core/scripts/check_ownership.py` đếm điều còn chéo ranh giới và cho kết quả `{"fk": 0, "sql": 0, "import": 0}`; `check_boundaries.py` kiểm ranh giới mô-đun. Cả hai chạy trong CI.
 
@@ -34,7 +34,7 @@ Nhóm chia theo ranh giới dữ liệu và nhịp lỗi, không chia theo mô-�
 | Giữ energy là một khối bốn process | NILM ghi ước tính, checkpoint và trạng thái chạy trong một giao dịch, và bốn mô-đun đọc ước tính. Tách ra là giao dịch phân tán trên dữ liệu khối lượng lớn | Một database và một cây migration cho cả bốn process |
 | Tách copilot | Bảng riêng, phụ thuộc LLM ngoài. Lỗi hoặc chậm của LLM không được kéo theo số liệu | Số liệu phải lấy qua HTTP từ energy (15 công cụ) |
 | Tách notification | SMTP chậm và lỗi không được giữ giao dịch của energy. Hàng gửi có trạng thái, thử lại, đánh dấu `DEAD` | Phải hỏi account người nhận, energy nội dung thư tuần |
-| Giữ text2sql ở repo riêng | SQL do mô hình sinh là rủi ro lớn nhất. Cô lập nó cho vòng đời và test riêng, và nó chỉ đọc một bản sao | Thêm một lần gọi mạng, thêm một khóa phải bảo vệ |
+| Giữ text2sql là service tách riêng, không qua Envoy | SQL do mô hình sinh là rủi ro lớn nhất. Cô lập nó cho vòng đời và test riêng, và nó chỉ đọc một bản sao | Thêm một lần gọi mạng, thêm một khóa phải bảo vệ |
 | Dùng Keycloak | Mật khẩu, Google, khóa tài khoản, xoay refresh token đã có sẵn | Keycloak phải chạy thì đăng nhập mới được |
 
 Phương án đã loại: viết lại sang Node và Express (không giải quyết bài toán nào), tách energy thành nilm, insight, billing (sao chép dữ liệu hai chiều), giữ ba service (không đủ ranh giới dữ liệu thật: 12 khóa ngoại và 14 câu SQL chéo nhóm theo kiểm kê ở `target.md`).
@@ -45,7 +45,7 @@ Phương án đã loại: viết lại sang Node và Express (không giải quy�
 |---|---|---|
 | Service | Python 3.14, FastAPI, SQLAlchemy bất đồng bộ, asyncpg, Alembic | `pyproject.toml`, `services/*/Dockerfile` |
 | Gateway | Envoy 1.34.1: `jwt_authn`, `ext_authz`, `local_ratelimit`, breaker theo cluster | `docker-compose.yml`, `envoy/envoy.yaml` |
-| Database | PostgreSQL 18, TimescaleDB 2.31.0 (energy), pgvector (copilot), Postgres 17 và Qdrant 1.20.1 (text2sql) | `docker-compose.yml`, `compose.yaml` của agent |
+| Database | PostgreSQL 18, TimescaleDB 2.31.0 (energy), pgvector (copilot), Qdrant 1.20.1 (text2sql) | `docker-compose.yml` |
 | Sự kiện | RabbitMQ 4, queue quorum, exchange `wattprint.events` | `libs/wattprint_common/wattprint_common/events.py` |
 | Danh tính | Keycloak 26.2, OpenID Connect, PKCE, JWT RS256 | `keycloak/realm/wattprint-realm.json` |
 | Học máy | LightGBM, PyTorch CPU (chỉ ảnh `wattprint-nilm`) | `services/core/Dockerfile` |
@@ -90,6 +90,7 @@ Hai khóa riêng cho text2sql. Copilot và energy ký một claim `{home_id, det
 | account | 6 | Một revision Alembic (`20261203_7c4e2a91b6d3_initial.py`) |
 | copilot | 6 | Một revision; vector 1024 chiều trong `tb_chunk` |
 | notification | 2 | Một revision |
+| text2sql | 26 | Một revision; thêm bản đọc `copilot_ro`, vector nằm ở Qdrant |
 | energy | 40 | 64 revision. Gồm bản cũ của bảng account, notification (ví dụ `tb_user_preference`) chưa xóa, ghi ở `docs/debt.md` |
 
 Số bảng đếm từ `__tablename__` trong mã ORM ngày 04/12/2026; chưa đếm trên database đang chạy. Bảng `tb_outbox` và `tb_processed_message` (từ `wattprint_common`) nằm ở service phát hoặc nhận sự kiện tương ứng.

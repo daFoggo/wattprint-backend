@@ -75,8 +75,8 @@ Hành vi 4xx, 5xx, nối, timeout, breaker và bulkhead được kiểm bằng `
 | Chỗ | Cách làm |
 |---|---|
 | `/api/v1/health` | Mỗi service chạy `SELECT 1`, nên báo đúng khi database chết |
-| Compose | 22 điều kiện `depends_on` kiểu `service_healthy`: Envoy chờ api, account, copilot, notification; service chờ database và RabbitMQ |
-| Khởi động lại | 16 container có `restart: unless-stopped`. Ba worker của energy thoát khi mất database và tự dậy lại (đo ở K6) |
+| Compose | 24 điều kiện `depends_on` kiểu `service_healthy`: Envoy chờ api, account, copilot, notification; service chờ database và RabbitMQ |
+| Khởi động lại | 20 container có `restart: unless-stopped`. Ba worker của energy thoát khi mất database và tự dậy lại (đo ở K6) |
 | Broker | Consumer của mọi service nối lại với backoff đến 30 s; broker chết chỉ làm chậm consumer, không làm chết service |
 | Migration | Mỗi service chạy Alembic của mình trước khi nhận yêu cầu |
 

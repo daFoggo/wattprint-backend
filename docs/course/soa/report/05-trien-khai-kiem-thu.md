@@ -4,9 +4,9 @@ Chương này nêu cách đóng gói và chạy hệ thống, CI, các bộ test
 
 ## 5.1 Đóng gói bằng container
 
-![Compose project wattprint chạy Envoy, bốn service backend cùng database riêng, RabbitMQ, Keycloak và mailpit. Compose project wattprint-agent chạy text2sql với Postgres và Qdrant. Dashboard chạy ngoài compose](figures/deployment.svg)
+![Compose project wattprint chạy Envoy, bốn service backend cùng database riêng, RabbitMQ, Keycloak và mailpit. Cùng project đó chạy text2sql, worker, database riêng và Qdrant. Dashboard chạy ngoài compose](figures/deployment.svg)
 
-*Hình 5.1. Triển khai: hai compose project và dịch vụ ngoài.*
+*Hình 5.1. Triển khai: một compose project và dịch vụ ngoài.*
 
 | Container | Image | Cổng |
 |---|---|---|
@@ -18,7 +18,7 @@ Chương này nêu cách đóng gói và chạy hệ thống, CI, các bộ test
 | `wattprint-rabbitmq` | `rabbitmq:4-management` | AMQP trong mạng, giao diện 11100 trên loopback |
 | `wattprint-keycloak`, `-keycloak-db` | Keycloak 26.2, `postgres:18-alpine` | 11095 |
 | `wattprint-mailpit` | `axllent/mailpit:v1.27.4` | 11099, hộp thư thử |
-| text2sql: backend, ingestion-worker, postgres 17, qdrant 1.20.1 | Compose riêng của repo `wattprint-agent` | 11101 (đặt trong `.env` của agent) |
+| `wattprint-text2sql`, `-text2sql-worker`, `-text2sql-db`, `-qdrant` | Dockerfile `services/text2sql`, `postgres:18-alpine`, `qdrant/qdrant:v1.20.1` | text2sql: 11101 trên loopback (quản trị); còn lại không công bố |
 
 Dashboard Next.js chạy ngoài compose. Trên máy chủ, nginx (`deploy/nginx`) kết thúc TLS và chuyển vào Envoy. Danh sách biến môi trường chính ở phụ lục D.
 
@@ -27,20 +27,21 @@ Dashboard Next.js chạy ngoài compose. Trên máy chủ, nginx (`deploy/nginx`
 | Bước | Lệnh | Kết quả |
 |---|---|---|
 | 1 | Sao `.env.example` thành `.env`, điền khóa (`GATEWAY_KEY`, `INTERNAL_SERVICE_KEY` bắt buộc) | |
-| 2 | `docker compose up --build -d` | Bốn service, Envoy, RabbitMQ, Keycloak và các database chạy; mỗi service chạy Alembic của mình lúc khởi động |
+| 2 | `docker compose up --build -d` | Năm service, Envoy, RabbitMQ, Keycloak và các database chạy; mỗi service chạy Alembic của mình lúc khởi động |
 | 3 | Seed nhà demo và bật `replay`, `nilm` | Công tơ phát số đo mỗi 5 giây; ước tính thiết bị theo sau khoảng 1 phút |
-| 4 | Chạy text2sql bằng compose thứ hai (`compose.wattprint.yaml` của agent), đăng ký kết nối, điền `TEXT2SQL_CONNECTION_ID` vào `.env` rồi `docker compose up -d api copilot` | Câu hỏi dữ liệu tự do chạy được |
+| 4 | `docker compose exec text2sql python -m text2sql_service.analytics_setup`, điền `TEXT2SQL_CONNECTION_ID` vào `.env` rồi `docker compose up -d api copilot` | Câu hỏi dữ liệu tự do chạy được |
 
-Một lệnh dựng được toàn bộ backend WattPrint. Text2sql cần lệnh thứ hai vì nằm ở repo khác; đó là lý do M7 ở chương 6 chỉ đạt một phần. Chi tiết: `README.md` mục "Cài đặt và chạy".
+Một lệnh dựng được toàn bộ backend, gồm cả text2sql; bước 4 chỉ đăng ký kết nối. Chi tiết: `README.md` mục "Cài đặt và chạy".
 
 ## 5.3 Tích hợp liên tục
 
-`.github/workflows/ci.yml` có hai job chạy khi đẩy lên `main` hoặc mở pull request.
+`.github/workflows/ci.yml` có ba job chạy khi đẩy lên `main` hoặc mở pull request.
 
 | Job | Việc |
 |---|---|
 | `lint` | `ruff check`, `ruff format --check`, `check_boundaries.py`, `check_ownership.py` |
 | `test` | Dựng service container TimescaleDB và RabbitMQ, chạy toàn bộ `pytest` |
+| `text2sql` | Dựng PostgreSQL 18 và Qdrant, `alembic upgrade head` và `alembic check`, chạy `pytest services/text2sql/tests` |
 
 Lần chạy trên `main` gần nhất (ngày 04/12/2026, run 47190674551) xanh; lần đỏ ngày 03/12 do ba test contract phụ thuộc `.env` và hai test phụ thuộc môi trường đã được sửa. Newman không nằm trong CI.
 
@@ -48,13 +49,14 @@ Lần chạy trên `main` gần nhất (ngày 04/12/2026, run 47190674551) xanh;
 
 | Bộ | Số hàm `test_` (đếm bằng grep) | Phạm vi |
 |---|---|---|
-| `services/core/tests` | 816 | Energy: quyền, số đo, hóa đơn, insight, nilm, công cụ, `ServiceClient` |
+| `services/core/tests` | 818 | Energy: quyền, số đo, hóa đơn, insight, nilm, công cụ, `ServiceClient` |
 | `services/copilot/tests` | 93 | Chat, bộ lọc, riêng tư, công cụ, consumer |
-| `services/account/tests` | 82 | Authz, khách demo, mã mời, saga xóa |
-| `services/notification/tests` | 41 | Hàng gửi, thử lại, consumer |
-| `libs` và `tests/contract` | 25 | Claim, cấu hình Envoy, OpenAPI, khớp đặc tả công cụ giữa copilot và energy |
+| `services/account/tests` | 83 | Authz, khách demo, mã mời, saga xóa |
+| `services/notification/tests` | 42 | Hàng gửi, thử lại, consumer |
+| `services/text2sql/tests` | 331 | SQL guard, che PII, claim, ingestion, chat |
+| `libs` và `tests/contract` | 29 | Claim, cấu hình Envoy, OpenAPI, khớp đặc tả công cụ giữa copilot và energy |
 
-Lần chạy đầy đủ gần nhất ghi trong `AGENTS.md`: 1276 passed, 7 skipped, 26 deselected, ngày 04/12/2026 (11 phút). Báo cáo này không chạy lại. Test dùng database `<db>_test`, `account_test`, `copilot_test` trên máy chủ test, không đụng dữ liệu phát triển. Test NILM cần torch chạy trong container `nilm`. Text2sql có bộ test riêng ở repo `wattprint-agent` (chưa đếm).
+Lần chạy đầy đủ gần nhất ghi trong `AGENTS.md`: 1281 passed, 4 skipped, 26 deselected, ngày 04/12/2026 (11 phút). Báo cáo này không chạy lại. Test dùng database `<db>_test`, `account_test`, `copilot_test` trên máy chủ test, không đụng dữ liệu phát triển. Test NILM cần torch chạy trong container `nilm`. Text2sql có bộ test riêng: `uv run --group text2sql pytest services/text2sql/tests` (313 passed, 18 skipped khi không có Qdrant và Postgres).
 
 ## 5.5 Bộ Postman
 

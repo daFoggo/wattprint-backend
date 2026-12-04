@@ -139,17 +139,14 @@ Mọi container có `restart: unless-stopped`.
 | keycloak, keycloak-db | wattprint-keycloak, -keycloak-db | Keycloak 26.2, `postgres:18-alpine` | keycloak 127.0.0.1:11095 |
 | mailpit | wattprint-mailpit | `axllent/mailpit:v1.27.4` | 127.0.0.1:11099 |
 
-### C.2 Compose project của text2sql (`wattprint-agent/compose.yaml`, `compose.wattprint.yaml`)
+### C.2 Container của text2sql (cùng `docker-compose.yml`)
 
-| Container | Image | Ghi chú |
-|---|---|---|
-| backend | Xây từ `backend/Dockerfile` | Nhận câu hỏi kèm claim ký; cổng đặt trong `.env` của agent |
-| ingestion-worker | Cùng image backend | Kéo `/internal/export` từ energy mỗi `ANALYTICS_PULL_SECONDS` (mặc định 300 s) |
-| postgres | `postgres:17-alpine` | Siêu dữ liệu và bản đọc (schema `analytics`, view `copilot_ro`) |
-| qdrant | `qdrant/qdrant:v1.20.1` | Vector ngữ nghĩa |
-| frontend | Xây từ `frontend/Dockerfile` | Giao diện quản trị |
-
-`compose.wattprint.yaml` nối worker vào mạng `wattprint_default` của backend WattPrint.
+| Service | Container | Image | Ghi chú |
+|---|---|---|---|
+| text2sql | wattprint-text2sql | Xây từ `services/text2sql/Dockerfile` | Nhận câu hỏi kèm claim ký; trong mạng `http://text2sql:11093`, quản trị ở 127.0.0.1:11101; Envoy không route tới |
+| text2sql-worker | wattprint-text2sql-worker | Cùng image text2sql | Index ngữ nghĩa; kéo `/internal/export` từ energy mỗi `ANALYTICS_PULL_SECONDS` (mặc định 300 s) |
+| text2sql-db | wattprint-text2sql-db | `postgres:18-alpine` | Không mở, nội bộ 11105. Cấu hình, ngữ nghĩa và bản đọc (schema `analytics`, view `copilot_ro`) |
+| qdrant | wattprint-qdrant | `qdrant/qdrant:v1.20.1` | Vector ngữ nghĩa, không mở |
 
 ## D. Biến môi trường chính
 
@@ -177,13 +174,13 @@ Nguồn: `services/*/README.md`, `services/*/.../settings.py`, `services/core/ap
 
 | Số liệu | Nguồn, ngày kiểm |
 |---|---|
-| 15, 30, 9, 4 route; 97 route của text2sql | `docs/course/soa/api/openapi-*.json`, đếm phương thức trong `paths`, 04/12/2026 |
-| 5 service, 16 container, 22 điều kiện `service_healthy` | `docker-compose.yml`, đếm bằng grep, 04/12/2026 |
-| 6, 6, 2, 40 bảng ORM | Đếm `__tablename__` trong mã, 04/12/2026 |
+| 15, 30, 9, 4 route; 64 route của text2sql | `docs/course/soa/api/openapi-*.json`, đếm phương thức trong `paths`, 04/12/2026 |
+| 5 service, 20 container, 24 điều kiện `service_healthy` | `docker-compose.yml`, đếm bằng grep, 04/12/2026 |
+| 6, 6, 2, 40, 26 bảng ORM | Đếm `__tablename__` trong mã, 04/12/2026 |
 | 64 revision của energy, một revision mỗi service khác | Đếm tệp trong `services/*/alembic/versions`, 04/12/2026 |
 | 0 khóa ngoại, 0 SQL, 0 import chéo | `python services/core/scripts/check_ownership.py`, 04/12/2026 |
-| 1276 passed, 7 skipped, 26 deselected | `AGENTS.md`, 04/12/2026; không chạy lại |
-| 816, 93, 82, 41, 25 hàm `test_` | Đếm bằng grep, 04/12/2026 |
+| 1281 passed, 4 skipped, 26 deselected | `AGENTS.md`, 04/12/2026; không chạy lại |
+| 818, 93, 83, 42, 331, 29 hàm `test_` | Đếm bằng grep, 04/12/2026 |
 | 60 request, 88 assertion, 0 lỗi | `docs/course/soa/api/newman-run.txt` |
 | K1 đến K6, bảng M7 | `docs/course/soa/api/fault-results.md` (02/12 và 03/12/2026) |
 | CI run 47190674551 xanh | `gh run list -R daFoggo/wattprint-backend`, 04/12/2026 |

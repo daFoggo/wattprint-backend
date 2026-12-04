@@ -6,10 +6,10 @@ Chương này đối chiếu hệ thống với đề bài và nêu giới hạn
 
 | Nhóm | Có | Một phần | Chưa |
 |---|---|---|---|
-| Yêu cầu bắt buộc (8) | 6 | 2 (M3, M7) | 0 |
+| Yêu cầu bắt buộc (8) | 7 | 1 (M3) | 0 |
 | Điểm cộng (4) | 4 (B4 hẹp) | 0 | 0 |
 
-Hệ thống đã tách thành năm service sau một gateway. Hai điểm chưa đủ chữ của đề: tệp OpenAPI của text2sql chưa khai lỗi 4xx, và text2sql cần một lệnh compose thứ hai.
+Hệ thống đã tách thành năm service sau một gateway. Một điểm chưa đủ chữ của đề: tệp OpenAPI của text2sql chưa khai lỗi 4xx.
 
 ## 6.2 Yêu cầu bắt buộc
 
@@ -17,11 +17,11 @@ Hệ thống đã tách thành năm service sau một gateway. Hai điểm chưa
 |---|---|---|---|
 | M1 | Bài toán, người dùng, ít nhất 5 quy tắc | Chương 1; chín nhóm quy tắc có mã lỗi | Có |
 | M2 | Ít nhất 3 service có mã và dữ liệu riêng, giải thích cách chia | Năm service, mỗi service một thư mục, Dockerfile, database; `check_ownership.py`: 0 khóa ngoại, 0 SQL, 0 import chéo. Còn dùng chung thư viện `wattprint_common` | Có |
-| M3 | Mỗi service ít nhất 4 endpoint REST, một endpoint trả 4xx theo nghiệp vụ, một tệp OpenAPI | Account 15, energy 30, copilot 9, notification 4; bốn tệp OpenAPI khai 4xx. Tệp của text2sql chỉ khai 200, 201, 204, 422 | Một phần |
-| M4 | Gateway là điểm vào duy nhất, chỉ định tuyến và áp chính sách | Envoy là cổng công bố duy nhất của bốn service; `/api/v1/internal` trả 404. Compose của agent có cổng riêng 11101 cho text2sql | Có |
+| M3 | Mỗi service ít nhất 4 endpoint REST, một endpoint trả 4xx theo nghiệp vụ, một tệp OpenAPI | Account 15, energy 30, copilot 9, notification 4; bốn tệp OpenAPI khai 4xx. Tệp của text2sql chỉ khai 200, 201, 202, 204, 422 | Một phần |
+| M4 | Gateway là điểm vào duy nhất, chỉ định tuyến và áp chính sách | Envoy là cổng công bố duy nhất của bốn service; `/api/v1/internal` trả 404. Cổng quản trị 11101 của text2sql chỉ mở trên loopback | Có |
 | M5 | Timeout và thử lại cho mọi lời gọi; phân biệt 4xx với 503, 504; địa chỉ từ biến môi trường; `/health` | Mục 4.2; `ServiceClient`; bốn service có `/health` với `SELECT 1`. Giới hạn: lỗi LLM và text2sql sau khi luồng mở không thành 503 hay 504; địa chỉ upstream của Envoy viết cứng | Có |
 | M6 | Luồng qua ít nhất 2 service có hoàn tác hoặc trạng thái chờ | Saga xóa tài khoản qua năm bên (chương 8); khách demo xóa ngược khi lỗi, không xóa được thì `ORPHAN` | Có |
-| M7 | Dockerfile mỗi service, một lệnh `docker compose up` chạy cả hệ thống | Bốn Dockerfile, một lệnh cho backend. Text2sql chạy bằng compose thứ hai | Một phần |
+| M7 | Dockerfile mỗi service, một lệnh `docker compose up` chạy cả hệ thống | Năm Dockerfile, một compose project, một lệnh | Có |
 | M8 | Postman ít nhất 10 request có lỗi nghiệp vụ; ít nhất 2 tình huống lỗi có số liệu trước và sau | Bốn bộ, 60 request, 88 assertion, 0 lỗi; chín kịch bản lỗi sau khi tách, "trước" lấy từ K1 đến K6 | Có |
 
 ## 6.3 Điểm cộng
@@ -43,7 +43,7 @@ Nhận xét của nhóm, không phải điểm.
 | Thiết kế kiến trúc | Ranh giới theo dữ liệu, kiểm bằng script; một cổng; sự kiện có outbox và inbox | Account là điểm hỏng chung; một bản mỗi service |
 | API và OpenAPI | 58 route công khai đúng quy ước; thân lỗi thống nhất; OpenAPI khai 4xx cho bốn service | OpenAPI của text2sql chưa khai 4xx; lỗi của Envoy dùng thân khác |
 | Độ tin cậy, có số liệu | Timeout, thử lại, breaker, bulkhead; saga có bù trừ; đo trước và sau | Lỗi LLM và text2sql sau khi luồng mở là 200 kèm lỗi; vài 503 của copilot chưa rõ nguyên nhân |
-| Triển khai và kiểm thử | Một lệnh cho backend, 60 request Postman, 1276 test xanh ở lần chạy 04/12 | Text2sql cần lệnh thứ hai; Newman ngoài CI |
+| Triển khai và kiểm thử | Một lệnh cho cả backend, 60 request Postman, 1281 test xanh ở lần chạy 04/12 | Newman ngoài CI |
 
 ## 6.5 Hạn chế
 
@@ -62,7 +62,6 @@ Nhận xét của nhóm, không phải điểm.
 | Việc | Đóng yêu cầu |
 |---|---|
 | Khai 4xx trong OpenAPI của text2sql | M3 |
-| Một lệnh cho cả hệ thống: gộp compose của agent hoặc script gọi cả hai | M7 |
 | Sửa CI về xanh, thêm Newman vào CI | B4 |
 | Xóa bản cũ của bảng trong `db` | Hạn chế mục 6.5 |
 | Tìm nguyên nhân 503 của copilot khi energy dừng; đo lại SSE | Độ tin cậy |
