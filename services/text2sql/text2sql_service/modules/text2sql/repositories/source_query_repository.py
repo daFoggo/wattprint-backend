@@ -86,7 +86,7 @@ async def run_read_only(url: URL, sql: str, max_rows: int, timeout_seconds: int)
                 "lock_timeout": str(LOCK_TIMEOUT_MS),
                 "idle_in_transaction_session_timeout": str(timeout_ms),
                 "TimeZone": settings.text2sql_timezone,
-                "application_name": "superset-ai",
+                "application_name": "wattprint-text2sql",
             },
         },
     )

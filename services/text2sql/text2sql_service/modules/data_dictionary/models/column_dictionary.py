@@ -3,10 +3,10 @@ from uuid import UUID
 from sqlalchemy import Boolean, ForeignKey, String, Text, Uuid, false
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.base_model import AuditedModel
+from text2sql_service.base_model import BaseModel
 
 
-class ColumnDictionary(AuditedModel):
+class ColumnDictionary(BaseModel):
     __tablename__ = "tb_column_dictionaries"
 
     column_id: Mapped[UUID] = mapped_column(

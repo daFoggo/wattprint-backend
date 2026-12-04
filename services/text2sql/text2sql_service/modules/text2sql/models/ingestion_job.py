@@ -1,4 +1,3 @@
-import sqlite3
 from datetime import datetime
 from uuid import UUID
 
@@ -12,10 +11,8 @@ from sqlalchemy import (
     String,
     Text,
     Uuid,
-    event,
     text,
 )
-from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Mapped, mapped_column
 
 from text2sql_service.base_model import TECHNICAL_SCHEMA, BaseModel
@@ -30,14 +27,6 @@ FINISHED_STATUSES = (SUCCEEDED, FAILED, SUPERSEDED)
 EVENT = "event"
 SCHEDULE = "schedule"
 MANUAL = "manual"
-
-
-@event.listens_for(Engine, "connect")
-def attach_technical_schema_to_sqlite(dbapi_connection: object, connection_record: object) -> None:
-    if isinstance(dbapi_connection, sqlite3.Connection):
-        attached = {row[1] for row in dbapi_connection.execute("PRAGMA database_list")}
-        if TECHNICAL_SCHEMA not in attached:
-            dbapi_connection.execute(f"ATTACH DATABASE ':memory:' AS {TECHNICAL_SCHEMA}")
 
 
 class IngestionJob(BaseModel):

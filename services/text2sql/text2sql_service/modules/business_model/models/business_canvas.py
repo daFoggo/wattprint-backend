@@ -3,10 +3,10 @@ from uuid import UUID
 from sqlalchemy import ForeignKey, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.base_model import AuditedModel
+from text2sql_service.base_model import BaseModel
 
 
-class BusinessCanvas(AuditedModel):
+class BusinessCanvas(BaseModel):
     __tablename__ = "tb_business_canvases"
 
     connection_id: Mapped[UUID] = mapped_column(

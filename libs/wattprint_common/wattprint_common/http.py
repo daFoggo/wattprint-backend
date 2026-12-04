@@ -6,7 +6,6 @@ sent it, a breaker and a bulkhead per callee, X-Request-Id and Idempotency-Key f
 
 import asyncio
 import time
-import uuid
 
 import httpx
 
@@ -132,7 +131,3 @@ class ServiceClient:
                         raise _unavailable(self.name, f"{self.name} failed ({r.status_code})")
                 await asyncio.sleep(self.backoff_s * 2**attempt)
         raise AssertionError("unreachable")  # pragma: no cover
-
-
-def new_idempotency_key() -> str:
-    return str(uuid.uuid4())

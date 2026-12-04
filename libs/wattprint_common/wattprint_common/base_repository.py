@@ -2,7 +2,7 @@ from abc import ABC
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
@@ -86,14 +86,6 @@ class BaseRepository[ModelT: Base](ABC):
             stmt = stmt.limit(min(limit, MAX_LIMIT))
         return list((await self.session.scalars(stmt)).all())
 
-    async def read_count(self, *where: ColumnElement[bool], **filters: Any) -> int:
-        stmt = select(func.count()).select_from(self.model).where(*self._where(where, filters))
-        return int(await self.session.scalar(stmt) or 0)
-
-    async def read_exists(self, *where: ColumnElement[bool], **filters: Any) -> bool:
-        stmt = select(self.model).where(*self._where(where, filters)).exists()
-        return bool(await self.session.scalar(select(stmt)))
-
     # ---- update --------------------------------------------------------------------------------
 
     async def update(self, instance: ModelT, **data: Any) -> ModelT:
@@ -103,9 +95,6 @@ class BaseRepository[ModelT: Base](ABC):
             setattr(instance, name, value)
         await self.session.flush()
         return instance
-
-    async def update_by_id(self, ident: Any, **data: Any) -> ModelT:
-        return await self.update(await self.read_by_id_or_fail(ident), **data)
 
     # ---- delete --------------------------------------------------------------------------------
 

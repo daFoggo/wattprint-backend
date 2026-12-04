@@ -2,7 +2,6 @@ import math
 import re
 import unicodedata
 from dataclasses import dataclass
-from datetime import datetime
 from typing import Any
 
 from .spec import ChartField
@@ -11,7 +10,6 @@ EMPTY_LABEL = "(Trống)"
 NON_FINITE = frozenset({"nan", "-nan", "infinity", "-infinity", "+infinity", "inf", "-inf", "+inf"})
 PLAIN_WORDS = frozenset({"nam", "year", "id", "ma", "code", "key"})
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-ISO_DATETIME = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}")
 CATEGORY_TYPES = frozenset({"text", "boolean", "other"})
 TEMPORAL_TYPES = frozenset({"date", "datetime"})
 
@@ -72,59 +70,6 @@ def field_kinds(field: ChartField) -> frozenset[str]:
     if field.type == "number":
         return frozenset({"N", "C"}) if field.role == "dimension" else frozenset({"N"})
     return frozenset({"C"})
-
-
-def _json_type(values: list[Any]) -> str:
-    present = [value for value in values if value is not None]
-    if not present:
-        return "other"
-    if all(isinstance(value, bool) for value in present):
-        return "boolean"
-    if all(is_number(value) or is_non_finite(value) for value in present) and any(
-        isinstance(value, (int, float)) and not isinstance(value, bool) for value in present
-    ):
-        return "number"
-    if all(isinstance(value, str) and ISO_DATE.match(value) for value in present):
-        return "date"
-    if all(
-        isinstance(value, str) and (ISO_DATE.match(value) or ISO_DATETIME.match(value))
-        for value in present
-    ):
-        if all(_midnight(value) for value in present):
-            return "date"
-        return "datetime"
-    return "text"
-
-
-def _midnight(value: str) -> bool:
-    if ISO_DATE.match(value):
-        return True
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError:
-        return False
-    return (parsed.hour, parsed.minute, parsed.second, parsed.microsecond) == (0, 0, 0, 0)
-
-
-def infer_fields(columns: list[str], rows: list[list[Any]]) -> list[ChartField]:
-    fields = []
-    for index, name in enumerate(columns):
-        values = [
-            row[index] if isinstance(row, (list, tuple)) and index < len(row) else None
-            for row in rows
-        ]
-        kind = _json_type(values)
-        plain = kind == "number" and is_plain_name(name)
-        fields.append(
-            ChartField(
-                name=name,
-                label=humanize(name),
-                type=kind,
-                format_hint="plain" if plain else None,
-                role="measure" if kind == "number" and not plain else "dimension",
-            )
-        )
-    return fields
 
 
 @dataclass(frozen=True)

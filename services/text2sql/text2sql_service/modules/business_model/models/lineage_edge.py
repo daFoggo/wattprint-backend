@@ -3,10 +3,10 @@ from uuid import UUID
 from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint, Uuid, false, true
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.base_model import AuditedModel
+from text2sql_service.base_model import BaseModel
 
 
-class LineageEdge(AuditedModel):
+class LineageEdge(BaseModel):
     __tablename__ = "tb_lineage_edges"
     __table_args__ = (
         UniqueConstraint("source_table_dictionary_id", "target_table_dictionary_id", "kind"),

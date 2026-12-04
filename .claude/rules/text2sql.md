@@ -14,4 +14,4 @@ Source of truth: services/text2sql/README.md and services/text2sql/docs/. This c
 - Layers are route -> service -> repository; repositories never commit, the caller commits once. Timestamps are aware UTC.
 - `text2sql_service/agent/` never imports `modules` (`check_boundaries.py`); prompts live in `agent/prompts/`.
 - A new model is imported in its module's `models/__init__.py` and its package listed in `model_registry.MODEL_PACKAGES`.
-- Tests use fake LLMs and SQLite (`tests/sqlite_db.py`): `uv run --group text2sql pytest services/text2sql/tests` (the group conflicts with `nilm`). `scripts/text2sql_eval` calls the real LLM and costs money: ask first.
+- Tests use fake LLMs and SQLite (`tests/sqlite_db.py`): `uv run --group text2sql pytest services/text2sql/tests` (the group conflicts with `nilm`).

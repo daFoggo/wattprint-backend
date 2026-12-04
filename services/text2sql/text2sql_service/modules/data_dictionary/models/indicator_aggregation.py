@@ -3,10 +3,10 @@ from uuid import UUID
 from sqlalchemy import ForeignKey, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.base_model import AuditedModel
+from text2sql_service.base_model import BaseModel
 
 
-class IndicatorAggregation(AuditedModel):
+class IndicatorAggregation(BaseModel):
     __tablename__ = "tb_indicator_aggregations"
     __table_args__ = (UniqueConstraint("table_dictionary_id", "source_code"),)
 

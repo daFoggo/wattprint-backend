@@ -7,7 +7,6 @@ from .spec import CHART_VERSION, PALETTE, Strict
 
 KIND_TYPES = {"N": ("number",), "C": ("text", "boolean", "other"), "T": ("date", "datetime")}
 KIND_NAMES = {"N": "số", "C": "văn bản", "T": "ngày giờ"}
-ANY_KIND = frozenset({"N", "C", "T"})
 
 
 class NoOptions(Strict):
@@ -365,20 +364,6 @@ TYPES: tuple[ChartTypeDef, ...] = (
     ChartTypeDef("table", "Bảng", "Bảng", (), TableOptions, aggregates=False, min_points=0),
 )
 CATALOG: dict[str, ChartTypeDef] = {item.type: item for item in TYPES}
-ROLE_NAMES = (
-    "x",
-    "y",
-    "series",
-    "row",
-    "path",
-    "size",
-    "color",
-    "goal",
-    "compare",
-    "source",
-    "target",
-    "label",
-)
 MULTI_ROLES = frozenset({"y", "path"})
 NO_FACET = frozenset(
     {

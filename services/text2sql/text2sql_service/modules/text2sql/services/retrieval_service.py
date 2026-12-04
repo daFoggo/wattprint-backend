@@ -1,6 +1,5 @@
-import logging
 import unicodedata
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import select
@@ -16,15 +15,10 @@ from text2sql_service.modules.database_connection.api import (
 from text2sql_service.modules.metric_management.api import (
     Metric,
 )
-from text2sql_service.settings import settings
 
 from ..repositories.qdrant_repository import QdrantRepository
-from ..utils.exceptions import Text2SqlConnectionNotFoundError, Text2SqlRerankUnavailableError
-from .catalog_context import load_context
-from .index_documents import build_metric_documents, referenced_columns
-from .reranker import Reranker
-
-logger = logging.getLogger("text2sql.retrieve")
+from ..utils.exceptions import Text2SqlConnectionNotFoundError
+from .index_documents import referenced_columns
 
 
 @dataclass(frozen=True)
@@ -36,14 +30,11 @@ class MetricCandidate:
     description: str | None
     score: float
     matched_topics: list[str]
-    rerank_score: float | None = None
 
 
 @dataclass(frozen=True)
 class RetrievalOutcome:
     candidates: list[MetricCandidate]
-    reranked: bool = False
-    rerank_error: str | None = None
 
 
 def _normalized(value: str) -> str:
@@ -64,52 +55,19 @@ class RetrievalService:
         self.embedding = embedding
 
     async def top_metrics(
-        self, connection_id: UUID, question: str, k: int = 5, reranker: Reranker | None = None
+        self, connection_id: UUID, question: str, k: int = 5
     ) -> list[MetricCandidate]:
-        return (await self.search(connection_id, question, k, reranker)).candidates
+        return (await self.search(connection_id, question, k)).candidates
 
     async def search(
         self,
         connection_id: UUID,
         question: str,
         k: int = 5,
-        reranker: Reranker | None = None,
         vector: list[float] | None = None,
     ) -> RetrievalOutcome:
         ranked = await self._ranked_candidates(connection_id, question, k, vector)
-        pool = ranked[: max(k, settings.text2sql_rerank_pool)]
-        if reranker is None or not pool:
-            return RetrievalOutcome(candidates=ranked[:k])
-        try:
-            passages = await self._passages(connection_id, pool)
-            scores = await reranker.rerank(question, passages, "metric")
-        except Text2SqlRerankUnavailableError as error:
-            logger.warning("Rerank lỗi, dùng thứ tự gốc: %s", error.code)
-            return RetrievalOutcome(candidates=ranked[:k], rerank_error=error.code)
-        rescored = [
-            replace(candidate, rerank_score=round(score, 6))
-            for candidate, score in zip(pool, scores, strict=True)
-        ]
-        rescored.sort(
-            key=lambda candidate: (
-                -(candidate.rerank_score or 0.0),
-                -candidate.score,
-                candidate.name,
-                str(candidate.metric_id),
-            )
-        )
-        return RetrievalOutcome(candidates=rescored[:k], reranked=True)
-
-    async def _passages(self, connection_id: UUID, candidates: list[MetricCandidate]) -> list[str]:
-        context = await load_context(self.session, connection_id)
-        documents = {
-            document.entity_id: document.text
-            for document in await build_metric_documents(self.session, context)
-        }
-        return [
-            documents.get(str(candidate.metric_id), f"Metric: {candidate.label or candidate.name}")
-            for candidate in candidates
-        ]
+        return RetrievalOutcome(candidates=ranked[:k])
 
     async def _ranked_candidates(
         self, connection_id: UUID, question: str, k: int, vector: list[float] | None = None

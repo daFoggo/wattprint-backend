@@ -1,6 +1,8 @@
 # text2sql
 
 Dịch vụ hỏi đáp dữ liệu: câu hỏi tiếng Việt → SQL chỉ đọc trên database nguồn → câu trả lời, bảng, biểu đồ.
+Quy tắc: chỉ import `wattprint_common` và `text2sql_service`, không bao giờ `app.*`.
+
 Chỉ gọi được trong mạng compose (copilot và api gọi `http://text2sql:11093`), Envoy không route tới.
 
 ```mermaid

@@ -29,7 +29,6 @@ from text2sql_service.modules.text2sql.services.index_documents import (
 )
 from text2sql_service.modules.text2sql.services.ingestion_service import IngestionService
 from text2sql_service.modules.text2sql.services.retrieval_service import RetrievalService
-from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlRerankUnavailableError
 from text2sql_service.settings import settings
 
 
@@ -271,22 +270,7 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result[0].matched_topics, ["column"])
 
 
-class FakeReranker:
-    def __init__(self, scores=None, error=None):
-        self.scores = scores
-        self.error = error
-        self.received = []
-        self.subjects = []
-
-    async def rerank(self, question, passages, subject="metric"):
-        self.received.append(list(passages))
-        self.subjects.append(subject)
-        if self.error is not None:
-            raise self.error
-        return self.scores(passages) if callable(self.scores) else list(self.scores)
-
-
-class RerankRetrievalTests(unittest.IsolatedAsyncioTestCase):
+class RetrievalOrderTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         self.connection_id = uuid4()
         table_id = uuid4()
@@ -313,83 +297,15 @@ class RerankRetrievalTests(unittest.IsolatedAsyncioTestCase):
                 ]
             }
         )
-        documents = [
-            SimpleNamespace(entity_id=str(metric.id), text=f"Metric: {metric.label}")
-            for metric in self.metrics
-        ]
-        for target, value in (("load_context", None), ("build_metric_documents", documents)):
-            patcher = patch(
-                f"text2sql_service.modules.text2sql.services.retrieval_service.{target}",
-                **(
-                    {"return_value": value}
-                    if target == "build_metric_documents"
-                    else {"return_value": value}
-                ),
-            )
-            patcher.start()
-            self.addCleanup(patcher.stop)
 
     def service(self) -> RetrievalService:
         return RetrievalService(FakeSession(self.metrics), self.index, FakeEmbedding())
 
-    async def test_without_reranker_keeps_retrieval_order_and_has_no_rerank_score(self) -> None:
-        outcome = await self.service().search(self.connection_id, "doanh thu", 3)
-        self.assertEqual(
-            [candidate.name for candidate in outcome.candidates],
-            ["order_count", "revenue", "avg_ticket"],
-        )
-        self.assertFalse(outcome.reranked)
-        self.assertEqual({candidate.rerank_score for candidate in outcome.candidates}, {None})
-
-    async def test_reranker_reorders_candidates_by_its_score(self) -> None:
-        reranker = FakeReranker(
-            scores=lambda passages: [1.0 if "Doanh thu" in text else 0.1 for text in passages]
-        )
-        outcome = await self.service().search(self.connection_id, "doanh thu", 3, reranker)
-        self.assertTrue(outcome.reranked)
-        self.assertEqual(outcome.candidates[0].name, "revenue")
-        self.assertEqual(outcome.candidates[0].rerank_score, 1.0)
-        self.assertEqual(reranker.received[0][0], "Metric: Số đơn")
-
-    async def test_rerank_score_ties_fall_back_to_retrieval_order(self) -> None:
-        outcome = await self.service().search(
-            self.connection_id, "q", 3, FakeReranker(scores=[0.5, 0.5, 0.5])
-        )
-        self.assertEqual(
-            [candidate.name for candidate in outcome.candidates],
-            ["order_count", "revenue", "avg_ticket"],
-        )
-
-    async def test_k_applies_after_reranking(self) -> None:
-        reranker = FakeReranker(scores=[0.0, 0.2, 0.9])
-        names = [
-            candidate.name
-            for candidate in await self.service().top_metrics(self.connection_id, "q", 1, reranker)
-        ]
-        self.assertEqual(names, ["avg_ticket"])
-
-    async def test_pool_is_capped_by_configuration_but_never_below_k(self) -> None:
-        reranker = FakeReranker(scores=[0.3, 0.9])
-        with patch.object(settings, "text2sql_rerank_pool", 2):
-            outcome = await self.service().search(self.connection_id, "q", 1, reranker)
-        self.assertEqual(len(reranker.received[0]), 2)
-        self.assertEqual(outcome.candidates[0].name, "revenue")
-
-    async def test_reranker_failure_falls_back_to_retrieval_order_with_warning(self) -> None:
-        reranker = FakeReranker(error=Text2SqlRerankUnavailableError())
-        outcome = await self.service().search(self.connection_id, "q", 2, reranker)
-        self.assertFalse(outcome.reranked)
-        self.assertEqual(outcome.rerank_error, "text2sql_rerank_unavailable")
+    async def test_search_keeps_retrieval_order_and_limits_to_k(self) -> None:
+        outcome = await self.service().search(self.connection_id, "doanh thu", 2)
         self.assertEqual(
             [candidate.name for candidate in outcome.candidates], ["order_count", "revenue"]
         )
-        self.assertEqual({candidate.rerank_score for candidate in outcome.candidates}, {None})
-
-    async def test_no_candidates_means_no_rerank_call(self) -> None:
-        reranker = FakeReranker(scores=[])
-        self.index.hits = {}
-        outcome = await self.service().search(self.connection_id, "q", 3, reranker)
-        self.assertEqual((outcome.candidates, outcome.reranked, reranker.received), ([], False, []))
 
 
 class IndexTests(unittest.IsolatedAsyncioTestCase):

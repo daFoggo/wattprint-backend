@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 
 from sqlalchemy import text
 from wattprint_common.events import outbox_running
+from wattprint_common.heartbeat import beat
 
-from app.common.heartbeat import beat
 from app.config import settings
 from app.database import SessionLocal, engine
 

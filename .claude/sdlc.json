@@ -8,7 +8,7 @@
       "run": "uv run ruff check {file} && uv run ruff format --check {file}"
     },
     {
-      "glob": "services/core/app/modules/**/*.py",
+      "glob": "services/{core/app/modules,text2sql/text2sql_service}/**/*.py",
       "cwd": ".",
       "run": "uv run python services/core/scripts/check_boundaries.py {file}"
     }

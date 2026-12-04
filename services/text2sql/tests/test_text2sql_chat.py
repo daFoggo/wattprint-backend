@@ -151,7 +151,7 @@ class FakeRetrieval:
     def __init__(self) -> None:
         self.calls: list[tuple[str, list[float] | None]] = []
 
-    async def search(self, connection_id, question, k=5, reranker=None, vector=None):
+    async def search(self, connection_id, question, k=5, vector=None):
         self.calls.append((question, vector))
         return RetrievalOutcome(
             candidates=[
@@ -172,7 +172,7 @@ class FakeTopicSearch:
     def __init__(self) -> None:
         self.calls: list[tuple[str, str, str | None, list[float] | None]] = []
 
-    async def search(self, connection_id, topic, question, k=5, reranker=None, vector=None):
+    async def search(self, connection_id, topic, question, k=5, vector=None):
         self.calls.append((topic, question, vector))
         return TopicSearchOutcome(
             hits=[

@@ -1,7 +1,7 @@
 from sqlalchemy import Column, ForeignKey, String, Table, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.base_model import AuditedModel, Base
+from text2sql_service.base_model import Base, BaseModel
 
 business_domain_tables = Table(
     "tb_business_domain_tables",
@@ -22,7 +22,7 @@ business_domain_tables = Table(
 )
 
 
-class BusinessDomain(AuditedModel):
+class BusinessDomain(BaseModel):
     __tablename__ = "tb_business_domains"
 
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)

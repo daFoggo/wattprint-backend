@@ -22,11 +22,6 @@ class Text2SqlIndexUnavailableError(ServiceUnavailableError):
     message = "Không thể truy cập chỉ mục Text2SQL."
 
 
-class Text2SqlRerankUnavailableError(ServiceUnavailableError):
-    code = "text2sql_rerank_unavailable"
-    message = "Không thể xếp hạng lại kết quả."
-
-
 class Text2SqlAgentUnavailableError(ServiceUnavailableError):
     code = "text2sql_agent_unavailable"
     message = "Không thể gọi mô hình ngôn ngữ để xử lý câu hỏi."

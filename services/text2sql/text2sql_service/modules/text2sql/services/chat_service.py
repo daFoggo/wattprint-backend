@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID, uuid7
 
 from langchain_core.exceptions import OutputParserException
 from openai import OpenAIError
@@ -196,7 +196,7 @@ class ChatService:
         should_stop: Callable[[], bool] = never,
     ) -> ChatOut:
         connection_id, user, paused = prepared.connection_id, prepared.user_id, prepared.paused
-        thread_id = paused.id if paused is not None else uuid4()
+        thread_id = paused.id if paused is not None else uuid7()
         masker: PiiMasker = prepared.agent_run.masker
         # Graph và LLM chỉ thấy nhãn thay thế; chữ gửi người dùng được thay về giá trị thật.
         shown_emit = UnmaskingEmit(emit, masker) if emit is not None else None

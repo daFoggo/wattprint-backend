@@ -18,6 +18,8 @@ RUN if [ "$WITH_NILM" = "1" ]; then \
         "torch==$(uv export --locked --only-group nilm --no-hashes | sed -n 's/^torch==\([0-9.]*\).*/\1/p')"; \
     fi
 COPY services/core /code/services/core
+RUN useradd --create-home --uid 10001 app
+USER app
 EXPOSE 11093
 ENV PYTHONPATH=/code/services/core
 WORKDIR /code/services/core

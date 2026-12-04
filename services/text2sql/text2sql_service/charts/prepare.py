@@ -371,7 +371,3 @@ def _sorted_x(
     missing = float("-inf") if descending else float("inf")
     ordered = sorted(plain, key=lambda value: totals.get(value, missing), reverse=descending)
     return ordered + tail
-
-
-def chart_stats(spec: ChartSpec, fields: list[ChartField], rows: list[list[Any]]) -> dict[str, int]:
-    return prepare(spec, fields, rows).stats

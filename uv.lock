@@ -3740,7 +3740,6 @@ nilm = [
     { name = "xformers" },
 ]
 text2sql = [
-    { name = "asyncpg" },
     { name = "cryptography" },
     { name = "langchain-core" },
     { name = "langchain-openai" },
@@ -3786,7 +3785,6 @@ nilm = [
     { name = "xformers", specifier = ">=0.0.35" },
 ]
 text2sql = [
-    { name = "asyncpg", specifier = ">=0.29" },
     { name = "cryptography", specifier = ">=50.0.2" },
     { name = "langchain-core", specifier = ">=1.8.0" },
     { name = "langchain-openai", specifier = ">=1.0" },
