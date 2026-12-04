@@ -1,0 +1,35 @@
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from text2sql_service.modules.database_connection.models import DatabaseSchema, DatabaseTable
+
+from ..models import Metric
+
+
+class MetricRepository:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def get(self, metric_id: UUID) -> Metric | None:
+        return self.session.get(Metric, metric_id)
+
+    def list(self, connection_id: UUID | None = None) -> list[Metric]:
+        statement = select(Metric).order_by(Metric.name, Metric.id)
+        if connection_id is not None:
+            table_ids = (
+                select(DatabaseTable.id)
+                .join(DatabaseSchema)
+                .where(DatabaseSchema.connection_id == connection_id)
+            )
+            statement = statement.where(Metric.table_id.in_(table_ids))
+        return list(self.session.scalars(statement))
+
+    def find_by_name(self, table_id: UUID, name: str) -> Metric | None:
+        return self.session.scalar(
+            select(Metric).where(
+                Metric.table_id == table_id,
+                Metric.name == name,
+            )
+        )

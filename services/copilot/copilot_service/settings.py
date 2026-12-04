@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     copilot_llm_order: str = "openrouter"
     copilot_llm_cooldown_s: float = 60.0
     copilot_guard_model: str = "meta-llama/llama-guard-4-12b"  # empty: no content guard
-    text2sql_url: str = "http://host.docker.internal:11101"
+    text2sql_url: str = "http://text2sql:11093"
     text2sql_connection_id: str = ""
     text2sql_service_key: str = ""
     # Old tool calls out by age (privacy spec R1.2); off like core's switch of the same name.

@@ -1,7 +1,30 @@
 name: wattprint
 
+x-text2sql-env: &text2sql-env
+  DATABASE_URL: postgresql+psycopg://text2sql:${TEXT2SQL_DB_PASSWORD:?TEXT2SQL_DB_PASSWORD is required}@text2sql-db:11105/text2sql
+  CONNECTION_ENCRYPTION_KEY: ${CONNECTION_ENCRYPTION_KEY:?CONNECTION_ENCRYPTION_KEY is required}
+  TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-} # empty: the service refuses to start
+  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+  OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+  OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-6-luna}
+  QDRANT_URL: http://qdrant:6333
+  TEXT2SQL_COLLECTION: ${TEXT2SQL_COLLECTION:-text2sql_semantics_v1}
+  TEXT2SQL_EMBEDDING_MODEL: ${TEXT2SQL_EMBEDDING_MODEL:-openai/text-embedding-3-small}
+  TEXT2SQL_EMBEDDING_DIMENSIONS: ${TEXT2SQL_EMBEDDING_DIMENSIONS:-1536}
+  TEXT2SQL_QUERY_TIMEOUT_SECONDS: ${TEXT2SQL_QUERY_TIMEOUT_SECONDS:-15}
+  TEXT2SQL_QUERY_MAX_ROWS: ${TEXT2SQL_QUERY_MAX_ROWS:-200}
+  TEXT2SQL_AGENT_MAX_ROWS_TO_LLM: ${TEXT2SQL_AGENT_MAX_ROWS_TO_LLM:-50}
+  TEXT2SQL_AGENT_MAX_STEPS: ${TEXT2SQL_AGENT_MAX_STEPS:-12}
+  TEXT2SQL_TIMEZONE: ${TEXT2SQL_TIMEZONE:-Asia/Ho_Chi_Minh}
+  TEXT2SQL_CLARIFICATION_TTL_MINUTES: ${TEXT2SQL_CLARIFICATION_TTL_MINUTES:-1440}
+  TEXT2SQL_CHART_TYPES_ENABLED: ${TEXT2SQL_CHART_TYPES_ENABLED:-}
+  TEXT2SQL_RERANK_MODEL: ${TEXT2SQL_RERANK_MODEL:-typesafe/jev-1.14}
+  TEXT2SQL_RERANK_POOL: ${TEXT2SQL_RERANK_POOL:-20}
+  TEXT2SQL_RERANK_CONCURRENCY: ${TEXT2SQL_RERANK_CONCURRENCY:-8}
+  TEXT2SQL_RERANK_TIMEOUT_SECONDS: ${TEXT2SQL_RERANK_TIMEOUT_SECONDS:-20}
+
 x-copilot-env: &copilot-env
-  TEXT2SQL_URL: ${TEXT2SQL_URL:-http://host.docker.internal:11101}
+  TEXT2SQL_URL: ${TEXT2SQL_URL:-http://text2sql:11093}
   TEXT2SQL_CONNECTION_ID: ${TEXT2SQL_CONNECTION_ID:-}
   TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-}
   OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
@@ -166,6 +189,32 @@ services:
       timeout: 5s
       retries: 10
 
+  text2sql-db:
+    # The text2sql service's own database: its settings, jobs, checkpoints and the read copy it queries.
+    image: postgres:18-alpine
+    container_name: wattprint-text2sql-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: text2sql
+      POSTGRES_PASSWORD: ${TEXT2SQL_DB_PASSWORD:?TEXT2SQL_DB_PASSWORD is required}
+      POSTGRES_DB: text2sql
+      PGPORT: "11105"
+    volumes:
+      - wattprint_text2sql_pg18data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "text2sql", "-d", "text2sql"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    # text2sql's vector index. Not published.
+    image: qdrant/qdrant:v1.20.1
+    container_name: wattprint-qdrant
+    restart: unless-stopped
+    volumes:
+      - wattprint_qdrantdata:/qdrant/storage
+
   mailpit:
     # Dev SMTP: catches every mail Keycloak sends (verify email, reset password). Inbox: http://localhost:11099
     image: axllent/mailpit:v1.27.4
@@ -233,8 +282,6 @@ services:
       WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-}
       DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-}
       <<: *copilot-env
-    extra_hosts:
-      - "host.docker.internal:host-gateway" # text2sql runs in its own compose project
     # No published port: the gateway below is the only way in.
     expose: ["11093"]
     depends_on:
@@ -258,6 +305,7 @@ services:
       - ./services:/code/services
       - ./tests:/code/tests # tests/contract
       - ./envoy:/code/envoy:ro # tests/contract/test_envoy_config.py reads the routing table
+      - ./docker-compose.yml:/code/docker-compose.yml:ro # tests/contract/test_text2sql_wiring.py
       - ./dataset:/data:ro
     command: sh -c "alembic -c services/core/alembic.ini upgrade head && exec uvicorn --app-dir services/core app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --reload --reload-dir /code/services/core/app --reload-dir /code/libs --timeout-graceful-shutdown 3"
 
@@ -365,15 +413,13 @@ services:
       OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
       COPILOT_LLM_ORDER: ${COPILOT_LLM_ORDER:-openrouter}
       COPILOT_GUARD_MODEL: ${COPILOT_GUARD_MODEL-meta-llama/llama-guard-4-12b} # set but empty = no guard
-      TEXT2SQL_URL: ${TEXT2SQL_URL:-http://host.docker.internal:11101}
+      TEXT2SQL_URL: ${TEXT2SQL_URL:-http://text2sql:11093}
       TEXT2SQL_CONNECTION_ID: ${TEXT2SQL_CONNECTION_ID:-}
       TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-}
       FEEDBACK_TELEGRAM_TOKEN: ${FEEDBACK_TELEGRAM_TOKEN:-}
       FEEDBACK_TELEGRAM_CHAT: ${FEEDBACK_TELEGRAM_CHAT:-}
       CONSENT_ENFORCED: ${CONSENT_ENFORCED:-false}
       RETENTION_TIERS: ${RETENTION_TIERS:-false}
-    extra_hosts:
-      - "host.docker.internal:host-gateway" # text2sql runs in its own compose project
     expose: ["11093"]
     depends_on:
       copilot-db:
@@ -388,6 +434,54 @@ services:
       timeout: 5s
       retries: 30
       start_period: 30s
+
+  text2sql:
+    # Natural-language questions to SQL over its own read copy. Own image, own database; not behind Envoy:
+    # api and copilot call it with the service key, and its admin API is on loopback only.
+    build:
+      context: .
+      dockerfile: services/text2sql/Dockerfile
+    image: wattprint-text2sql
+    container_name: wattprint-text2sql
+    restart: unless-stopped
+    environment:
+      <<: *text2sql-env
+      ANALYTICS_RO_PASSWORD: ${ANALYTICS_RO_PASSWORD:?ANALYTICS_RO_PASSWORD is required} # read by the migration
+    ports:
+      - "127.0.0.1:${TEXT2SQL_ADMIN_PORT:-11101}:11093"
+    depends_on:
+      text2sql-db:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:11093/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  text2sql-worker:
+    # Ingestion jobs, and the pull of the read copy from api's /internal/export.
+    image: wattprint-text2sql
+    container_name: wattprint-text2sql-worker
+    restart: unless-stopped
+    environment:
+      <<: *text2sql-env
+      ENERGY_EXPORT_URL: http://api:11093
+      TEXT2SQL_EXPORT_KEY: ${TEXT2SQL_EXPORT_KEY:-}
+      ANALYTICS_PULL_SECONDS: ${ANALYTICS_PULL_SECONDS:-300}
+      TEXT2SQL_WORKER_CONCURRENCY: ${TEXT2SQL_WORKER_CONCURRENCY:-4}
+      TEXT2SQL_WORKER_POLL_SECONDS: ${TEXT2SQL_WORKER_POLL_SECONDS:-2}
+      TEXT2SQL_JOB_MAX_ATTEMPTS: ${TEXT2SQL_JOB_MAX_ATTEMPTS:-3}
+      TEXT2SQL_JOB_TIMEOUT_SECONDS: ${TEXT2SQL_JOB_TIMEOUT_SECONDS:-900}
+      TEXT2SQL_JOB_RETENTION_DAYS: ${TEXT2SQL_JOB_RETENTION_DAYS:-7}
+      TEXT2SQL_TOPIC_INTERVALS: ${TEXT2SQL_TOPIC_INTERVALS:-}
+    stop_grace_period: 90s
+    depends_on:
+      text2sql:
+        condition: service_healthy # runs the migrations
+    command: python -m text2sql_service.modules.text2sql.worker
 
   envoy:
     # The only published port: JWT check, home permissions (ext_authz to the API), timeouts, breaker.
@@ -532,3 +626,5 @@ volumes:
   wattprint_notification_pg18data:
   wattprint_account_pg18data:
   wattprint_copilot_pg18data:
+  wattprint_text2sql_pg18data:
+  wattprint_qdrantdata:

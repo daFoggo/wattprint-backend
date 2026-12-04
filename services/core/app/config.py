@@ -94,7 +94,7 @@ class Settings(BaseSettings):
     trust_gateway_headers: bool = False
     gateway_key: str = ""  # Envoy adds it to every upstream request; clients cannot set it
     internal_service_key: str = ""  # X-Service-Key of /internal/*; empty = those routes refuse
-    text2sql_url: str = "http://host.docker.internal:11101"
+    text2sql_url: str = "http://text2sql:11093"
     text2sql_connection_id: str = ""
     text2sql_service_key: str = ""
     # Opens /internal/export only; copilot (which signs claims) never gets it.
