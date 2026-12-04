@@ -95,14 +95,14 @@ Sáu route xóa và nhật ký dùng `Idempotency-Key = <saga_id>:<service>` nê
 
 ## 3.8 API của text2sql
 
-Text2sql (`wattprint-agent`) có 97 route trong `docs/course/soa/api/openapi-wattprint-agent.json`, phần lớn là quản trị: kết nối nguồn, từ điển dữ liệu, thuật ngữ, quy tắc chuyên gia, metric. WattPrint chỉ gọi `POST /api/v1/text2sql/chat/stream` và `/chat` kèm `X-Service-Key` và `claim` (mục 2.5). Khi có `claim`, agent bỏ `user_id` trong thân và từ chối `conversation_id`, nên WattPrint không đọc được hội thoại của người khác. Tệp OpenAPI của agent chỉ khai 200, 201, 204 và 422, chưa khai 4xx: đây là chỗ yêu cầu M3 đạt một phần.
+Text2sql (`services/text2sql`) có 64 route (kể cả `/health`) trong `docs/course/soa/api/openapi-text2sql.json`, phần lớn là quản trị: kết nối nguồn, từ điển dữ liệu, mô hình nghiệp vụ, thuật ngữ, quy tắc chuyên gia, metric. WattPrint chỉ gọi `POST /api/v1/text2sql/chat/stream` và `/chat` kèm `X-Service-Key` và `claim` (mục 2.5). Khi có `claim`, service bỏ `user_id` trong thân; nó không lưu hội thoại, lịch sử đi trong `chat_history` của yêu cầu. Tệp OpenAPI của text2sql chỉ khai 200, 201, 202, 204 và 422, chưa khai 4xx nghiệp vụ: đây là chỗ yêu cầu M3 đạt một phần.
 
 ## 3.9 Tệp OpenAPI
 
 | Tệp | Nội dung |
 |---|---|
 | `api/openapi-account.json`, `-energy`, `-copilot`, `-notification` | Xuất từ mã, mỗi route khai 4xx với `ErrorBody` |
-| `api/openapi-wattprint-agent.json` | Của text2sql |
+| `api/openapi-text2sql.json` | Của text2sql |
 | `api/postman/*.postman_collection.json` | Bốn bộ Postman, mỗi service một bộ (mục 5.5) |
 
 Xuất lại: `uv run python services/core/scripts/export_openapi.py`. Trong repo, `/openapi.json` và `/docs` qua gateway chỉ là của energy.

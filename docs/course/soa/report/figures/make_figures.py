@@ -5,9 +5,8 @@ F = str(Path(__file__).parent) + "/"
 
 # ---- deployment
 f = Fig("deployment", 940, 520, "Nơi các thành phần chạy",
- "Compose project wattprint chạy Envoy, bốn service backend cùng database riêng, RabbitMQ, Keycloak và mailpit. Compose project wattprint-agent chạy text2sql với Postgres và Qdrant. Dashboard chạy ngoài compose.")
-f.zone(230, 40, 470, 450, "COMPOSE · WATTPRINT")
-f.zone(736, 150, 184, 230, "COMPOSE · WATTPRINT-AGENT")
+ "Compose project wattprint chạy Envoy, bốn service backend cùng database riêng, RabbitMQ, Keycloak và mailpit. Cùng project đó chạy text2sql, worker, database riêng và Qdrant. Dashboard chạy ngoài compose.")
+f.zone(230, 40, 690, 450, "COMPOSE · WATTPRINT")
 f.box(30, 60, 150, 56, "Dashboard", ["Next.js :11092", "ngoài compose"])
 f.box(30, 330, 150, 82, "Dịch vụ ngoài", ["OpenRouter", "OpenWeather", "SMTP, Telegram"])
 f.group(244, 60, 210, "envoy", [("envoy", "1.34 :11093")], "f")
@@ -16,11 +15,11 @@ f.group(244, 238, 210, "notification", [("notification", "python 3.14"), ("notif
 f.group(244, 370, 210, "hạ tầng", [("rabbitmq", "4 :11100 UI"), ("keycloak", "26.2 :11095"), ("keycloak-db", "postgres 18")][:2])
 f.group(474, 60, 210, "energy (services/core)", [("api", ":11093 trong mạng"), ("replay", "mỗi 5 giây"), ("insight", "tác vụ nền"), ("nilm", "torch CPU"), ("db", "timescaledb :11096")], "f")
 f.group(474, 252, 210, "copilot", [("copilot", "python 3.14"), ("copilot-db", "pgvector pg18")])
-f.group(746, 164, 164, "text2sql", [("backend", ":11101"), ("ingestion-worker", ""), ("postgres", "17"), ("qdrant", "1.20.1")])
+f.group(746, 164, 164, "text2sql", [("text2sql", ":11101 host"), ("text2sql-worker", ""), ("text2sql-db", "postgres 18"), ("qdrant", "1.20.1")])
 f.arrow([(180, 88), (244, 88)], "l"); f.tag(212, 80, "HTTP", "l")
-f.arrow([(684, 296), (716, 296), (716, 220), (746, 220)], "l"); f.tag(716, 258, "11101", "l")
+f.arrow([(684, 296), (716, 296), (716, 220), (746, 220)], "l"); f.tag(716, 258, "11093", "l")
 f.arrow([(746, 248), (724, 248), (724, 108), (684, 108)], "l"); f.tag(724, 175, "EXPORT", "l")
-f.legend(506, [("l", "qua ranh giới compose", False)])
+f.legend(506, [("l", "gọi nội bộ với text2sql", False)])
 f.save(F + "deployment.svg")
 
 # ---- service-data
@@ -43,7 +42,7 @@ for x, name, sub, rows in cols:
 g.arrow([(130, 36), (130, 56)], "n") if False else None
 g.txt(470, 38, "home_id, user_id là giá trị UUID: không có khóa ngoại giữa bốn database (check_ownership.py: 0 khóa ngoại, 0 SQL, 0 import chéo)", 10, 500, LINK, "middle")
 g.arrow([(130, 330), (130, 360)], "n") if False else None
-g.txt(470, 380, "Text2sql giữ bản đọc riêng (schema analytics, view copilot_ro) trong Postgres 17 của repo wattprint-agent.", 10, 400, MUTED, "middle")
+g.txt(470, 380, "Text2sql giữ bản đọc riêng (schema analytics, view copilot_ro) trong text2sql-db (PostgreSQL 18).", 10, 400, MUTED, "middle")
 g.txt(470, 398, "Bản cũ của bảng account, copilot, notification còn trong db của energy; chưa xóa (docs/debt.md).", 10, 400, MUTED, "middle")
 g.save(F + "service-data.svg")
 print("ok")

@@ -2,7 +2,7 @@
 
 Doc này cho môn BA: ai làm gì trong WattPrint, và luồng nào của client gọi luồng nào của backend. Mọi luồng dưới đây có trong code ngày 2026-12-02. Luồng chưa làm nằm ở mục "Khoảng trống". Mã lỗi và con số của từng quy tắc nằm ở [soa/requirement-map.md](../soa/requirement-map.md).
 
-Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client (C1 đến C15). Trong bảng, đường dẫn có tiền tố `web:` nằm trong repo wattprint-nextjs, `expo:` trong wattprint-expo, `agent:` trong wattprint-agent.
+Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client (C1 đến C15). Trong bảng, đường dẫn có tiền tố `web:` nằm trong repo wattprint-nextjs, `expo:` trong wattprint-expo.
 
 ## Tác nhân và luồng
 
@@ -44,7 +44,7 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 | B20 | Xóa tài khoản | `DELETE /users/me` | `app/modules/auth/services/account.py:22-73` |
 | B21 | Thời tiết | `GET /energy/weather` | `app/modules/energy/services/weather.py` |
 | B22 | Cảnh báo vận hành tới người bảo trì | job `nilm_lag`, đánh giá kém câu trả lời | `app/modules/insight/worker.py:40`, `app/common/notify.py` |
-| B23 | Quản trị agent text2sql | người vận hành dùng giao diện của agent | `agent:backend/main.py:62-72` |
+| B23 | Quản trị agent text2sql | người vận hành gọi API quản trị ở `127.0.0.1:11101` | `services/text2sql/text2sql_service/main.py:44-51` |
 
 ## Luồng client và luồng backend tương ứng
 

@@ -100,10 +100,10 @@ Mỗi gạch là một vòng: test đỏ hoặc test sẵn có, đổi, test xan
 
 ### Task 8: Bỏ git và thư mục agent (chủ repo xác nhận lúc làm)
 
-- [ ] Sao lưu `.env` của agent ra ngoài.
-- [ ] Xóa thư mục `wattprint-agent` (gồm `.git`).
-- [ ] Sửa chỗ còn nhắc repo cũ ở web và fastapi.
-- [ ] Nhắc chủ repo xóa repo GitHub.
+- [x] Sao lưu `.env` của agent ra ngoài.
+- [x] Xóa thư mục `wattprint-agent` (gồm `.git`).
+- [x] Sửa chỗ còn nhắc repo cũ ở web và fastapi.
+- [x] Nhắc chủ repo xóa repo GitHub.
 
 ## Quay lại khi hỏng
 
@@ -120,6 +120,7 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - Task 6, 7 (trừ review) xong: stack healthy hơn 10 phút, log không traceback, full pytest 1281 passed, 4 skipped; text2sql đủ hạ tầng 328 passed; bảng đối chiếu khớp sau khi index lại.
 - Build compose phải chạy từ đường dẫn `D:\` (PowerShell); từ `d:` thì bake từ chối.
 - Câu Wappi (dòng 11) dao động theo LLM: một lần trả "không có dữ liệu", hai lần chạy lại trùng số mốc.
+- Task 8 xong: sao lưu `.env`, xóa thư mục `wattprint-agent`, cập nhật tài liệu ở fastapi và web. Còn lại cho chủ repo: xóa repo GitHub `wattprint-agent`.
 
 ## Phán quyết
 

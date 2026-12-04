@@ -51,7 +51,6 @@ Xong trong 8 giây thì 204, chưa xong thì 202 kèm `saga_id`. Vòng quét ch�
 
 | Việc | Chi tiết |
 |---|---|
-| Một lệnh cho cả hệ thống | Text2sql chạy bằng compose thứ hai |
 | Web xử lý 202 khi xóa tài khoản | Web nhận 202, và phản hồi 409 `account_deleting` khi bấm xóa lần hai có thông báo riêng (test `delete-account.test.ts` ở repo web) |
 | Một khóa text2sql cho hai việc | Xác thực API và ký claim dùng chung `TEXT2SQL_SERVICE_KEY`; việc kéo export đã có khóa riêng `TEXT2SQL_EXPORT_KEY` |
 | Phân quyền database | Mỗi service chạy bằng role `*_app` chỉ đọc ghi dòng; migration chạy bằng role chủ sở hữu và tạo role này (`libs/wattprint_common/wattprint_common/db_roles.py`, test `services/notification/tests/test_migrations.py`). `deploy/backup.sh` dump cả năm database. Bản cũ của bảng còn trong `db` |
