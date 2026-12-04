@@ -31,7 +31,7 @@
   ],
   "approve": [
     {
-      "glob": "services/{account,copilot,notification}/alembic/versions/**",
+      "glob": "services/{account,copilot,notification,text2sql}/alembic/versions/**",
       "reason": "migrations of the per-service databases: a new hand-written revision only, never edit an applied one; the repo owner approves"
     },
     {
@@ -63,7 +63,11 @@
     "envoy/**",
     "services/core/app/modules/billing/**",
     "services/copilot/**",
-    "keycloak/realm/**"
+    "keycloak/realm/**",
+    "services/text2sql/alembic/**",
+    "services/text2sql/text2sql_service/dependencies.py",
+    "services/text2sql/text2sql_service/modules/database_connection/services/**",
+    "services/text2sql/text2sql_service/modules/text2sql/services/{sql_guard,pii_masker,agent_tools,claim_scope}.py"
   ],
   "secrets": true,
   "artifacts": "docs/work",

@@ -85,10 +85,10 @@ Mỗi gạch là một vòng: test đỏ hoặc test sẵn có, đổi, test xan
 
 ### Task 6: CI, quy tắc, tài liệu
 
-- [ ] CI: PostgreSQL 18 và Qdrant cho test text2sql, không còn skip vì thiếu hạ tầng.
-- [ ] Gộp `riskyPaths` (`sql_guard.py`, `pii_masker.py`, `agent_tools.py`, migrations), `approve`; thêm `.claude/rules/text2sql.md`.
-- [ ] Handbook còn đúng vào `services/text2sql/docs/`; sơ đồ kiến trúc, README, `deploy.md` (sao lưu `text2sql-db`), `debt.md`.
-- [ ] Verify: CI xanh; checker link sạch.
+- [x] CI: PostgreSQL 18 và Qdrant cho test text2sql, không còn skip vì thiếu hạ tầng.
+- [x] Gộp `riskyPaths` (`sql_guard.py`, `pii_masker.py`, `agent_tools.py`, migrations), `approve`; thêm `.claude/rules/text2sql.md`.
+- [x] Handbook còn đúng vào `services/text2sql/docs/`; sơ đồ kiến trúc, README, `deploy.md` (sao lưu `text2sql-db`), `debt.md`.
+- [x] Verify: CI xanh; checker link sạch.
 
 ### Task 7: Rà cả năm service và nghiệm thu
 
@@ -129,7 +129,7 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - Nhóm `nilm` và `text2sql` khai `conflicts` trong uv (presidio cần numpy < 2.5); chỉ image text2sql dùng numpy 2.4.
 - `services/text2sql/ruff.toml` giữ luật cũ của agent cho tới Task 4; `check_conventions.py` không chép, luật import của `agent/` vào `check_boundaries.py` ở Task 3/4.
 - `TEXT2SQL_APP_PASSWORD` và role chỉ ghi dòng đến cùng baseline ở Task 5.
-- Giữ `scripts/text2sql_eval` (spec không liệt kê bỏ); `questions.json` vẫn hỏi về kho thời tiết đã gỡ.
+- Xóa `scripts/text2sql_eval`: cả bộ câu hỏi hỏi về kho thời tiết đã gỡ, không còn chạy được; cần lại thì lấy từ lịch sử git.
 - Database mất kết nối trả 503 `database_unavailable` như service khác (trước là 500).
 - `check_ownership.py` cho text2sql đọc `reading_1h`, `reading_1d` của bản đọc riêng (`OWN_COPIES`).
 - `model_registry.py` đặt ở gốc package.

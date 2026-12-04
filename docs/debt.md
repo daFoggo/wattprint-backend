@@ -5,6 +5,12 @@ Chuyển từ `wattprint-nextjs/docs/debt.md` ngày 2026-12-03; đường dẫn 
 
 ## Open
 
+### text2sql nhập vào repo (2026-12-04)
+
+- Chỉ một worker kéo bản đọc (`shortcut:` trong `analytics_sync.py`). Trả khi chạy hơn một `text2sql-worker`: advisory lock quanh lượt kéo.
+- Xóa connection không xóa điểm của nó trong Qdrant. Trả khi connection bị xóa, tạo lại thường xuyên.
+- Rủi ro bảo mật đã biết: [services/text2sql/README.md](../services/text2sql/README.md#rủi-ro-bảo-mật-đã-biết).
+
 ### Tách database (M5, 2026-12-03)
 
 - **Bản cũ của bảng account, copilot, `tb_user_preference`, `tb_notification_log` còn trong `db`**, và cây alembic core vẫn tạo chúng. Giữ để còn đường lùi (dump trước khi cắt: `backups/wattprint-pre-m5-20261203.dump`, ngoài repo). Trả sau ngày 2026-12-10 nếu chạy ổn: một revision core xóa chúng; hai test contract đang cho account, copilot đọc DB test của core phải đổi theo. Cần chủ repo duyệt trước khi xóa.

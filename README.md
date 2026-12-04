@@ -5,11 +5,11 @@ FastAPI, TimescaleDB và Keycloak, chạy bằng Docker Compose.
 
 - Repo này trên GitHub là `daFoggo/wattprint-backend`, thư mục local là `wattprint-fastapi`.
 - Web dashboard: repo `wattprint-web` (https://github.com/daFoggo/wattprint-nextjs). Trong bản nộp, cả hai nằm cạnh nhau và chạy chung bằng `./setup.sh` ở thư mục gốc.
-- Dịch vụ text2sql mà Wappi dùng cho câu hỏi dữ liệu tự do: repo `wattprint-agent` (https://github.com/daFoggo/wattprint-agent).
+- Dịch vụ text2sql mà Wappi dùng cho câu hỏi dữ liệu tự do nằm trong repo này: [services/text2sql](services/text2sql/README.md).
 
 ## Kiến trúc
 
-Năm service: account, energy (`services/core`), copilot, notification và text2sql (repo `wattprint-agent`). Envoy là cổng vào duy nhất, RabbitMQ chở sự kiện, mỗi service một cơ sở dữ liệu.
+Năm service: account, energy (`services/core`), copilot, notification và text2sql (`services/text2sql`). Envoy là cổng vào duy nhất, RabbitMQ chở sự kiện, mỗi service một cơ sở dữ liệu.
 Chi tiết: [docs/system/architecture/README.md](docs/system/architecture/README.md); thiết kế: [docs/system/architecture/target.md](docs/system/architecture/target.md); đối chiếu đề môn SOA: [docs/course/soa/README.md](docs/course/soa/README.md).
 
 ![Web và app gọi Envoy; Envoy kiểm JWT, hỏi account về quyền rồi định tuyến tới account, energy, copilot, notification; copilot gọi energy và text2sql; RabbitMQ chở sự kiện; mỗi service có database riêng](docs/system/diagrams/target-architecture.svg)
@@ -20,7 +20,10 @@ Chi tiết: [docs/system/architecture/README.md](docs/system/architecture/README
 | `api` | FastAPI, SQLAlchemy 2 async, Alembic (`services/core`) | không mở ra ngoài | Service energy; OpenAPI của nó ở `/docs` (qua envoy) |
 | `account` | FastAPI (`services/account`) | không mở ra ngoài | Người dùng, đồng ý, thành viên, khách demo, saga xóa tài khoản |
 | `copilot` | FastAPI (`services/copilot`) | không mở ra ngoài | Wappi |
-| `text2sql` | FastAPI (repo `wattprint-agent`, compose riêng) | 11101 | Dịch vụ thứ năm: trả lời câu hỏi dữ liệu tự do từ bản đọc riêng; copilot gọi qua `host.docker.internal` |
+| `text2sql` | FastAPI, LangGraph (`services/text2sql`) | 11101 (loopback, quản trị) | Câu hỏi dữ liệu tự do trên bản đọc riêng; copilot gọi `http://text2sql:11093` |
+| `text2sql-worker` | `text2sql_service.worker` | không | Index ngữ nghĩa và kéo bản đọc |
+| `text2sql-db` | PostgreSQL 18 | 11105 (trong mạng compose) | Cơ sở dữ liệu riêng của text2sql |
+| `qdrant` | Qdrant 1.20 | không | Vector ngữ nghĩa của text2sql |
 | `rabbitmq` | RabbitMQ 4 | 11100 (giao diện, loopback) | Sự kiện giữa các service |
 | `notification` | FastAPI, SQLAlchemy 2 async, Alembic (`services/notification`) | không mở ra ngoài | Tùy chọn thông báo (`/users/me/preferences`) và danh sách thông báo (`/notifications`); envoy chuyển các route này sang đây. Service này cũng nhận sự kiện từ RabbitMQ rồi gửi thư cảnh báo, thư tuần và tin Telegram cho người bảo trì (hai pha, `docs/system/architecture/target.md` mục 7.1). Image riêng `services/notification/Dockerfile` |
 | `notification-db` | PostgreSQL 18 | 11098 (trong mạng compose) | Cơ sở dữ liệu riêng của notification, migrate bằng `alembic -c services/notification/alembic.ini` |
@@ -62,7 +65,7 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 
 ### Cơ sở dữ liệu
 
-Phần này nói về database `db` của energy; account, copilot, notification có cây alembic riêng trong `services/<tên>/alembic`.
+Phần này nói về database `db` của energy; account, copilot, notification, text2sql có cây alembic riêng trong `services/<tên>/alembic`.
 
 - Extension: `timescaledb`, `vector`, `unaccent`, `pg_trgm`. Schema: `public` (nghiệp vụ), `ai` (dữ liệu tham chiếu; bản cũ của bảng hội thoại chưa xóa), `etl` (mốc nạp dữ liệu), `copilot_ro` (view chỉ đọc cho Wappi).
 - Hypertable `tb_reading`, `tb_device_estimate`, `tb_device_cycle`; bảng tổng hợp liên tục nói ở trên.
@@ -97,6 +100,7 @@ cp .env.example .env
 | `DEMO_PASSWORD` | Mật khẩu các tài khoản demo (chính sách như `WATTPRINT_ADMIN_PASSWORD`) |
 | `NOTIFICATION_DB_PASSWORD`, `ACCOUNT_DB_PASSWORD`, `COPILOT_SERVICE_DB_PASSWORD` | Mật khẩu ba cơ sở dữ liệu của notification, account, copilot |
 | `NOTIFICATION_APP_PASSWORD`, `ACCOUNT_APP_PASSWORD`, `COPILOT_APP_PASSWORD`, `TEXT2SQL_APP_PASSWORD` | Mật khẩu role `*_app` mà bốn service chạy bằng (chỉ đọc ghi dòng, không đổi schema); migration lúc khởi động chạy bằng role chủ sở hữu và tạo role này |
+| `TEXT2SQL_DB_PASSWORD`, `ANALYTICS_RO_PASSWORD`, `CONNECTION_ENCRYPTION_KEY` | Mật khẩu database text2sql, role đọc bản sao, và khóa Fernet mã hóa URI nguồn (cách tạo: `.env.example`) |
 | `GATEWAY_KEY`, `INTERNAL_SERVICE_KEY` | Khóa gateway và khóa gọi nội bộ giữa service |
 | `OPENROUTER_API_KEY`, `OPENWEATHER_API_KEY` | Tùy chọn. Không có khóa thì chat Wappi và thời tiết trả 503, các phần khác vẫn chạy. Giọng nói (`/copilot/voice/transcribe`, `/copilot/messages/{id}/speech`) tạm ngưng, trả 503 `voice_unavailable` cho tới khi có nhà cung cấp mới; bản đọc đã lưu vẫn phát |
 
@@ -134,7 +138,12 @@ Dọn hằng đêm cho bảng thường (cảnh báo, kết quả công cụ...)
 
 ### Wappi
 
-Điền khóa vào `.env` rồi `docker compose up -d api insight copilot`. Câu hỏi dữ liệu tự do cần thêm dịch vụ text2sql (cài đặt: `docs/handbook/modules/text2sql/ban-doc.md` của wattprint-agent) (`TEXT2SQL_URL`, `TEXT2SQL_CONNECTION_ID`, `TEXT2SQL_SERVICE_KEY` ký claim và qua kiểm API của text2sql; `TEXT2SQL_EXPORT_KEY` khác giá trị đó, mở `/internal/export` cho text2sql kéo bản đọc; container gọi tới `host.docker.internal:11101`).
+Điền khóa vào `.env` rồi `docker compose up -d api insight copilot`. Câu hỏi dữ liệu tự do cần `TEXT2SQL_SERVICE_KEY` (ký claim và qua kiểm API), `TEXT2SQL_EXPORT_KEY` (giá trị khác, mở `/internal/export` cho text2sql kéo bản đọc) và thiết lập một lần:
+
+```bash
+docker compose exec text2sql python -m text2sql_service.analytics_setup   # in TEXT2SQL_CONNECTION_ID, ghi vào .env
+docker compose up -d api copilot
+```
 
 ## Kiểm thử, lint và CI
 
@@ -146,12 +155,12 @@ uv run python services/core/scripts/check_boundaries.py                         
 uv run python services/core/scripts/check_ownership.py                              # FK, SQL, import chéo service (phải bằng 0)
 ```
 
-`.github/workflows/ci.yml` chạy bốn lệnh kiểm (ruff check, ruff format, ranh giới, sở hữu dữ liệu) và một job `test` chạy pytest trên container TimescaleDB, trên mỗi push và pull request. Cục bộ vẫn chạy bộ test trong container `api`. Lưu ý: `services/core/alembic/versions/**` không được format lại.
+`.github/workflows/ci.yml` chạy bốn lệnh kiểm (ruff check, ruff format, ranh giới, sở hữu dữ liệu) một job `test` chạy pytest trên container TimescaleDB, và một job `text2sql` (PostgreSQL 18, Qdrant), trên mỗi push và pull request. Cục bộ vẫn chạy bộ test trong container `api`; test text2sql chạy bằng `uv run --group text2sql pytest services/text2sql/tests`. Lưu ý: `services/core/alembic/versions/**` không được format lại.
 
 ## Cấu trúc thư mục
 
 ```
-services/{account,copilot,notification}/   ba service còn lại, mỗi thư mục có Dockerfile, alembic, tests
+services/{account,copilot,notification,text2sql}/   bốn service còn lại, mỗi thư mục có Dockerfile, alembic, tests
 libs/wattprint_common/   lỗi, ServiceClient, outbox/inbox, danh tính gateway
 envoy/envoy.yaml     gateway
 services/core/app/

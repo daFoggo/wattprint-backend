@@ -26,5 +26,6 @@ Mục lục này chỉ dẫn tới các tài liệu của repo `wattprint-fastap
 | Cuộc thi AI26C0062: slide cuối kỳ, tài nguyên Wappi | [contest/AI26C0062/](contest/AI26C0062/) | Bàn giao |
 | Ảnh tham khảo Sense | [references/sense/](references/sense/) | Tham khảo |
 | Module, script, quy tắc cho agent | [modules README](../services/core/app/modules/README.md), [scripts README](../services/core/scripts/README.md), [AGENTS.md](../AGENTS.md) | Tham chiếu |
+| text2sql: chạy, API, bản đọc, ingestion | [services/text2sql](../services/text2sql/README.md) | Tham chiếu |
 
 Thư mục `work/` là lịch sử, không coi là mô tả hiện tại; chỉ sửa link khi file đích dời chỗ. Đường dẫn cũ (tên file ở gốc thư mục docs trước ngày 2026-12-02) còn xuất hiện trong đó là đúng với thời điểm viết. Bảng đổi tên: [work/2026-12-02-docs-rebuild/moved.md](work/2026-12-02-docs-rebuild/moved.md).

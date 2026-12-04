@@ -1,6 +1,6 @@
 # Repository instructions
 
-FastAPI + TimescaleDB backend of WattPrint (NILM, billing, insight, copilot). This repo follows the sdlc process:
+FastAPI + TimescaleDB backend of WattPrint (NILM, billing, insight, copilot, text2sql). This repo follows the sdlc process:
 invoke the `sdlc` skill at the start of any code change (config: `.claude/sdlc.json`, review policy: `REVIEW.md`,
 path-scoped rules: `.claude/rules/`).
 
@@ -8,8 +8,9 @@ path-scoped rules: `.claude/rules/`).
 
 | What | Command | Healthy output |
 |---|---|---|
-| Verify (runs on every stop) | see `verify` in `.claude/sdlc.json`: ruff check + format check on `services tests`, `services/core/scripts/check_boundaries.py`, `services/core/scripts/check_ownership.py` | `All checks passed!`, `... files already formatted`, `module boundaries ok`, `ownership ok` |
+| Verify (runs on every stop) | see `verify` in `.claude/sdlc.json`: ruff check + format check on `services libs tests`, `services/core/scripts/check_boundaries.py`, `services/core/scripts/check_ownership.py` | `All checks passed!`, `... files already formatted`, `module boundaries ok`, `ownership ok` |
 | Tests (run before saying done; not in verify, too slow for the Stop hook) | `docker compose exec -T api pytest -q --ignore=services/core/tests/test_nilm_heating_context.py --ignore=services/core/tests/test_nilm_heating_groups.py` (uses `<db>_test`, `account_test`, `copilot_test` on the test server, never the dev data); while iterating, pass the touched test files | `1276 passed, 7 skipped, 26 deselected` on 2026-12-04 (about 11 min; the shared disk varies). Count without running: `pytest --collect-only -q \| tail -3` |
+| text2sql tests (not in the run above) | `uv run --group text2sql pytest services/text2sql/tests`; the group conflicts with `nilm`, so it replaces the local venv until the next `uv sync` | passed; Qdrant and read-copy tests skip without `QDRANT_TEST_URL`, `ANALYTICS_TEST_DATABASE_URL` |
 | Format a file you changed | `uv run ruff format <file>` | `1 file reformatted` or `left unchanged` |
 
 `services/core/alembic/versions/**` is excluded from the formatter (`force-exclude`): never reformat applied migrations. The
@@ -23,7 +24,7 @@ process its own test PostgreSQL instance and point `TEST_DATABASE_URL` at a disp
 The two ignored modules import `services/core/scripts/nilm_heating_*.py`, which need `sklearn`; the api image has none, so a plain `pytest -q` stops at collection with 2 errors.
 
 Not in verify: the NILM test that needs torch (skipped in the api image; run it in the nilm container) and the
-`audit` marked database audits (`-m audit`, audit server only), and the `migrations` marked downgrade/upgrade round trips (`-m migrations`; run them when you add or change a revision). CI (`.github/workflows/ci.yml`) runs the verify checks and, in a second job, the full pytest run against a TimescaleDB service container (green on 2026-12-04, run 47190674551).
+`audit` marked database audits (`-m audit`, audit server only), and the `migrations` marked downgrade/upgrade round trips (`-m migrations`; run them when you add or change a revision). CI (`.github/workflows/ci.yml`) runs the verify checks and, in a second job, the full pytest run against a TimescaleDB service container (green on 2026-12-04, run 47190674551); a third job, `text2sql`, runs the text2sql tests against PostgreSQL 18 and Qdrant service containers.
 
 ## Where things are
 
