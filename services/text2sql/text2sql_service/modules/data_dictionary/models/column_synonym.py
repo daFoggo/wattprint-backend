@@ -3,10 +3,10 @@ from uuid import UUID
 from sqlalchemy import ForeignKey, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.base_model import AuditedModel
+from text2sql_service.base_model import BaseModel
 
 
-class ColumnSynonym(AuditedModel):
+class ColumnSynonym(BaseModel):
     __tablename__ = "tb_column_synonyms"
     __table_args__ = (UniqueConstraint("column_dictionary_id", "synonym"),)
 

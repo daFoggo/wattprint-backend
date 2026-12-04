@@ -1,10 +1,10 @@
 from sqlalchemy import Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.base_model import AuditedModel
+from text2sql_service.base_model import BaseModel
 
 
-class DataLayer(AuditedModel):
+class DataLayer(BaseModel):
     __tablename__ = "tb_data_layers"
 
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)

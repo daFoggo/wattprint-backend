@@ -5,8 +5,8 @@ from datetime import timedelta
 from pathlib import Path
 
 import torch
+from wattprint_common.heartbeat import beat
 
-from app.common.heartbeat import beat
 from app.config import settings
 from app.database import SessionLocal, engine
 

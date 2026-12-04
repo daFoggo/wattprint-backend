@@ -14,10 +14,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.base_model import AuditedModel, Base, BaseModel
+from text2sql_service.base_model import Base, BaseModel
 
 
-class GlossaryTerm(AuditedModel):
+class GlossaryTerm(BaseModel):
     __tablename__ = "tb_glossary_terms"
     __table_args__ = (
         UniqueConstraint("connection_id", "normalized_name", name="uq_glossary_term_name"),

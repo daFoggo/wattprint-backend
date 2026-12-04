@@ -12,10 +12,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.base_model import AuditedModel, Base
+from text2sql_service.base_model import Base, BaseModel
 
 
-class Metric(AuditedModel):
+class Metric(BaseModel):
     __tablename__ = "tb_metrics"
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     label: Mapped[str | None] = mapped_column(String(255))

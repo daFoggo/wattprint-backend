@@ -1,6 +1,6 @@
 import os
 
-from app.common import heartbeat
+from wattprint_common import heartbeat
 
 
 def test_each_beat_makes_the_file_young_again(tmp_path, monkeypatch):

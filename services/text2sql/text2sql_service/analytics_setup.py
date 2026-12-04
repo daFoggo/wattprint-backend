@@ -25,7 +25,10 @@ async def setup() -> None:
     if not settings.analytics_ro_password:
         raise SystemExit("Đặt ANALYTICS_RO_PASSWORD trước.")
     password = settings.analytics_ro_password.get_secret_value()
-    url = make_url(settings.require_database_url()).set(username=ROLE, password=password)
+    # A stored source URI always says psycopg (connection_service accepts nothing else).
+    url = make_url(settings.require_database_url()).set(
+        drivername="postgresql+psycopg", username=ROLE, password=password
+    )
     uri = url.render_as_string(hide_password=False)
     # Altering a role takes the owner; the service's own role (text2sql_app) only writes rows.
     owner = create_async_engine(async_url(migrate_url("TEXT2SQL", settings.require_database_url())))

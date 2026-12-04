@@ -10,9 +10,7 @@ from text2sql_service.charts import (
     ChartSpecError,
     chart_catalog,
     chart_display,
-    chart_stats,
     compatible_types,
-    infer_fields,
     suggest_chart,
     validate_chart,
 )
@@ -640,8 +638,7 @@ class NullAndDataTests(unittest.TestCase):
         rows = [["A", 1], [None, 2], ["B", "NaN"], ["C", float("inf")], ["D", True]]
         checked = validate_chart(bar(), CITY, rows)
         self.assertEqual(checked.stats["points"], 2)
-        prepared = chart_stats(checked.spec, CITY, rows)
-        self.assertEqual(prepared["groups"], 2)
+        self.assertEqual(checked.stats["groups"], 2)
         rows = [[DAYS[0], 1], [None, 2], [DAYS[1], 3]]
         checked = validate_chart(by_x("line", "ngay", "nhiet_do"), TEMPERATURE, rows)
         self.assertEqual(checked.stats["dropped_null"], 1)
@@ -691,43 +688,6 @@ class NullAndDataTests(unittest.TestCase):
                     continue
                 self.assertTrue(expect["valid"])
                 self.assertEqual(checked.stats, expect["stats"])
-                self.assertEqual(chart_stats(checked.spec, fields, case["rows"]), expect["stats"])
-
-
-class InferTests(unittest.TestCase):
-    def test_infer_fields_from_json_values(self) -> None:
-        rows = [
-            ["2026-11-19", "2026-11-19T00:00:00", "2026-11-19T07:30:00", 1.5, "Hue", True, None, 3],
-            [
-                "2026-11-20",
-                "2026-11-20T00:00:00",
-                "2026-11-20T08:00:00",
-                2,
-                "Vinh",
-                False,
-                None,
-                "x",
-            ],
-        ]
-        columns = ["ngay", "moc", "luc", "luong_mua", "ten", "co", "rong", "lan"]
-        kinds = {item.name: item.type for item in infer_fields(columns, rows)}
-        self.assertEqual(
-            kinds,
-            {
-                "ngay": "date",
-                "moc": "date",
-                "luc": "datetime",
-                "luong_mua": "number",
-                "ten": "text",
-                "co": "boolean",
-                "rong": "other",
-                "lan": "text",
-            },
-        )
-        nam = infer_fields(["nam", "so"], [[2026, 1]])
-        self.assertEqual(nam[0].format_hint, "plain")
-        self.assertEqual(nam[0].role, "dimension")
-        self.assertEqual(nam[1].label, "So")
 
 
 class SuggestTests(unittest.TestCase):

@@ -12,5 +12,7 @@ COPY services/account /code/services/account
 # demo_homes.toml is the demo homes list shared with core's seed scripts (settings.demo_homes_file)
 COPY services/core/scripts/demo_homes.toml /code/services/core/scripts/demo_homes.toml
 WORKDIR /code/services/account
+RUN useradd --create-home --uid 10001 app
+USER app
 EXPOSE 11093
 CMD ["sh", "-c", "alembic upgrade head && exec uvicorn account_service.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*'"]

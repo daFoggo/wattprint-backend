@@ -53,7 +53,7 @@ giờ 400 (nhà có mô hình); cảnh báo 400; chi tiết lần tra cứu củ
 | Người "chỉ theo ngày" bị từ chối số mịn hơn một ngày, kể cả khi hỏi Wappi, đặt nhắc, nhận mail cảnh báo | `tests/test_members.py::test_a_daily_member_gets_no_figure_finer_than_a_day`, `tests/test_energy_api.py::test_a_daily_member_gets_the_series_by_day_only` (biểu đồ chỉ theo ngày), `test_a_daily_member_sets_no_watch_on_the_moment`, `test_wappi_answers_a_daily_member_by_day`; `tests/notification/test_sending.py::test_daily_member_gets_the_generic_text_without_device` |
 | Mỗi thao tác API có mã trả về mong đợi cho bảy chủ thể; thêm route mà thiếu dòng thì test đỏ | `tests/test_permissions.py` |
 | Vai database của AI chỉ thấy nhà trong token; không đọc bảng gốc, không ghi | `tests/db/test_roles.py` |
-| Dịch vụ text2sql đòi khóa ở mọi router (trừ own-knowledge, có khóa riêng) | `wattprint-agent/tests/test_text2sql_chat.py::test_service_key_is_required_once_set` |
+| Dịch vụ text2sql đòi khóa ở mọi router | `services/text2sql/tests/test_text2sql_chat.py::test_service_key_is_required_once_set` |
 | Admin chỉ xem danh sách tài khoản, không có API đọc dữ liệu một nhà | cột admin của bảng thử quyền |
 
 Giới hạn: người vận hành có quyền máy chủ và database vẫn đọc được mọi dữ liệu.

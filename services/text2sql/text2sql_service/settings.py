@@ -1,4 +1,4 @@
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,7 +6,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # database
-    database_url: SecretStr | None = Field(default=None)
+    database_url: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("TEXT2SQL_DATABASE_URL", "database_url")
+    )
     connection_encryption_key: SecretStr | None = Field(default=None)
     # Every route needs the header X-Service-Key with this value (server-to-server callers).
     text2sql_service_key: SecretStr | None = Field(default=None)
@@ -41,10 +43,6 @@ class Settings(BaseSettings):
     text2sql_timezone: str = Field(default="Asia/Ho_Chi_Minh")
     text2sql_clarification_ttl_minutes: int = Field(default=1440, ge=5, le=43200)
     text2sql_chart_types_enabled: str = Field(default="")
-    text2sql_rerank_model: str = Field(default="typesafe/jev-1.14")
-    text2sql_rerank_pool: int = Field(default=20, ge=1, le=50)
-    text2sql_rerank_concurrency: int = Field(default=8, ge=1, le=16)
-    text2sql_rerank_timeout_seconds: float = Field(default=20.0, gt=0)
 
     @property
     def text2sql_chart_types(self) -> frozenset[str] | None:
@@ -56,7 +54,7 @@ class Settings(BaseSettings):
     def require_database_url(self) -> str:
         if self.database_url is None or not self.database_url.get_secret_value().strip():
             raise RuntimeError(
-                "DATABASE_URL is required for database migrations and backend startup"
+                "TEXT2SQL_DATABASE_URL is required for database migrations and backend startup"
             )
         return self.database_url.get_secret_value()
 

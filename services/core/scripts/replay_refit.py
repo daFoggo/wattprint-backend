@@ -20,8 +20,8 @@ from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import text
+from wattprint_common.heartbeat import beat
 
-from app.common.heartbeat import beat
 from app.database import SessionLocal, engine
 from app.modules.energy.api import weather_inputs
 from app.modules.ops.api import ingest_readings, scenarios_between

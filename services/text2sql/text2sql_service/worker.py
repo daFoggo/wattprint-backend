@@ -8,9 +8,8 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from wattprint_common.exceptions import (
-    AppError,
-)
+from wattprint_common.exceptions import AppError
+from wattprint_common.heartbeat import beat
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
 from text2sql_service.base_model import utcnow
@@ -77,6 +76,7 @@ class IngestionWorker:
     async def run(self) -> None:
         logger.info("Worker ingestion khởi động, tối đa %d job song song.", self.concurrency)
         while not self.stop_event.is_set():
+            beat()
             self._running = {task for task in self._running if not task.done()}
             try:
                 await self.tick()

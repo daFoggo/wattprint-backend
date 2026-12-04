@@ -10,8 +10,8 @@ import numpy as np
 import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from wattprint_common.heartbeat import beat
 
-from app.common.heartbeat import beat
 from app.config import settings
 from app.modules.energy.api import backfill_aggregates, weather_inputs
 from app.modules.ops.api import DemoScenario, heater_w, ingest_estimates, scenarios_between

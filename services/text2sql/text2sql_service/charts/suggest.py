@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from typing import Any
 
-from .catalog import CATALOG, TYPES
+from .catalog import TYPES
 from .profile import ColumnProfile, ResultProfile, folded, profile
 from .spec import ChartField, ChartSpec
 from .validate import ChartSpecError, ValidatedChart, validate_chart
@@ -506,7 +506,3 @@ def chart_display(spec: ChartSpec | dict[str, Any] | None, points: int, source: 
     if kind in (None, "table", "kpi") or points < 3:
         return "none"
     return "chart" if source == "agent" else "chart_if_last"
-
-
-def default_options(kind: str) -> dict[str, Any]:
-    return CATALOG[kind].options_model().model_dump(mode="json")

@@ -6,7 +6,6 @@ from .schema_text2sql import (
     ChatHistoryTurnIn,
     ChatIn,
     ChatOut,
-    ChatStatus,
     ExplanationOut,
     FieldOut,
     JobEnqueueIn,
@@ -22,7 +21,6 @@ from .schema_text2sql import (
     RetrieveOut,
     SyncIn,
     SyncOut,
-    TopicSelection,
 )
 
 __all__ = [
@@ -33,7 +31,6 @@ __all__ = [
     "ChatHistoryTurnIn",
     "ChatIn",
     "ChatOut",
-    "ChatStatus",
     "ExplanationOut",
     "FieldOut",
     "JobEnqueueIn",
@@ -49,5 +46,4 @@ __all__ = [
     "RetrieveOut",
     "SyncIn",
     "SyncOut",
-    "TopicSelection",
 ]
