@@ -1,6 +1,6 @@
 # Spec: text2sql là service thứ năm của wattprint-fastapi
 
-Intent: [intent.md](intent.md). Trạng thái: **chờ chủ repo xem lại** phần "Đồng bộ với các service" (thêm sau lần duyệt đầu, theo yêu cầu "đồng bộ hoàn toàn").
+Intent: [intent.md](intent.md). Trạng thái: **chủ repo đã duyệt (2026-12-04)** phần "Đồng bộ với các service" (thêm sau lần duyệt đầu, theo yêu cầu "đồng bộ hoàn toàn").
 
 ## Cấu trúc đích
 

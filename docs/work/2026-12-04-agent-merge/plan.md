@@ -32,22 +32,22 @@
 
 **Files:** Create `docs/work/2026-12-04-agent-merge/baseline.md`
 
-- [ ] Chủ repo xem lại phần "Đồng bộ với các service" của spec.
-- [ ] Chạy `scripts/verify.sh` ở agent và full pytest ở fastapi; ghi số pass, skip, thời gian.
-- [ ] Chạy test đang skip với `QDRANT_TEST_URL`, `ANALYTICS_TEST_DATABASE_URL` trỏ container tạm.
-- [ ] Lưu `openapi.json` của agent.
-- [ ] Dựng cả hai stack; ghi bảng đối chiếu hành vi: Wappi trả lời dữ liệu tự do (bảng, biểu đồ, stream); câu cần làm rõ rồi chạy tiếp; watch tùy chỉnh; worker kéo đủ 12 view (số dòng mỗi view); ingestion xong; thiếu khóa trả 401; mức `daily` bị giới hạn; nhà A không đọc được nhà B; số điện thoại bị che; `DELETE` bị chặn; restart stack tự phục hồi.
+- [x] Chủ repo xem lại phần "Đồng bộ với các service" của spec.
+- [x] Chạy `scripts/verify.sh` ở agent và full pytest ở fastapi; ghi số pass, skip, thời gian.
+- [x] Chạy test đang skip với `QDRANT_TEST_URL`, `ANALYTICS_TEST_DATABASE_URL` trỏ container tạm.
+- [x] Lưu `openapi.json` của agent.
+- [x] Dựng cả hai stack; ghi bảng đối chiếu hành vi: Wappi trả lời dữ liệu tự do (bảng, biểu đồ, stream); câu cần làm rõ rồi chạy tiếp; watch tùy chỉnh; worker kéo đủ 12 view (số dòng mỗi view); ingestion xong; thiếu khóa trả 401; mức `daily` bị giới hạn; nhà A không đọc được nhà B; số điện thoại bị che; `DELETE` bị chặn; restart stack tự phục hồi.
 
 ### Task 1: Dọn ở repo agent
 
 **Files:** theo bảng "Dọn" của spec. Test xanh sau mỗi gạch.
 
-- [ ] `simulation/`, hai service compose và biến của chúng, `python-dotenv`.
-- [ ] `data_lineage`: router, module, model, test, handbook.
-- [ ] Đồng bộ Superset: client, route, hai model, biến.
-- [ ] `own_knowledge`: test trước (ingestion không có tri thức riêng vẫn xong), gỡ khỏi text2sql, bỏ module, topic, biến.
-- [ ] `conversation`: test trước (chat có `claim` trả như cũ; body có `conversation_id` trả 422), gỡ khỏi text2sql, bỏ module.
-- [ ] Verify: tìm tên module đã bỏ không còn trong code; bảng thừa còn trong database cho tới baseline ở Task 5.
+- [x] `simulation/`, hai service compose và biến của chúng, `python-dotenv`.
+- [x] `data_lineage`: router, module, model, test, handbook.
+- [x] Đồng bộ Superset: client, route, hai model, biến.
+- [x] `own_knowledge`: test trước (ingestion không có tri thức riêng vẫn xong), gỡ khỏi text2sql, bỏ module, topic, biến.
+- [x] `conversation`: test trước (chat có `claim` trả như cũ; body có `conversation_id` trả 422), gỡ khỏi text2sql, bỏ module.
+- [x] Verify: tìm tên module đã bỏ không còn trong code; bảng thừa còn trong database cho tới baseline ở Task 5.
 
 ### Task 2: Chuyển nguyên trạng và nối vào compose
 
@@ -110,6 +110,13 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 
 ## Trạng thái bàn giao (04/12/2026)
 
-- Chưa bắt đầu task nào. Bắt đầu từ Task 0.
-- Đợt sắp xếp docs và xóa `frontend/` đã review R1, sửa và commit ở fastapi, nextjs, agent, video (chưa push).
-- Kiểm sau đợt đó: fastapi `1276 passed, 7 skipped, 26 deselected` (10 phút 36 giây); agent `verify.sh` 402 test, 19 skip.
+- Task 0, 1 xong. Dọn đã commit ở repo agent (`f1359dd`): 347 test, bỏ qua 18; bảng đối chiếu khớp sau khi dựng lại.
+- Tiếp: Task 2.
+- Câu Wappi (dòng 11) dao động theo LLM: một lần trả "không có dữ liệu", hai lần chạy lại trùng số mốc.
+
+## Phán quyết
+
+- Bỏ trường nguồn Superset của metric (`origin`, `source_*`) cùng phần đồng bộ, dù chạm response ngoài R1. Sai thì: client cũ thiếu trường; không có client nào.
+- Prompt agent và kết quả preprocess bỏ phần `own_knowledge` vì là một phần của module bị gỡ.
+- `ChatIn` cấm trường lạ (`extra="forbid"`); copilot và core chỉ gửi `connection_id`, `question`, `claim`. Response bỏ `conversation_id`, `turn_id`, stream bỏ event `turn`.
+- Giữ `scripts/text2sql_eval` (spec không liệt kê bỏ); `questions.json` vẫn hỏi về kho thời tiết đã gỡ.
