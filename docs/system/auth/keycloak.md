@@ -27,9 +27,9 @@ Realm settings that matter:
 | Tokens | access token 900 s, refresh-token rotation on (`revokeRefreshToken`, `refreshTokenMaxReuse` 0) |
 | Mail | `SMTP_*`. Dev default is the `mailpit` service, inbox http://localhost:11099 |
 
-![PKCE sign-in: the client sends a code_challenge, trades the code and code_verifier for tokens at Keycloak, then calls FastAPI, which checks the token with Keycloak's JWKS](../diagrams/keycloak-pkce-sequence.svg)
+![PKCE sign-in: the client sends a code_challenge, trades the code and code_verifier for tokens at Keycloak, then calls the API through Envoy, which checks the token with Keycloak's JWKS](../diagrams/keycloak-pkce-sequence.svg)
 
-*Figure 1. Sign-in with PKCE and the token check in FastAPI.*
+*Figure 1. Sign-in with PKCE and the token check in Envoy (`jwt_authn`).*
 
 ## What each side verifies
 

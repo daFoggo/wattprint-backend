@@ -5,17 +5,16 @@ Danh sách xuất khẩu và phụ thuộc dưới đây đọc từ `api.py` v�
 
 | Mô-đun | Tiền tố route | Vai trò | Import qua api.py của |
 |---|---|---|---|
-| `home` | `/homes` | Nhà (hồ sơ), thiết bị, công tơ, tỉnh thành | `billing`, `copilot`, `energy`, `insight` |
+| `home` | `/homes` | Nhà (hồ sơ), thiết bị, công tơ, tỉnh thành | `billing`, `energy` |
 | `energy` | `/energy` | Chuỗi công suất, tổng hợp theo thiết bị, thời tiết, tổng quan, luồng SSE `/energy/stream` | `home`, `nilm`, `ops` |
 | `billing` | `/billing` | Biểu giá bậc thang, hóa đơn kỳ này và lịch sử, dự báo cuối kỳ, dự báo theo thiết bị | `energy`, `expect`, `home`, `ops` |
-| `expect` | `/expected` | Mô hình mức dùng kỳ vọng theo giờ (LightGBM), khoảng P10–P90 | `energy`, `ops` |
-| `insight` | `/insights` | Cảnh báo, so sánh nhóm nhà (chỉ khi có ít nhất `MIN_COHORT_HOMES` nhà), lệnh theo dõi (`watch`), kế hoạch tiết kiệm; có worker nền | `billing`, `copilot`, `energy`, `expect`, `home`, `nilm`, `ops` |
-| `copilot` | `/copilot` | Wappi: chat, hội thoại, phản hồi, công cụ. Hai tuyến giọng nói còn trong API nhưng trả 503 `voice_unavailable` | `billing`, `energy`, `expect`, `home`, `insight` |
-| `tools` | không có (chỉ `/internal/tools/{name}`) | 15 công cụ năng lượng của Wappi (`run_tool`, widget); `copilot` gọi, ghi có `Idempotency-Key` | `billing`, `energy`, `expect`, `home`, `insight` (và `copilot` trong thân hàm) |
+| `expect` | `/expected` | Mô hình mức dùng kỳ vọng theo giờ (LightGBM), khoảng P10–P90 | `energy`, `home`, `ops` |
+| `insight` | `/insights` | Cảnh báo, so sánh nhóm nhà (chỉ khi có ít nhất `MIN_COHORT_HOMES` nhà), lệnh theo dõi (`watch`), kế hoạch tiết kiệm; có worker nền | `billing`, `energy`, `expect`, `home`, `nilm`, `ops` |
+| `tools` | không có (chỉ `/internal/tools/{name}`) | 15 công cụ năng lượng của Wappi (`run_tool`, widget); `copilot` gọi, ghi có `Idempotency-Key` | `billing`, `energy`, `expect`, `home`, `insight` |
 | `nilm` | không có | Mô hình tách tải từng thiết bị, điểm số từng loại thiết bị; có worker nền (PyTorch) | `energy`, `ops` |
 | `ops` | không có (router đăng ký nhưng rỗng) | Nạp số đo và ước tính (`ingest_readings`, `ingest_estimates`), kịch bản demo | không import mô-đun nào |
 
-Các cặp import lẫn nhau qua `api.py`: `home`↔`billing`, `home`↔`copilot`, `home`↔`energy`, `home`↔`insight`, `copilot`↔`insight`, `energy`↔`nilm`. Một chiều của cặp `home`↔`billing`, `home`↔`copilot`, `home`↔`energy`, `home`↔`insight`, `energy`↔`nilm` import trong thân hàm (lazy).
+Các cặp import lẫn nhau qua `api.py`: `home`↔`billing`, `home`↔`energy`, `energy`↔`insight`, `energy`↔`nilm`. Các import `home`→`billing`, `home`→`energy`, `energy`→`nilm` nằm trong thân hàm (lazy). Chat Wappi nằm ở `services/copilot`.
 
 ## Worker nền
 

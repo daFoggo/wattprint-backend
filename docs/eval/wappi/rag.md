@@ -12,7 +12,7 @@ RAG ở đây chỉ trả lời **"văn bản nào nói gì, từ khi nào"**: q
 
 ## Dùng gì (và vì sao không dùng thứ khác)
 
-- **Postgres một mình**: `tb_document`/`tb_chunk` đã có cột `vector(1024)` (HNSW cosine) và `tsv` (GIN). Không thêm
+- **Postgres một mình** (nay là `copilot-db`): `tb_document`/`tb_chunk` đã có cột `vector(1024)` (HNSW cosine) và `tsv` (GIN). Không thêm
   vector DB: kho chỉ có vài chục đoạn, thêm một dịch vụ chỉ thêm chỗ hỏng.
 - **Xếp hạng lai**: full text (OR các từ của câu hỏi, bỏ dấu) và vector, gộp bằng reciprocal rank fusion (hằng số 60).
 - **Embedding: `baai/bge-m3`** qua OpenRouter, dự phòng AstralX (`astralx-embed`, đã gỡ 2026-12-02), cùng thứ tự với chat lúc đó. Hai nơi trả **đúng một vector**
@@ -68,11 +68,11 @@ chung: biên chỉ +0,016, nghĩa là câu Anh hỏi tài liệu Việt gần ng
 - **Giới hạn**: ngưỡng chọn trên chính 28 câu này nên con số lạc quan; biên 0,016 là mỏng, kho chỉ 14 đoạn nên "trúng" dễ hơn kho
   thật. Ca "Điều 99" bị loại nhờ khoảng cách 0,499, sát ngưỡng: nạp văn bản Luật Điện lực thật thì phải đo lại.
 - Câu trả lời cuối của Wappi (có đúng mã văn bản không, có bịa điều khoản không) đo ở nhóm `tariff_doc` của
-  `scripts/wappi_eval.py`, xem `docs/eval/wappi/eval.md`.
+  `services/core/scripts/wappi_eval.py`, xem `docs/eval/wappi/eval.md`.
 
 ## Chưa làm / việc còn lại
 
-- Nạp thủ công (`scripts/ingest_documents.py`), chưa có lịch kiểm tra văn bản mới hoặc hết hiệu lực. Quyết định giá
+- Nạp thủ công (`services/copilot/scripts/ingest_documents.py`), chưa có lịch kiểm tra văn bản mới hoặc hết hiệu lực. Quyết định giá
   điện đổi mỗi vài tháng: cần nhắc kiểm tra mỗi khi `tb_tariff_version` thêm phiên bản.
 - Mã văn bản chỉ nằm trong tiêu đề (bảng `Document` không có cột mã): lọc theo số hiệu dựa vào tiêu đề.
 - Tài liệu không có trang riêng (nghị quyết VAT, luật dữ liệu cá nhân) dẫn về cổng `vanban.chinhphu.vn` ở danh sách Nguồn.

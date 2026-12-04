@@ -81,7 +81,7 @@ Hai khóa riêng cho text2sql. Copilot và energy ký một claim `{home_id, det
 
 ## 2.6 Thiết kế dữ liệu
 
-![Bốn database: account-db, db của energy, copilot-db, notification-db; không có khóa ngoại giữa chúng](figures/service-data.svg)
+![Năm database: account-db, db của energy, copilot-db, notification-db, text2sql-db; không có khóa ngoại giữa chúng](figures/service-data.svg)
 
 *Hình 2.3. Dữ liệu của từng service.*
 

@@ -39,7 +39,7 @@ Cách đọc: chương 2 và 3 cho kiến trúc và API, chương 4 cho độ ti
 
 ## Lời cam đoan
 
-Nhóm cam đoan báo cáo này và mã nguồn kèm theo do nhóm thực hiện. Mọi nguồn bên ngoài đều được ghi rõ: bộ dữ liệu REFIT dùng cho nhà demo, biểu giá điện theo các quyết định của Bộ Công Thương, các thư viện và dịch vụ nêu ở mục 2.5. Nhóm không sao chép bài của nhóm khác.
+Nhóm cam đoan báo cáo này và mã nguồn kèm theo do nhóm thực hiện. Mọi nguồn bên ngoài đều được ghi rõ: bộ dữ liệu REFIT dùng cho nhà demo, biểu giá điện theo các quyết định của Bộ Công Thương, các thư viện và dịch vụ nêu ở mục 2.4. Nhóm không sao chép bài của nhóm khác.
 
 | Họ tên | Chữ ký | Ngày |
 |---|---|---|

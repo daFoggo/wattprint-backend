@@ -14,7 +14,7 @@ path-scoped rules: `.claude/rules/`).
 | Format a file you changed | `uv run ruff format <file>` | `1 file reformatted` or `left unchanged` |
 
 `services/core/alembic/versions/**` is excluded from the formatter (`force-exclude`): never reformat applied migrations. The
-stack must already be running (`docker compose up -d`, compose project from your local override); verify execs
+stack must already be running (`docker compose up -d`, compose project `wattprint`, set by `name:` in `docker-compose.yml`); verify execs
 into it and never restarts it.
 
 Run one pytest process at a time per test PostgreSQL instance. Pytest migrates the test database
@@ -24,7 +24,7 @@ process its own test PostgreSQL instance and point `TEST_DATABASE_URL` at a disp
 The two ignored modules import `services/core/scripts/nilm_heating_*.py`, which need `sklearn`; the api image has none, so a plain `pytest -q` stops at collection with 2 errors.
 
 Not in verify: the NILM test that needs torch (skipped in the api image; run it in the nilm container) and the
-`audit` marked database audits (`-m audit`, audit server only), and the `migrations` marked downgrade/upgrade round trips (`-m migrations`; run them when you add or change a revision). CI (`.github/workflows/ci.yml`) runs the verify checks and, in a second job, the full pytest run against a TimescaleDB service container (green on 2026-12-04, run 47190674551); a third job, `text2sql`, runs the text2sql tests against PostgreSQL 18 and Qdrant service containers.
+`audit` marked database audits (`-m audit`, audit server only), and the `migrations` marked downgrade/upgrade round trips (`-m migrations`; run them when you add or change a revision). CI (`.github/workflows/ci.yml`) runs the verify checks and, in a second job, the full pytest run against a TimescaleDB service container (green on 2026-12-04, run 47285712441); a third job, `text2sql`, runs the text2sql tests against PostgreSQL 18 and Qdrant service containers.
 
 ## Where things are
 

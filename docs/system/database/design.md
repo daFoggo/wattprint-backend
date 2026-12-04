@@ -10,49 +10,52 @@ Tài liệu này mô tả database as-built của backend: lưu gì, dữ liệu
 | `account-db` | account | `services/account/alembic` | `tb_users`, `tb_consent`, `tb_home_member`, `tb_home_invite`, `tb_deletion_saga`, `tb_guest_provision`, `tb_outbox`, `tb_processed_message` |
 | `copilot-db` | copilot | `services/copilot/alembic` | `ai.ai_*`, `tb_document`, `tb_chunk`, `tb_outbound_log`, `tb_outbox`, `tb_processed_message`, `tb_idempotency` |
 | `notification-db` | notification | `services/notification/alembic` | tùy chọn, hàng chờ, sổ gửi |
+| `text2sql-db`, `qdrant` | text2sql (`text2sql`, `text2sql-worker`) | `services/text2sql/alembic` | metadata, từ điển, bản đọc `analytics`; vector nằm ở Qdrant |
 
-Bản cũ của các bảng account, copilot vẫn nằm trong `db`: không service nào đọc hay ghi, chưa xóa (`docs/debt.md`). Không có khóa ngoại giữa hai database; dọn dữ liệu bằng route `erase` và sự kiện `account.*`. Đổi lược đồ account, copilot: thêm revision ở cây của service đó.
+Phần còn lại của tài liệu này nói về `db` (energy), trừ chỗ ghi tên database khác. Bản cũ của các bảng account, copilot vẫn nằm trong `db`: không service nào đọc hay ghi, chưa xóa (`docs/debt.md`). Không có khóa ngoại giữa các database; dọn dữ liệu bằng route `erase` và sự kiện `account.*`. Đổi lược đồ của service nào thì thêm revision ở cây của service đó.
 
 ## Nguồn
 
 | Nội dung | Nguồn |
 |---|---|
-| Bảng, cột, ràng buộc | model ở `app/modules/*/models/*.py`, `app/models/{knowledge,privacy}.py` |
-| Lịch sử schema | `alembic/versions/{,public,ai,updates}/` |
-| Ghi số đo | `app/modules/ops/services/ingest.py` |
-| Aggregate, đọc biểu đồ | `app/modules/energy/services/{aggregates,meter}.py` |
-| Hóa đơn | `app/modules/billing/services/bill.py` |
-| Retention theo bậc | `scripts/apply_retention.py`, `app/modules/energy/services/retention.py` |
+| Bảng, cột, ràng buộc | `services/core/app/modules/*/models/`, `services/core/app/models/`; service khác: `services/<tên>/<tên>_service/models/` |
+| Lịch sử schema | `services/core/alembic/versions/{,public,ai,updates}/` |
+| Ghi số đo | `services/core/app/modules/ops/services/ingest.py` |
+| Aggregate, đọc biểu đồ | `services/core/app/modules/energy/services/{aggregates,meter}.py` |
+| Hóa đơn | `services/core/app/modules/billing/services/bill.py` |
+| Retention theo bậc | `services/core/scripts/apply_retention.py`, `services/core/app/modules/energy/services/retention.py` |
 
 ## Hiện trạng
+
+Database `db`, đếm ngày 2026-12-04.
 
 | Hạng mục | Giá trị | Đếm bằng |
 |---|---|---|
 | Engine | PostgreSQL 18.6, TimescaleDB 2.31.0, pgvector 0.8.1, unaccent, pg_trgm | `select extname, extversion from pg_extension`; image `timescale/timescaledb:2.31.0-pg18` |
-| Bảng ORM | 46 | `rg "__tablename__" app` |
-| Bảng có trong database | 53, cộng `alembic_version` (`public` 44, `ai` 8, `etl` 1) | `pg_tables` |
-| Bảng không có model ORM | 7: `tb_reading`, `tb_device_estimate`, `ai.dim_home`, `ai.dim_device`, `ai.dim_tariff_plan`, `ai.metric_definition`, `etl.tb_watermark` | so `pg_tables` với model |
+| Bảng ORM | 40 | `rg "__tablename__" services/core/app` |
+| Bảng có trong database | 59, cộng `alembic_version` (`public` 50, `ai` 8, `etl` 1) | `pg_tables` |
+| Bảng không có model ORM | 19: `tb_reading`, `tb_device_estimate`, `ai.dim_home`, `ai.dim_device`, `ai.dim_tariff_plan`, `ai.metric_definition`, `etl.tb_watermark`, và 12 bản cũ của bảng account, copilot | so `pg_tables` với model |
 | Hypertable | 3: `tb_reading` (chunk 1 ngày), `tb_device_estimate` (1 ngày), `tb_device_cycle` (30 ngày) | `timescaledb_information.dimensions` |
 | Continuous aggregate | 6: `reading_{1m,1h,1d}`, `device_estimate_{1m,1h,1d}` | `timescaledb_information.continuous_aggregates` |
 | Policy job | 14: 4 nén, 6 refresh, 4 retention | `timescaledb_information.jobs` |
-| Revision Alembic | 58 file: 3 ở gốc, 31 ở `public/`, 9 ở `ai/`, 15 ở `updates/` | `ls alembic/versions/*/*.py` |
-| Head | `b7d3e1a9c625`, một head duy nhất; database dev đang ở head | `alembic heads`, `select version_num from alembic_version` |
+| Revision Alembic | 64 file: 3 ở gốc, 32 ở `public/`, 9 ở `ai/`, 20 ở `updates/` | `ls services/core/alembic/versions` |
+| Head | `b4e1c7a9d302`, một head duy nhất; database dev đang ở head | `alembic heads`, `select version_num from alembic_version` |
 
 Chuỗi revision là một đường thẳng. Thư mục con chỉ phân loại file, không tạo nhánh. Revision mới đặt ở `updates/` (đổi đối tượng đã có) hoặc `public/` và `ai/` (đối tượng mới), `down_revision` là head hiện tại. Không sửa revision đã áp.
 
-## Vì sao một database
+## Vì sao energy giữ một database
 
-Billing, Wappi và các màn hình đều cần join chuỗi thời gian với dữ liệu quan hệ (home, device, tariff). Một instance cho phép join bằng SQL, một nơi backup và phân quyền, và kWh, VND chỉ được tính ở một chỗ. Đã loại InfluxDB cộng PostgreSQL (join phải làm trong code), và Redis hoặc object storage cho dữ liệu lạnh (chưa cần). Vector nằm trong pgvector: `public.tb_chunk.embedding` là `vector(1024)` với index HNSW.
+Billing, NILM, cảnh báo và các màn hình đều cần join chuỗi thời gian với dữ liệu quan hệ (home, device, tariff). Một instance cho phép join bằng SQL, và kWh, VND chỉ được tính ở một chỗ. Đã loại InfluxDB cộng PostgreSQL (join phải làm trong code), và Redis hoặc object storage cho dữ liệu lạnh (chưa cần). Vector của tài liệu pháp luật nằm trong pgvector ở `copilot-db`: `public.tb_chunk.embedding` là `vector(1024)` với index HNSW.
 
 Image pin cứng. Lên PG18 ngày 2026-11-10 để dùng I/O bất đồng bộ cho quét tuần tự, refresh và vacuum. Compose đặt `timescaledb.enable_cagg_reorder_groupby=off` để tránh lỗi timescale/timescaledb#10500 (PG18, một số truy vấn `DISTINCT` hoặc `GROUP BY` cộng `ORDER BY` trên continuous aggregate).
 
 ## Quan hệ giữa các bảng
 
-`tb_home` là trung tâm: mọi bảng có `home_id` đều `ON DELETE CASCADE` về đây, trừ `tb_meter` (không cascade) và `tb_ingest_batch` (`SET NULL`). Sơ đồ chỉ vẽ các bảng chính. Hai hypertable `tb_reading` và `tb_device_estimate` không có khóa ngoại, chúng trỏ mềm tới `tb_series` qua `series_id`.
+`tb_home` là trung tâm của `db`: mọi bảng có `home_id` trong database này đều `ON DELETE CASCADE` về đây, trừ `tb_meter` (không cascade) và `tb_ingest_batch` (`SET NULL`). Sơ đồ chỉ vẽ các bảng chính. Hai hypertable `tb_reading` và `tb_device_estimate` không có khóa ngoại, chúng trỏ mềm tới `tb_series` qua `series_id`.
 
 ![Mọi bảng nhà đều trỏ về tb_home: thành viên, lời mời, công tơ và thiết bị; mỗi người dùng chỉ có một dòng thành viên](../diagrams/db-er-home-devices.svg)
 
-*Hình 1. Nhà, thành viên, lời mời, công tơ và thiết bị; `tb_meter` không cascade.*
+*Hình 1. Nhà, thành viên, lời mời, công tơ và thiết bị; `tb_meter` không cascade. `tb_users`, `tb_home_member`, `tb_home_invite` ở `account-db`: đường đứt, không có khóa ngoại tới `tb_home`.*
 
 ![tb_series nhận công tơ, nhà và thiết bị, còn hai hypertable chỉ trỏ mềm tới series qua series_id](../diagrams/db-er-measurements.svg)
 
@@ -62,9 +65,9 @@ Image pin cứng. Lên PG18 ngày 2026-11-10 để dùng I/O bất đồng bộ 
 
 *Hình 3. Hóa đơn, biểu giá và mục chi phí thiết bị.*
 
-![Nhà có cảnh báo, người dùng đánh giá cảnh báo; mỗi người dùng trong nhà có hội thoại Wappi gồm tin nhắn và lệnh gọi công cụ](../diagrams/db-er-alerts-wappi.svg)
+![Nhà có cảnh báo, người dùng đánh giá cảnh báo; mỗi người dùng trong nhà có hội thoại Wappi ở copilot-db gồm tin nhắn và lệnh gọi công cụ](../diagrams/db-er-alerts-wappi.svg)
 
-*Hình 4. Cảnh báo, đánh giá cảnh báo và hội thoại Wappi.*
+*Hình 4. Cảnh báo, đánh giá cảnh báo và hội thoại Wappi; đường đứt nối sang database khác, không có khóa ngoại.*
 
 Các khóa ngoại khác (đọc từ `pg_constraint`):
 
@@ -75,7 +78,7 @@ Các khóa ngoại khác (đọc từ `pg_constraint`):
 
 ## Các bảng theo nhóm
 
-Cột ID dùng `uuid`, mặc định `uuidv7()` (ID lộ thời điểm tạo nên không phải bí mật). `tb_scope_token.token` cố ý là `gen_random_uuid()` (v4) vì là bearer token. Tiền là `numeric`, công suất `real` (W), năng lượng suy ra `double precision`, thời gian là `timestamptz` UTC, ngày cắt theo `Asia/Ho_Chi_Minh`.
+Tên bảng của account (`tb_users`, `tb_consent`, thành viên, lời mời) và của copilot (`ai.ai_*`, `tb_document`, `tb_chunk`) nay sống ở database riêng. Cột ID dùng `uuid`, mặc định `uuidv7()` (ID lộ thời điểm tạo nên không phải bí mật). `tb_scope_token.token` cố ý là `gen_random_uuid()` (v4) vì là bearer token. Tiền là `numeric`, công suất `real` (W), năng lượng suy ra `double precision`, thời gian là `timestamptz` UTC, ngày cắt theo `Asia/Ho_Chi_Minh`.
 
 | Nhóm | Bảng | Ghi chú |
 |---|---|---|
@@ -133,12 +136,14 @@ Nguồn: `select valid_from, vat_rate, count(tier_no) from tb_tariff_version joi
 
 `scripts/apply_retention.py` là script, không phải migration, vì không thể lấy lại dữ liệu đã drop. Chạy không cờ là dry run. `--apply` áp bậc, `--revert` trả policy về như cũ nhưng không trả dòng đã drop. Ngày 2026-12-02 database dev vẫn ở 400 ngày. Doc cũ ghi database dùng chung đã áp bậc ngày 2026-11-28: chưa kiểm lại.
 
-Việc dọn bảng thường của insight worker (`app/modules/insight/services/jobs.py`) có hai job:
+Việc dọn bảng thường của insight worker (`services/core/app/modules/insight/services/jobs.py`) có hai job:
 
 | Job | Điều kiện | Việc |
 |---|---|---|
-| `cleanup` | chỉ khi `RETENTION_TIERS=true` (mặc định `false` trong compose) | Xóa `tb_expect_hourly` và `tb_alert` quá 400 ngày, `ai_tool_call` quá 30 ngày, `tb_inference_run` và `tb_ingest_batch` quá 90 ngày (giữ lượt chạy tốt mới nhất của mỗi nhà) |
-| `upkeep` | luôn chạy | Xóa `tb_scope_token` hết hạn, `tb_watch` đã kết thúc lâu, âm thanh cũ (`prune_speech`), nhật ký gửi ra ngoài quá 90 ngày |
+| `cleanup` | chỉ khi `RETENTION_TIERS=true` (mặc định `false` trong compose) | Xóa `tb_expect_hourly` và `tb_alert` quá 400 ngày, `tb_inference_run` và `tb_ingest_batch` quá 90 ngày (giữ lượt chạy tốt mới nhất của mỗi nhà) |
+| `upkeep` | luôn chạy | Xóa `tb_scope_token` hết hạn, `tb_watch` đã kết thúc lâu, nhật ký gửi ra ngoài quá 90 ngày |
+
+Copilot tự dọn âm thanh cũ và, khi `RETENTION_TIERS=true`, `ai_tool_call` quá 30 ngày (`services/copilot/copilot_service/services/upkeep.py`).
 
 Hóa đơn giữ tối đa 25 kỳ (`MAX_CYCLES` ở `billing/services/history.py`).
 
@@ -158,9 +163,9 @@ Hóa đơn giữ tối đa 25 kỳ (`MAX_CYCLES` ở `billing/services/history.p
 | `wattprint_copilot_ro` | `SELECT` trên view `copilot_ro` và whitelist `public`; `statement_timeout` 5 giây |
 | `wattprint_ai_user` (thuộc `wattprint_ai`) | Chỉ `SELECT` `ai.dim_tariff_plan`, `ai.metric_definition` (thu hẹp ở `7ed04a4f7308`) |
 
-Ba database riêng (account, copilot, notification) có hai role mỗi nơi: chủ sở hữu chạy migration, `*_app` chỉ đọc ghi dòng; xem [deploy.md](../deploy.md), mục Quyền trong database.
+Bốn database riêng (account, copilot, notification, text2sql) có hai role mỗi nơi: chủ sở hữu chạy migration, `*_app` chỉ đọc ghi dòng; xem [deploy.md](../deploy.md), mục Quyền trong database.
 
-Cả năm role có trong database dev (`pg_roles`). Chưa kiểm từng quyền trong lần viết này: `tests/db/test_roles.py` kiểm chúng.
+Cả năm role có trong database dev (`pg_roles`). Chưa kiểm từng quyền trong lần viết này: `services/core/tests/db/test_roles.py` kiểm chúng.
 
 Wappi không đọc bảng. Câu hỏi dữ liệu tự do đi sang [text2sql](../../../services/text2sql/docs/read-copy.md) kèm claim ký; text2sql trả lời từ bản đọc riêng, không đọc database này. `tb_scope_token` ở đây (uuid ngẫu nhiên, hết hạn sau 5 phút, kèm mức chi tiết `detail`) chỉ còn dùng cho SQL của theo dõi tùy chỉnh trên `copilot_ro.*` (12 view, `security_barrier`). `copilot_ro.current_home()` phân giải token từ `app.copilot_token`: token thiếu, sai định dạng, không tồn tại hoặc hết hạn cho NULL, nên mọi view trả 0 dòng. `copilot_ro.current_detail()` chỉ cho view theo giờ khi mức là `hourly`. Luồng đầy đủ ở [architecture/README.md](../architecture/README.md#sơ-đồ).
 
@@ -193,7 +198,3 @@ Giới hạn còn lại: role có thể tự đổi session setting của nó. M
 | `device_breakdown` | Vẫn trả thiết bị đã xóa hoặc gộp, lọc ở tầng API |
 | Migration nén aggregate | Dùng tên option `timescaledb.compress*` cũ, xem lại khi nâng image |
 | Dọn migration | TimescaleDB bật ba lần (bootstrap, `a1c3f5b7d9e2`, foundation). Sửa grants bằng revision mới trong `updates/`, không sửa lịch sử |
-
-## Phương án tách database (chưa làm)
-
-Phương án của học phần SOA: một server, sáu database (`core_db`, `nilm_db`, `insight_db`, `copilot_db`, `text2sql_db`, `keycloak_db`), vector chuyển sang Qdrant, đồng bộ giữa service bằng sự kiện (`energy.usage.updated`, `core.device.changed`) và hộp thư outbox, inbox. Mã hiện tại không có broker, outbox hay inbox: toàn bộ `api`, `insight` và `nilm` dùng chung một database. Khi tách, đo lại idempotency, failure drill và độ trễ trên `core_db`, và đồng bộ lại catalog của text2sql sau mỗi lần đổi view công bố.

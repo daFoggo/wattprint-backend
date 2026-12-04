@@ -9,7 +9,7 @@ Its own database (`account-db`) with its own Alembic tree (`alembic/`, applied a
 
 Env (`account_service/settings.py`): ACCOUNT_DATABASE_URL (falls back to DATABASE_URL), RABBITMQ_URL, KEYCLOAK_ISSUER/JWKS_URL/AUDIENCE/CLIENT_IDS, DEMO_HOMES_FILE, WATTPRINT_WEB_CLIENT_SECRET, DEMO_ADMIN_CLIENT_SECRET, TRUST_GATEWAY_HEADERS, GATEWAY_KEY, INTERNAL_SERVICE_KEY, CONSENT_ENFORCED, ENERGY_URL, NOTIFICATION_URL, COPILOT_URL.
 
-Run: Dockerfile here, build context = repo root (compose wiring is stage 3.1c).
-Test: `docker compose exec -T api pytest -q services/account/tests` (uses `<db>_test`, migrated through `services/core/alembic.ini`).
+Run: Dockerfile here, build context = repo root; compose service `account`.
+Test: `docker compose exec -T api pytest -q services/account/tests` (uses `account_test`, migrated through `services/account/alembic.ini`; run from the `api` container).
 
 Rule: import only `wattprint_common` and `account_service`; never `app.*`.

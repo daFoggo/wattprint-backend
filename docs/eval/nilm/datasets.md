@@ -24,7 +24,7 @@ Keep the CSVs used by demo and training in `dataset/CLEAN_House<n>.csv`. A full 
 
 ## What was done with them
 
-- `scripts/plegma_to_refit.py` and `enertalk_to_refit.py` (tested in `tests/`) write REFIT-style CSVs
+- `services/core/scripts/plegma_to_refit.py` and `enertalk_to_refit.py` (tested in `services/core/tests/`) write REFIT-style CSVs
   (`Time`, `Unix`, `Aggregate`, `Appliance1..k`, `Issues`) that `dataset/training/train_house.py` and the demo
   replay read unchanged. `Time` and `Unix` carry each country's wall clock (read as UTC, like REFIT's), so the
   models learn meal and AC hours the way the demo replays them.

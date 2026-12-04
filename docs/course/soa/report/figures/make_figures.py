@@ -24,7 +24,7 @@ f.save(F + "deployment.svg")
 
 # ---- service-data
 g = Fig("service-data", 940, 470, "Dữ liệu của từng service",
- "Bốn database tách biệt: account-db, db của energy, copilot-db, notification-db. Các bảng nhắc tới home_id và user_id bằng giá trị UUID, không có khóa ngoại giữa các database. Bên phát sự kiện có tb_outbox, bên nhận có tb_processed_message.")
+ "Năm database tách biệt: account-db, db của energy, copilot-db, notification-db, text2sql-db. Các bảng nhắc tới home_id và user_id bằng giá trị UUID, không có khóa ngoại giữa các database. Bên phát sự kiện có tb_outbox, bên nhận có tb_processed_message.")
 cols = [
  (30, "account-db", "6 bảng", ["tb_users", "tb_home_member", "tb_home_invite", "tb_consent", "tb_deletion_saga", "tb_guest_provision", "tb_outbox, tb_processed_message"]),
  (250, "db (energy)", "TimescaleDB", ["tb_home, tb_meter, tb_device", "tb_reading  (hypertable)", "reading_1m, 1h, 1d  (aggregate)", "tb_device_estimate, tb_inference_run", "tb_bill, tb_tariff_*", "tb_alert, tb_watch, tb_savings_plan", "tb_outbox, tb_processed_message"]),
@@ -40,7 +40,7 @@ for x, name, sub, rows in cols:
         g.o.append(f'<rect x="{x+8}" y="{y}" width="184" height="22" rx="4" fill="{INK}" stroke="{MUTED}" stroke-width="1" fill-opacity="0.05"/>')
         g.txt(x + 14, y + 15, r, 9 if len(r) > 24 else 10, 500, mono=True)
 g.arrow([(130, 36), (130, 56)], "n") if False else None
-g.txt(470, 38, "home_id, user_id là giá trị UUID: không có khóa ngoại giữa bốn database (check_ownership.py: 0 khóa ngoại, 0 SQL, 0 import chéo)", 10, 500, LINK, "middle")
+g.txt(470, 38, "home_id, user_id là giá trị UUID: không có khóa ngoại giữa các database (check_ownership.py: 0 khóa ngoại, 0 SQL, 0 import chéo)", 10, 500, LINK, "middle")
 g.arrow([(130, 330), (130, 360)], "n") if False else None
 g.txt(470, 380, "Text2sql giữ bản đọc riêng (schema analytics, view copilot_ro) trong text2sql-db (PostgreSQL 18).", 10, 400, MUTED, "middle")
 g.txt(470, 398, "Bản cũ của bảng account, copilot, notification còn trong db của energy; chưa xóa (docs/debt.md).", 10, 400, MUTED, "middle")

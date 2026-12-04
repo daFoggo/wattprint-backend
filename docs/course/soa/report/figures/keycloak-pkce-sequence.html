@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đăng nhập PKCE và kiểm token ở FastAPI</title>
+  <title>Đăng nhập PKCE và kiểm token ở Envoy</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,12 +23,12 @@
 <body>
   <div class="frame">
     <p class="eyebrow">Xác thực · Trình tự</p>
-    <h1>Đăng nhập PKCE và kiểm token ở FastAPI</h1>
+    <h1>Đăng nhập PKCE và kiểm token ở Envoy</h1>
 
     <div class="diagram-container">
 <svg viewBox="0 0 880 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="keycloak-pkce-sequence-title keycloak-pkce-sequence-desc">
-<title id="keycloak-pkce-sequence-title">Đăng nhập PKCE và kiểm token ở FastAPI</title>
-<desc id="keycloak-pkce-sequence-desc">Client sinh code_verifier và gửi code_challenge S256 tới Keycloak, đổi mã lấy token bằng code_verifier, rồi gọi FastAPI với Bearer token; FastAPI kiểm token bằng JWKS của Keycloak.</desc>
+<title id="keycloak-pkce-sequence-title">Đăng nhập PKCE và kiểm token ở Envoy</title>
+<desc id="keycloak-pkce-sequence-desc">Client sinh code_verifier và gửi code_challenge S256 tới Keycloak, đổi mã lấy token bằng code_verifier, rồi gọi API qua Envoy với Bearer token; Envoy kiểm token bằng JWKS của Keycloak.</desc>
 <defs><marker id="keycloak-pkce-sequence-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker><marker id="keycloak-pkce-sequence-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker><marker id="keycloak-pkce-sequence-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker></defs>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <line x1="160" y1="96" x2="160" y2="428" stroke="rgba(22,57,44,0.20)" stroke-width="1" stroke-dasharray="3,3"/>

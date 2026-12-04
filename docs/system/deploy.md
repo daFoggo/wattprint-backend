@@ -6,7 +6,7 @@ Giả định: một máy Linux có Docker Compose v2, nginx kết thúc TLS, t�
 Internet ─ nginx (TLS) ─┬─ wattprint.ptitai.org      → web  127.0.0.1:11081 (repo wattprint-nextjs)
                         ├─ auth.wattprint.ptitai.org → Keycloak 127.0.0.1:11095
                         └─ api.wattprint.ptitai.org  → Envoy   127.0.0.1:11093 ─ account, energy, copilot, notification
-                                                      (text2sql: chỉ trong mạng compose)
+                                                      (text2sql: không qua Envoy; API quản trị 127.0.0.1:11101)
 ```
 
 Chỉ Envoy, Keycloak và web nghe trên loopback cho nginx. Cổng database, RabbitMQ, mailpit chỉ bind `127.0.0.1` (`docker-compose.yml`). Không cổng nào mở ra mạng ngoài.
@@ -20,7 +20,7 @@ Sao `.env.example` thành `.env` rồi đặt giá trị thật. Các điểm kh
 | Mọi `*_PASSWORD` (gồm `ACCOUNT_APP_PASSWORD`, `COPILOT_APP_PASSWORD`, `NOTIFICATION_APP_PASSWORD`, `TEXT2SQL_APP_PASSWORD`, `TEXT2SQL_DB_PASSWORD`, `ANALYTICS_RO_PASSWORD`), `*_SECRET`, `GATEWAY_KEY`, `INTERNAL_SERVICE_KEY` | `openssl rand -hex 32`, mỗi biến một giá trị |
 | `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | tài khoản riêng, không dùng `guest` |
 | `KEYCLOAK_PUBLIC_URL`, `KEYCLOAK_ISSUER` | `https://auth.<miền>/realms/wattprint` (phải trùng URL trình duyệt thấy) |
-| `WATTPRINT_DASHBOARD_URL`, `DASHBOARD_URL`, `CORS_ORIGINS` | `https://<miền web>` |
+| `DASHBOARD_URL`, `CORS_ORIGINS` | `https://<miền web>` |
 | `SMTP_*` | máy chủ thư thật (mailpit chỉ để thử) |
 | `CONSENT_ENFORCED`, `RETENTION_TIERS` | `true` khi dashboard đã hỏi đồng ý |
 | `TEXT2SQL_SERVICE_KEY`, `TEXT2SQL_EXPORT_KEY` | hai giá trị khác nhau |

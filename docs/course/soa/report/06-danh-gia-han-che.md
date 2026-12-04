@@ -62,6 +62,6 @@ Nhận xét của nhóm, không phải điểm.
 | Việc | Đóng yêu cầu |
 |---|---|
 | Khai 4xx trong OpenAPI của text2sql | M3 |
-| Sửa CI về xanh, thêm Newman vào CI | B4 |
+| Thêm Newman vào CI | B4 |
 | Xóa bản cũ của bảng trong `db` | Hạn chế mục 6.5 |
 | Tìm nguyên nhân 503 của copilot khi energy dừng; đo lại SSE | Độ tin cậy |

@@ -7,5 +7,5 @@ Keep one linear Alembic history: set `down_revision` to the current head. Put re
 This directory is included in `alembic.ini` as a version location. Generate a revision with:
 
 ```bash
-docker compose exec api alembic revision -m "describe update" --version-path alembic/versions/updates
+docker compose exec api alembic -c services/core/alembic.ini revision -m "describe update" --version-path services/core/alembic/versions/updates
 ```
