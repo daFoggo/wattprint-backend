@@ -4,6 +4,8 @@ Trang này mô tả NILM (tách điện năng của từng thiết bị từ cô
 
 ## Đường đi của số đo
 
+Đường dẫn mã trong trang này tính từ `services/core/` (`nilm/...` là `app/modules/nilm/...`).
+
 ![Worker nilm đọc kênh main của tb_reading, chạy bundle GRU và NILMFormer, ghi tb_device_estimate cùng checkpoint trong một giao dịch; api đọc các aggregate device_estimate và dashboard hiển thị](diagrams/nilm-pipeline.svg)
 
 | Việc | Cách làm | Nguồn |
@@ -38,7 +40,7 @@ Cả ba nhà đều là nhà demo phát lại từ bộ dữ liệu công khai. 
 |---|---|
 | Image | build với `WITH_NILM=1` (PyTorch CPU). Image `api` không có torch |
 | Biến môi trường | `DATABASE_URL`, `NILM_MODEL_DIR` (`/data/models/nilm`; `tb_nilm_model.artifact` tính từ thư mục này), `NILM_THREADS` (4), `NILM_HISTORY_DAYS` (365 trong compose, 90 mặc định trong `app/config.py`) |
-| Mount | `./app`, `./scripts`, `./dataset` ở `/data` chỉ đọc |
+| Mount | `./services/core/app`, `./services/core/scripts`, `./libs`; `./dataset` ở `/data` chỉ đọc |
 | Thứ tự khởi động | sau `db` khỏe và `api` đã chạy (api chạy migration) |
 | Lệnh | `python -m app.modules.nilm.worker` |
 

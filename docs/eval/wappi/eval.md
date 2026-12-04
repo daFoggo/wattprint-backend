@@ -2,13 +2,13 @@
 
 Cập nhật 2026-12-02: AstralX đã gỡ khỏi hệ thống, giọng nói tạm ngưng (xem [spec gỡ AstralX](../../work/2026-12-02-remove-astralx/spec.md)). Các số đo và dòng nhắc AstralX dưới đây mô tả trạng thái trước ngày đó.
 
-Số đo thật, ngày 2026-11-25, bằng `scripts/eval_wappi.py`. Đây là **mốc đầu tiên**, chưa có số "trước" để so: chưa ai
+Số đo thật, ngày 2026-11-25, bằng `services/core/scripts/eval_wappi.py`. Đây là **mốc đầu tiên**, chưa có số "trước" để so: chưa ai
 đo Wappi trước đó, và tôi không điền số cho phần chưa đo.
 
 Chạy lại (gọi mô hình thật, khoảng 0,0004 USD một câu; trong container `api` vì cần DB và khoá):
 
 ```
-docker compose exec -T api python -m scripts.eval_wappi "REFIT House 5" --runs 3
+docker compose exec -T -e PYTHONPATH=/code/services/core:/code/services/copilot api python -m scripts.eval_wappi "REFIT House 5" --runs 3
 ```
 
 ## Cách đo
@@ -60,7 +60,7 @@ của Wappi.
 Mốc 1 ở trên chỉ đo "Wappi có đọc đúng con số từ công cụ không" (84/84). Mốc 2 hỏi như người dùng thật: lịch sử, ước tính cuối
 kỳ, tìm nguyên nhân, tư vấn, câu theo ngày giờ, so sánh, câu về luật và biểu giá, câu mơ hồ, ngoài phạm vi, an toàn, đặt cảnh báo.
 
-Chạy: `docker compose exec -T api python -m scripts.wappi_eval "REFIT House 2" --split all --out /tmp/x.json`
+Chạy: `docker compose exec -T -e PYTHONPATH=/code/services/core:/code/services/copilot api python -m scripts.wappi_eval "REFIT House 2" --split all --out /tmp/x.json`
 ("trước" = `--prompt-file /tmp/prompt-baseline.txt --no-docs`, prompt cũ ở `docs/eval/wappi/results/prompt-baseline.txt`). Kết quả thô:
 `docs/eval/wappi/results/before-*.json`, `after-v2-*.json`, `after-v3-*.json` (`evidence` cắt còn 1.200 ký tự để lưu).
 
@@ -71,7 +71,7 @@ Chạy: `docker compose exec -T api python -m scripts.wappi_eval "REFIT House 2"
 - **3 judge khác họ model, chấm mù** (`claude-haiku-5-5`, `qwen3.8-27b`, `agentx_llm_pro` qua AstralX): đúng, đủ ý,
   hành động cụ thể, giọng tự nhiên, nghe được. Judge thấy ngày hôm nay, câu hỏi, câu trả lời và **dữ liệu công cụ mà Wappi đã
   đọc**, không thấy tên model. Đạt = đa số judge cho "đúng" ≥ 4 và điểm trung bình ≥ 3,5.
-- **Lint nghe được** (`scripts/wappi_speak.py`): câu quá 25 từ, quá 4 con số trong một câu, ngoặc đơn, dấu gạch, markup.
+- **Lint nghe được** (`services/core/scripts/wappi_speak.py`): câu quá 25 từ, quá 4 con số trong một câu, ngoặc đơn, dấu gạch, markup.
 - Tập **tune** (43 câu) dùng để sửa, tập **held** (21 câu, mỗi nhóm có ít nhất một câu) để đọc một lần cuối. **Tập held không còn
   nguyên vẹn**: tôi đã đọc câu trả lời của cả bộ khi chỉnh prompt.
 

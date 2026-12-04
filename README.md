@@ -109,7 +109,7 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). `account`, `copilot`, `notification` không gắn mã nguồn: sửa mã của chúng thì `docker compose up -d --build <tên>`. Kiểm tra: http://localhost:11093/docs và http://localhost:11095 (Keycloak, người dùng `admin`).
+Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). `account`, `copilot`, `notification`, `text2sql`, `text2sql-worker` không gắn mã nguồn: sửa mã của chúng thì `docker compose up -d --build <tên>`. Kiểm tra: http://localhost:11093/docs và http://localhost:11095 (Keycloak, người dùng `admin`).
 
 ### Nạp nhà demo
 
@@ -191,7 +191,7 @@ Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `
 - [Triển khai lên server](docs/system/deploy.md), [mục lục tài liệu](docs/README.md), [kiến trúc](docs/system/architecture/README.md), và [báo cáo SOA](docs/course/soa/README.md).
 - [Bàn giao workspace](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/handoff.md): các repo và cách chạy cùng nhau.
 - [docs/eval/legal/privacy.md](docs/eval/legal/privacy.md): quyền riêng tư; kèm [bảng mối đe dọa](docs/eval/legal/privacy/threats.md) và [quy trình sự cố](docs/eval/legal/privacy/incident-72h.md).
-- [docs/system/database/design.md](docs/system/database/design.md): thiết kế cơ sở dữ liệu hiện tại; mục "Phương án tách database" viết trước khi tách và đã cũ.
+- [docs/system/database/design.md](docs/system/database/design.md): thiết kế cơ sở dữ liệu hiện tại.
 - [docs/system/auth/keycloak.md](docs/system/auth/keycloak.md): đăng nhập và phân quyền.
 - [docs/eval/wappi/eval.md](docs/eval/wappi/eval.md), [docs/eval/wappi/rag.md](docs/eval/wappi/rag.md): đánh giá Wappi và tìm kiếm văn bản.
 - [docs/eval/nilm/datasets.md](docs/eval/nilm/datasets.md), [docs/eval/nilm/eval.md](docs/eval/nilm/eval.md): dữ liệu và đánh giá NILM.
@@ -210,7 +210,7 @@ Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `
   password; the Keycloak console itself lives in the `master` realm.
 - Realm `wattprint`: public client `wattprint-mobile` (authorization code + PKCE, redirect `wattprint://auth`, no direct
   grants), resource client `wattprint-api` (bearer only; its audience is added to access tokens by a mapper), realm roles
-  `admin` and `user`, self-registration off, brute-force protection on.
+  `admin` and `user`, self-registration on, brute-force protection on.
 - First start imports `keycloak/realm/wattprint-realm.json` (later starts skip it: edit realms in the console, or
   `docker compose rm -sfv keycloak keycloak-db` and delete the `wattprint_keycloak_pg18data` volume to re-import). It creates
   the user `admin` (email `admin@wattprint.local`, roles `admin`+`user`) with the password from `WATTPRINT_ADMIN_PASSWORD`

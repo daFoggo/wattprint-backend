@@ -43,7 +43,7 @@ Một lệnh dựng được toàn bộ backend, gồm cả text2sql; bước 4 
 | `test` | Dựng service container TimescaleDB và RabbitMQ, chạy toàn bộ `pytest` |
 | `text2sql` | Dựng PostgreSQL 18 và Qdrant, `alembic upgrade head` và `alembic check`, chạy `pytest services/text2sql/tests` |
 
-Lần chạy trên `main` gần nhất (ngày 04/12/2026, run 47190674551) xanh; lần đỏ ngày 03/12 do ba test contract phụ thuộc `.env` và hai test phụ thuộc môi trường đã được sửa. Newman không nằm trong CI.
+Lần chạy trên `main` gần nhất (ngày 04/12/2026, run 47285712441) xanh; lần đỏ ngày 03/12 do ba test contract phụ thuộc `.env` và hai test phụ thuộc môi trường đã được sửa. Newman không nằm trong CI.
 
 ## 5.4 Kiểm thử tự động
 

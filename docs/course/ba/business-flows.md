@@ -1,6 +1,6 @@
 # Luồng nghiệp vụ WattPrint
 
-Doc này cho môn BA: ai làm gì trong WattPrint, và luồng nào của client gọi luồng nào của backend. Mọi luồng dưới đây có trong code ngày 2026-12-02. Luồng chưa làm nằm ở mục "Khoảng trống". Mã lỗi và con số của từng quy tắc nằm ở [soa/requirement-map.md](../soa/requirement-map.md).
+Doc này cho môn BA: ai làm gì trong WattPrint, và luồng nào của client gọi luồng nào của backend. Mọi luồng dưới đây có trong code ngày 2026-12-04. Luồng chưa làm nằm ở mục "Khoảng trống". Mã lỗi và con số của từng quy tắc nằm ở [soa/requirement-map.md](../soa/requirement-map.md).
 
 Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client (C1 đến C15). Trong bảng, đường dẫn có tiền tố `web:` nằm trong repo wattprint-nextjs, `expo:` trong wattprint-expo.
 
@@ -14,7 +14,7 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 
 *Hình 2. Thành viên và người xem.*
 
-![Chủ nhà chia sẻ nhà, người dùng xóa tài khoản, job hệ thống nạp số đo, chạy NILM và cảnh báo, người vận hành quản trị agent](diagrams/ba-flows-owner-system.svg)
+![Chủ nhà chia sẻ nhà, người dùng xóa tài khoản, job hệ thống nạp số đo, chạy NILM và cảnh báo, người vận hành quản trị text2sql](diagrams/ba-flows-owner-system.svg)
 
 *Hình 3. Chủ nhà, xóa tài khoản và việc nền.*
 
@@ -22,29 +22,29 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 
 | # | Luồng | Kích hoạt | Nguồn |
 |---|---|---|---|
-| B1 | Đăng nhập, tạo hồ sơ lần đầu | gọi API với token Keycloak | `app/modules/auth/dependencies.py:39-46` |
-| B2 | Khách demo | `POST /demo/homes/{key}/guest` kèm `X-Demo-Secret` | `app/modules/auth/services/demo.py:228-260` |
-| B3 | Tài khoản thật xem nhà demo | `POST /demo/homes/{key}/view` | `app/modules/auth/services/demo.py:104-131` |
-| B4 | Số đo vào | container `replay` mỗi 5 giây (nhà demo) | `scripts/replay_refit.py`, `app/modules/ops/services/ingest.py:47-60` |
-| B5 | Tách điện năng theo thiết bị (NILM) | worker `nilm` mỗi 60 giây | `app/modules/nilm/worker.py:93-128` |
-| B6 | Bảng điều khiển trực tiếp | `/energy/overview`, `/series`, `/stream` | `app/modules/energy/routes/dashboard.py:24-102` |
-| B7 | Hóa đơn, dự báo, bậc giá | `/billing/*`, job `bills` và `forecasts` | `app/modules/billing/services/bill.py`, `app/modules/insight/worker.py:30,33` |
-| B8 | Cảnh báo bất thường | job `alerts` mỗi 5 phút | `app/modules/insight/worker.py:35` |
-| B9 | Phản hồi cảnh báo | `PATCH /alerts/{id}`, `POST /alerts/{id}/feedback` | `app/modules/insight/routes/alerts.py:63,75` |
-| B10 | Watch (ngưỡng của người dùng) | `POST /insights/watches` hoặc công cụ Wappi | `app/modules/insight/routes/watches.py:26` |
-| B11 | Kế hoạch tiết kiệm | `POST /insights/plans` | `app/modules/insight/routes/plans.py:35` |
-| B12 | So sánh với nhà tương tự | `GET /insights/cohort` | `app/modules/insight/worker.py:34` |
-| B13 | Chat Wappi | `POST /copilot/chat` | `app/modules/copilot/routes/copilot.py:53` |
-| B14 | Câu hỏi dữ liệu tự do | công cụ `query_data` | `app/modules/copilot/services/tools.py:809` |
-| B15 | Tra cứu văn bản pháp luật | công cụ `search_documents` | `app/modules/copilot/services/tools.py:885` |
-| B16 | Quản lý hội thoại, chấm điểm câu trả lời | `/copilot/conversations` | `app/modules/copilot/routes/copilot.py:70-128` |
-| B17 | Đồng ý và minh bạch dữ liệu gửi ra ngoài | `PUT /users/me/consents/{purpose}`, `GET /users/me/outbound` | `app/common/outbound.py` |
-| B18 | Chia sẻ nhà bằng mã mời | `POST /homes/current/invites`, `POST /homes/invites/accept` | `app/modules/home/services/members.py:46-168` |
-| B19 | Quyền riêng tư: mức chi tiết, xóa lịch sử | `GET /homes/current/privacy`, `DELETE /homes/current/history` | `app/modules/home/services/home.py:78-112` |
-| B20 | Xóa tài khoản | `DELETE /users/me` | `app/modules/auth/services/account.py:22-73` |
-| B21 | Thời tiết | `GET /energy/weather` | `app/modules/energy/services/weather.py` |
-| B22 | Cảnh báo vận hành tới người bảo trì | job `nilm_lag`, đánh giá kém câu trả lời | `app/modules/insight/worker.py:40`, `app/common/notify.py` |
-| B23 | Quản trị agent text2sql | người vận hành gọi API quản trị ở `127.0.0.1:11101` | `services/text2sql/text2sql_service/main.py:44-51` |
+| B1 | Đăng nhập, tạo hồ sơ lần đầu | gọi API với token Keycloak | `services/account/account_service/dependencies.py:55-67` |
+| B2 | Khách demo | `POST /demo/homes/{key}/guest` kèm `X-Demo-Secret` | `services/account/account_service/services/demo.py:305` |
+| B3 | Tài khoản thật xem nhà demo | `POST /demo/homes/{key}/view` | `services/account/account_service/services/demo.py:108` |
+| B4 | Số đo vào | container `replay` mỗi 5 giây (nhà demo) | `services/core/scripts/replay_refit.py`, `services/core/app/modules/ops/services/ingest.py:87` |
+| B5 | Tách điện năng theo thiết bị (NILM) | worker `nilm` mỗi 60 giây | `services/core/app/modules/nilm/worker.py:21-58` |
+| B6 | Bảng điều khiển trực tiếp | `/energy/overview`, `/series`, `/stream` | `services/core/app/modules/energy/routes/dashboard.py:25` |
+| B7 | Hóa đơn, dự báo, bậc giá | `/billing/*`, job `bills` và `forecasts` | `services/core/app/modules/billing/services/bill.py`, `services/core/app/modules/insight/worker.py:32,35` |
+| B8 | Cảnh báo bất thường | job `alerts` mỗi 5 phút | `services/core/app/modules/insight/worker.py:37` |
+| B9 | Phản hồi cảnh báo | `PATCH /alerts/{id}`, `POST /alerts/{id}/feedback` | `services/core/app/modules/insight/routes/alerts.py:61,74` |
+| B10 | Watch (ngưỡng của người dùng) | `POST /insights/watches` hoặc công cụ Wappi | `services/core/app/modules/insight/routes/watches.py:29` |
+| B11 | Kế hoạch tiết kiệm | `POST /insights/plans` | `services/core/app/modules/insight/routes/plans.py:34` |
+| B12 | So sánh với nhà tương tự | `GET /insights/cohort` | `services/core/app/modules/insight/worker.py:36` |
+| B13 | Chat Wappi | `POST /copilot/chat` | `services/copilot/copilot_service/routes/copilot.py:44` |
+| B14 | Câu hỏi dữ liệu tự do | công cụ `query_data` | `services/copilot/copilot_service/services/tools.py:143` |
+| B15 | Tra cứu văn bản pháp luật | công cụ `search_documents` | `services/copilot/copilot_service/services/tools.py:221` |
+| B16 | Quản lý hội thoại, chấm điểm câu trả lời | `/copilot/conversations` | `services/copilot/copilot_service/routes/copilot.py:74-131` |
+| B17 | Đồng ý và minh bạch dữ liệu gửi ra ngoài | `PUT /users/me/consents/{purpose}`, `GET /users/me/outbound` | `libs/wattprint_common/wattprint_common/outbound.py` |
+| B18 | Chia sẻ nhà bằng mã mời | `POST /homes/current/invites`, `POST /homes/invites/accept` | `services/account/account_service/services/members.py:46-115` |
+| B19 | Quyền riêng tư: mức chi tiết, xóa lịch sử | `GET /homes/current/privacy`, `DELETE /homes/current/history` | `services/core/app/modules/home/services/home.py:67-108` |
+| B20 | Xóa tài khoản | `DELETE /users/me` | `services/account/account_service/services/account.py:49-233` |
+| B21 | Thời tiết | `GET /energy/weather` | `services/core/app/modules/energy/services/weather.py` |
+| B22 | Cảnh báo vận hành tới người bảo trì | job `nilm_lag`, đánh giá kém câu trả lời | `services/core/app/modules/insight/worker.py:41`, `services/notification/notification_service/services/consumers.py`, `sender.py` |
+| B23 | Quản trị text2sql | người vận hành gọi API quản trị ở `127.0.0.1:11101` | `services/text2sql/text2sql_service/main.py:44-51` |
 
 ## Luồng client và luồng backend tương ứng
 
@@ -72,11 +72,11 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 
 ### B13: chat Wappi
 
-![Một lượt chat Wappi: API kiểm tra đồng ý và lưu câu hỏi, gọi LLM song song với bộ lọc, lặp tối đa 4 vòng gọi công cụ rồi stream câu trả lời](diagrams/ba-b13-wappi-chat.svg)
+![Một lượt chat Wappi: copilot kiểm tra đồng ý và lưu câu hỏi, gọi LLM song song với bộ lọc, lặp tối đa 4 vòng gọi công cụ rồi stream câu trả lời](diagrams/ba-b13-wappi-chat.svg)
 
 *Hình 4. B13, một lượt chat Wappi.*
 
-Nguồn: `app/modules/copilot/routes/copilot.py:53-67`, `app/modules/copilot/services/chat.py:25,308-473`, `app/modules/copilot/services/tools.py:809-850`. Guard hỏng thì câu hỏi vẫn đi qua; agent lỗi thì công cụ trả về lỗi và câu chat vẫn là 200.
+Nguồn: `services/copilot/copilot_service/routes/copilot.py:44-72`, `services/copilot/copilot_service/services/chat.py:26,309`, `services/copilot/copilot_service/services/tools.py:143`. Guard hỏng thì câu hỏi vẫn đi qua; text2sql lỗi thì công cụ trả về lỗi và câu chat vẫn là 200.
 
 ### B18: chia sẻ nhà
 
@@ -84,15 +84,15 @@ Nguồn: `app/modules/copilot/routes/copilot.py:53-67`, `app/modules/copilot/ser
 
 *Hình 5. B18, chia sẻ nhà bằng mã mời.*
 
-Nguồn: `app/modules/home/services/members.py:31-95,129`.
+Nguồn: `services/account/account_service/services/members.py:37-115`.
 
 ### B20: xóa tài khoản
 
-![Xóa tài khoản: bị từ chối nếu thiếu khóa Keycloak hoặc chủ nhà còn thành viên, ngược lại xóa dữ liệu cục bộ rồi Keycloak, trả 204 hoặc 503 nếu Keycloak lỗi](diagrams/ba-b20-account-delete.svg)
+![Xóa tài khoản: bị từ chối nếu thiếu khóa Keycloak hoặc chủ nhà còn thành viên, ngược lại saga khóa tài khoản, xóa lần lượt ở energy, copilot, notification rồi Keycloak, trả 204, hoặc 202 nếu chưa xong](diagrams/ba-b20-account-delete.svg)
 
 *Hình 6. B20, xóa tài khoản.*
 
-Nguồn: `app/modules/auth/services/account.py:22-73`. Dữ liệu cục bộ xóa trước để lần gọi lại không để dữ liệu cá nhân sau một tài khoản không đăng nhập được nữa.
+Nguồn: `services/account/account_service/services/account.py`. Dữ liệu ở các service xóa trước, user Keycloak sau. Xong trong 8 giây thì 204, chưa thì 202 kèm `saga_id` và vòng quét làm nốt; energy từ chối thì mở lại tài khoản và trả 503.
 
 ## Quy tắc nghiệp vụ
 
@@ -112,6 +112,6 @@ Nguồn: `app/modules/auth/services/account.py:22-73`. Dữ liệu cục bộ x�
 
 | Khoảng trống | Bằng chứng |
 |---|---|
-| Không có endpoint tạo nhà, gắn công tơ hay nhận số đo thật. Nhà chỉ có từ `scripts/seed_demo_homes.py`; số đo duy nhất là `replay` phát lại REFIT. Luồng "đăng ký nhà mới" là chưa làm | `/openapi.json` chỉ có `GET,PATCH /homes/current` và nhóm `/demo`, không có `POST /homes` |
+| Không có endpoint tạo nhà, gắn công tơ hay nhận số đo thật. Nhà chỉ có từ `services/core/scripts/seed_demo_homes.py`; số đo duy nhất là `replay` phát lại REFIT. Luồng "đăng ký nhà mới" là chưa làm | `/openapi.json` chỉ có `GET,PATCH /homes/current` và nhóm `/demo`, không có `POST /homes` |
 | Mobile chưa có dữ liệu thật ngoài hồ sơ | `expo:src/features/energy/hooks/use-energy-summary.ts:1` |
 | Landing không gọi backend | C1 |

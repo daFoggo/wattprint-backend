@@ -40,7 +40,7 @@ Giờ 0 là lúc phát hiện. Các mốc 1, 24, 48 giờ là mốc nội bộ �
 | text2sql | Đổi `TEXT2SQL_SERVICE_KEY` ở cả hai bên; dừng dịch vụ nếu cần |
 | Tài khoản bị chiếm | Khóa người dùng và hủy phiên trong Keycloak; token truy cập còn hiệu lực tới 15 phút |
 | Mật khẩu database, bí mật client, SMTP | Đổi và tạo lại container |
-| Lỗi mã làm lộ chéo | Dừng route hoặc dịch vụ, sửa, thêm test vào `tests/test_permissions.py` |
+| Lỗi mã làm lộ chéo | Dừng route hoặc dịch vụ, sửa, thêm test vào `services/core/tests/test_permissions.py` |
 
 **Trong 48 giờ: đánh giá**
 
