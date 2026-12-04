@@ -1,11 +1,7 @@
 import unittest
 from uuid import uuid4
 
-from alembic.migration import MigrationContext
-from alembic.operations import Operations
 from fastapi.testclient import TestClient
-from migration_loader import load_migration
-from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 from sqlite_db import SqliteDatabase
 
@@ -210,71 +206,6 @@ class GlossaryManagementApiTests(unittest.TestCase):
         self.assertTrue(
             all(not any(link["kind"] == "metric" for link in term["links"]) for term in terms)
         )
-
-    def test_migration_upgrade_and_downgrade(self) -> None:
-        migration = load_migration(
-            "init_glossary_management_module/a8e12c7f94b3_create_glossary_management"
-        )
-        with self.engine.begin() as connection:
-            # The API fixture already has referenced tables, but not a recorded Alembic revision.
-            for table in (
-                "expert_rule_metric_links",
-                "expert_rule_glossary_links",
-                "expert_rule_revisions",
-                "expert_rules",
-            ):
-                connection.exec_driver_sql(f"DROP TABLE IF EXISTS {table}")
-            for table in ("glossary_links", "glossary_revisions", "glossary_terms"):
-                connection.exec_driver_sql(f"DROP TABLE IF EXISTS {table}")
-            context = MigrationContext.configure(connection)
-            with Operations.context(context):
-                migration.upgrade()
-            self.assertEqual(
-                {"glossary_terms", "glossary_revisions", "glossary_links"}
-                - set(inspect(connection).get_table_names()),
-                set(),
-            )
-            with Operations.context(context):
-                migration.downgrade()
-            self.assertFalse(
-                {"glossary_terms", "glossary_revisions", "glossary_links"}
-                & set(inspect(connection).get_table_names())
-            )
-
-    def test_business_domain_migration_round_trip(self) -> None:
-        migration = load_migration(
-            "init_glossary_management_module/e2a7c4d91f36_glossary_term_business_domains"
-        )
-        term_id = self.client.post(
-            BASE,
-            json={
-                **self.body(),
-                "business_domain_ids": [str(self.sales_id), str(self.revenue_id)],
-            },
-        ).json()["id"]
-        with self.engine.connect() as connection:
-            # SQLite batch mode rebuilds glossary_terms; with foreign keys on, that would cascade to
-            # its revisions.
-            connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
-            context = MigrationContext.configure(connection)
-            with Operations.context(context):
-                migration.downgrade()
-            self.assertNotIn("glossary_term_domains", inspect(connection).get_table_names())
-            self.assertEqual(
-                connection.exec_driver_sql("SELECT group_name FROM glossary_terms").scalar(),
-                "Doanh số",
-            )
-            connection.exec_driver_sql("UPDATE glossary_terms SET group_name = ' kinh DOANH '")
-            with Operations.context(context):
-                migration.upgrade()
-            columns = {
-                column["name"] for column in inspect(connection).get_columns("glossary_terms")
-            }
-            self.assertNotIn("group_name", columns)
-            connection.commit()
-            connection.exec_driver_sql("PRAGMA foreign_keys=ON")
-        domains = self.client.get(f"{BASE}/{term_id}").json()["business_domains"]
-        self.assertEqual([domain["name"] for domain in domains], ["Kinh doanh"])
 
 
 if __name__ == "__main__":

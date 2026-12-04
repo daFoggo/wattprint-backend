@@ -35,12 +35,18 @@ FULL_EVERY = timedelta(hours=24)
 Fetch = Callable[[str, dict[str, Any]], Awaitable[list[dict[str, Any]]]]
 
 
+def _table(dataset: str) -> str:
+    # As in energy: entity tables are tb_*, the time rollups keep the dataset name.
+    return dataset if dataset in LOOKBACK else f"tb_{dataset}"
+
+
 async def _insert(session: AsyncSession, table: str, rows: list[dict[str, Any]]) -> None:
     if rows:
+        name = _table(table)
         await session.execute(
             text(
-                f"INSERT INTO analytics.{table} "
-                f"SELECT * FROM jsonb_populate_recordset(NULL::analytics.{table}, CAST(:rows AS "
+                f"INSERT INTO analytics.{name} "
+                f"SELECT * FROM jsonb_populate_recordset(NULL::analytics.{name}, CAST(:rows AS "
                 "jsonb))"
             ),
             {"rows": json.dumps(rows)},
@@ -52,7 +58,7 @@ async def _apply_erased(session: AsyncSession, marks: list[dict[str, Any]]) -> N
         if mark["before"] is None:
             for table in (*WHOLE, *LOOKBACK):
                 await session.execute(
-                    text(f"DELETE FROM analytics.{table} WHERE home_id = :h"),
+                    text(f"DELETE FROM analytics.{_table(table)} WHERE home_id = :h"),
                     {"h": mark["home_id"]},
                 )
         else:
@@ -71,7 +77,7 @@ async def _apply_erased(session: AsyncSession, marks: list[dict[str, Any]]) -> N
 async def _replace_series(session: AsyncSession, fetch: Fetch, table: str) -> int:
     fresh = await session.execute(
         text(
-            "SELECT 1 FROM analytics.sync_state WHERE dataset = :d "
+            "SELECT 1 FROM analytics.tb_sync_state WHERE dataset = :d "
             "AND full_at > now() - CAST(:age AS interval)"
         ),
         {"d": table, "age": FULL_EVERY},
@@ -100,7 +106,7 @@ async def _replace_series(session: AsyncSession, fetch: Fetch, table: str) -> in
     if full:
         await session.execute(
             text(
-                "INSERT INTO analytics.sync_state (dataset, full_at) VALUES (:d, now()) "
+                "INSERT INTO analytics.tb_sync_state (dataset, full_at) VALUES (:d, now()) "
                 "ON CONFLICT (dataset) DO UPDATE SET full_at = excluded.full_at"
             ),
             {"d": table},
@@ -115,12 +121,12 @@ async def sync(session: AsyncSession, fetch: Fetch) -> dict[str, int]:
     counts = {}
     for table in WHOLE:
         rows = await fetch(table, {})
-        await session.execute(text(f"DELETE FROM analytics.{table}"))
+        await session.execute(text(f"DELETE FROM analytics.{_table(table)}"))
         await _insert(session, table, rows)
         counts[table] = len(rows)
     for table in LOOKBACK:
         counts[table] = await _replace_series(session, fetch, table)
-    await session.execute(text("DELETE FROM analytics.scope_token WHERE expires_at < now()"))
+    await session.execute(text("DELETE FROM analytics.tb_scope_token WHERE expires_at < now()"))
     return counts
 
 

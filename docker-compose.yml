@@ -1,7 +1,7 @@
 name: wattprint
 
 x-text2sql-env: &text2sql-env
-  DATABASE_URL: postgresql+psycopg://text2sql:${TEXT2SQL_DB_PASSWORD:?TEXT2SQL_DB_PASSWORD is required}@text2sql-db:11105/text2sql
+  DATABASE_URL: postgresql+psycopg://text2sql_app:${TEXT2SQL_APP_PASSWORD:?TEXT2SQL_APP_PASSWORD is required}@text2sql-db:11105/text2sql
   CONNECTION_ENCRYPTION_KEY: ${CONNECTION_ENCRYPTION_KEY:?CONNECTION_ENCRYPTION_KEY is required}
   TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-} # empty: the service refuses to start
   OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
@@ -446,7 +446,10 @@ services:
     restart: unless-stopped
     environment:
       <<: *text2sql-env
-      ANALYTICS_RO_PASSWORD: ${ANALYTICS_RO_PASSWORD:?ANALYTICS_RO_PASSWORD is required} # read by the migration
+      ANALYTICS_RO_PASSWORD: ${ANALYTICS_RO_PASSWORD:?ANALYTICS_RO_PASSWORD is required} # set by analytics_setup
+      # Runs as text2sql_app (rows only); the migration at start-up runs as the owner and creates the role.
+      TEXT2SQL_MIGRATE_DATABASE_URL: postgresql+psycopg://text2sql:${TEXT2SQL_DB_PASSWORD}@text2sql-db:11105/text2sql
+      TEXT2SQL_APP_PASSWORD: ${TEXT2SQL_APP_PASSWORD}
     ports:
       - "127.0.0.1:${TEXT2SQL_ADMIN_PORT:-11101}:11093"
     depends_on:

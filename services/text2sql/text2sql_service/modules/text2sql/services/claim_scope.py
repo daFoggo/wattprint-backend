@@ -20,7 +20,9 @@ async def open_scope(session: AsyncSession, claim: str | None) -> str | None:
     except ValueError:
         raise Text2SqlClaimRejectedError() from None
     result = await session.execute(
-        text("INSERT INTO analytics.scope_token (home_id, detail) VALUES (:h, :d) RETURNING token"),
+        text(
+            "INSERT INTO analytics.tb_scope_token (home_id, detail) VALUES (:h, :d) RETURNING token"
+        ),
         {"h": home_id, "d": verified["detail"]},
     )
     token = result.scalar_one()

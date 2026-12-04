@@ -7,20 +7,20 @@ from text2sql_service.base_model import AuditedModel
 
 
 class LineageEdge(AuditedModel):
-    __tablename__ = "lineage_edges"
+    __tablename__ = "tb_lineage_edges"
     __table_args__ = (
         UniqueConstraint("source_table_dictionary_id", "target_table_dictionary_id", "kind"),
     )
 
     source_table_dictionary_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("table_dictionaries.id", ondelete="CASCADE"),
+        ForeignKey("tb_table_dictionaries.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     target_table_dictionary_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("table_dictionaries.id", ondelete="CASCADE"),
+        ForeignKey("tb_table_dictionaries.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )

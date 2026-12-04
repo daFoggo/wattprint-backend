@@ -66,7 +66,7 @@ SHARED_FILE_SERVICE = {
 FK = re.compile(r"ForeignKey\(\s*[\"'](?:public\.)?(\w+)")
 IMPORT = re.compile(r"^\s*(?:from|import)\s+app\.modules\.(\w+)", re.M)
 # Table names a service owns a copy of in its own database (text2sql's read copy of the export).
-OWN_COPIES = {"text2sql": {"reading_1d", "reading_1h"}}
+OWN_COPIES = {"text2sql": {"reading_1d", "reading_1h", "tb_scope_token"}}
 NAME = re.compile(r"\b(" + "|".join(sorted(TABLE_OWNER, key=len, reverse=True)) + r")\b")
 
 

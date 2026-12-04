@@ -96,7 +96,7 @@ cp .env.example .env
 | `APP_DB_PASSWORD`, `INGEST_DB_PASSWORD`, `COPILOT_DB_PASSWORD`, `AI_DB_PASSWORD` | Mật khẩu các role cơ sở dữ liệu ít quyền (để trống thì role bị khóa đăng nhập) |
 | `DEMO_PASSWORD` | Mật khẩu các tài khoản demo (chính sách như `WATTPRINT_ADMIN_PASSWORD`) |
 | `NOTIFICATION_DB_PASSWORD`, `ACCOUNT_DB_PASSWORD`, `COPILOT_SERVICE_DB_PASSWORD` | Mật khẩu ba cơ sở dữ liệu của notification, account, copilot |
-| `NOTIFICATION_APP_PASSWORD`, `ACCOUNT_APP_PASSWORD`, `COPILOT_APP_PASSWORD` | Mật khẩu role `*_app` mà ba service chạy bằng (chỉ đọc ghi dòng, không đổi schema); migration lúc khởi động chạy bằng role chủ sở hữu và tạo role này |
+| `NOTIFICATION_APP_PASSWORD`, `ACCOUNT_APP_PASSWORD`, `COPILOT_APP_PASSWORD`, `TEXT2SQL_APP_PASSWORD` | Mật khẩu role `*_app` mà bốn service chạy bằng (chỉ đọc ghi dòng, không đổi schema); migration lúc khởi động chạy bằng role chủ sở hữu và tạo role này |
 | `GATEWAY_KEY`, `INTERNAL_SERVICE_KEY` | Khóa gateway và khóa gọi nội bộ giữa service |
 | `OPENROUTER_API_KEY`, `OPENWEATHER_API_KEY` | Tùy chọn. Không có khóa thì chat Wappi và thời tiết trả 503, các phần khác vẫn chạy. Giọng nói (`/copilot/voice/transcribe`, `/copilot/messages/{id}/speech`) tạm ngưng, trả 503 `voice_unavailable` cho tới khi có nhà cung cấp mới; bản đọc đã lưu vẫn phát |
 

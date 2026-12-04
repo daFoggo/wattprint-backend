@@ -4,6 +4,7 @@ import asyncio
 
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import create_async_engine
+from wattprint_common.db_roles import grant_runtime_role, migrate_url
 
 from alembic import context
 from text2sql_service.base_model import TECHNICAL_SCHEMA, Base
@@ -49,10 +50,12 @@ def _run(connection) -> None:
     )
     with context.begin_transaction():
         context.run_migrations()
+        grant_runtime_role(connection, "TEXT2SQL", "text2sql_app")
 
 
 async def run_migrations_online() -> None:
-    engine = create_async_engine(async_url(database_url()), poolclass=pool.NullPool)
+    url = async_url(migrate_url("TEXT2SQL", database_url()))
+    engine = create_async_engine(url, poolclass=pool.NullPool)
     try:
         async with engine.connect() as connection:
             await connection.run_sync(_run)

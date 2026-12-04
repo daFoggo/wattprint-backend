@@ -137,6 +137,7 @@ class HybridSearchIntegrationTests(unittest.IsolatedAsyncioTestCase):
         ]
 
     async def test_bm25_ranks_by_keywords_when_dense_vectors_are_equal(self) -> None:
+        # Tied dense ranks come back in any order: each query must match one document only.
         flat = [0.1] * self.dimensions
         await self.service.upsert(
             [
@@ -146,7 +147,7 @@ class HybridSearchIntegrationTests(unittest.IsolatedAsyncioTestCase):
             ]
         )
         self.assertEqual((await self.entity_ids("doanh thu", flat))[0], "1")
-        self.assertEqual((await self.entity_ids("số đơn hàng", flat))[0], "2")
+        self.assertEqual((await self.entity_ids("số đơn", flat))[0], "2")
 
     async def test_matching_ignores_vietnamese_diacritics_and_case(self) -> None:
         flat = [0.1] * self.dimensions

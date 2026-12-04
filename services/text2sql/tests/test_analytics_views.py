@@ -39,7 +39,8 @@ class AnalyticsViewTests(unittest.IsolatedAsyncioTestCase):
                     h=home,
                 )
             await self.run_sql(
-                "INSERT INTO analytics.alert (id, home_id, kind, ts, payload) VALUES (:i, :h, 'k', "
+                "INSERT INTO analytics.tb_alert (id, home_id, kind, ts, payload) "
+                "VALUES (:i, :h, 'k', "
                 '\'2026-12-01 10:30+07\', \'{"start": 1, "at": 2, "value": 3, "signal": '
                 '"odd_hour"}\')',
                 i=uuid.uuid4(),
@@ -53,7 +54,7 @@ class AnalyticsViewTests(unittest.IsolatedAsyncioTestCase):
         token = uuid.uuid4()
         if detail:
             await self.run_sql(
-                "INSERT INTO analytics.scope_token (token, home_id, detail) VALUES (:t, :h, :d)",
+                "INSERT INTO analytics.tb_scope_token (token, home_id, detail) VALUES (:t, :h, :d)",
                 t=token,
                 h=self.home,
                 d=detail,
@@ -118,8 +119,8 @@ class AnalyticsViewTests(unittest.IsolatedAsyncioTestCase):
     async def test_reader_cannot_reach_the_base_tables(self) -> None:
         for table in (
             "analytics.reading_1d",
-            "analytics.scope_token",
-            "public.database_connections",
+            "analytics.tb_scope_token",
+            "public.tb_database_connections",
         ):
             with self.subTest(table=table), self.assertRaises(ProgrammingError):
                 nested = await self.connection.begin_nested()

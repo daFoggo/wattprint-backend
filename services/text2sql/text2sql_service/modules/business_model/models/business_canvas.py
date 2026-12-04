@@ -7,11 +7,11 @@ from text2sql_service.base_model import AuditedModel
 
 
 class BusinessCanvas(AuditedModel):
-    __tablename__ = "business_canvases"
+    __tablename__ = "tb_business_canvases"
 
     connection_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_connections.id", ondelete="CASCADE"),
+        ForeignKey("tb_database_connections.id", ondelete="CASCADE"),
         nullable=False,
         unique=True,
     )

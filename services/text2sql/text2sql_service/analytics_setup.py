@@ -2,8 +2,10 @@ import asyncio
 
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import create_async_engine
+from wattprint_common.db_roles import migrate_url
 
-from text2sql_service.database import get_async_engine, get_async_session_factory
+from text2sql_service.database import async_url, get_async_engine, get_async_session_factory
 from text2sql_service.model_registry import register_all_models
 from text2sql_service.modules.database_connection.api import (
     ConnectionService,
@@ -25,14 +27,17 @@ async def setup() -> None:
     password = settings.analytics_ro_password.get_secret_value()
     url = make_url(settings.require_database_url()).set(username=ROLE, password=password)
     uri = url.render_as_string(hide_password=False)
-    async with get_async_session_factory()() as session:
-        formatted = await session.execute(
+    # Altering a role takes the owner; the service's own role (text2sql_app) only writes rows.
+    owner = create_async_engine(async_url(migrate_url("TEXT2SQL", settings.require_database_url())))
+    async with owner.begin() as connection:
+        formatted = await connection.execute(
             text(f"SELECT format('ALTER ROLE {ROLE} PASSWORD %L', CAST(:p AS text))"),
             {"p": password},
         )
-        await (await session.connection()).exec_driver_sql(formatted.scalar_one())
-        await session.execute(text(f"ALTER ROLE {ROLE} SET statement_timeout = '15s'"))
-        await session.commit()
+        await connection.exec_driver_sql(formatted.scalar_one())
+        await connection.execute(text(f"ALTER ROLE {ROLE} SET statement_timeout = '15s'"))
+    await owner.dispose()
+    async with get_async_session_factory()() as session:
         service = ConnectionService(session)
         existing = await DatabaseConnectionRepository(session).read_by_name(NAME)
         if existing is None:

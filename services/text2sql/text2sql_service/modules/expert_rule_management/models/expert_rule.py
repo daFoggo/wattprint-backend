@@ -18,20 +18,20 @@ from text2sql_service.base_model import AuditedModel, Base, BaseModel
 
 
 class ExpertRule(AuditedModel):
-    __tablename__ = "expert_rules"
+    __tablename__ = "tb_expert_rules"
     __table_args__ = (
         UniqueConstraint("connection_id", "normalized_name", name="uq_expert_rule_name"),
     )
 
     connection_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_connections.id", ondelete="CASCADE"),
+        ForeignKey("tb_database_connections.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     table_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_tables.id", ondelete="CASCADE"),
+        ForeignKey("tb_database_tables.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -40,18 +40,18 @@ class ExpertRule(AuditedModel):
 
 
 expert_rule_domains = Table(
-    "expert_rule_domains",
+    "tb_expert_rule_domains",
     Base.metadata,
     Column(
         "rule_id",
         Uuid(as_uuid=True),
-        ForeignKey("expert_rules.id", ondelete="CASCADE"),
+        ForeignKey("tb_expert_rules.id", ondelete="CASCADE"),
         primary_key=True,
     ),
     Column(
         "domain_id",
         Uuid(as_uuid=True),
-        ForeignKey("business_domains.id", ondelete="CASCADE"),
+        ForeignKey("tb_business_domains.id", ondelete="CASCADE"),
         primary_key=True,
         index=True,
     ),
@@ -59,7 +59,7 @@ expert_rule_domains = Table(
 
 
 class ExpertRuleRevision(BaseModel):
-    __tablename__ = "expert_rule_revisions"
+    __tablename__ = "tb_expert_rule_revisions"
     __table_args__ = (
         UniqueConstraint("rule_id", "number", name="uq_expert_rule_revision_number"),
         CheckConstraint("status IN ('draft', 'approved', 'revoked')", name="status_valid"),
@@ -67,7 +67,7 @@ class ExpertRuleRevision(BaseModel):
 
     rule_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("expert_rules.id", ondelete="CASCADE"),
+        ForeignKey("tb_expert_rules.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -82,44 +82,47 @@ class ExpertRuleRevision(BaseModel):
 
 
 class ExpertRuleGlossaryLink(BaseModel):
-    __tablename__ = "expert_rule_glossary_links"
+    __tablename__ = "tb_expert_rule_glossary_links"
     __table_args__ = (
         UniqueConstraint("revision_id", "term_id", name="uq_expert_rule_glossary_link"),
     )
 
     revision_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("expert_rule_revisions.id", ondelete="CASCADE"),
+        ForeignKey("tb_expert_rule_revisions.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     term_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("glossary_terms.id", ondelete="CASCADE"),
+        ForeignKey("tb_glossary_terms.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     glossary_revision_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("glossary_revisions.id", ondelete="CASCADE"),
+        ForeignKey("tb_glossary_revisions.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
 
 
 class ExpertRuleMetricLink(BaseModel):
-    __tablename__ = "expert_rule_metric_links"
+    __tablename__ = "tb_expert_rule_metric_links"
     __table_args__ = (
         UniqueConstraint("revision_id", "metric_id", name="uq_expert_rule_metric_link"),
     )
 
     revision_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("expert_rule_revisions.id", ondelete="CASCADE"),
+        ForeignKey("tb_expert_rule_revisions.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     metric_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("metrics.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True),
+        ForeignKey("tb_metrics.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
