@@ -41,7 +41,7 @@ Nối với Wattprint, một lần sau khi stack lên:
 
 ```bash
 docker compose exec text2sql python -m text2sql_service.analytics_setup
-# in ra TEXT2SQL_CONNECTION_ID=...  -> ghi vào .env, rồi:
+# xếp job index, in ra TEXT2SQL_CONNECTION_ID=...  -> ghi vào .env, rồi:
 docker compose up -d api copilot
 ```
 

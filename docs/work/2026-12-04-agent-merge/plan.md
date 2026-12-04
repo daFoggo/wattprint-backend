@@ -92,10 +92,10 @@ Mỗi gạch là một vòng: test đỏ hoặc test sẵn có, đổi, test xan
 
 ### Task 7: Rà cả năm service và nghiệm thu
 
-- [ ] Rà từng service: cấu trúc, settings, database, lỗi, health, Dockerfile, compose, test giống nhau; ghi chỗ lệch và sửa. Chỗ lệch của service khác cần sửa lớn thì hỏi chủ repo trước.
-- [ ] Rà thừa: mã không ai gọi, biến không ai đọc, dependency không ai import, file mồ côi.
-- [ ] Rà R9.
-- [ ] Full pytest một lần; bảng đối chiếu lần cuối; stack healthy sau 10 phút, log không traceback.
+- [x] Rà từng service: cấu trúc, settings, database, lỗi, health, Dockerfile, compose, test giống nhau; ghi chỗ lệch và sửa. Chỗ lệch của service khác cần sửa lớn thì hỏi chủ repo trước.
+- [x] Rà thừa: mã không ai gọi, biến không ai đọc, dependency không ai import, file mồ côi.
+- [x] Rà R9.
+- [x] Full pytest một lần; bảng đối chiếu lần cuối; stack healthy sau 10 phút, log không traceback.
 - [ ] Review R1 (Opus); sửa Must và Should.
 
 ### Task 8: Bỏ git và thư mục agent (chủ repo xác nhận lúc làm)
@@ -117,7 +117,7 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - Task 4 xong: ruff chung, `uv run --group text2sql pytest services/text2sql/tests` (329 passed, 18 skipped).
 - Task 5, phần async và mã nền chung: xong (332 passed, 18 skipped; chạy đủ hạ tầng thì không skip; bảng đối chiếu khớp, worker tự kéo lại sau restart).
 - Task 5 xong: text2sql 329 passed, 18 skipped (bỏ 3 test của revision cũ); chạy đủ hạ tầng không skip; DB trống upgrade/downgrade/upgrade, `alembic check` sạch; volume `text2sql-db` tạo lại.
-- Tiếp: Task 6.
+- Task 6, 7 (trừ review) xong: stack healthy hơn 10 phút, log không traceback, full pytest 1281 passed, 4 skipped; text2sql đủ hạ tầng 328 passed; bảng đối chiếu khớp sau khi index lại.
 - Build compose phải chạy từ đường dẫn `D:\` (PowerShell); từ `d:` thì bake từ chối.
 - Câu Wappi (dòng 11) dao động theo LLM: một lần trả "không có dữ liệu", hai lần chạy lại trùng số mốc.
 
@@ -140,3 +140,10 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - Baseline không còn bảng, cột của các phần đã gỡ (Task 1); DB text2sql cũ phải tạo lại volume.
 - `reading_1h/1d`, `device_estimate_1h/1d` của bản đọc giữ tên, như ở energy.
 - Test BM25 đổi câu hỏi thứ hai thành `số đơn`: câu cũ khớp hai tài liệu, thứ tự hòa của dense làm test chập chờn.
+- Giữ tên biến `ENERGY_EXPORT_URL` (R4 đòi `http://api:11093` trần).
+- Giữ test kiểu unittest của text2sql: pytest chạy được, viết lại không đổi độ phủ.
+- Người dùng không phải root thêm cho mọi Dockerfile thay vì bỏ ở text2sql.
+- Baseline sửa tại chỗ để bỏ `created_by_id`/`updated_by_id` (chưa từng triển khai).
+- Bỏ reranker: chưa từng được nối, kể cả ở repo agent.
+- Khác chủ ý với service khác: body 422/500 riêng, tự kiểm `X-Service-Key`, không RabbitMQ/outbox, engine lazy, nhóm dependency và job CI riêng, cổng quản trị loopback.
+- `analytics_setup` xếp job index ngay: trước đó cài mới phải chờ lịch của worker mới hỏi được dữ liệu.
