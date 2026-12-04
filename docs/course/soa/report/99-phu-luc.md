@@ -125,27 +125,27 @@ Mọi container có `restart: unless-stopped`.
 
 | Service | Container | Image | Cổng |
 |---|---|---|---|
-| envoy | wattprint-envoy | `envoyproxy/envoy:v1.34.1` | `${API_BIND}:11093` (mặc định 127.0.0.1) |
-| api, replay, insight | wattprint-api, -replay, -insight | Xây từ `services/core/Dockerfile` | api: `expose` 11093; hai worker không mở |
-| nilm | wattprint-nilm | `wattprint-nilm` (cùng Dockerfile, có torch) | không mở |
-| account | wattprint-account | Xây từ `services/account/Dockerfile` | `expose` 11093 |
-| copilot | wattprint-copilot | Xây từ `services/copilot/Dockerfile` | `expose` 11093 |
-| notification | wattprint-notification | Xây từ `services/notification/Dockerfile` | `expose` 11093 |
-| db | wattprint-db | `timescale/timescaledb:2.31.0-pg18` | 127.0.0.1:11096 |
-| account-db | wattprint-account-db | `postgres:18-alpine` | 127.0.0.1:11112, nội bộ 11102 |
-| copilot-db | wattprint-copilot-db | `pgvector/pgvector:pg18` | 127.0.0.1:11113, nội bộ 11103 |
-| notification-db | wattprint-notification-db | `postgres:18-alpine` | không mở, nội bộ 11098 |
-| rabbitmq | wattprint-rabbitmq | `rabbitmq:4-management` | giao diện 127.0.0.1:11100 |
-| keycloak, keycloak-db | wattprint-keycloak, -keycloak-db | Keycloak 26.2, `postgres:18-alpine` | keycloak 127.0.0.1:11095 |
-| mailpit | wattprint-mailpit | `axllent/mailpit:v1.27.4` | 127.0.0.1:11099 |
+| envoy | btl-wattprint-envoy | `envoyproxy/envoy:v1.34.1` | `${API_BIND}:21093` (mặc định 127.0.0.1) |
+| api, replay, insight | btl-wattprint-api, -replay, -insight | Xây từ `services/core/Dockerfile` | api: `expose` 11093; hai worker không mở |
+| nilm | btl-wattprint-nilm | `btl-wattprint-nilm` (cùng Dockerfile, có torch) | không mở |
+| account | btl-wattprint-account | Xây từ `services/account/Dockerfile` | `expose` 11093 |
+| copilot | btl-wattprint-copilot | Xây từ `services/copilot/Dockerfile` | `expose` 11093 |
+| notification | btl-wattprint-notification | Xây từ `services/notification/Dockerfile` | `expose` 11093 |
+| db | btl-wattprint-db | `timescale/timescaledb:2.31.0-pg18` | 127.0.0.1:21096 |
+| account-db | btl-wattprint-account-db | `postgres:18-alpine` | 127.0.0.1:21112, nội bộ 11102 |
+| copilot-db | btl-wattprint-copilot-db | `pgvector/pgvector:pg18` | 127.0.0.1:21113, nội bộ 11103 |
+| notification-db | btl-wattprint-notification-db | `postgres:18-alpine` | không mở, nội bộ 11098 |
+| rabbitmq | btl-wattprint-rabbitmq | `rabbitmq:4-management` | giao diện 127.0.0.1:21100 |
+| keycloak, keycloak-db | btl-wattprint-keycloak, -keycloak-db | Keycloak 26.2, `postgres:18-alpine` | keycloak 127.0.0.1:21095 |
+| mailpit | btl-wattprint-mailpit | `axllent/mailpit:v1.27.4` | 127.0.0.1:21099 |
 
 ### C.2 Container của text2sql (cùng `docker-compose.yml`)
 
 | Service | Container | Image | Ghi chú |
 |---|---|---|---|
-| text2sql | wattprint-text2sql | Xây từ `services/text2sql/Dockerfile` | Nhận câu hỏi kèm claim ký; trong mạng `http://text2sql:11093`, quản trị ở 127.0.0.1:11101; Envoy không route tới |
-| text2sql-worker | wattprint-text2sql-worker | Cùng image text2sql | Index ngữ nghĩa; kéo `/internal/export` từ energy mỗi `ANALYTICS_PULL_SECONDS` (mặc định 300 s) |
-| text2sql-db | wattprint-text2sql-db | `postgres:18-alpine` | Không mở, nội bộ 11105. Cấu hình, ngữ nghĩa và bản đọc (schema `analytics`, view `copilot_ro`) |
+| text2sql | btl-wattprint-text2sql | Xây từ `services/text2sql/Dockerfile` | Nhận câu hỏi kèm claim ký; trong mạng `http://text2sql:11093`, quản trị ở 127.0.0.1:21101; Envoy không route tới |
+| text2sql-worker | btl-wattprint-text2sql-worker | Cùng image text2sql | Index ngữ nghĩa; kéo `/internal/export` từ energy mỗi `ANALYTICS_PULL_SECONDS` (mặc định 300 s) |
+| text2sql-db | btl-wattprint-text2sql-db | `postgres:18-alpine` | Không mở, nội bộ 11105. Cấu hình, ngữ nghĩa và bản đọc (schema `analytics`, view `copilot_ro`) |
 | qdrant | wattprint-qdrant | `qdrant/qdrant:v1.20.1` | Vector ngữ nghĩa, không mở |
 
 ## D. Biến môi trường chính
@@ -155,7 +155,7 @@ Mọi container có `restart: unless-stopped`.
 | `GATEWAY_KEY` | Envoy, bốn service | Service tin tiêu đề danh tính chỉ khi `x-gateway-key` khớp; bắt buộc |
 | `INTERNAL_SERVICE_KEY` | Envoy, bốn service | Khóa `X-Service-Key` của route `/internal/*`; bắt buộc |
 | `TRUST_GATEWAY_HEADERS` | Bốn service | Bật đọc danh tính từ tiêu đề gateway |
-| `KEYCLOAK_ISSUER`, `KEYCLOAK_AUDIENCE`, `KEYCLOAK_JWKS_URL` | Envoy, account | `iss`, `aud` của token; nơi lấy khóa. `aud` là `wattprint-api` |
+| `KEYCLOAK_ISSUER`, `KEYCLOAK_AUDIENCE`, `KEYCLOAK_JWKS_URL` | Envoy, account | `iss`, `aud` của token; nơi lấy khóa. `aud` là `btl-wattprint-api` |
 | `WATTPRINT_WEB_CLIENT_SECRET`, `DEMO_ADMIN_CLIENT_SECRET` | account | Tạo và xóa khách demo; một trong hai rỗng thì 503 |
 | `ACCOUNT_URL`, `ENERGY_URL`, `NOTIFICATION_URL`, `COPILOT_URL` | Các service gọi nhau | Địa chỉ từ biến môi trường |
 | `RABBITMQ_URL` | Bốn service | Rỗng thì không phát và không nhận sự kiện |

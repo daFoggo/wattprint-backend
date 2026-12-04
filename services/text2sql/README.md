@@ -34,7 +34,7 @@ glossary_management, expert_rule_management, text2sql), `agent/` (vòng gọi c�
 ## Chạy
 
 Chạy cùng stack ở gốc repo (`docker compose up -d`). Cổng quản trị chỉ mở trên host:
-`127.0.0.1:11101` (`TEXT2SQL_ADMIN_PORT`). Mọi route đòi `X-Service-Key: $TEXT2SQL_SERVICE_KEY`, trừ `GET /api/v1/health`;
+`127.0.0.1:21101` (`TEXT2SQL_ADMIN_PORT`). Mọi route đòi `X-Service-Key: $TEXT2SQL_SERVICE_KEY`, trừ `GET /api/v1/health`;
 khóa rỗng thì dịch vụ không khởi động (trừ khi `ALLOW_INSECURE_DEV=1`). Danh sách route: `/openapi.json`, `/docs`.
 
 Nối với Wattprint, một lần sau khi stack lên:

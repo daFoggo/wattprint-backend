@@ -11,13 +11,13 @@ class Settings(BaseSettings):
 
     # ACCOUNT_DATABASE_URL is account's own database; DATABASE_URL is what tests and tools set.
     database_url: str = Field(
-        "postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint",
+        "postgresql+asyncpg://postgres:change-me@localhost:21096/wattprint",
         validation_alias=AliasChoices("ACCOUNT_DATABASE_URL", "database_url"),
     )
     rabbitmq_url: str = ""  # empty = no broker: events pile up in tb_outbox
 
     # Keycloak realm URL exactly as clients see it: it must equal the token's `iss` claim.
-    keycloak_issuer: str = "http://localhost:11095/realms/wattprint"
+    keycloak_issuer: str = "http://localhost:21095/realms/wattprint"
     # Where this process fetches the signing keys; empty = derived from the issuer.
     keycloak_jwks_url: str = ""
     keycloak_audience: str = "wattprint-api"

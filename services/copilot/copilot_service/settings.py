@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     # COPILOT_SERVICE_DATABASE_URL is copilot's own database; DATABASE_URL is the plain fallback.
     # (COPILOT_DATABASE_URL is energy's read-only role, a different thing.)
     database_url: str = Field(
-        "postgresql+asyncpg://postgres:change-me@localhost:11096/wattprint",
+        "postgresql+asyncpg://postgres:change-me@localhost:21096/wattprint",
         validation_alias=AliasChoices("COPILOT_SERVICE_DATABASE_URL", "database_url"),
     )
     rabbitmq_url: str = ""  # empty = no broker: events pile up in tb_outbox, no consumers run

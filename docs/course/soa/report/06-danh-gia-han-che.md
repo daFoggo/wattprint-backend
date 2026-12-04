@@ -18,7 +18,7 @@ Hệ thống đã tách thành năm service sau một gateway. Một điểm ch�
 | M1 | Bài toán, người dùng, ít nhất 5 quy tắc | Chương 1; chín nhóm quy tắc có mã lỗi | Có |
 | M2 | Ít nhất 3 service có mã và dữ liệu riêng, giải thích cách chia | Năm service, mỗi service một thư mục, Dockerfile, database; `check_ownership.py`: 0 khóa ngoại, 0 SQL, 0 import chéo. Còn dùng chung thư viện `wattprint_common` | Có |
 | M3 | Mỗi service ít nhất 4 endpoint REST, một endpoint trả 4xx theo nghiệp vụ, một tệp OpenAPI | Account 15, energy 30, copilot 9, notification 4; bốn tệp OpenAPI khai 4xx. Tệp của text2sql chỉ khai 200, 201, 202, 204, 422 | Một phần |
-| M4 | Gateway là điểm vào duy nhất, chỉ định tuyến và áp chính sách | Envoy là cổng công bố duy nhất của bốn service; `/api/v1/internal` trả 404. Cổng quản trị 11101 của text2sql chỉ mở trên loopback | Có |
+| M4 | Gateway là điểm vào duy nhất, chỉ định tuyến và áp chính sách | Envoy là cổng công bố duy nhất của bốn service; `/api/v1/internal` trả 404. Cổng quản trị 21101 của text2sql chỉ mở trên loopback | Có |
 | M5 | Timeout và thử lại cho mọi lời gọi; phân biệt 4xx với 503, 504; địa chỉ từ biến môi trường; `/health` | Mục 4.2; `ServiceClient`; bốn service có `/health` với `SELECT 1`. Giới hạn: lỗi LLM và text2sql sau khi luồng mở không thành 503 hay 504; địa chỉ upstream của Envoy viết cứng | Có |
 | M6 | Luồng qua ít nhất 2 service có hoàn tác hoặc trạng thái chờ | Saga xóa tài khoản qua năm bên (chương 8); khách demo xóa ngược khi lỗi, không xóa được thì `ORPHAN` | Có |
 | M7 | Dockerfile mỗi service, một lệnh `docker compose up` chạy cả hệ thống | Năm Dockerfile, một compose project, một lệnh | Có |

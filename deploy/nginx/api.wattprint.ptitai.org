@@ -1,4 +1,4 @@
-# Envoy, the gateway in front of the services, for the mobile app (127.0.0.1:11093). The web dashboard calls it server-side and does not need this site.
+# Envoy, the gateway in front of the services, for the mobile app (127.0.0.1:21093). The web dashboard calls it server-side and does not need this site.
 # Every route but /health and /homes/provinces needs a Keycloak bearer token. Installed by ./apply.sh.
 server {
     listen 80;
@@ -28,7 +28,7 @@ server {
     location ~ ^/(docs|redoc|openapi\.json)(/|$) { return 404; }
 
     location /api/ {
-        proxy_pass http://127.0.0.1:11093;
+        proxy_pass http://127.0.0.1:21093;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;

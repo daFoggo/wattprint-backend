@@ -44,7 +44,7 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 | B20 | Xóa tài khoản | `DELETE /users/me` | `services/account/account_service/services/account.py:49-233` |
 | B21 | Thời tiết | `GET /energy/weather` | `services/core/app/modules/energy/services/weather.py` |
 | B22 | Cảnh báo vận hành tới người bảo trì | job `nilm_lag`, đánh giá kém câu trả lời | `services/core/app/modules/insight/worker.py:41`, `services/notification/notification_service/services/consumers.py`, `sender.py` |
-| B23 | Quản trị text2sql | người vận hành gọi API quản trị ở `127.0.0.1:11101` | `services/text2sql/text2sql_service/main.py:44-51` |
+| B23 | Quản trị text2sql | người vận hành gọi API quản trị ở `127.0.0.1:21101` | `services/text2sql/text2sql_service/main.py:44-51` |
 
 ## Luồng client và luồng backend tương ứng
 

@@ -21,7 +21,7 @@ Trạng thái (2026-12-04): **M0-M7 đã làm**; newman chưa chạy trong CI. P
 
 ![Envoy trước account, energy, copilot, notification; text2sql; RabbitMQ; năm database](../diagrams/target-architecture.svg)
 
-*Hình 1. Cổng 11093 chỉ còn Envoy mở ra ngoài.*
+*Hình 1. Cổng 21093 chỉ còn Envoy mở ra ngoài.*
 
 | Service | Sở hữu | Route công khai | Process | Ghi chú |
 |---|---|---|---|---|
@@ -113,7 +113,7 @@ Một exchange `wattprint.events` (topic, bền). Mỗi consumer có queue riên
 
 ## 6. Gateway
 
-Envoy là điểm vào duy nhất (cổng 11093 giữ nguyên để web và Expo không đổi `API_BASE_URL`). Web là BFF (trình duyệt gọi route của Next, máy chủ Next gọi API: `lib/http.ts:51-70`), Expo gọi thẳng API (`src/env.ts:10`): gateway đứng trước **API**, không đối diện trình duyệt.
+Envoy là điểm vào duy nhất (cổng công bố 21093, web và Expo đặt `API_BASE_URL` tới đó). Web là BFF (trình duyệt gọi route của Next, máy chủ Next gọi API: `lib/http.ts:51-70`), Expo gọi thẳng API (`src/env.ts:10`): gateway đứng trước **API**, không đối diện trình duyệt.
 
 | Việc | Cách |
 |---|---|

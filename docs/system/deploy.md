@@ -4,9 +4,9 @@ Giả định: một máy Linux có Docker Compose v2, nginx kết thúc TLS, t�
 
 ```
 Internet ─ nginx (TLS) ─┬─ wattprint.ptitai.org      → web  127.0.0.1:11081 (repo wattprint-nextjs)
-                        ├─ auth.wattprint.ptitai.org → Keycloak 127.0.0.1:11095
-                        └─ api.wattprint.ptitai.org  → Envoy   127.0.0.1:11093 ─ account, energy, copilot, notification
-                                                      (text2sql: không qua Envoy; API quản trị 127.0.0.1:11101)
+                        ├─ auth.wattprint.ptitai.org → Keycloak 127.0.0.1:21095
+                        └─ api.wattprint.ptitai.org  → Envoy   127.0.0.1:21093 ─ account, energy, copilot, notification
+                                                      (text2sql: không qua Envoy; API quản trị 127.0.0.1:21101)
 ```
 
 Chỉ Envoy, Keycloak và web nghe trên loopback cho nginx. Cổng database, RabbitMQ, mailpit chỉ bind `127.0.0.1` (`docker-compose.yml`). Không cổng nào mở ra mạng ngoài.
@@ -33,7 +33,7 @@ Keycloak chạy chế độ production sau proxy (`KC_PROXY_HEADERS=xforwarded`)
 ```bash
 docker compose up -d --build
 docker compose ps                                 # mọi service healthy
-curl -fsS http://127.0.0.1:11093/api/v1/health    # qua Envoy
+curl -fsS http://127.0.0.1:21093/api/v1/health    # qua Envoy
 ```
 
 Mỗi service tự chạy `alembic upgrade head` khi khởi động. Lần đầu, nối text2sql với Wattprint: [README](../../services/text2sql/README.md#chạy). Dữ liệu mẫu: README, mục "Nạp nhà demo". nginx: `sudo deploy/nginx/apply.sh` (xin chứng chỉ Let's Encrypt, nạp ba site). Sau đó kiểm Keycloak ghi đúng IP người dùng (`X-Forwarded-For` do nginx đặt).

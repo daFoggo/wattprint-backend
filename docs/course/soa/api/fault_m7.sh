@@ -3,9 +3,9 @@
 # Usage: bash fault_m7.sh <account|copilotdb|db|rabbitmq|notification|smtp|energy|keycloak>
 # Stops one container per run and always starts it again.
 set -u
-B=${BASE_URL:-http://localhost:11093/api/v1}
+B=${BASE_URL:-http://localhost:21093/api/v1}
 N=${SAMPLES:-10}
-SECRET=$(docker exec wattprint-account printenv WATTPRINT_WEB_CLIENT_SECRET)
+SECRET=$(docker exec btl-wattprint-account printenv WATTPRINT_WEB_CLIENT_SECRET)
 DOWN=""
 trap '[ -n "$DOWN" ] && { docker unpause $DOWN >/dev/null 2>&1; docker start $DOWN >/dev/null 2>&1; }' EXIT
 
@@ -57,7 +57,7 @@ stack_fault() { # <container>
 }
 # an alert event for a home that does not exist: it travels the real path and mails nobody
 emit_alert() {
-  docker exec -i wattprint-api python - <<'PY'
+  docker exec -i btl-wattprint-api python - <<'PY'
 import asyncio, uuid
 from app.database import SessionLocal
 from wattprint_common.events import emit
@@ -75,22 +75,22 @@ asyncio.run(main())
 PY
 }
 sql() { docker exec "$1" psql -U "$2" -d "$3" -tAc "$4"; }
-energy_sql() { sql wattprint-db postgres wattprint "$1"; }
-note_sql() { sql wattprint-notification-db notification notification "$1"; }
+energy_sql() { sql btl-wattprint-db postgres wattprint "$1"; }
+note_sql() { sql btl-wattprint-notification-db notification notification "$1"; }
 state_of() { # <home>
   echo "outbox unpublished=$(energy_sql "select count(*) from tb_outbox where published_at is null and payload->>'home_id'='$1'")" \
     "notification rows=$(note_sql "select count(*)||' '||coalesce(string_agg(status,','),'') from tb_notification where target='home:$1'")"
 }
 
 case $1 in
-  account) stack_fault wattprint-account ;;
-  copilotdb) stack_fault wattprint-copilot-db ;;
-  db) stack_fault wattprint-db ;;
+  account) stack_fault btl-wattprint-account ;;
+  copilotdb) stack_fault btl-wattprint-copilot-db ;;
+  db) stack_fault btl-wattprint-db ;;
   rabbitmq | notification)
     down "wattprint-$1"
     H=$(emit_alert); sleep 15
     echo "during: $(state_of "$H")"
-    [ "$1" = notification ] && docker exec wattprint-rabbitmq rabbitmqctl -q list_queues name messages | grep notification
+    [ "$1" = notification ] && docker exec btl-wattprint-rabbitmq rabbitmqctl -q list_queues name messages | grep notification
     up; sleep 40
     echo "after:  $(state_of "$H")"
     note_sql "delete from tb_notification where target='home:$H'" >/dev/null
@@ -99,7 +99,7 @@ case $1 in
     T=$(guest smtp)
     curl -s -o /dev/null -X PUT "$B/users/me/consents/email" -H "Authorization: Bearer $T" \
       -H 'Content-Type: application/json' -d '{"granted":true}'
-    down wattprint-mailpit
+    down btl-wattprint-mailpit
     curl -s -w ' %{http_code} %{time_total}\n' -X POST "$B/notifications/test" -H "Authorization: Bearer $T" -H "Idempotency-Key: fault-$RANDOM"
     sleep 30
     routes during
@@ -111,7 +111,7 @@ case $1 in
     ;;
   energy)
     ask() {
-      docker exec -i wattprint-copilot python - <<'PY'
+      docker exec -i btl-wattprint-copilot python - <<'PY'
 import time, httpx
 from wattprint_common import claims
 from copilot_service.settings import settings as s
@@ -128,7 +128,7 @@ PY
     }
     T=$(guest energy)
     echo "before: $(ask)"
-    down wattprint-api
+    down btl-wattprint-api
     echo "during: $(ask)"
     routes during
     up
@@ -138,11 +138,11 @@ PY
   keycloak)
     T=$(guest keycloak)
     probe "GET /users/me before" /users/me
-    DOWN=wattprint-keycloak; docker pause $DOWN >/dev/null; echo "-- pause $DOWN at $(now)"
+    DOWN=btl-wattprint-keycloak; docker pause $DOWN >/dev/null; echo "-- pause $DOWN at $(now)"
     curl -s -w ' %{http_code} %{time_total}\n' -X DELETE "$B/users/me" -H "Authorization: Bearer $T"
     probe "GET /users/me during (deleted account)" /users/me
     sleep 20
-    acct() { sql wattprint-account-db account account "select state, attempts, user_id from tb_deletion_saga order by updated_at desc limit 1"; }
+    acct() { sql btl-wattprint-account-db account account "select state, attempts, user_id from tb_deletion_saga order by updated_at desc limit 1"; }
     echo "during: $(acct)"
     docker unpause $DOWN >/dev/null; echo "-- unpause at $(now)"; DOWN=""
     for i in $(seq 30); do

@@ -10,15 +10,15 @@ Chương này nêu cách đóng gói và chạy hệ thống, CI, các bộ test
 
 | Container | Image | Cổng |
 |---|---|---|
-| `wattprint-envoy` | `envoyproxy/envoy:v1.34.1` | 11093, cổng công bố duy nhất của API |
-| `wattprint-api`, `-replay`, `-insight`, `-nilm` | Dockerfile `services/core` (nilm thêm torch CPU) | 11093 trong mạng, không công bố |
-| `wattprint-account`, `-copilot`, `-notification` | Dockerfile của từng service | Trong mạng, không công bố |
-| `wattprint-db` | `timescale/timescaledb:2.31.0-pg18` | 11096, chỉ loopback |
-| `wattprint-account-db`, `-copilot-db`, `-notification-db` | `postgres:18-alpine`, `pgvector/pgvector:pg18` | 11112 và 11113 trên loopback cho script máy chủ; notification-db không công bố |
-| `wattprint-rabbitmq` | `rabbitmq:4-management` | AMQP trong mạng, giao diện 11100 trên loopback |
-| `wattprint-keycloak`, `-keycloak-db` | Keycloak 26.2, `postgres:18-alpine` | 11095 |
-| `wattprint-mailpit` | `axllent/mailpit:v1.27.4` | 11099, hộp thư thử |
-| `wattprint-text2sql`, `-text2sql-worker`, `-text2sql-db`, `-qdrant` | Dockerfile `services/text2sql`, `postgres:18-alpine`, `qdrant/qdrant:v1.20.1` | text2sql: 11101 trên loopback (quản trị); còn lại không công bố |
+| `btl-wattprint-envoy` | `envoyproxy/envoy:v1.34.1` | 21093, cổng công bố duy nhất của API |
+| `btl-wattprint-api`, `-replay`, `-insight`, `-nilm` | Dockerfile `services/core` (nilm thêm torch CPU) | 11093 trong mạng, không công bố |
+| `btl-wattprint-account`, `-copilot`, `-notification` | Dockerfile của từng service | Trong mạng, không công bố |
+| `btl-wattprint-db` | `timescale/timescaledb:2.31.0-pg18` | 21096, chỉ loopback |
+| `btl-wattprint-account-db`, `-copilot-db`, `-notification-db` | `postgres:18-alpine`, `pgvector/pgvector:pg18` | 21112 và 21113 trên loopback cho script máy chủ; notification-db không công bố |
+| `btl-wattprint-rabbitmq` | `rabbitmq:4-management` | AMQP trong mạng, giao diện 21100 trên loopback |
+| `btl-wattprint-keycloak`, `-keycloak-db` | Keycloak 26.2, `postgres:18-alpine` | 21095 |
+| `btl-wattprint-mailpit` | `axllent/mailpit:v1.27.4` | 21099, hộp thư thử |
+| `btl-wattprint-text2sql`, `-text2sql-worker`, `-text2sql-db`, `-qdrant` | Dockerfile `services/text2sql`, `postgres:18-alpine`, `qdrant/qdrant:v1.20.1` | text2sql: 21101 trên loopback (quản trị); còn lại không công bố |
 
 Dashboard Next.js chạy ngoài compose. Trên máy chủ, nginx (`deploy/nginx`) kết thúc TLS và chuyển vào Envoy. Danh sách biến môi trường chính ở phụ lục D.
 
