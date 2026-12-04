@@ -25,7 +25,7 @@ Realm settings that matter:
 | Password policy | 12 or more characters, an uppercase, a lowercase, a digit, a special character, not the username |
 | Brute force | lockout after 10 failures (`failureFactor`), wait grows by 60 s up to 900 s |
 | Tokens | access token 900 s, refresh-token rotation on (`revokeRefreshToken`, `refreshTokenMaxReuse` 0) |
-| Mail | `SMTP_*`. Dev default is the `mailpit` service, inbox http://localhost:11099 |
+| Mail | `SMTP_*`. Dev default is the `mailpit` service, inbox http://localhost:21099 |
 
 ![PKCE sign-in: the client sends a code_challenge, trades the code and code_verifier for tokens at Keycloak, then calls the API through Envoy, which checks the token with Keycloak's JWKS](../diagrams/keycloak-pkce-sequence.svg)
 
@@ -96,7 +96,7 @@ Guest flow, from `services/account/account_service/routes/demo.py` and `services
 | Task | Command |
 |---|---|
 | Start | `docker compose up -d` |
-| Phone | `adb reverse tcp:11094 tcp:11094`, `tcp:11093`, `tcp:11095` |
+| Phone | `adb reverse tcp:11094 tcp:11094`, `tcp:21093`, `tcp:21095` |
 | Env | `.env.example`: `KEYCLOAK_ADMIN_PASSWORD` (12 or more characters), `WATTPRINT_WEB_CLIENT_SECRET`, `DEMO_ADMIN_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
 
 To re-import the realm, remove the `keycloak` and `keycloak-db` containers and the Keycloak database volume, then start again. A new realm gives users a new `sub`. Delete stale `tb_users` rows or they answer 409. The Google consent screen is in Testing mode: only listed test users can sign in.

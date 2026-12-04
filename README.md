@@ -16,22 +16,22 @@ Chi tiết: [docs/system/architecture/README.md](docs/system/architecture/README
 
 | Dịch vụ | Công nghệ | Cổng | Vai trò |
 |---|---|---|---|
-| `envoy` | Envoy 1.34 | 11093 | Cổng vào duy nhất: kiểm JWT, tra quyền theo nhà (`ext_authz` gọi `/internal/authz` của account), timeout theo route, breaker, `X-Request-Id`. Cấu hình `envoy/envoy.yaml` |
+| `envoy` | Envoy 1.34 | 21093 | Cổng vào duy nhất: kiểm JWT, tra quyền theo nhà (`ext_authz` gọi `/internal/authz` của account), timeout theo route, breaker, `X-Request-Id`. Cấu hình `envoy/envoy.yaml` |
 | `api` | FastAPI, SQLAlchemy 2 async, Alembic (`services/core`) | không mở ra ngoài | Service energy; OpenAPI của nó ở `/docs` (qua envoy) |
 | `account` | FastAPI (`services/account`) | không mở ra ngoài | Người dùng, đồng ý, thành viên, khách demo, saga xóa tài khoản |
 | `copilot` | FastAPI (`services/copilot`) | không mở ra ngoài | Wappi |
-| `text2sql` | FastAPI, LangGraph (`services/text2sql`) | 11101 (loopback, quản trị) | Câu hỏi dữ liệu tự do trên bản đọc riêng; copilot gọi `http://text2sql:11093` |
+| `text2sql` | FastAPI, LangGraph (`services/text2sql`) | 21101 (loopback, quản trị) | Câu hỏi dữ liệu tự do trên bản đọc riêng; copilot gọi `http://text2sql:11093` |
 | `text2sql-worker` | `text2sql_service.worker` | không | Index ngữ nghĩa và kéo bản đọc |
 | `text2sql-db` | PostgreSQL 18 | 11105 (trong mạng compose) | Cơ sở dữ liệu riêng của text2sql |
 | `qdrant` | Qdrant 1.20 | không | Vector ngữ nghĩa của text2sql |
-| `rabbitmq` | RabbitMQ 4 | 11100 (giao diện, loopback) | Sự kiện giữa các service |
+| `rabbitmq` | RabbitMQ 4 | 21100 (giao diện, loopback) | Sự kiện giữa các service |
 | `notification` | FastAPI, SQLAlchemy 2 async, Alembic (`services/notification`) | không mở ra ngoài | Tùy chọn thông báo (`/users/me/preferences`) và danh sách thông báo (`/notifications`); envoy chuyển các route này sang đây. Service này cũng nhận sự kiện từ RabbitMQ rồi gửi thư cảnh báo, thư tuần và tin Telegram cho người bảo trì (hai pha, `docs/system/architecture/target.md` mục 7.1). Image riêng `services/notification/Dockerfile` |
 | `notification-db` | PostgreSQL 18 | 11098 (trong mạng compose) | Cơ sở dữ liệu riêng của notification, migrate bằng `alembic -c services/notification/alembic.ini` |
-| `account-db` | PostgreSQL 18 | 11112 (loopback) | Cơ sở dữ liệu riêng của account; container account tự chạy `alembic upgrade head` (`services/account/alembic`) |
-| `copilot-db` | PostgreSQL 18 + pgvector | 11113 (loopback) | Cơ sở dữ liệu riêng của copilot; container copilot tự chạy `alembic upgrade head` (`services/copilot/alembic`) |
-| `db` | TimescaleDB 2.31 trên PostgreSQL 18, pgvector | 11096 | Cơ sở dữ liệu của energy |
-| `keycloak` + `keycloak-db` | Keycloak 26.2 và Postgres riêng | 11095 | Đăng nhập, người dùng, vai trò. Realm `wattprint` được nạp từ `keycloak/realm/` ở lần chạy đầu |
-| `mailpit` | Mailpit | 11099 | Hộp thư thử: thư xác nhận, đặt lại mật khẩu, cảnh báo |
+| `account-db` | PostgreSQL 18 | 21112 (loopback) | Cơ sở dữ liệu riêng của account; container account tự chạy `alembic upgrade head` (`services/account/alembic`) |
+| `copilot-db` | PostgreSQL 18 + pgvector | 21113 (loopback) | Cơ sở dữ liệu riêng của copilot; container copilot tự chạy `alembic upgrade head` (`services/copilot/alembic`) |
+| `db` | TimescaleDB 2.31 trên PostgreSQL 18, pgvector | 21096 | Cơ sở dữ liệu của energy |
+| `keycloak` + `keycloak-db` | Keycloak 26.2 và Postgres riêng | 21095 | Đăng nhập, người dùng, vai trò. Realm `wattprint` được nạp từ `keycloak/realm/` ở lần chạy đầu |
+| `mailpit` | Mailpit | 21099 | Hộp thư thử: thư xác nhận, đặt lại mật khẩu, cảnh báo |
 | `replay` | `scripts.replay_refit` | không | Phát lại dữ liệu CSV của các nhà demo như công tơ thật, mỗi 5 giây |
 | `insight` | `app.modules.insight.worker` | không | Hóa đơn, dự báo, cảnh báo, kế hoạch. Mỗi việc chạy theo nhịp riêng và có khóa advisory để chỉ một bản chạy |
 | `nilm` | `app.modules.nilm.worker`, PyTorch CPU | không | Tách điện từng thiết bị từ công tơ tổng |
@@ -109,7 +109,7 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). `account`, `copilot`, `notification`, `text2sql`, `text2sql-worker` không gắn mã nguồn: sửa mã của chúng thì `docker compose up -d --build <tên>`. Kiểm tra: http://localhost:11093/docs và http://localhost:11095 (Keycloak, người dùng `admin`).
+Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). `account`, `copilot`, `notification`, `text2sql`, `text2sql-worker` không gắn mã nguồn: sửa mã của chúng thì `docker compose up -d --build <tên>`. Kiểm tra: http://localhost:21093/docs và http://localhost:21095 (Keycloak, người dùng `admin`).
 
 ### Nạp nhà demo
 
@@ -203,10 +203,10 @@ Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `
 ### Auth flow (Keycloak)
 
 - Sign-in is email + password on Keycloak's login page (the `wattprint` theme built in wattprint-web, sign-up with email
-  verification and password reset enabled; mail goes to the SMTP of the realm, dev: Mailpit on http://localhost:11099), or Google
-  (set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, redirect URI `http://localhost:11095/realms/wattprint/broker/google/endpoint`;
+  verification and password reset enabled; mail goes to the SMTP of the realm, dev: Mailpit on http://localhost:21099), or Google
+  (set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, redirect URI `http://localhost:21095/realms/wattprint/broker/google/endpoint`;
   compose requires both to be non-empty, any placeholder works if Google is not used). A new user gets the role `user`; give
-  `admin` in the Keycloak console (http://localhost:11095, realm `wattprint`, Users > Role mapping). The seeded `admin` user has a
+  `admin` in the Keycloak console (http://localhost:21095, realm `wattprint`, Users > Role mapping). The seeded `admin` user has a
   password; the Keycloak console itself lives in the `master` realm.
 - Realm `wattprint`: public client `wattprint-mobile` (authorization code + PKCE, redirect `wattprint://auth`, no direct
   grants), resource client `wattprint-api` (bearer only; its audience is added to access tokens by a mapper), realm roles
@@ -225,7 +225,7 @@ Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `
   another account gets 409. Roles come from `realm_access.roles`.
 - `GET /api/v1/users/me` returns the profile and roles; `GET /api/v1/users` needs the `admin` role (403 otherwise).
 - Issuer: `KEYCLOAK_ISSUER` must equal the URL clients use (`KEYCLOAK_PUBLIC_URL`); the API itself reaches Keycloak as
-  `http://keycloak:11095` (`KEYCLOAK_JWKS_URL`). A phone with `adb reverse tcp:11095 tcp:11095` uses `localhost`. On a LAN phone set
+  `http://keycloak:11095` (`KEYCLOAK_JWKS_URL`). A phone with `adb reverse tcp:21095 tcp:21095` uses `localhost`. On a LAN phone set
   `KEYCLOAK_BIND=0.0.0.0`, `API_BIND=0.0.0.0` and both URLs to the LAN IP.
 - Compose runs Keycloak in production mode (`start --import-realm`) with `KC_HTTP_ENABLED=true` and `KC_PROXY_HEADERS=xforwarded`: TLS is expected to end at a reverse proxy (the host nginx in production). Use a real hostname, TLS and a secret admin password outside local development.
 

@@ -1,4 +1,4 @@
-name: wattprint
+name: btl-wattprint
 
 x-text2sql-env: &text2sql-env
   TEXT2SQL_DATABASE_URL: postgresql+asyncpg://text2sql_app:${TEXT2SQL_APP_PASSWORD:?TEXT2SQL_APP_PASSWORD is required}@text2sql-db:11105/text2sql
@@ -32,16 +32,16 @@ x-copilot-env: &copilot-env
 services:
   db:
     image: timescale/timescaledb:2.31.0-pg18
-    container_name: wattprint-db
+    container_name: btl-wattprint-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-      PGPORT: ${DB_PORT:-11096}
+      PGPORT: 11096
     # Loopback only, for host tools (seed, eval). text2sql pulls over HTTP, not from this database.
     ports:
-      - "127.0.0.1:${DB_PORT:-11096}:${DB_PORT:-11096}"
+      - "127.0.0.1:${DB_PORT:-21096}:11096"
     volumes:
       # PG18 images keep PGDATA at /var/lib/postgresql/18/docker, so the volume mounts one level up.
       - wattprint_pg18data:/var/lib/postgresql
@@ -60,7 +60,7 @@ services:
 
   keycloak-db:
     image: postgres:18-alpine
-    container_name: wattprint-keycloak-db
+    container_name: btl-wattprint-keycloak-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: keycloak
@@ -77,7 +77,7 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.2
-    container_name: wattprint-keycloak
+    container_name: btl-wattprint-keycloak
     restart: unless-stopped
     # Production mode. TLS ends at the host nginx (KC_HTTP_ENABLED + KC_PROXY_HEADERS); KC_HOSTNAME fixes the issuer.
     command: start --import-realm
@@ -97,9 +97,9 @@ services:
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
       # Fixed public URL = stable `iss`; the API still reaches Keycloak as http://keycloak:11095.
-      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:11095}
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:21095}
       # The admin console stays on localhost (nginx 404s /admin and /realms/master on the public domain).
-      KC_HOSTNAME_ADMIN: ${KEYCLOAK_ADMIN_URL:-http://localhost:11095}
+      KC_HOSTNAME_ADMIN: ${KEYCLOAK_ADMIN_URL:-http://localhost:21095}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Behind the host nginx (TLS ends there): trust its X-Forwarded-* headers.
       KC_PROXY_HEADERS: xforwarded
@@ -118,7 +118,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
     ports:
-      - "${KEYCLOAK_BIND:-127.0.0.1}:${KEYCLOAK_PORT:-11095}:11095"
+      - "${KEYCLOAK_BIND:-127.0.0.1}:${KEYCLOAK_PORT:-21095}:11095"
     volumes:
       - ./keycloak/realm:/opt/keycloak/data/import:ro
       # The login theme jar, built by wattprint-web (`pnpm --filter keycloak-theme build:jar`).
@@ -130,7 +130,7 @@ services:
   notification-db:
     # The notification service's own database (preferences, send queue, send log).
     image: postgres:18-alpine
-    container_name: wattprint-notification-db
+    container_name: btl-wattprint-notification-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: notification
@@ -148,7 +148,7 @@ services:
   account-db:
     # The account service's own database: users, consent, home members, sagas.
     image: postgres:18-alpine
-    container_name: wattprint-account-db
+    container_name: btl-wattprint-account-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: account
@@ -156,7 +156,7 @@ services:
       POSTGRES_DB: account
       PGPORT: "11102"
     ports:
-      - "127.0.0.1:11112:11102" # host scripts (seed, eval)
+      - "127.0.0.1:${ACCOUNT_DB_PORT:-21112}:11102" # host scripts (seed, eval)
     volumes:
       - wattprint_account_pg18data:/var/lib/postgresql
     healthcheck:
@@ -168,7 +168,7 @@ services:
   copilot-db:
     # The copilot service's own database: conversations and documents (needs pgvector).
     image: pgvector/pgvector:pg18
-    container_name: wattprint-copilot-db
+    container_name: btl-wattprint-copilot-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: copilot
@@ -176,7 +176,7 @@ services:
       POSTGRES_DB: copilot
       PGPORT: "11103"
     ports:
-      - "127.0.0.1:11113:11103" # host scripts (seed, eval)
+      - "127.0.0.1:${COPILOT_DB_PORT:-21113}:11103" # host scripts (seed, eval)
     volumes:
       - wattprint_copilot_pg18data:/var/lib/postgresql
     healthcheck:
@@ -188,7 +188,7 @@ services:
   text2sql-db:
     # The text2sql service's own database: its settings, jobs, checkpoints and the read copy it queries.
     image: postgres:18-alpine
-    container_name: wattprint-text2sql-db
+    container_name: btl-wattprint-text2sql-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: text2sql
@@ -206,32 +206,32 @@ services:
   qdrant:
     # text2sql's vector index. Not published.
     image: qdrant/qdrant:v1.20.1
-    container_name: wattprint-qdrant
+    container_name: btl-wattprint-qdrant
     restart: unless-stopped
     volumes:
       - wattprint_qdrantdata:/qdrant/storage
 
   mailpit:
-    # Dev SMTP: catches every mail Keycloak sends (verify email, reset password). Inbox: http://localhost:11099
+    # Dev SMTP: catches every mail Keycloak sends (verify email, reset password). Inbox: http://localhost:21099
     image: axllent/mailpit:v1.27.4
-    container_name: wattprint-mailpit
+    container_name: btl-wattprint-mailpit
     restart: unless-stopped
     ports:
-      - "${MAILPIT_BIND:-127.0.0.1}:${MAILPIT_PORT:-11099}:8025"
+      - "${MAILPIT_BIND:-127.0.0.1}:${MAILPIT_PORT:-21099}:8025"
 
   rabbitmq:
     # Event broker (docs/system/architecture/target.md section 5). AMQP stays inside the compose network.
     image: rabbitmq:4-management
-    container_name: wattprint-rabbitmq
+    container_name: btl-wattprint-rabbitmq
     restart: unless-stopped
     # Fixed hostname: the node name (and so the data under the volume) must survive a container re-create.
-    hostname: wattprint-rabbitmq
+    hostname: btl-wattprint-rabbitmq
     environment:
       # Read only when the volume is empty (the first start).
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
     ports:
-      - "127.0.0.1:${RABBITMQ_UI_PORT:-11100}:15672"
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-21100}:15672"
     volumes:
       - wattprint_rabbitmqdata:/var/lib/rabbitmq
     healthcheck:
@@ -246,12 +246,12 @@ services:
       context: .
       dockerfile: services/core/Dockerfile
     working_dir: /code # pytest and the compose commands run from the repo root
-    container_name: wattprint-api
+    container_name: btl-wattprint-api
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
       # Issuer = the URL clients (the phone) use; JWKS = how this container reaches Keycloak.
-      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:11095/realms/wattprint}
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:21095/realms/wattprint}
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
       NILM_MODEL_DIR: /data/models/nilm # the bundles' JSON sidecars: each device type's held-out score
       CORS_ORIGINS: ${CORS_ORIGINS}
@@ -310,7 +310,7 @@ services:
     build:
       context: .
       dockerfile: services/notification/Dockerfile
-    container_name: wattprint-notification
+    container_name: btl-wattprint-notification
     restart: unless-stopped
     environment:
       # Runs as notification_app (rows only); the migration at start-up runs as the owner and creates the role.
@@ -352,14 +352,14 @@ services:
     build:
       context: .
       dockerfile: services/account/Dockerfile
-    container_name: wattprint-account
+    container_name: btl-wattprint-account
     restart: unless-stopped
     environment:
       # Runs as account_app (rows only); the migration at start-up runs as the owner and creates the role.
       ACCOUNT_DATABASE_URL: postgresql+asyncpg://account_app:${ACCOUNT_APP_PASSWORD:?ACCOUNT_APP_PASSWORD is required}@account-db:11102/account
       ACCOUNT_MIGRATE_DATABASE_URL: postgresql+asyncpg://account:${ACCOUNT_DB_PASSWORD}@account-db:11102/account
       ACCOUNT_APP_PASSWORD: ${ACCOUNT_APP_PASSWORD}
-      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:11095/realms/wattprint}
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:21095/realms/wattprint}
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
       TRUST_GATEWAY_HEADERS: "true"
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
@@ -391,7 +391,7 @@ services:
     build:
       context: .
       dockerfile: services/copilot/Dockerfile
-    container_name: wattprint-copilot
+    container_name: btl-wattprint-copilot
     restart: unless-stopped
     environment:
       # Runs as copilot_app (rows only); the migration at start-up runs as the owner and creates the role.
@@ -437,8 +437,8 @@ services:
     build:
       context: .
       dockerfile: services/text2sql/Dockerfile
-    image: wattprint-text2sql
-    container_name: wattprint-text2sql
+    image: btl-wattprint-text2sql
+    container_name: btl-wattprint-text2sql
     restart: unless-stopped
     environment:
       <<: *text2sql-env
@@ -447,7 +447,7 @@ services:
       TEXT2SQL_MIGRATE_DATABASE_URL: postgresql+asyncpg://text2sql:${TEXT2SQL_DB_PASSWORD}@text2sql-db:11105/text2sql
       TEXT2SQL_APP_PASSWORD: ${TEXT2SQL_APP_PASSWORD}
     ports:
-      - "127.0.0.1:${TEXT2SQL_ADMIN_PORT:-11101}:11093"
+      - "127.0.0.1:${TEXT2SQL_ADMIN_PORT:-21101}:11093"
     depends_on:
       text2sql-db:
         condition: service_healthy
@@ -462,8 +462,8 @@ services:
 
   text2sql-worker:
     # Ingestion jobs, and the pull of the read copy from api's /internal/export.
-    image: wattprint-text2sql
-    container_name: wattprint-text2sql-worker
+    image: btl-wattprint-text2sql
+    container_name: btl-wattprint-text2sql-worker
     restart: unless-stopped
     environment:
       <<: *text2sql-env
@@ -492,12 +492,12 @@ services:
   envoy:
     # The only published port: JWT check, home permissions (ext_authz to the API), timeouts, breaker.
     image: envoyproxy/envoy:v1.34.1
-    container_name: wattprint-envoy
+    container_name: btl-wattprint-envoy
     restart: unless-stopped
     ports:
-      - "${API_BIND:-127.0.0.1}:${API_PORT:-11093}:11093"
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-21093}:11093"
     environment:
-      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:11095/realms/wattprint}
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:21095/realms/wattprint}
       KEYCLOAK_AUDIENCE: wattprint-api
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
@@ -530,7 +530,7 @@ services:
     build:
       context: .
       dockerfile: services/core/Dockerfile
-    container_name: wattprint-replay
+    container_name: btl-wattprint-replay
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
@@ -557,7 +557,7 @@ services:
     build:
       context: .
       dockerfile: services/core/Dockerfile
-    container_name: wattprint-insight
+    container_name: btl-wattprint-insight
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
@@ -591,8 +591,8 @@ services:
       dockerfile: services/core/Dockerfile
       args:
         WITH_NILM: "1"
-    image: wattprint-nilm
-    container_name: wattprint-nilm
+    image: btl-wattprint-nilm
+    container_name: btl-wattprint-nilm
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
       NILM_MODEL_DIR: /data/models/nilm
@@ -623,7 +623,7 @@ networks:
     # Explicit subnet: the host's default Docker address pools are exhausted by other projects.
     ipam:
       config:
-        - subnet: ${COMPOSE_SUBNET:-10.254.93.0/24}
+        - subnet: ${COMPOSE_SUBNET:-10.254.94.0/24}
 
 volumes:
   wattprint_rabbitmqdata:

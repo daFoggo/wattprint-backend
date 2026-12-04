@@ -48,7 +48,7 @@ Phương án đã loại: viết lại sang Node và Express (không giải quy�
 | Database | PostgreSQL 18, TimescaleDB 2.31.0 (energy), pgvector (copilot), Qdrant 1.20.1 (text2sql) | `docker-compose.yml` |
 | Sự kiện | RabbitMQ 4, queue quorum, exchange `wattprint.events` | `libs/wattprint_common/wattprint_common/events.py` |
 | Danh tính | Keycloak 26.2, OpenID Connect, PKCE, JWT RS256 | `keycloak/realm/wattprint-realm.json` |
-| Học máy | LightGBM, PyTorch CPU (chỉ ảnh `wattprint-nilm`) | `services/core/Dockerfile` |
+| Học máy | LightGBM, PyTorch CPU (chỉ ảnh `btl-wattprint-nilm`) | `services/core/Dockerfile` |
 | Mô hình ngôn ngữ | OpenRouter; mặc định `openai/gpt-6-luna`, bộ lọc `meta-llama/llama-guard-4-12b`, embedding `baai/bge-m3` | `services/copilot/copilot_service/settings.py` |
 | Đóng gói, CI | Docker Compose, uv, pytest, ruff, GitHub Actions | `.github/workflows/ci.yml` |
 

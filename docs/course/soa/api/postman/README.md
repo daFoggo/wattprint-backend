@@ -1,6 +1,6 @@
 # Postman theo service
 
-Bốn bộ (account, energy, copilot, notification), mỗi bộ tự tạo một khách demo ở đầu và xóa ở cuối. Đi qua gateway (`http://localhost:11093`).
+Bốn bộ (account, energy, copilot, notification), mỗi bộ tự tạo một khách demo ở đầu và xóa ở cuối. Đi qua gateway (`http://localhost:21093`).
 
 Cần stack chạy với `CONSENT_ENFORCED=true` (nếu không, ca `consent_required` và `no_email_consent` đỏ) và đã seed nhà demo.
 

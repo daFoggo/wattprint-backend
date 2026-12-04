@@ -14,7 +14,7 @@ path-scoped rules: `.claude/rules/`).
 | Format a file you changed | `uv run ruff format <file>` | `1 file reformatted` or `left unchanged` |
 
 `services/core/alembic/versions/**` is excluded from the formatter (`force-exclude`): never reformat applied migrations. The
-stack must already be running (`docker compose up -d`, compose project `wattprint`, set by `name:` in `docker-compose.yml`); verify execs
+stack must already be running (`docker compose up -d`, compose project `btl-wattprint`, set by `name:` in `docker-compose.yml`); verify execs
 into it and never restarts it.
 
 Run one pytest process at a time per test PostgreSQL instance. Pytest migrates the test database

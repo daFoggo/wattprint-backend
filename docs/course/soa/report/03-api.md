@@ -6,7 +6,7 @@ Chương này mô tả API công khai của bốn service backend (đi qua Envoy
 
 | Quy ước | Nội dung |
 |---|---|
-| Địa chỉ | Mọi route công khai dưới `/api/v1`, vào qua Envoy cổng 11093 |
+| Địa chỉ | Mọi route công khai dưới `/api/v1`, vào qua Envoy cổng 21093 |
 | Xác thực | `Authorization: Bearer <JWT>` do Keycloak cấp. Envoy kiểm; service đọc danh tính từ tiêu đề gateway |
 | Thân lỗi của service | `{"detail": "...", "code": "..."}`, `code` là mã máy đọc được. Lỗi 429 và 503 kèm `Retry-After` khi biết |
 | Lỗi do gateway sinh | 401 `invalid_credentials`, 429 `gateway_busy`, 503 `gateway_unavailable`, thân `{"code", "message"}` |

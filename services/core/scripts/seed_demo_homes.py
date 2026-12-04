@@ -45,8 +45,10 @@ def load_env() -> None:
             )
         )
     if "ACCOUNT_DATABASE_URL" not in os.environ and "ACCOUNT_DB_PASSWORD" in os.environ:
+        port = os.environ.get("ACCOUNT_DB_PORT", "21112")
+        password = os.environ["ACCOUNT_DB_PASSWORD"]
         os.environ["ACCOUNT_DATABASE_URL"] = (
-            f"postgresql+asyncpg://account:{os.environ['ACCOUNT_DB_PASSWORD']}@localhost:11112/account"
+            f"postgresql+asyncpg://account:{password}@localhost:{port}/account"
         )
 
 
