@@ -14,8 +14,15 @@ async def provision_user(db: AsyncSession, claims: dict[str, Any]) -> User:
     if not isinstance(keycloak_sub, str) or not keycloak_sub:
         raise ValueError("Keycloak sub must be a non-empty string")
     users = UserRepository(db)
+    name = claims.get("name")
+    if name:
+        name = name[:255]  # the column's length; Keycloak allows longer
     user = await users.read_by_keycloak_sub(keycloak_sub)
     if user is not None:
+        # The name is edited at Keycloak; the household list reads it from here.
+        if name and name != user.full_name:
+            await users.update(user, full_name=name)
+            await db.commit()
         return user
     email = claims.get("email")
     if not email:
@@ -29,9 +36,7 @@ async def provision_user(db: AsyncSession, claims: dict[str, Any]) -> User:
             await db.commit()
             return invited
     try:
-        user = await users.create(
-            keycloak_sub=keycloak_sub, email=email.lower(), full_name=claims.get("name")
-        )
+        user = await users.create(keycloak_sub=keycloak_sub, email=email.lower(), full_name=name)
         await db.commit()
     except IntegrityError:
         await db.rollback()
