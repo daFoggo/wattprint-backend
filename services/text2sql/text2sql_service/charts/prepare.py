@@ -15,7 +15,12 @@ from .spec import ChartField, ChartSpec, FilterSpec, Measure
 
 DIMENSION_ROLES = ("x", "row", "path", "source", "target", "series")
 MEASURE_ROLES = ("size", "color", "goal", "compare")
-RAW_REQUIRED = {"scatter": ("x", "y0"), "bubble": ("x", "y0", "size"), "histogram": ("x",), "box_plot": ("y0",)}
+RAW_REQUIRED = {
+    "scatter": ("x", "y0"),
+    "bubble": ("x", "y0", "size"),
+    "histogram": ("x",),
+    "box_plot": ("y0",),
+}
 
 
 @dataclass
@@ -56,7 +61,11 @@ def bucket(value: str, unit: str) -> str:
 def measure_slots(spec: ChartSpec) -> list[tuple[str, Measure]]:
     encoding = spec.encoding
     slots = [(f"y{index}", item) for index, item in enumerate(encoding.y)]
-    slots.extend((role, getattr(encoding, role)) for role in MEASURE_ROLES if getattr(encoding, role) is not None)
+    slots.extend(
+        (role, getattr(encoding, role))
+        for role in MEASURE_ROLES
+        if getattr(encoding, role) is not None
+    )
     return slots
 
 
@@ -129,7 +138,9 @@ def _compare(cell: Any, item: ChartField, rule: FilterSpec) -> bool:
     if right is None:
         return False
     try:
-        return {"gt": left > right, "gte": left >= right, "lt": left < right, "lte": left <= right}[rule.op]
+        return {"gt": left > right, "gte": left >= right, "lt": left < right, "lte": left <= right}[
+            rule.op
+        ]
     except TypeError:
         return False
 
@@ -146,7 +157,15 @@ def _aggregate(values: list[Any], how: str) -> float | None:
     if how == "count":
         return float(sum(value is not None and not is_non_finite(value) for value in values))
     if how == "count_distinct":
-        return float(len({category_key(value) for value in values if value is not None and not is_non_finite(value)}))
+        return float(
+            len(
+                {
+                    category_key(value)
+                    for value in values
+                    if value is not None and not is_non_finite(value)
+                }
+            )
+        )
     numbers = [number(value) for value in values]
     present = [value for value in numbers if value is not None]
     if how == "none":
@@ -200,7 +219,9 @@ def prepare(spec: ChartSpec, fields: list[ChartField], rows: list[list[Any]]) ->
         kept.append(row)
     for rule in spec.transform.filter:
         if rule.field in by_name:
-            kept = [row for row in kept if _compare(cell(row, rule.field), by_name[rule.field], rule)]
+            kept = [
+                row for row in kept if _compare(cell(row, rule.field), by_name[rule.field], rule)
+            ]
     x_ref = spec.encoding.x
     if not definition.aggregates or not dims:
         series = spec.encoding.series
@@ -208,23 +229,42 @@ def prepare(spec: ChartSpec, fields: list[ChartField], rows: list[list[Any]]) ->
         groups = 0
         if x_field is not None and is_categorical(x_field):
             groups = len({category_key(cell(row, x_ref.field)) for row in kept})
-        series_count = len({category_key(cell(row, series.field)) for row in kept}) if series is not None else 0
-        return Prepared(kept, dropped, False, stats={
-            "points": len(kept), "groups": groups, "series": series_count, "dropped_null": dropped,
-        })
+        series_count = (
+            len({category_key(cell(row, series.field)) for row in kept})
+            if series is not None
+            else 0
+        )
+        return Prepared(
+            kept,
+            dropped,
+            False,
+            stats={
+                "points": len(kept),
+                "groups": groups,
+                "series": series_count,
+                "dropped_null": dropped,
+            },
+        )
     units = {role: getattr(ref, "time_unit", None) for role, ref in dims}
     keyed: dict[tuple[str, ...], list[list[Any]]] = {}
     for row in kept:
         key = tuple(
-            dimension_key(cell(row, ref.field), by_name[ref.field], units[role]) for role, ref in dims
+            dimension_key(cell(row, ref.field), by_name[ref.field], units[role])
+            for role, ref in dims
         )
         keyed.setdefault(key, []).append(row)
     duplicate = any(len(group) > 1 for group in keyed.values())
-    how = {slot: resolved_aggregate(item, by_name.get(item.field), duplicate) for slot, item in slots}
+    how = {
+        slot: resolved_aggregate(item, by_name.get(item.field), duplicate) for slot, item in slots
+    }
     cells = [
         Cell(
-            key=key, dims={role: part for (role, _), part in zip(dims, key, strict=True)},
-            values={slot: _aggregate([cell(row, item.field) for row in group], how[slot]) for slot, item in slots},
+            key=key,
+            dims={role: part for (role, _), part in zip(dims, key, strict=True)},
+            values={
+                slot: _aggregate([cell(row, item.field) for row in group], how[slot])
+                for slot, item in slots
+            },
         )
         for key, group in keyed.items()
     ]
@@ -233,10 +273,15 @@ def prepare(spec: ChartSpec, fields: list[ChartField], rows: list[list[Any]]) ->
     rank_slot = slots[0][0] if slots else None
     other_label = None
     top_n = spec.transform.top_n
-    if x_field is not None and top_n is not None and is_categorical(x_field) and len(x_values) > top_n.n:
+    if (
+        x_field is not None
+        and top_n is not None
+        and is_categorical(x_field)
+        and len(x_values) > top_n.n
+    ):
         totals = _totals(cells, "x", rank_slot)
         ranked = sorted(x_values, key=lambda value: -totals.get(value, float("-inf")))
-        keep = set(ranked[:top_n.n])
+        keep = set(ranked[: top_n.n])
         rest = [item for item in cells if item.dims["x"] not in keep]
         cells = [item for item in cells if item.dims["x"] in keep]
         x_values = [value for value in x_values if value in keep]
@@ -255,11 +300,11 @@ def prepare(spec: ChartSpec, fields: list[ChartField], rows: list[list[Any]]) ->
     if x_field is not None:
         x_values = _sorted_x(spec, x_values, x_field, cells, other_label)
         if spec.transform.limit is not None:
-            x_values = x_values[:spec.transform.limit]
+            x_values = x_values[: spec.transform.limit]
         allowed = set(x_values)
         cells = [item for item in cells if item.dims["x"] in allowed]
     elif spec.transform.limit is not None:
-        cells = cells[:spec.transform.limit]
+        cells = cells[: spec.transform.limit]
     points = [item for item in cells if item.has_value()]
     if x_field is not None:
         present = {item.dims["x"] for item in points}
@@ -274,9 +319,20 @@ def prepare(spec: ChartSpec, fields: list[ChartField], rows: list[list[Any]]) ->
     series_count = (
         len({item.dims["series"] for item in points}) if "series" in units else len(spec.encoding.y)
     )
-    return Prepared(kept, dropped, True, duplicate, cells, x_values, {
-        "points": len(points), "groups": groups, "series": series_count, "dropped_null": dropped,
-    })
+    return Prepared(
+        kept,
+        dropped,
+        True,
+        duplicate,
+        cells,
+        x_values,
+        {
+            "points": len(points),
+            "groups": groups,
+            "series": series_count,
+            "dropped_null": dropped,
+        },
+    )
 
 
 def _totals(cells: list[Cell], role: str, slot: str | None) -> dict[str, float]:
@@ -289,7 +345,11 @@ def _totals(cells: list[Cell], role: str, slot: str | None) -> dict[str, float]:
 
 
 def _sorted_x(
-    spec: ChartSpec, values: list[str], x_field: ChartField, cells: list[Cell], other: str | None,
+    spec: ChartSpec,
+    values: list[str],
+    x_field: ChartField,
+    cells: list[Cell],
+    other: str | None,
 ) -> list[str]:
     plain = [value for value in values if value != other]
     tail = [other] if other is not None and other in values else []
@@ -297,7 +357,9 @@ def _sorted_x(
     by = sort.by if sort is not None else "none"
     descending = sort is not None and sort.order == "desc"
     if by == "x" or (by == "none" and not is_categorical(x_field)):
-        ordered = sorted(plain, key=lambda value: _order_key(value, x_field), reverse=by == "x" and descending)
+        ordered = sorted(
+            plain, key=lambda value: _order_key(value, x_field), reverse=by == "x" and descending
+        )
         return ordered + tail
     if by == "none":
         return plain + tail

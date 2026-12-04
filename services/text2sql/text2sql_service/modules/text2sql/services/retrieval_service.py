@@ -3,7 +3,7 @@ import unicodedata
 from dataclasses import dataclass, replace
 from uuid import UUID
 
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
@@ -19,7 +19,7 @@ from text2sql_service.modules.metric_management.api import (
 from text2sql_service.settings import settings
 
 from ..repositories.qdrant_repository import QdrantRepository
-from ..utils.exceptions import Text2SqlConnectionNotFound, Text2SqlRerankUnavailable
+from ..utils.exceptions import Text2SqlConnectionNotFoundError, Text2SqlRerankUnavailableError
 from .catalog_context import load_context
 from .index_documents import build_metric_documents, referenced_columns
 from .reranker import Reranker
@@ -48,11 +48,17 @@ class RetrievalOutcome:
 
 def _normalized(value: str) -> str:
     normalized = unicodedata.normalize("NFD", value.casefold())
-    return " ".join("".join(character for character in normalized if unicodedata.category(character) != "Mn").split())
+    return " ".join(
+        "".join(
+            character for character in normalized if unicodedata.category(character) != "Mn"
+        ).split()
+    )
 
 
 class RetrievalService:
-    def __init__(self, session: Session, index: QdrantRepository, embedding: OpenRouterEmbedding) -> None:
+    def __init__(
+        self, session: Session, index: QdrantRepository, embedding: OpenRouterEmbedding
+    ) -> None:
         self.session = session
         self.index = index
         self.embedding = embedding
@@ -63,31 +69,43 @@ class RetrievalService:
         return self.search(connection_id, question, k, reranker).candidates
 
     def search(
-        self, connection_id: UUID, question: str, k: int = 5, reranker: Reranker | None = None,
+        self,
+        connection_id: UUID,
+        question: str,
+        k: int = 5,
+        reranker: Reranker | None = None,
         vector: list[float] | None = None,
     ) -> RetrievalOutcome:
         ranked = self._ranked_candidates(connection_id, question, k, vector)
-        pool = ranked[:max(k, settings.text2sql_rerank_pool)]
+        pool = ranked[: max(k, settings.text2sql_rerank_pool)]
         if reranker is None or not pool:
             return RetrievalOutcome(candidates=ranked[:k])
         try:
             passages = self._passages(connection_id, pool)
             scores = reranker.rerank(question, passages, "metric")
-        except Text2SqlRerankUnavailable as error:
+        except Text2SqlRerankUnavailableError as error:
             logger.warning("Rerank lỗi, dùng thứ tự gốc: %s", error.code)
             return RetrievalOutcome(candidates=ranked[:k], rerank_error=error.code)
         rescored = [
-            replace(candidate, rerank_score=round(score, 6)) for candidate, score in zip(pool, scores, strict=True)
+            replace(candidate, rerank_score=round(score, 6))
+            for candidate, score in zip(pool, scores, strict=True)
         ]
-        rescored.sort(key=lambda candidate: (
-            -(candidate.rerank_score or 0.0), -candidate.score, candidate.name, str(candidate.metric_id)
-        ))
+        rescored.sort(
+            key=lambda candidate: (
+                -(candidate.rerank_score or 0.0),
+                -candidate.score,
+                candidate.name,
+                str(candidate.metric_id),
+            )
+        )
         return RetrievalOutcome(candidates=rescored[:k], reranked=True)
 
     def _passages(self, connection_id: UUID, candidates: list[MetricCandidate]) -> list[str]:
         documents = {
             document.entity_id: document.text
-            for document in build_metric_documents(self.session, load_context(self.session, connection_id))
+            for document in build_metric_documents(
+                self.session, load_context(self.session, connection_id)
+            )
         }
         return [
             documents.get(str(candidate.metric_id), f"Metric: {candidate.label or candidate.name}")
@@ -98,15 +116,21 @@ class RetrievalService:
         self, connection_id: UUID, question: str, k: int, vector: list[float] | None = None
     ) -> list[MetricCandidate]:
         if self.session.get(DatabaseConnection, connection_id) is None:
-            raise Text2SqlConnectionNotFound()
+            raise Text2SqlConnectionNotFoundError()
         vector = vector or self.embedding.embed([question])[0]
         hits = {
             topic: self.index.search(question, vector, str(connection_id), topic, limit)
             for topic, limit in (("metric", max(30, k * 6)), ("table", 15), ("column", 30))
         }
-        metric_ranks = {point["payload"]["entity_id"]: rank for rank, point in enumerate(hits["metric"])}
-        table_ranks = {point["payload"]["table_id"]: rank for rank, point in enumerate(hits["table"])}
-        column_ranks = {point["payload"]["entity_id"]: rank for rank, point in enumerate(hits["column"])}
+        metric_ranks = {
+            point["payload"]["entity_id"]: rank for rank, point in enumerate(hits["metric"])
+        }
+        table_ranks = {
+            point["payload"]["table_id"]: rank for rank, point in enumerate(hits["table"])
+        }
+        column_ranks = {
+            point["payload"]["entity_id"]: rank for rank, point in enumerate(hits["column"])
+        }
         metrics = self.session.scalars(
             select(Metric)
             .join(DatabaseTable, Metric.table_id == DatabaseTable.id)
@@ -119,7 +143,9 @@ class RetrievalService:
         table_ids = {metric.table_id for metric in metrics if metric.table_id is not None}
         columns_by_table: dict[UUID, dict[str, UUID]] = {}
         if table_ids and column_ranks:
-            for column in self.session.scalars(select(DatabaseColumn).where(DatabaseColumn.table_id.in_(table_ids))):
+            for column in self.session.scalars(
+                select(DatabaseColumn).where(DatabaseColumn.table_id.in_(table_ids))
+            ):
                 columns_by_table.setdefault(column.table_id, {})[column.name.lower()] = column.id
         candidates: list[MetricCandidate] = []
         for metric in metrics:
@@ -131,10 +157,12 @@ class RetrievalService:
             table_rank = table_ranks.get(table_id)
             metric_column_ids = (
                 referenced_columns(metric.expression, columns_by_table.get(metric.table_id, {}))
-                if column_ranks else []
+                if column_ranks
+                else []
             )
             matching_columns = [
-                column_ranks[column_id] for column_id in metric_column_ids
+                column_ranks[column_id]
+                for column_id in metric_column_ids
                 if column_id in column_ranks
             ]
             if direct_rank is None and table_rank is None and not matching_columns:
@@ -147,12 +175,27 @@ class RetrievalService:
             query = _normalized(question)
             if any(_normalized(name) in query for name in (metric.name, metric.label) if name):
                 score += 0.2
-            topics = [topic for topic, matched in (
-                ("metric", direct_rank is not None), ("table", table_rank is not None),
-                ("column", bool(matching_columns)),
-            ) if matched]
-            candidates.append(MetricCandidate(
-                metric_id=metric.id, table_id=metric.table_id, name=metric.name,
-                label=metric.label, description=metric.description, score=round(score, 6), matched_topics=topics,
-            ))
-        return sorted(candidates, key=lambda candidate: (-candidate.score, candidate.name, str(candidate.metric_id)))
+            topics = [
+                topic
+                for topic, matched in (
+                    ("metric", direct_rank is not None),
+                    ("table", table_rank is not None),
+                    ("column", bool(matching_columns)),
+                )
+                if matched
+            ]
+            candidates.append(
+                MetricCandidate(
+                    metric_id=metric.id,
+                    table_id=metric.table_id,
+                    name=metric.name,
+                    label=metric.label,
+                    description=metric.description,
+                    score=round(score, 6),
+                    matched_topics=topics,
+                )
+            )
+        return sorted(
+            candidates,
+            key=lambda candidate: (-candidate.score, candidate.name, str(candidate.metric_id)),
+        )

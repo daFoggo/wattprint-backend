@@ -29,12 +29,19 @@ from ..utils.topics import COLUMN, EXPERT_RULE, GLOSSARY, METRIC, TABLE
 from .catalog_context import CatalogContext
 
 OPERATOR_LABELS = {
-    "equals": "bằng", "not_equals": "khác", "contains": "chứa", "not_contains": "không chứa",
-    "greater_than": "lớn hơn", "greater_than_or_equal": "từ ... trở lên", "less_than": "nhỏ hơn",
-    "less_than_or_equal": "từ ... trở xuống", "in": "là một trong", "not_in": "không thuộc",
-    "is_null": "để trống", "is_not_null": "có giá trị",
+    "equals": "bằng",
+    "not_equals": "khác",
+    "contains": "chứa",
+    "not_contains": "không chứa",
+    "greater_than": "lớn hơn",
+    "greater_than_or_equal": "từ ... trở lên",
+    "less_than": "nhỏ hơn",
+    "less_than_or_equal": "từ ... trở xuống",
+    "in": "là một trong",
+    "not_in": "không thuộc",
+    "is_null": "để trống",
+    "is_not_null": "có giá trị",
 }
-
 
 
 @dataclass(frozen=True)
@@ -53,7 +60,12 @@ DocumentBuilder = Callable[[Session, CatalogContext], list[IndexDocument]]
 
 
 def build_document(
-    topic: str, entity_id: UUID, connection_id: UUID, table_id: UUID | None, text: str, **fields: object
+    topic: str,
+    entity_id: UUID,
+    connection_id: UUID,
+    table_id: UUID | None,
+    text: str,
+    **fields: object,
 ) -> IndexDocument:
     clean_text = " ".join(text.split())
     payload: dict[str, object] = {
@@ -66,7 +78,9 @@ def build_document(
         "embedding_dimensions": settings.text2sql_embedding_dimensions,
         **fields,
     }
-    content_hash = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    content_hash = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
     payload["content_hash"] = content_hash
     return IndexDocument(
         point_id=str(uuid5(NAMESPACE_URL, f"text2sql:{topic}:{entity_id}")),
@@ -84,15 +98,32 @@ def build_table_documents(session: Session, context: CatalogContext) -> list[Ind
     documents: list[IndexDocument] = []
     for entry in context.tables.values():
         dictionary = entry.dictionary
-        text = " | ".join(filter(None, [
-            f"Bảng: {entry.label}", f"Tên kỹ thuật: {entry.qualified_name}",
-            f"Mô tả: {dictionary.description}" if dictionary and dictionary.description else None,
-            f"Grain: {dictionary.grain_description}" if dictionary and dictionary.grain_description else None,
-        ]))
-        documents.append(build_document(
-            TABLE, entry.table.id, context.connection_id, entry.table.id, text,
-            name=entry.table.name, display_name=entry.label,
-        ))
+        text = " | ".join(
+            filter(
+                None,
+                [
+                    f"Bảng: {entry.label}",
+                    f"Tên kỹ thuật: {entry.qualified_name}",
+                    f"Mô tả: {dictionary.description}"
+                    if dictionary and dictionary.description
+                    else None,
+                    f"Grain: {dictionary.grain_description}"
+                    if dictionary and dictionary.grain_description
+                    else None,
+                ],
+            )
+        )
+        documents.append(
+            build_document(
+                TABLE,
+                entry.table.id,
+                context.connection_id,
+                entry.table.id,
+                text,
+                name=entry.table.name,
+                display_name=entry.label,
+            )
+        )
     return documents
 
 
@@ -101,18 +132,35 @@ def build_column_documents(session: Session, context: CatalogContext) -> list[In
     for entry in context.columns:
         column, dictionary = entry.column, entry.dictionary
         table = context.tables[column.table_id]
-        text = " | ".join(filter(None, [
-            f"Cột: {entry.label}", f"Tên kỹ thuật: {column.name}",
-            f"Bảng: {table.label} ({table.qualified_name})",
-            f"Mô tả: {dictionary.description}" if dictionary and dictionary.description else column.description,
-            f"Thuật ngữ: {dictionary.business_term}" if dictionary and dictionary.business_term else None,
-            f"Đồng nghĩa: {', '.join(entry.synonyms)}" if entry.synonyms else None,
-            f"Đơn vị: {dictionary.unit}" if dictionary and dictionary.unit else None,
-        ]))
-        documents.append(build_document(
-            COLUMN, column.id, context.connection_id, column.table_id, text,
-            name=column.name, display_name=entry.label,
-        ))
+        text = " | ".join(
+            filter(
+                None,
+                [
+                    f"Cột: {entry.label}",
+                    f"Tên kỹ thuật: {column.name}",
+                    f"Bảng: {table.label} ({table.qualified_name})",
+                    f"Mô tả: {dictionary.description}"
+                    if dictionary and dictionary.description
+                    else column.description,
+                    f"Thuật ngữ: {dictionary.business_term}"
+                    if dictionary and dictionary.business_term
+                    else None,
+                    f"Đồng nghĩa: {', '.join(entry.synonyms)}" if entry.synonyms else None,
+                    f"Đơn vị: {dictionary.unit}" if dictionary and dictionary.unit else None,
+                ],
+            )
+        )
+        documents.append(
+            build_document(
+                COLUMN,
+                column.id,
+                context.connection_id,
+                column.table_id,
+                text,
+                name=column.name,
+                display_name=entry.label,
+            )
+        )
     return documents
 
 
@@ -129,26 +177,48 @@ def referenced_columns(expression: str, columns_by_name: dict[str, UUID]) -> lis
 
 def build_metric_documents(session: Session, context: CatalogContext) -> list[IndexDocument]:
     documents: list[IndexDocument] = []
-    domains = DomainAssignment(session, metric_domains, "metric_id").read([metric.id for metric in context.metrics])
+    domains = DomainAssignment(session, metric_domains, "metric_id").read(
+        [metric.id for metric in context.metrics]
+    )
     for metric in context.metrics:
         if metric.table_id is None:
             continue
         table = context.tables[metric.table_id]
-        referenced = referenced_columns(metric.expression, context.columns_by_table.get(table.table.id, {}))
+        referenced = referenced_columns(
+            metric.expression, context.columns_by_table.get(table.table.id, {})
+        )
         column_labels = [context.column_label(UUID(value)) for value in referenced]
-        text = " | ".join(filter(None, [
-            f"Metric: {metric.label or metric.name}", f"Tên kỹ thuật: {metric.name}",
-            f"Mô tả: {metric.description}" if metric.description else None,
-            f"Miền nghiệp vụ: {', '.join(domain['name'] for domain in domains[metric.id])}"
-            if metric.id in domains else None,
-            f"Bảng: {table.label} ({table.qualified_name})",
-            f"Cột liên quan: {', '.join(filter(None, column_labels))}" if referenced else None,
-        ]))
-        documents.append(build_document(
-            METRIC, metric.id, context.connection_id, table.table.id, text, name=metric.name,
-            display_name=metric.label or metric.name, origin="manual", is_active=True,
-            column_ids=referenced,
-        ))
+        text = " | ".join(
+            filter(
+                None,
+                [
+                    f"Metric: {metric.label or metric.name}",
+                    f"Tên kỹ thuật: {metric.name}",
+                    f"Mô tả: {metric.description}" if metric.description else None,
+                    f"Miền nghiệp vụ: {', '.join(domain['name'] for domain in domains[metric.id])}"
+                    if metric.id in domains
+                    else None,
+                    f"Bảng: {table.label} ({table.qualified_name})",
+                    f"Cột liên quan: {', '.join(filter(None, column_labels))}"
+                    if referenced
+                    else None,
+                ],
+            )
+        )
+        documents.append(
+            build_document(
+                METRIC,
+                metric.id,
+                context.connection_id,
+                table.table.id,
+                text,
+                name=metric.name,
+                display_name=metric.label or metric.name,
+                origin="manual",
+                is_active=True,
+                column_ids=referenced,
+            )
+        )
     return documents
 
 
@@ -178,18 +248,36 @@ def build_glossary_documents(session: Session, context: CatalogContext) -> list[
                 links[link["kind"]].append(str(target_id))
                 link_texts.append(text)
         synonyms = term["synonyms"]
-        text = " | ".join(filter(None, [
-            f"Thuật ngữ: {term['name']}", f"Định nghĩa: {term['definition']}",
-            f"Miền nghiệp vụ: {', '.join(domain['name'] for domain in term['business_domains'])}"
-            if term["business_domains"] else None,
-            f"Đồng nghĩa: {', '.join(synonyms)}" if synonyms else None,
-            f"Liên quan: {'; '.join(link_texts)}" if link_texts else None,
-        ]))
-        documents.append(build_document(
-            GLOSSARY, term["id"], context.connection_id, None, text, name=term["name"], display_name=term["name"],
-            synonyms=list(synonyms), table_ids=sorted(links["table"]), column_ids=sorted(links["column"]),
-            metric_ids=sorted(links["metric"]),
-        ))
+        text = " | ".join(
+            filter(
+                None,
+                [
+                    f"Thuật ngữ: {term['name']}",
+                    f"Định nghĩa: {term['definition']}",
+                    "Miền nghiệp vụ: "
+                    f"{', '.join(domain['name'] for domain in term['business_domains'])}"
+                    if term["business_domains"]
+                    else None,
+                    f"Đồng nghĩa: {', '.join(synonyms)}" if synonyms else None,
+                    f"Liên quan: {'; '.join(link_texts)}" if link_texts else None,
+                ],
+            )
+        )
+        documents.append(
+            build_document(
+                GLOSSARY,
+                term["id"],
+                context.connection_id,
+                None,
+                text,
+                name=term["name"],
+                display_name=term["name"],
+                synonyms=list(synonyms),
+                table_ids=sorted(links["table"]),
+                column_ids=sorted(links["column"]),
+                metric_ids=sorted(links["metric"]),
+            )
+        )
     return documents
 
 
@@ -206,35 +294,56 @@ def condition_text(context: CatalogContext, condition: dict[str, Any]) -> str:
 def build_expert_rule_documents(session: Session, context: CatalogContext) -> list[IndexDocument]:
     rules = ExpertRuleService(session).discovery(context.connection_id)
     term_ids = {term_id for rule in rules for term_id in rule["glossary_term_ids"]}
-    term_names = {
-        term.id: term.canonical_name
-        for term in session.scalars(select(GlossaryTerm).where(GlossaryTerm.id.in_(term_ids)))
-    } if term_ids else {}
+    term_names = (
+        {
+            term.id: term.canonical_name
+            for term in session.scalars(select(GlossaryTerm).where(GlossaryTerm.id.in_(term_ids)))
+        }
+        if term_ids
+        else {}
+    )
     documents: list[IndexDocument] = []
     for rule in rules:
         table_label = context.table_label(rule["table_id"])
         conditions = [condition_text(context, condition) for condition in rule["conditions"]]
         exceptions = [f"khi {item['when']} thì {item['outcome']}" for item in rule["exceptions"]]
-        examples = [f"\"{item['question']}\" → {item['intent']}" for item in rule["examples"]]
-        terms = [term_names[term_id] for term_id in rule["glossary_term_ids"] if term_id in term_names]
+        examples = [f'"{item["question"]}" → {item["intent"]}' for item in rule["examples"]]
+        terms = [
+            term_names[term_id] for term_id in rule["glossary_term_ids"] if term_id in term_names
+        ]
         metrics = [label for label in map(context.metric_label, rule["metric_ids"]) if label]
-        text = " | ".join(filter(None, [
-            f"Quy tắc: {rule['name']}",
-            f"Miền nghiệp vụ: {', '.join(domain['name'] for domain in rule['business_domains'])}"
-            if rule["business_domains"] else None,
-            f"Bảng: {table_label}" if table_label else None,
-            f"Mô tả: {rule['description']}" if rule["description"] else None,
-            f"Điều kiện: {'; '.join(conditions)}" if conditions else None,
-            f"Ngoại lệ: {'; '.join(exceptions)}" if exceptions else None,
-            f"Ví dụ: {'; '.join(examples)}" if examples else None,
-            f"Thuật ngữ: {', '.join(terms)}" if terms else None,
-            f"Metric: {', '.join(metrics)}" if metrics else None,
-        ]))
-        documents.append(build_document(
-            EXPERT_RULE, rule["id"], context.connection_id, rule["table_id"], text, name=rule["name"],
-            display_name=rule["name"], glossary_term_ids=sorted(str(item) for item in rule["glossary_term_ids"]),
-            metric_ids=sorted(str(item) for item in rule["metric_ids"]),
-        ))
+        text = " | ".join(
+            filter(
+                None,
+                [
+                    f"Quy tắc: {rule['name']}",
+                    "Miền nghiệp vụ: "
+                    f"{', '.join(domain['name'] for domain in rule['business_domains'])}"
+                    if rule["business_domains"]
+                    else None,
+                    f"Bảng: {table_label}" if table_label else None,
+                    f"Mô tả: {rule['description']}" if rule["description"] else None,
+                    f"Điều kiện: {'; '.join(conditions)}" if conditions else None,
+                    f"Ngoại lệ: {'; '.join(exceptions)}" if exceptions else None,
+                    f"Ví dụ: {'; '.join(examples)}" if examples else None,
+                    f"Thuật ngữ: {', '.join(terms)}" if terms else None,
+                    f"Metric: {', '.join(metrics)}" if metrics else None,
+                ],
+            )
+        )
+        documents.append(
+            build_document(
+                EXPERT_RULE,
+                rule["id"],
+                context.connection_id,
+                rule["table_id"],
+                text,
+                name=rule["name"],
+                display_name=rule["name"],
+                glossary_term_ids=sorted(str(item) for item in rule["glossary_term_ids"]),
+                metric_ids=sorted(str(item) for item in rule["metric_ids"]),
+            )
+        )
     return documents
 
 
@@ -245,4 +354,3 @@ TOPIC_BUILDERS: dict[str, DocumentBuilder] = {
     GLOSSARY: build_glossary_documents,
     EXPERT_RULE: build_expert_rule_documents,
 }
-

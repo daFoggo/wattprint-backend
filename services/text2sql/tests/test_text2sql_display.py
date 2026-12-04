@@ -6,7 +6,12 @@ from pathlib import Path
 from uuid import uuid4
 
 from text2sql_service.modules.text2sql.schemas import FieldOut
-from text2sql_service.modules.text2sql.services.agent_catalog import AgentCatalog, ColumnInfo, MetricInfo, TableInfo
+from text2sql_service.modules.text2sql.services.agent_catalog import (
+    AgentCatalog,
+    ColumnInfo,
+    MetricInfo,
+    TableInfo,
+)
 from text2sql_service.modules.text2sql.services.display_format import (
     NumberStyle,
     bucket_display,
@@ -40,7 +45,9 @@ COLUMNS = (
 )
 
 
-def metric(name: str, expression: str, label: str, currency: str | None = None, fmt: str | None = None) -> MetricInfo:
+def metric(
+    name: str, expression: str, label: str, currency: str | None = None, fmt: str | None = None
+) -> MetricInfo:
     return MetricInfo(uuid4(), name, label, expression, None, fmt, currency, None, TABLE_ID)
 
 
@@ -50,8 +57,11 @@ METRICS = [
     metric("tong_doanh_thu", "SUM(doanh_thu)", "Tổng doanh thu", currency="VND"),
 ]
 CATALOG = AgentCatalog(
-    tables={TABLE_ID: TableInfo(TABLE_ID, "weather", "daily", "Thời tiết ngày", None, None, COLUMNS)},
-    metrics={item.id: item for item in METRICS}, rules=[],
+    tables={
+        TABLE_ID: TableInfo(TABLE_ID, "weather", "daily", "Thời tiết ngày", None, None, COLUMNS)
+    },
+    metrics={item.id: item for item in METRICS},
+    rules=[],
 )
 
 
@@ -62,9 +72,16 @@ def number(**extra) -> FieldOut:
 class NumberTests(unittest.TestCase):
     def test_vi_number(self) -> None:
         cases = [
-            (1234.5, 1, "1.234,5"), (77.56, 1, "77,6"), (41250000, 0, "41.250.000"), (-0.04, 1, "0"),
-            (-1.25, 1, "-1,3"), (0.035, 3, "0,035"), (77.55, None, "77,55"), (21.0285, None, "21,03"),
-            (0.000123, None, "0,000123"), (Decimal("2.5"), 0, "3"),
+            (1234.5, 1, "1.234,5"),
+            (77.56, 1, "77,6"),
+            (41250000, 0, "41.250.000"),
+            (-0.04, 1, "0"),
+            (-1.25, 1, "-1,3"),
+            (0.035, 3, "0,035"),
+            (77.55, None, "77,55"),
+            (21.0285, None, "21,03"),
+            (0.000123, None, "0,000123"),
+            (Decimal("2.5"), 0, "3"),
         ]
         for value, decimals, expected in cases:
             with self.subTest(value=value):
@@ -96,7 +113,9 @@ class NumberTests(unittest.TestCase):
         cases = json.loads((FIXTURES / "format_cases.json").read_text(encoding="utf-8"))
         for value, data, expected in cases["number"]:
             with self.subTest(value=value, field=data):
-                self.assertEqual(cell_display(value, FieldOut.model_validate(data), TODAY), expected)
+                self.assertEqual(
+                    cell_display(value, FieldOut.model_validate(data), TODAY), expected
+                )
         for value, unit, today, expected in cases["date"]:
             day = date.fromisoformat(today)
             with self.subTest(value=value, unit=unit):
@@ -116,16 +135,22 @@ class DateTests(unittest.TestCase):
         self.assertIsNone(date_display("không phải ngày", TODAY))
 
     def test_period_label(self) -> None:
-        self.assertEqual(period_label(date(2026, 11, 19), date(2026, 11, 20), TODAY), "thứ Năm, 19/11")
+        self.assertEqual(
+            period_label(date(2026, 11, 19), date(2026, 11, 20), TODAY), "thứ Năm, 19/11"
+        )
         self.assertEqual(period_label(date(2026, 11, 13), date(2026, 11, 20), TODAY), "13–19/11")
         self.assertEqual(period_label(date(2026, 10, 28), date(2026, 11, 4), TODAY), "28/10–3/11")
         self.assertEqual(period_label(date(2026, 10, 1), date(2026, 11, 1), TODAY), "tháng 10")
-        self.assertEqual(period_label(date(2025, 12, 29), date(2026, 1, 5), TODAY), "29/12/2025–4/1/2026")
+        self.assertEqual(
+            period_label(date(2025, 12, 29), date(2026, 1, 5), TODAY), "29/12/2025–4/1/2026"
+        )
 
     def test_dates_context_has_six_labelled_ranges(self) -> None:
         context = dates_context(TODAY)
-        self.assertEqual(context["yesterday"], {"from": "2026-11-19", "before": "2026-11-20",
-                                                "label": "hôm qua (thứ Năm, 19/11)"})
+        self.assertEqual(
+            context["yesterday"],
+            {"from": "2026-11-19", "before": "2026-11-20", "label": "hôm qua (thứ Năm, 19/11)"},
+        )
         self.assertEqual(context["last_7_days"]["label"], "7 ngày qua (13–19/11)")
         self.assertEqual(context["last_week"]["label"], "tuần trước (9–15/11)")
         self.assertEqual(context["this_week"]["label"], "tuần này (16–22/11)")
@@ -162,25 +187,39 @@ class FieldTests(unittest.TestCase):
 
     def test_metric_fields(self) -> None:
         args = QueryMetricArgs(metric="tong_luong_mua", group_by=["nam", "thanh_pho"])
-        fields = metric_fields(CATALOG, args, ["nam", "thanh_pho", "tong_luong_mua"], [[2026, "Hue", 12.5]])
+        fields = metric_fields(
+            CATALOG, args, ["nam", "thanh_pho", "tong_luong_mua"], [[2026, "Hue", 12.5]]
+        )
         nam, city, measure = fields
         self.assertEqual((nam.format_hint, nam.role, nam.label), ("plain", "dimension", "Năm"))
         self.assertEqual(cell_display(2026, nam, TODAY), "2026")
         self.assertEqual((city.type, city.role), ("text", "dimension"))
-        self.assertEqual((measure.label, measure.unit, measure.additive, measure.role),
-                         ("Tổng lượng mưa", "mm", True, "measure"))
-        average = metric_fields(CATALOG, QueryMetricArgs(metric="nhiet_do_tb"), ["nhiet_do_tb"], [[21.5]])[0]
+        self.assertEqual(
+            (measure.label, measure.unit, measure.additive, measure.role),
+            ("Tổng lượng mưa", "mm", True, "measure"),
+        )
+        average = metric_fields(
+            CATALOG, QueryMetricArgs(metric="nhiet_do_tb"), ["nhiet_do_tb"], [[21.5]]
+        )[0]
         self.assertEqual((average.unit, average.additive), ("°C", False))
-        money = metric_fields(CATALOG, QueryMetricArgs(metric="tong_doanh_thu"), ["tong_doanh_thu"], [[1]])[0]
+        money = metric_fields(
+            CATALOG, QueryMetricArgs(metric="tong_doanh_thu"), ["tong_doanh_thu"], [[1]]
+        )[0]
         self.assertEqual(money.unit, "đồng")
 
     def test_metric_fields_time_grain(self) -> None:
-        args = QueryMetricArgs(metric="tong_luong_mua", time_grain={"column": "ngay", "grain": "month"})
-        fields = metric_fields(CATALOG, args, ["ngay", "tong_luong_mua"], [[datetime(2026, 11, 1), 3]])
+        args = QueryMetricArgs(
+            metric="tong_luong_mua", time_grain={"column": "ngay", "grain": "month"}
+        )
+        fields = metric_fields(
+            CATALOG, args, ["ngay", "tong_luong_mua"], [[datetime(2026, 11, 1), 3]]
+        )
         self.assertEqual((fields[0].type, fields[0].time_unit), ("date", "month"))
         self.assertEqual(cell_display("2026-11-01", fields[0], TODAY), "tháng 11")
-        self.assertEqual(cell_display("2026-11-16", fields[0].model_copy(update={"time_unit": "week"}), TODAY),
-                         "tuần 16–22/11")
+        self.assertEqual(
+            cell_display("2026-11-16", fields[0].model_copy(update={"time_unit": "week"}), TODAY),
+            "tuần 16–22/11",
+        )
 
     def test_sql_fields(self) -> None:
         sql = (
@@ -188,15 +227,30 @@ class FieldTests(unittest.TestCase):
             "luong_mua, so_dien_thoai, SUM(luong_mua) AS tong_luong_mua, AVG(nhiet_do) AS tb, id "
             "FROM weather.daily GROUP BY 1, 2, 3, 4, 5, 8"
         )
-        columns = ["nam_do", "ma_tram", "tuan", "luong_mua", "so_dien_thoai", "tong_luong_mua", "tb", "id"]
+        columns = [
+            "nam_do",
+            "ma_tram",
+            "tuan",
+            "luong_mua",
+            "so_dien_thoai",
+            "tong_luong_mua",
+            "tb",
+            "id",
+        ]
         rows = [[2026, 70000, datetime(2026, 11, 16), 1.5, "090", 3.0, 21.5, 7]]
-        fields = {item.name: item for item in sql_fields(CATALOG, sql, {"tb": "Nhiệt độ TB (°C)"}, columns, rows)}
+        fields = {
+            item.name: item
+            for item in sql_fields(CATALOG, sql, {"tb": "Nhiệt độ TB (°C)"}, columns, rows)
+        }
         self.assertEqual(fields["nam_do"].format_hint, "plain")
         self.assertEqual(cell_display(70000, fields["ma_tram"], TODAY), "70000")
         self.assertEqual((fields["tuan"].type, fields["tuan"].time_unit), ("date", "week"))
         self.assertEqual((fields["luong_mua"].label, fields["luong_mua"].unit), ("Lượng mưa", "mm"))
         self.assertTrue(fields["so_dien_thoai"].pii)
-        self.assertEqual((fields["tong_luong_mua"].label, fields["tong_luong_mua"].role), ("Tổng lượng mưa", "measure"))
+        self.assertEqual(
+            (fields["tong_luong_mua"].label, fields["tong_luong_mua"].role),
+            ("Tổng lượng mưa", "measure"),
+        )
         self.assertEqual((fields["tb"].label, fields["tb"].unit), ("Nhiệt độ TB", "°C"))
         self.assertEqual(fields["id"].format_hint, "plain")
         compact = llm_fields(list(fields.values()))

@@ -5,7 +5,12 @@ LAYOUTS = ("wide", "indicator_values", "indicator_catalog")
 
 COMMON_ROLES = ("time", "created_at", "row_kind")
 CATALOG_ROLES = (
-    "catalog_key", "catalog_code", "catalog_name", "catalog_unit", "catalog_value_kind", "catalog_aggregation",
+    "catalog_key",
+    "catalog_code",
+    "catalog_name",
+    "catalog_unit",
+    "catalog_value_kind",
+    "catalog_aggregation",
 )
 LAYOUT_ROLES = {
     "wide": COMMON_ROLES,
@@ -30,7 +35,9 @@ MAX_SYNONYMS = 20
 MAX_SYNONYM_LENGTH = 100
 MAX_DESCRIPTION_LENGTH = 2000
 
-NUMBER_TYPE = re.compile(r"\b((SMALL|BIG)?INT(EGER|2|4|8)?|NUMERIC|DECIMAL|REAL|FLOAT\d*|DOUBLE|MONEY)\b")
+NUMBER_TYPE = re.compile(
+    r"\b((SMALL|BIG)?INT(EGER|2|4|8)?|NUMERIC|DECIMAL|REAL|FLOAT\d*|DOUBLE|MONEY)\b"
+)
 KEY_NAME = re.compile(r"(^|_)(id|key)$", re.IGNORECASE)
 
 
@@ -47,7 +54,9 @@ def default_temporal_kind(data_type: str) -> str | None:
     return None
 
 
-def default_semantic_role(data_type: str, temporal_kind: str | None, is_key: bool, is_row_kind: bool) -> str:
+def default_semantic_role(
+    data_type: str, temporal_kind: str | None, is_key: bool, is_row_kind: bool
+) -> str:
     if is_key:
         return "key"
     if is_row_kind:

@@ -56,7 +56,11 @@ class ConnectionService:
         encryption_key: str | None = None,
         probe: Callable[[URL], None] = probe_source_database,
     ) -> None:
-        key = encryption_key if encryption_key is not None else settings.require_connection_encryption_key()
+        key = (
+            encryption_key
+            if encryption_key is not None
+            else settings.require_connection_encryption_key()
+        )
         self.cipher = Fernet(key.encode())
         self.session = session
         self.repository = DatabaseConnectionRepository(session)
@@ -68,9 +72,14 @@ class ConnectionService:
         return "postgresql", "psycopg"
 
     def register(
-        self, *, name: str, uri: str,
-        schema_includes: list[str] | None = None, schema_excludes: list[str] | None = None,
-        table_includes: list[str] | None = None, table_excludes: list[str] | None = None,
+        self,
+        *,
+        name: str,
+        uri: str,
+        schema_includes: list[str] | None = None,
+        schema_excludes: list[str] | None = None,
+        table_includes: list[str] | None = None,
+        table_excludes: list[str] | None = None,
     ) -> ConnectionSummary:
         clean_name = name.strip()
         if not clean_name or len(clean_name) > 255:
@@ -87,8 +96,12 @@ class ConnectionService:
             driver="psycopg",
             uri_ciphertext=ciphertext,
             is_active=True,
-            schema_includes=checked_patterns(schema_includes if schema_includes is not None else []),
-            schema_excludes=checked_patterns(schema_excludes if schema_excludes is not None else []),
+            schema_includes=checked_patterns(
+                schema_includes if schema_includes is not None else []
+            ),
+            schema_excludes=checked_patterns(
+                schema_excludes if schema_excludes is not None else []
+            ),
             table_includes=checked_patterns(table_includes if table_includes is not None else []),
             table_excludes=checked_patterns(table_excludes if table_excludes is not None else []),
         )
@@ -99,7 +112,9 @@ class ConnectionService:
         return self._summary(entity)
 
     def list_connections(self, *, offset: int = 0, limit: int = 100) -> list[ConnectionSummary]:
-        return [self._summary(entity) for entity in self.repository.read_all(offset=offset, limit=limit)]
+        return [
+            self._summary(entity) for entity in self.repository.read_all(offset=offset, limit=limit)
+        ]
 
     def get_connection(self, connection_id: UUID) -> ConnectionSummary:
         entity = self.repository.read_by_id(connection_id)
@@ -155,7 +170,7 @@ class ConnectionService:
             raise InvalidConnectionError()
         try:
             url = make_url(uri)
-        except (ArgumentError, ValueError, TypeError):
+        except ArgumentError, ValueError, TypeError:
             raise InvalidConnectionError() from None
         if url.drivername != "postgresql+psycopg" or not url.host or not url.database:
             raise InvalidConnectionError()
@@ -170,7 +185,7 @@ class ConnectionService:
     def _probe(self, url: URL) -> None:
         try:
             self.probe(url)
-        except (SQLAlchemyError, OSError, TimeoutError):
+        except SQLAlchemyError, OSError, TimeoutError:
             raise SourceDatabaseUnavailableError() from None
 
     @staticmethod

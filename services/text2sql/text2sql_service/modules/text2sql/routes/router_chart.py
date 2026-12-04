@@ -2,11 +2,17 @@ from typing import Any
 
 from fastapi import APIRouter
 
-from text2sql_service.charts import ChartField, ChartSpecError, chart_catalog, compatible_types, validate_chart
+from text2sql_service.charts import (
+    ChartField,
+    ChartSpecError,
+    chart_catalog,
+    compatible_types,
+    validate_chart,
+)
 from text2sql_service.settings import settings
 
 from ..schemas import ChartValidateIn, ChartValidateOut
-from ..utils.exceptions import Text2SqlChartInvalid
+from ..utils.exceptions import Text2SqlChartInvalidError
 
 router = APIRouter()
 
@@ -21,10 +27,15 @@ def validate(body: ChartValidateIn) -> dict[str, Any]:
     fields = [ChartField.model_validate(item.model_dump()) for item in body.fields]
     enabled = settings.text2sql_chart_types
     try:
-        checked = validate_chart(body.chart, fields, body.rows, rows_complete=body.rows_complete, enabled=enabled)
+        checked = validate_chart(
+            body.chart, fields, body.rows, rows_complete=body.rows_complete, enabled=enabled
+        )
     except ChartSpecError as error:
-        raise Text2SqlChartInvalid("\n".join(error.errors)) from None
+        raise Text2SqlChartInvalidError("\n".join(error.errors)) from None
     return {
-        "chart": checked.json(), "warnings": checked.warnings,
-        "chart_types": compatible_types(fields, body.rows, enabled=enabled, rows_complete=body.rows_complete),
+        "chart": checked.json(),
+        "warnings": checked.warnings,
+        "chart_types": compatible_types(
+            fields, body.rows, enabled=enabled, rows_complete=body.rows_complete
+        ),
     }

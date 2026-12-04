@@ -5,6 +5,9 @@ from .lineage_canvas import LineageCanvasRepository
 from .lineage_edge import LineageEdgeRepository
 
 __all__ = [
-    "BusinessCanvasRepository", "BusinessDomainRepository", "DataLayerRepository", "LineageCanvasRepository",
+    "BusinessCanvasRepository",
+    "BusinessDomainRepository",
+    "DataLayerRepository",
+    "LineageCanvasRepository",
     "LineageEdgeRepository",
 ]

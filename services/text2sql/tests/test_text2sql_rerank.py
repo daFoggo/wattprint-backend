@@ -9,7 +9,7 @@ from text2sql_service.modules.text2sql.services.reranker import (
     SUBJECTS,
     JevReranker,
 )
-from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlRerankUnavailable
+from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlRerankUnavailableError
 from text2sql_service.modules.text2sql.utils.topics import TOPICS
 from text2sql_service.settings import settings
 
@@ -29,14 +29,25 @@ def reranker_with(responder, concurrency: int = 3) -> tuple[JevReranker, list[ht
 
 def score_by_passage(request: httpx.Request) -> httpx.Response:
     passage = json.loads(request.content)["state"]["noi_dung"]
-    return httpx.Response(200, json={"answers": {"relevance": {
-        "type": "score", "score": SCORES.get(passage, 0.0), "confidence": 0.9,
-    }}})
+    return httpx.Response(
+        200,
+        json={
+            "answers": {
+                "relevance": {
+                    "type": "score",
+                    "score": SCORES.get(passage, 0.0),
+                    "confidence": 0.9,
+                }
+            }
+        },
+    )
 
 
 class JevRerankerTests(unittest.TestCase):
     def setUp(self) -> None:
-        patcher = patch.object(settings, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key"))
+        patcher = patch.object(
+            settings, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key")
+        )
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -58,7 +69,7 @@ class JevRerankerTests(unittest.TestCase):
     def test_every_indexed_topic_has_its_own_wording(self) -> None:
         self.assertEqual(set(SUBJECTS), set(TOPICS))
         self.assertEqual(len({noun for noun, _ in SUBJECTS.values()}), len(TOPICS))
-        for noun, criteria in SUBJECTS.values():
+        for _noun, criteria in SUBJECTS.values():
             self.assertEqual(len(criteria), 3)
 
     def test_subject_selects_the_question_wording(self) -> None:
@@ -82,7 +93,9 @@ class JevRerankerTests(unittest.TestCase):
     def test_scores_are_clamped_to_unit_interval(self) -> None:
         def respond(request: httpx.Request) -> httpx.Response:
             value = 3.5 if json.loads(request.content)["state"]["noi_dung"] == "hi" else -1.0
-            return httpx.Response(200, json={"answers": {"relevance": {"type": "score", "score": value}}})
+            return httpx.Response(
+                200, json={"answers": {"relevance": {"type": "score", "score": value}}}
+            )
 
         reranker, _ = reranker_with(respond)
         self.assertEqual(reranker.rerank("q", ["hi", "lo"]), [1.0, 0.0])
@@ -95,7 +108,9 @@ class JevRerankerTests(unittest.TestCase):
     def test_any_failure_raises_rerank_unavailable(self) -> None:
         failures = {
             "http error": lambda request: httpx.Response(500, json={"error": {"message": "boom"}}),
-            "refusal": lambda request: httpx.Response(200, json={"answers": {"relevance": {"type": "refusal"}}}),
+            "refusal": lambda request: httpx.Response(
+                200, json={"answers": {"relevance": {"type": "refusal"}}}
+            ),
             "missing answer": lambda request: httpx.Response(200, json={"answers": {}}),
             "not json": lambda request: httpx.Response(200, text="oops"),
             "non numeric score": lambda request: httpx.Response(
@@ -105,13 +120,13 @@ class JevRerankerTests(unittest.TestCase):
         for name, responder in failures.items():
             with self.subTest(name):
                 reranker, _ = reranker_with(responder)
-                with self.assertRaises(Text2SqlRerankUnavailable):
+                with self.assertRaises(Text2SqlRerankUnavailableError):
                     reranker.rerank("q", ["a", "b"])
 
     def test_missing_api_key_raises_without_calling_openrouter(self) -> None:
         reranker, requests = reranker_with(score_by_passage)
         with patch.object(settings, "openrouter_api_key", None):
-            with self.assertRaises(Text2SqlRerankUnavailable):
+            with self.assertRaises(Text2SqlRerankUnavailableError):
                 reranker.rerank("q", ["a"])
         self.assertEqual(requests, [])
 

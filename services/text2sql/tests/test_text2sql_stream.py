@@ -54,8 +54,8 @@ from text2sql_service.modules.text2sql.services.text2sql_agent_service import (
     tool_subject,
 )
 from text2sql_service.modules.text2sql.utils.exceptions import (
-    Text2SqlAgentUnavailable,
-    Text2SqlClientDisconnected,
+    Text2SqlAgentUnavailableError,
+    Text2SqlClientDisconnectedError,
 )
 
 TODAY = date(2026, 11, 20)
@@ -70,7 +70,9 @@ def text(piece: str) -> AIMessageChunk:
 
 def call(name: str, args: dict | str, call_id: str = "c1") -> AIMessageChunk:
     raw = args if isinstance(args, str) else json.dumps(args, ensure_ascii=False)
-    return AIMessageChunk(content="", tool_call_chunks=[{"name": name, "args": raw, "id": call_id, "index": 0}])
+    return AIMessageChunk(
+        content="", tool_call_chunks=[{"name": name, "args": raw, "id": call_id, "index": 0}]
+    )
 
 
 def merged(chunks: list[AIMessageChunk]) -> AIMessage:
@@ -137,17 +139,28 @@ def toolkit() -> Text2SqlToolkit:
 
 class ToolAgentStreamTests(unittest.TestCase):
     def test_text_then_tool_call_is_discarded_and_rounds_are_numbered(self) -> None:
-        model = StreamModel({"": [
-            [text("Để trả lời, "), text("tôi xem chỉ số."), call("query_metric", QUERY)],
-            [text("Huế mưa "), text("**12,5 mm**.")],
-        ]})
+        model = StreamModel(
+            {
+                "": [
+                    [text("Để trả lời, "), text("tôi xem chỉ số."), call("query_metric", QUERY)],
+                    [text("Huế mưa "), text("**12,5 mm**.")],
+                ]
+            }
+        )
         recorder = Recorder()
         result = run_tool_agent("p", {}, toolkit().tools(), 5, model, on_text=recorder.stream())
         self.assertEqual(result.answer, "Huế mưa **12,5 mm**.")
-        self.assertEqual(recorder.events, [
-            ("delta", 0, "Để trả lời, "), ("delta", 0, "tôi xem chỉ số."), ("end", 0, True),
-            ("delta", 1, "Huế mưa "), ("delta", 1, "**12,5 mm**."), ("end", 1, False),
-        ])
+        self.assertEqual(
+            recorder.events,
+            [
+                ("delta", 0, "Để trả lời, "),
+                ("delta", 0, "tôi xem chỉ số."),
+                ("end", 0, True),
+                ("delta", 1, "Huế mưa "),
+                ("delta", 1, "**12,5 mm**."),
+                ("end", 1, False),
+            ],
+        )
         self.assertEqual((model.streamed, model.invoked, model.closed), (2, 0, 2))
 
     def test_without_on_text_the_model_is_invoked(self) -> None:
@@ -157,21 +170,33 @@ class ToolAgentStreamTests(unittest.TestCase):
         self.assertEqual((model.streamed, model.invoked), (0, 2))
 
     def test_exhausted_round_streams_and_is_never_discarded(self) -> None:
-        model = StreamModel({"": [[call("get_metric", {"metric": "tong_luong_mua"})], [text("Một phần.")]]})
+        model = StreamModel(
+            {"": [[call("get_metric", {"metric": "tong_luong_mua"})], [text("Một phần.")]]}
+        )
         recorder = Recorder()
         result = run_tool_agent("p", {}, toolkit().tools(), 1, model, on_text=recorder.stream())
         self.assertTrue(result.exhausted)
         self.assertEqual(model.bound, 1)
-        self.assertEqual(recorder.events, [("end", 0, False), ("delta", 1, "Một phần."), ("end", 1, False)])
+        self.assertEqual(
+            recorder.events, [("end", 0, False), ("delta", 1, "Một phần."), ("end", 1, False)]
+        )
 
     def test_tool_start_comes_before_tool_report_and_skips_ask_user(self) -> None:
-        model = StreamModel({"": [
-            [call("get_metric", {"metric": "tong_luong_mua"})],
-            [call("ask_user", {"question": "Thành phố nào?"}, "ask")],
-        ]})
+        model = StreamModel(
+            {
+                "": [
+                    [call("get_metric", {"metric": "tong_luong_mua"})],
+                    [call("ask_user", {"question": "Thành phố nào?"}, "ask")],
+                ]
+            }
+        )
         log: list[tuple[str, str]] = []
         result = run_tool_agent(
-            "p", {}, toolkit().tools(), 5, model,
+            "p",
+            {},
+            toolkit().tools(),
+            5,
+            model,
             on_tool=lambda name, args, output: log.append(("done", name)),
             on_tool_start=lambda name, args: log.append(("start", name)),
         )
@@ -180,15 +205,30 @@ class ToolAgentStreamTests(unittest.TestCase):
 
     def test_resume_continues_round_numbers(self) -> None:
         pause = ToolAgentPause(
-            tool_call_id="ask", tool="ask_user", payload={"question": "?"}, rounds=3,
-            messages=[HumanMessage(content="{}"), AIMessage(content="", tool_calls=[
-                {"name": "ask_user", "args": {"question": "?"}, "id": "ask"},
-            ])],
+            tool_call_id="ask",
+            tool="ask_user",
+            payload={"question": "?"},
+            rounds=3,
+            messages=[
+                HumanMessage(content="{}"),
+                AIMessage(
+                    content="",
+                    tool_calls=[
+                        {"name": "ask_user", "args": {"question": "?"}, "id": "ask"},
+                    ],
+                ),
+            ],
         )
         recorder = Recorder()
         model = StreamModel({"": [[text("Huế.")]]})
         run_tool_agent(
-            "p", {}, toolkit().tools(), 5, model, resume=ToolAgentResume(pause, "Huế"), on_text=recorder.stream(),
+            "p",
+            {},
+            toolkit().tools(),
+            5,
+            model,
+            resume=ToolAgentResume(pause, "Huế"),
+            on_text=recorder.stream(),
         )
         self.assertEqual(recorder.events, [("delta", 3, "Huế."), ("end", 3, False)])
 
@@ -204,12 +244,19 @@ class ToolAgentStreamTests(unittest.TestCase):
         self.assertTrue(merged(script).invalid_tool_calls)
         recorder = Recorder()
         streamed = run_tool_agent(
-            "p", {}, toolkit().tools(), 5, StreamModel({"": [list(script)]}), on_text=recorder.stream(),
+            "p",
+            {},
+            toolkit().tools(),
+            5,
+            StreamModel({"": [list(script)]}),
+            on_text=recorder.stream(),
         )
         invoked = run_tool_agent("p", {}, toolkit().tools(), 5, StreamModel({"": [list(script)]}))
         self.assertEqual(streamed.answer, invoked.answer)
         self.assertEqual(len(streamed.messages), len(invoked.messages))
-        self.assertEqual(recorder.events, [("delta", 0, "Kết quả: "), ("delta", 0, " xong"), ("end", 0, False)])
+        self.assertEqual(
+            recorder.events, [("delta", 0, "Kết quả: "), ("delta", 0, " xong"), ("end", 0, False)]
+        )
 
 
 class FakeClock:
@@ -224,7 +271,9 @@ class DeltaBufferTests(unittest.TestCase):
     def setUp(self) -> None:
         self.events: list[tuple[str, dict]] = []
         self.clock = FakeClock()
-        self.buffer = DeltaBuffer(lambda event, data: self.events.append((event, data)), 2, False, clock=self.clock)
+        self.buffer = DeltaBuffer(
+            lambda event, data: self.events.append((event, data)), 2, False, clock=self.clock
+        )
 
     def texts(self) -> list[str]:
         return [data["text"] for event, data in self.events if event == "answer_delta"]
@@ -239,30 +288,42 @@ class DeltaBufferTests(unittest.TestCase):
         self.clock.now = 0.06
         self.buffer.delta(0, " bốn")
         self.assertEqual(self.texts()[-1], "ba bốn")
-        self.assertEqual(self.events[0][1], {"position": 2, "round": 0, "final": False, "text": "Một"})
+        self.assertEqual(
+            self.events[0][1], {"position": 2, "round": 0, "final": False, "text": "Một"}
+        )
 
     def test_round_change_flushes_first_and_end_flushes_before_reset(self) -> None:
         self.buffer.delta(0, "a")
         self.buffer.delta(0, "b")
         self.buffer.delta(1, "c")
-        self.assertEqual([(data["round"], data["text"]) for _, data in self.events], [(0, "a"), (0, "b")])
+        self.assertEqual(
+            [(data["round"], data["text"]) for _, data in self.events], [(0, "a"), (0, "b")]
+        )
         self.buffer.end(1, True)
-        self.assertEqual(self.events[-2:], [
-            ("answer_delta", {"position": 2, "round": 1, "final": False, "text": "c"}),
-            ("answer_reset", {"position": 2, "round": 1}),
-        ])
+        self.assertEqual(
+            self.events[-2:],
+            [
+                ("answer_delta", {"position": 2, "round": 1, "final": False, "text": "c"}),
+                ("answer_reset", {"position": 2, "round": 1}),
+            ],
+        )
         self.buffer.end(2, False)
         self.assertEqual(len(self.events), 4)
 
     def test_synthesize_stream_has_no_position(self) -> None:
-        stream = SynthesizeStream(lambda event, data: self.events.append((event, data)), clock=self.clock)
+        stream = SynthesizeStream(
+            lambda event, data: self.events.append((event, data)), clock=self.clock
+        )
         stream.delta("Tổng ")
         stream.delta("hợp")
         stream.close()
-        self.assertEqual([data for _, data in self.events], [
-            {"position": None, "round": 0, "final": True, "text": "Tổng "},
-            {"position": None, "round": 0, "final": True, "text": "hợp"},
-        ])
+        self.assertEqual(
+            [data for _, data in self.events],
+            [
+                {"position": None, "round": 0, "final": True, "text": "Tổng "},
+                {"position": None, "round": 0, "final": True, "text": "hợp"},
+            ],
+        )
 
 
 class TextModel:
@@ -312,9 +373,9 @@ class ChatTextTests(unittest.TestCase):
         model = TextModel(["a", "b"])
 
         def stop(piece: str) -> None:
-            raise Text2SqlClientDisconnected()
+            raise Text2SqlClientDisconnectedError()
 
-        with self.assertRaises(Text2SqlClientDisconnected):
+        with self.assertRaises(Text2SqlClientDisconnectedError):
             get_chat_text("p", {}, stop, model=model)
         self.assertTrue(model.closed)
 
@@ -328,12 +389,20 @@ class GraphStreamingTests(unittest.TestCase):
             received.append(emit)
             if emit is not None:
                 emit("tool", {"position": item.position})
-            return QuestionAnswerOut(position=item.position, question=item.question, answer=f"đáp án {item.position}")
+            return QuestionAnswerOut(
+                position=item.position, question=item.question, answer=f"đáp án {item.position}"
+            )
 
-        run_chat_graph(ChatGraphContext(
-            preprocess=lambda: make_preprocess([[], []]), answer_question=answer, synthesize=synthesize,
-            streaming=streaming,
-        ), "t", on_event=lambda event, data: events.append((event, data)))
+        run_chat_graph(
+            ChatGraphContext(
+                preprocess=lambda: make_preprocess([[], []]),
+                answer_question=answer,
+                synthesize=synthesize,
+                streaming=streaming,
+            ),
+            "t",
+            on_event=lambda event, data: events.append((event, data)),
+        )
         self.received = received
         return events
 
@@ -342,9 +411,15 @@ class GraphStreamingTests(unittest.TestCase):
             return "tổng hợp"
 
         events = self.run_graph(False, synthesize)
-        self.assertEqual([event for event, _ in events], [
-            "preprocess", "question_answered", "question_answered", "answer",
-        ])
+        self.assertEqual(
+            [event for event, _ in events],
+            [
+                "preprocess",
+                "question_answered",
+                "question_answered",
+                "answer",
+            ],
+        )
         self.assertEqual(self.received, [None, None])
 
     def test_streaming_split_announces_synthesis_then_streams_it(self) -> None:
@@ -355,10 +430,16 @@ class GraphStreamingTests(unittest.TestCase):
 
         events = self.run_graph(True, synthesize)
         names = [event for event, _ in events]
-        self.assertEqual(names[-4:], ["synthesize_started", "answer_delta", "answer_delta", "answer"])
+        self.assertEqual(
+            names[-4:], ["synthesize_started", "answer_delta", "answer_delta", "answer"]
+        )
         self.assertEqual(names.count("question_started"), 2)
-        self.assertEqual("".join(data["text"] for event, data in events if event == "answer_delta"), "tổng hợp")
-        self.assertTrue(all(data["position"] is None for event, data in events if event == "answer_delta"))
+        self.assertEqual(
+            "".join(data["text"] for event, data in events if event == "answer_delta"), "tổng hợp"
+        )
+        self.assertTrue(
+            all(data["position"] is None for event, data in events if event == "answer_delta")
+        )
 
 
 class AgentRunStreamTests(unittest.TestCase):
@@ -374,7 +455,9 @@ class AgentRunStreamTests(unittest.TestCase):
             self.answer(depends_on, lambda event, data, sink=events: sink.append((event, data)))
             names = [event for event, _ in events]
             self.assertEqual(names, ["tool_started", "tool", "answer_delta"])
-            self.assertEqual(events[0][1], {"position": 1, "tool": "query_metric", "subject": "Tổng lượng mưa"})
+            self.assertEqual(
+                events[0][1], {"position": 1, "tool": "query_metric", "subject": "Tổng lượng mưa"}
+            )
             self.assertEqual(events[2][1]["final"], final)
 
     def test_without_emit_nothing_streams(self) -> None:
@@ -405,13 +488,24 @@ class RealAgent:
         self.model = model
 
     def start(self, connection_id):
-        return AgentRun(make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), TODAY, self.model)
+        return AgentRun(
+            make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), TODAY, self.model
+        )
 
 
 def by_position(events: list[tuple[str, dict]], position: int) -> list[str]:
     return [
-        event for event, data in events
-        if event in ("question_started", "tool_started", "tool", "answer_delta", "answer_reset", "question_answered")
+        event
+        for event, data in events
+        if event
+        in (
+            "question_started",
+            "tool_started",
+            "tool",
+            "answer_delta",
+            "answer_reset",
+            "question_answered",
+        )
         and data.get("position") == position
     ]
 
@@ -424,26 +518,40 @@ class StreamRouteTests(unittest.TestCase):
         app.dependency_overrides.clear()
 
     def stream(self, service, **body) -> list[tuple[str, dict]]:
-        app.dependency_overrides[get_chat_service_factory] = lambda: (lambda: nullcontext(service))
+        app.dependency_overrides[get_chat_service_factory] = lambda: lambda: nullcontext(service)
         payload = {"connection_id": str(CONNECTION_ID), "question": "câu hỏi", **body}
         response = self.client.post("/api/v1/text2sql/chat/stream", json=payload)
         self.assertEqual(response.status_code, 200)
         return read_events(response.text)
 
     def test_single_question_streams_final_text_and_resets_tool_round(self) -> None:
-        model = StreamModel({SINGLE_QUESTION: [
-            [text("Để trả lời, tôi xem chỉ số."), call("query_metric", QUERY)],
-            [text("Huế mưa "), text("**12,5 mm**. ")],
-        ]})
+        model = StreamModel(
+            {
+                SINGLE_QUESTION: [
+                    [text("Để trả lời, tôi xem chỉ số."), call("query_metric", QUERY)],
+                    [text("Huế mưa "), text("**12,5 mm**. ")],
+                ]
+            }
+        )
         service, *_ = stream_service(FakeCompletion(rewrite=SINGLE_REWRITE), RealAgent(model))
         events = self.stream(service)
         names = [event for event, _ in events]
-        self.assertEqual(names[:6], [
-            "preprocess", "question_started", "answer_delta", "answer_reset", "tool_started", "tool",
-        ])
+        self.assertEqual(
+            names[:6],
+            [
+                "preprocess",
+                "question_started",
+                "answer_delta",
+                "answer_reset",
+                "tool_started",
+                "tool",
+            ],
+        )
         self.assertEqual(names[-3:], ["question_answered", "answer", "done"])
         self.assertEqual(events[3][1], {"position": 1, "round": 0})
-        self.assertEqual(events[4][1], {"position": 1, "tool": "query_metric", "subject": "Tổng lượng mưa"})
+        self.assertEqual(
+            events[4][1], {"position": 1, "tool": "query_metric", "subject": "Tổng lượng mưa"}
+        )
         self.assertEqual(events[5][1]["result_id"], "1-1")
         final = [data for event, data in events[6:] if event == "answer_delta"]
         self.assertTrue(final and all(data["final"] and data["round"] == 1 for data in final))
@@ -454,59 +562,107 @@ class StreamRouteTests(unittest.TestCase):
 
     def test_parallel_split_streams_drafts_per_position_then_synthesis(self) -> None:
         script = [[call("query_metric", QUERY)], [text("Huế mưa 12,5 mm.")]]
-        model = StreamModel({FIRST: [list(item) for item in script], SECOND: [list(item) for item in script]})
+        model = StreamModel(
+            {FIRST: [list(item) for item in script], SECOND: [list(item) for item in script]}
+        )
         service, *_ = stream_service(FakeCompletion(rewrite=PARALLEL_REWRITE), RealAgent(model))
         service.text_completion = FakeText(pieces=["Tổng ", "hợp."])
         events = self.stream(service)
         for position in (1, 2):
-            self.assertEqual(by_position(events, position), [
-                "question_started", "tool_started", "tool", "answer_delta", "question_answered",
-            ])
-        drafts = [data for event, data in events if event == "answer_delta" and data["position"] is not None]
+            self.assertEqual(
+                by_position(events, position),
+                [
+                    "question_started",
+                    "tool_started",
+                    "tool",
+                    "answer_delta",
+                    "question_answered",
+                ],
+            )
+        drafts = [
+            data
+            for event, data in events
+            if event == "answer_delta" and data["position"] is not None
+        ]
         self.assertTrue(all(not data["final"] for data in drafts))
         names = [event for event, _ in events]
         start = names.index("synthesize_started")
-        self.assertGreater(start, max(index for index, name in enumerate(names) if name == "question_answered"))
-        tail = events[start + 1:]
-        self.assertEqual([event for event, _ in tail], ["answer_delta", "answer_delta", "answer", "done"])
-        self.assertEqual([(data["position"], data["final"], data["text"]) for _, data in tail[:2]], [
-            (None, True, "Tổng "), (None, True, "hợp."),
-        ])
+        self.assertGreater(
+            start, max(index for index, name in enumerate(names) if name == "question_answered")
+        )
+        tail = events[start + 1 :]
+        self.assertEqual(
+            [event for event, _ in tail], ["answer_delta", "answer_delta", "answer", "done"]
+        )
+        self.assertEqual(
+            [(data["position"], data["final"], data["text"]) for _, data in tail[:2]],
+            [
+                (None, True, "Tổng "),
+                (None, True, "hợp."),
+            ],
+        )
         self.assertTrue(service.text_completion.calls[0][2])
 
     def test_resume_after_clarification_streams_with_continued_rounds(self) -> None:
-        model = StreamModel({
-            FIRST: [[text("Huế mưa nhiều nhất.")]],
-            SECOND: [
-                [text("Tôi cần hỏi lại."), call("ask_user", {"question": "Thành phố nào?"}, "ask")],
-                [text("Huế 20 °C.")],
-            ],
-        })
+        model = StreamModel(
+            {
+                FIRST: [[text("Huế mưa nhiều nhất.")]],
+                SECOND: [
+                    [
+                        text("Tôi cần hỏi lại."),
+                        call("ask_user", {"question": "Thành phố nào?"}, "ask"),
+                    ],
+                    [text("Huế 20 °C.")],
+                ],
+            }
+        )
         service, _, checkpoints = stream_service(FakeCompletion(), RealAgent(model))
         events = self.stream(service)
-        self.assertEqual(by_position(events, 2), ["question_started", "answer_delta", "answer_reset"])
+        self.assertEqual(
+            by_position(events, 2), ["question_started", "answer_delta", "answer_reset"]
+        )
         self.assertNotIn("tool_started", [event for event, _ in events])
-        self.assertEqual([event for event, _ in events][-3:], ["question_waiting", "clarification", "done"])
+        self.assertEqual(
+            [event for event, _ in events][-3:], ["question_waiting", "clarification", "done"]
+        )
         resume_id = events[-1][1]["resume_id"]
         resumed = self.stream(service, question="Huế", resume_id=resume_id)
-        self.assertEqual([event for event, _ in resumed], [
-            "question_started", "answer_delta", "question_answered", "synthesize_started", "answer_delta", "answer",
-            "done",
-        ])
+        self.assertEqual(
+            [event for event, _ in resumed],
+            [
+                "question_started",
+                "answer_delta",
+                "question_answered",
+                "synthesize_started",
+                "answer_delta",
+                "answer",
+                "done",
+            ],
+        )
         self.assertTrue(resumed[0][1]["resumed"])
-        self.assertEqual(resumed[1][1], {"position": 2, "round": 1, "final": False, "text": "Huế 20 °C."})
+        self.assertEqual(
+            resumed[1][1], {"position": 2, "round": 1, "final": False, "text": "Huế 20 °C."}
+        )
         self.assertEqual(resumed[-1][1]["answer"], "Huế mưa nhiều nhất. / Huế 20 °C.")
         self.assertEqual(checkpoints.rows, {})
 
     def test_json_route_does_not_stream(self) -> None:
         script = [[call("query_metric", QUERY)], [text("Huế mưa 12,5 mm.")]]
-        model = StreamModel({FIRST: [list(item) for item in script], SECOND: [list(item) for item in script]})
+        model = StreamModel(
+            {FIRST: [list(item) for item in script], SECOND: [list(item) for item in script]}
+        )
         service, *_ = stream_service(FakeCompletion(rewrite=PARALLEL_REWRITE), RealAgent(model))
-        app.dependency_overrides[get_database] = lambda: SimpleNamespace(get=lambda model, key: object())
+        app.dependency_overrides[get_database] = lambda: SimpleNamespace(
+            get=lambda model, key: object()
+        )
         app.dependency_overrides[get_chat_service] = lambda: service
-        response = self.client.post("/api/v1/text2sql/chat", json={
-            "connection_id": str(CONNECTION_ID), "question": "câu hỏi",
-        })
+        response = self.client.post(
+            "/api/v1/text2sql/chat",
+            json={
+                "connection_id": str(CONNECTION_ID),
+                "question": "câu hỏi",
+            },
+        )
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual(body["answer"], "Huế mưa 12,5 mm. / Huế mưa 12,5 mm.")
@@ -517,24 +673,34 @@ class StreamRouteTests(unittest.TestCase):
     def test_json_route_synthesis_llm_error_is_503(self) -> None:
         service, *_ = stream_service(FakeCompletion())
         service.text_completion = FakeText(error=llm_error())
-        app.dependency_overrides[get_database] = lambda: SimpleNamespace(get=lambda model, key: object())
+        app.dependency_overrides[get_database] = lambda: SimpleNamespace(
+            get=lambda model, key: object()
+        )
         app.dependency_overrides[get_chat_service] = lambda: service
-        response = self.client.post("/api/v1/text2sql/chat", json={
-            "connection_id": str(CONNECTION_ID), "question": "câu hỏi",
-        })
+        response = self.client.post(
+            "/api/v1/text2sql/chat",
+            json={
+                "connection_id": str(CONNECTION_ID),
+                "question": "câu hỏi",
+            },
+        )
         self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json()["detail"], Text2SqlAgentUnavailable.message)
+        self.assertEqual(response.json()["detail"], Text2SqlAgentUnavailableError.message)
 
 
 class StreamStopTests(unittest.TestCase):
     def test_stop_while_agent_streams_marks_turn_disconnected(self) -> None:
         stop = threading.Event()
-        model = StreamModel({SINGLE_QUESTION: [[text("Huế "), text("mưa"), text(" nhiều.")]]}, after_chunk=stop.set)
+        model = StreamModel(
+            {SINGLE_QUESTION: [[text("Huế "), text("mưa"), text(" nhiều.")]]}, after_chunk=stop.set
+        )
         service, *_ = stream_service(FakeCompletion(rewrite=SINGLE_REWRITE), RealAgent(model))
         prepared = service.prepare(CONNECTION_ID, "câu hỏi", [])
         events: list[tuple[str, dict]] = []
-        with self.assertRaises(Text2SqlClientDisconnected):
-            service.execute(prepared, lambda event, data: events.append((event, data)), should_stop=stop.is_set)
+        with self.assertRaises(Text2SqlClientDisconnectedError):
+            service.execute(
+                prepared, lambda event, data: events.append((event, data)), should_stop=stop.is_set
+            )
         self.assertEqual(model.closed, 1)
 
     def test_stop_while_synthesis_streams_is_not_agent_unavailable(self) -> None:
@@ -547,15 +713,21 @@ class StreamStopTests(unittest.TestCase):
                 on_text(piece)
                 stop.set()
 
-            return get_chat_text(system_prompt, params, watched if on_text else None, model=text_model)
+            return get_chat_text(
+                system_prompt, params, watched if on_text else None, model=text_model
+            )
 
         service.text_completion = first_piece
         prepared = service.prepare(CONNECTION_ID, "câu hỏi", [])
         events: list[tuple[str, dict]] = []
-        with self.assertRaises(Text2SqlClientDisconnected):
-            service.execute(prepared, lambda event, data: events.append((event, data)), should_stop=stop.is_set)
+        with self.assertRaises(Text2SqlClientDisconnectedError):
+            service.execute(
+                prepared, lambda event, data: events.append((event, data)), should_stop=stop.is_set
+            )
         self.assertTrue(text_model.closed)
-        self.assertEqual([event for event, _ in events][-2:], ["synthesize_started", "answer_delta"])
+        self.assertEqual(
+            [event for event, _ in events][-2:], ["synthesize_started", "answer_delta"]
+        )
 
 
 if __name__ == "__main__":

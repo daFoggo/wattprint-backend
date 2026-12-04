@@ -11,7 +11,7 @@ from pydantic import SecretStr
 from wattprint_common import claims
 
 from text2sql_service.modules.text2sql.services.claim_scope import open_scope
-from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlClaimRejected
+from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlClaimRejectedError
 from text2sql_service.settings import settings
 
 KEY = "k" * 40
@@ -32,14 +32,19 @@ class ClaimTests(unittest.TestCase):
     def test_a_refused_claim_opens_no_scope(self) -> None:
         now = int(time.time())
         bad = {
-            "other key": sign("x" * 40), "no signature": sign().split(".")[0], "garbage": "a.b",
-            "expired": sign(exp=now - 1), "too long": sign(exp=now + 900), "level": sign(detail="minute"),
-            "home not text": sign(home_id=5), "home not a uuid": sign(home_id="home-1"),
+            "other key": sign("x" * 40),
+            "no signature": sign().split(".")[0],
+            "garbage": "a.b",
+            "expired": sign(exp=now - 1),
+            "too long": sign(exp=now + 900),
+            "level": sign(detail="minute"),
+            "home not text": sign(home_id=5),
+            "home not a uuid": sign(home_id="home-1"),
             "text exp": sign(exp="9999999999"),
         }
         with patch.object(settings, "text2sql_service_key", SecretStr(KEY)):
             for name, token in bad.items():
-                with self.subTest(name), self.assertRaises(Text2SqlClaimRejected):
+                with self.subTest(name), self.assertRaises(Text2SqlClaimRejectedError):
                     open_scope(None, token)
 
     def test_a_signed_claim_opens_a_scope_for_that_home_and_level(self) -> None:

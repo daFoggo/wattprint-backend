@@ -24,7 +24,7 @@ from ..schemas import (
     SyncOut,
 )
 from ..services import IngestionService, RetrievalService
-from ..utils.exceptions import Text2SqlConnectionNotFound
+from ..utils.exceptions import Text2SqlConnectionNotFoundError
 from ..utils.topics import TOPICS
 
 router = APIRouter()
@@ -36,17 +36,23 @@ SessionDep = Annotated[Session, Depends(get_database)]
 @router.post("/ingestion/sync", response_model=SyncOut)
 def sync_index(body: SyncIn, services: ServiceDep) -> SyncOut:
     index, embedding, session = services
-    result = IngestionService(session, index, embedding).sync(body.connection_id, body.topics or TOPICS)
+    result = IngestionService(session, index, embedding).sync(
+        body.connection_id, body.topics or TOPICS
+    )
     return SyncOut(
-        connection_id=result.connection_id, topics=list(result.topics), total=result.total,
-        indexed=result.indexed, unchanged=result.unchanged, deleted=result.deleted,
+        connection_id=result.connection_id,
+        topics=list(result.topics),
+        total=result.total,
+        indexed=result.indexed,
+        unchanged=result.unchanged,
+        deleted=result.deleted,
     )
 
 
 @router.post("/ingestion/jobs", response_model=JobEnqueueOut, status_code=status.HTTP_202_ACCEPTED)
 def enqueue_ingestion(body: JobEnqueueIn, session: SessionDep) -> JobEnqueueOut:
     if session.get(DatabaseConnection, body.connection_id) is None:
-        raise Text2SqlConnectionNotFound()
+        raise Text2SqlConnectionNotFoundError()
     topics = body.topics or list(TOPICS)
     IngestionJobRepository(session).enqueue([body.connection_id], topics, MANUAL)
     session.commit()
@@ -70,4 +76,6 @@ def retrieve_metrics(body: RetrieveIn, services: ServiceDep) -> RetrieveOut:
     candidates = RetrievalService(session, index, embedding).top_metrics(
         body.connection_id, body.question, body.k
     )
-    return RetrieveOut(candidates=[CandidateOut.model_validate(candidate.__dict__) for candidate in candidates])
+    return RetrieveOut(
+        candidates=[CandidateOut.model_validate(candidate.__dict__) for candidate in candidates]
+    )

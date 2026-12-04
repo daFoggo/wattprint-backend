@@ -86,7 +86,10 @@ def _json_type(values: list[Any]) -> str:
         return "number"
     if all(isinstance(value, str) and ISO_DATE.match(value) for value in present):
         return "date"
-    if all(isinstance(value, str) and (ISO_DATE.match(value) or ISO_DATETIME.match(value)) for value in present):
+    if all(
+        isinstance(value, str) and (ISO_DATE.match(value) or ISO_DATETIME.match(value))
+        for value in present
+    ):
         if all(_midnight(value) for value in present):
             return "date"
         return "datetime"
@@ -106,13 +109,21 @@ def _midnight(value: str) -> bool:
 def infer_fields(columns: list[str], rows: list[list[Any]]) -> list[ChartField]:
     fields = []
     for index, name in enumerate(columns):
-        values = [row[index] if isinstance(row, (list, tuple)) and index < len(row) else None for row in rows]
+        values = [
+            row[index] if isinstance(row, (list, tuple)) and index < len(row) else None
+            for row in rows
+        ]
         kind = _json_type(values)
         plain = kind == "number" and is_plain_name(name)
-        fields.append(ChartField(
-            name=name, label=humanize(name), type=kind, format_hint="plain" if plain else None,
-            role="measure" if kind == "number" and not plain else "dimension",
-        ))
+        fields.append(
+            ChartField(
+                name=name,
+                label=humanize(name),
+                type=kind,
+                format_hint="plain" if plain else None,
+                role="measure" if kind == "number" and not plain else "dimension",
+            )
+        )
     return fields
 
 
@@ -132,12 +143,18 @@ class ResultProfile:
 
     def by_kind(self, kind: str) -> list[ColumnProfile]:
         if kind == "N":
-            return [item for item in self.columns if item.field.type == "number" and item.field.role == "measure"]
+            return [
+                item
+                for item in self.columns
+                if item.field.type == "number" and item.field.role == "measure"
+            ]
         if kind == "T":
             return [item for item in self.columns if item.field.type in TEMPORAL_TYPES]
         return [
-            item for item in self.columns
-            if item.field.type in CATEGORY_TYPES or (item.field.type == "number" and item.field.role == "dimension")
+            item
+            for item in self.columns
+            if item.field.type in CATEGORY_TYPES
+            or (item.field.type == "number" and item.field.role == "dimension")
         ]
 
 
@@ -146,9 +163,13 @@ def profile(fields: list[ChartField], rows: list[list[Any]]) -> ResultProfile:
     for index, field in enumerate(fields):
         values = [row[index] for row in rows if isinstance(row, (list, tuple)) and index < len(row)]
         numbers = [value for value in values if is_number(value)]
-        columns.append(ColumnProfile(
-            field=field, distinct=len({category_key(value) for value in values}),
-            has_negative=any(value < 0 for value in numbers), has_positive=any(value > 0 for value in numbers),
-            non_null=sum(value is not None and not is_non_finite(value) for value in values),
-        ))
+        columns.append(
+            ColumnProfile(
+                field=field,
+                distinct=len({category_key(value) for value in values}),
+                has_negative=any(value < 0 for value in numbers),
+                has_positive=any(value > 0 for value in numbers),
+                non_null=sum(value is not None and not is_non_finite(value) for value in values),
+            )
+        )
     return ResultProfile(tuple(columns), len(rows))

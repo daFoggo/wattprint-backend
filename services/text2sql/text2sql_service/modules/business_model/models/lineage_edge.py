@@ -13,13 +13,23 @@ class LineageEdge(AuditedModel):
     )
 
     source_table_dictionary_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("table_dictionaries.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True),
+        ForeignKey("table_dictionaries.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     target_table_dictionary_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("table_dictionaries.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True),
+        ForeignKey("table_dictionaries.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     kind: Mapped[str] = mapped_column(String(16), nullable=False)
     label: Mapped[str | None] = mapped_column(String(32))
-    is_hidden: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
-    is_manual: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
+    is_hidden: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
+    is_manual: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=true()
+    )
     color: Mapped[str | None] = mapped_column(String(16))

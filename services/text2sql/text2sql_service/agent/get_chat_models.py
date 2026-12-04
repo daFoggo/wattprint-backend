@@ -24,9 +24,12 @@ def get_chat_model() -> ChatOpenAI:
     )
 
 
-def structured_model(schema: type[Output]) -> Any:
+def structured_model[Output: BaseModel](schema: type[Output]) -> Any:
     return get_chat_model().with_structured_output(schema, method="function_calling")
 
 
 def build_messages(prompt: str, context: dict[str, Any]) -> list[SystemMessage | HumanMessage]:
-    return [SystemMessage(content=prompt), HumanMessage(content=json.dumps(context, ensure_ascii=False, indent=2))]
+    return [
+        SystemMessage(content=prompt),
+        HumanMessage(content=json.dumps(context, ensure_ascii=False, indent=2)),
+    ]

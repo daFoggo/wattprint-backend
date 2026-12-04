@@ -56,11 +56,18 @@ class FakeSuggester:
             if self.column_error:
                 yield index, self.column_error
                 continue
-            yield index, ColumnSuggestions(suggestions=[
-                ColumnSuggestion(column_name=column["column_name"], **self.columns[column["column_name"]])
-                for column in context["columns"]
-                if column["column_name"] in self.columns
-            ])
+            yield (
+                index,
+                ColumnSuggestions(
+                    suggestions=[
+                        ColumnSuggestion(
+                            column_name=column["column_name"], **self.columns[column["column_name"]]
+                        )
+                        for column in context["columns"]
+                        if column["column_name"] in self.columns
+                    ]
+                ),
+            )
 
     def suggest_table(self, context):
         self.table_context = context
@@ -77,7 +84,9 @@ def parse_events(text):
 
 class DataDictionaryAutofillTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+        self.engine = create_engine(
+            "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
+        )
 
         @event.listens_for(self.engine, "connect")
         def enable_foreign_keys(dbapi_connection, _connection_record):
@@ -85,7 +94,9 @@ class DataDictionaryAutofillTests(unittest.TestCase):
 
         Base.metadata.create_all(self.engine)
         with Session(self.engine, expire_on_commit=False) as session:
-            connection = DatabaseConnection(name="Source", dialect="postgresql", uri_ciphertext="x", is_active=True)
+            connection = DatabaseConnection(
+                name="Source", dialect="postgresql", uri_ciphertext="x", is_active=True
+            )
             session.add(connection)
             session.flush()
             schema = DatabaseSchema(connection_id=connection.id, name="public")
@@ -97,11 +108,20 @@ class DataDictionaryAutofillTests(unittest.TestCase):
             session.flush()
             self.columns = {
                 name: DatabaseColumn(
-                    table_id=self.orders.id, name=name, data_type=data_type, ordinal_position=position,
-                    is_nullable=name != "id", is_primary_key=name == "id",
+                    table_id=self.orders.id,
+                    name=name,
+                    data_type=data_type,
+                    ordinal_position=position,
+                    is_nullable=name != "id",
+                    is_primary_key=name == "id",
                 )
                 for position, (name, data_type) in enumerate(
-                    [("id", "BIGINT"), ("amount", "NUMERIC"), ("status", "VARCHAR(20)"), ("created_at", "TIMESTAMP")],
+                    [
+                        ("id", "BIGINT"),
+                        ("amount", "NUMERIC"),
+                        ("status", "VARCHAR(20)"),
+                        ("created_at", "TIMESTAMP"),
+                    ],
                     start=1,
                 )
             }
@@ -111,7 +131,11 @@ class DataDictionaryAutofillTests(unittest.TestCase):
         self.suggester = FakeSuggester(
             columns={
                 "id": {"display_name": "Mã đơn hàng"},
-                "amount": {"display_name": "Giá trị đơn", "unit": "VND", "business_term": "Doanh thu"},
+                "amount": {
+                    "display_name": "Giá trị đơn",
+                    "unit": "VND",
+                    "business_term": "Doanh thu",
+                },
                 "status": {"display_name": "Trạng thái", "description": "Trạng thái xử lý đơn"},
                 "created_at": {"display_name": "Thời điểm tạo"},
             },
@@ -152,54 +176,94 @@ class DataDictionaryAutofillTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.headers["content-type"].startswith("text/event-stream"))
         events = parse_events(response.text)
-        self.assertEqual([name for name, _ in events], ["status", "columns", "status", "table", "done"])
+        self.assertEqual(
+            [name for name, _ in events], ["status", "columns", "status", "table", "done"]
+        )
         self.assertEqual(events[1][1]["processed"], 4)
         self.assertEqual(
             {column["name"]: column["display_name"] for column in events[1][1]["columns"]},
-            {"id": "Mã đơn hàng", "amount": "Giá trị đơn", "status": "Trạng thái", "created_at": "Thời điểm tạo"},
+            {
+                "id": "Mã đơn hàng",
+                "amount": "Giá trị đơn",
+                "status": "Trạng thái",
+                "created_at": "Thời điểm tạo",
+            },
         )
-        self.assertEqual(events[-1][1], {"processed": 4, "total": 4, "failed_columns": 0, "table_filled": True})
-        self.assertEqual(self.suggester.table_context["columns"][2]["description"], "Trạng thái xử lý đơn")
+        self.assertEqual(
+            events[-1][1], {"processed": 4, "total": 4, "failed_columns": 0, "table_filled": True}
+        )
+        self.assertEqual(
+            self.suggester.table_context["columns"][2]["description"], "Trạng thái xử lý đơn"
+        )
 
         saved = self.dictionary()
         self.assertTrue(saved["is_saved"])
         self.assertEqual(saved["display_name"], "Đơn hàng")
         self.assertEqual(saved["grain_description"], "Một đơn hàng")
-        self.assertEqual([(r["role"], r["column_name"]) for r in saved["column_roles"]], [("created_at", "created_at")])
+        self.assertEqual(
+            [(r["role"], r["column_name"]) for r in saved["column_roles"]],
+            [("created_at", "created_at")],
+        )
         columns = {column["name"]: column for column in saved["columns"]}
         self.assertTrue(all(column["is_saved"] for column in columns.values()))
-        self.assertEqual((columns["amount"]["unit"], columns["amount"]["business_term"]), ("VND", "Doanh thu"))
+        self.assertEqual(
+            (columns["amount"]["unit"], columns["amount"]["business_term"]), ("VND", "Doanh thu")
+        )
         self.assertEqual(columns["amount"]["semantic_role"], "measure")
-        self.assertEqual((columns["created_at"]["temporal_kind"], columns["created_at"]["semantic_role"]),
-                         ("timestamp", "time"))
+        self.assertEqual(
+            (columns["created_at"]["temporal_kind"], columns["created_at"]["semantic_role"]),
+            ("timestamp", "time"),
+        )
         self.assertEqual(columns["id"]["semantic_role"], "key")
 
     def test_keeps_values_the_user_already_wrote(self) -> None:
-        self.client.put(f"{BASE}/tables/{self.orders.id}/dictionary", json={
-            "display_name": "Đơn bán", "description": "Mô tả của người dùng",
-        })
-        self.client.put(f"{BASE}/tables/{self.orders.id}/dictionary/columns", json={"columns": [
-            {"column_id": str(self.columns["amount"].id), "display_name": "Tổng tiền", "unit": "USD"},
-        ]})
+        self.client.put(
+            f"{BASE}/tables/{self.orders.id}/dictionary",
+            json={
+                "display_name": "Đơn bán",
+                "description": "Mô tả của người dùng",
+            },
+        )
+        self.client.put(
+            f"{BASE}/tables/{self.orders.id}/dictionary/columns",
+            json={
+                "columns": [
+                    {
+                        "column_id": str(self.columns["amount"].id),
+                        "display_name": "Tổng tiền",
+                        "unit": "USD",
+                    },
+                ]
+            },
+        )
 
         self.autofill()
 
         saved = self.dictionary()
-        self.assertEqual((saved["display_name"], saved["description"]), ("Đơn bán", "Mô tả của người dùng"))
+        self.assertEqual(
+            (saved["display_name"], saved["description"]), ("Đơn bán", "Mô tả của người dùng")
+        )
         self.assertEqual(saved["grain_description"], "Một đơn hàng")
         amount = next(column for column in saved["columns"] if column["name"] == "amount")
-        self.assertEqual((amount["display_name"], amount["unit"], amount["business_term"]),
-                         ("Tổng tiền", "USD", "Doanh thu"))
+        self.assertEqual(
+            (amount["display_name"], amount["unit"], amount["business_term"]),
+            ("Tổng tiền", "USD", "Doanh thu"),
+        )
 
     def test_ignores_unknown_columns_and_reports_missing_ones(self) -> None:
-        self.suggester.columns = {"status": {"display_name": "Trạng thái"}, "ghost": {"display_name": "Ma"}}
+        self.suggester.columns = {
+            "status": {"display_name": "Trạng thái"},
+            "ghost": {"display_name": "Ma"},
+        }
         self.suggester.table = None
         events = parse_events(self.autofill().text)
         self.assertEqual(events[-1][1]["failed_columns"], 3)
         self.assertFalse(events[-1][1]["table_filled"])
         saved = self.dictionary()
         self.assertFalse(saved["is_saved"])
-        self.assertEqual([column["name"] for column in saved["columns"] if column["is_saved"]], ["status"])
+        self.assertEqual(
+            [column["name"] for column in saved["columns"] if column["is_saved"]], ["status"]
+        )
 
     def test_rejected_api_key_ends_the_stream_with_an_error(self) -> None:
         self.suggester.column_error = ProviderError(401)
@@ -214,9 +278,16 @@ class DataDictionaryAutofillTests(unittest.TestCase):
         self.suggester.column_error = ProviderError(500)
         self.suggester.table = None
         events = parse_events(self.autofill().text)
-        self.assertEqual(events[-1], ("error", {
-            "code": "dictionary_autofill_failed", "message": "Mô hình không trả về gợi ý hợp lệ; thử lại sau.",
-        }))
+        self.assertEqual(
+            events[-1],
+            (
+                "error",
+                {
+                    "code": "dictionary_autofill_failed",
+                    "message": "Mô hình không trả về gợi ý hợp lệ; thử lại sau.",
+                },
+            ),
+        )
 
     def test_rejects_requests_before_streaming(self) -> None:
         self.assertEqual(self.autofill(self.empty).status_code, 422)
@@ -227,7 +298,9 @@ class DataDictionaryAutofillTests(unittest.TestCase):
         response = self.autofill()
         self.assertEqual(response.status_code, 503)
         self.assertIn("OPENROUTER_API_KEY", response.json()["detail"])
-        missing = self.client.post(f"{BASE}/tables/01a1d33a-0000-7000-8000-000000000000/dictionary/autofill")
+        missing = self.client.post(
+            f"{BASE}/tables/01a1d33a-0000-7000-8000-000000000000/dictionary/autofill"
+        )
         self.assertEqual(missing.status_code, 404)
 
 

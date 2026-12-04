@@ -4,4 +4,11 @@ from .data_layer import DataLayer
 from .lineage_canvas import LineageCanvas
 from .lineage_edge import LineageEdge
 
-__all__ = ["BusinessCanvas", "BusinessDomain", "DataLayer", "LineageCanvas", "LineageEdge", "business_domain_tables"]
+__all__ = [
+    "BusinessCanvas",
+    "BusinessDomain",
+    "DataLayer",
+    "LineageCanvas",
+    "LineageEdge",
+    "business_domain_tables",
+]

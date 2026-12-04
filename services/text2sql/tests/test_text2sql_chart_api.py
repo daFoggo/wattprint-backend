@@ -39,7 +39,9 @@ class ChartApiTests(unittest.TestCase):
         self.assertEqual(sorted(body["enabled"]), ["bar", "table"])
 
     def test_validate_returns_normalized_spec(self) -> None:
-        response = self.client.post(f"{BASE}/charts/validate", json={"chart": BAR, "fields": FIELDS, "rows": ROWS})
+        response = self.client.post(
+            f"{BASE}/charts/validate", json={"chart": BAR, "fields": FIELDS, "rows": ROWS}
+        )
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual(body["chart"]["encoding"]["y"][0]["aggregate"], "none")
@@ -47,7 +49,9 @@ class ChartApiTests(unittest.TestCase):
 
     def test_validate_rejects_with_messages(self) -> None:
         spec = {**BAR, "axes": {"y2": {}}}
-        response = self.client.post(f"{BASE}/charts/validate", json={"chart": spec, "fields": FIELDS, "rows": ROWS})
+        response = self.client.post(
+            f"{BASE}/charts/validate", json={"chart": spec, "fields": FIELDS, "rows": ROWS}
+        )
         self.assertEqual(response.status_code, 400)
         self.assertIn("axes.y2: không hỗ trợ trục y thứ hai", response.json()["detail"])
 

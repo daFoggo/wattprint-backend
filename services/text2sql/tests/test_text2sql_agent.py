@@ -11,7 +11,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from text2sql_service.agent.tool_agent import (
     EXHAUSTED_NOTICE,
     REPEATED_FAILURE,
-    AgentPause,
+    AgentPauseError,
     ToolAgentPause,
     ToolError,
     run_tool_agent,
@@ -58,8 +58,8 @@ from text2sql_service.modules.text2sql.services.text2sql_agent_service import (
     tool_reporter,
 )
 from text2sql_service.modules.text2sql.utils.exceptions import (
-    Text2SqlConnectionNotFound,
-    Text2SqlInvalidRequest,
+    Text2SqlConnectionNotFoundError,
+    Text2SqlInvalidRequestError,
 )
 
 TABLE_ID = uuid4()
@@ -72,8 +72,13 @@ COLUMNS = (
     ColumnInfo("quan_trac_vien", "text", "Quan trắc viên", None, (), True),
 )
 RULE = RuleInfo(
-    id=uuid4(), name="Chỉ trạm chính", table_id=TABLE_ID, description=None,
-    conditions=(RuleCondition("loai_tram", "equals", "chinh"),), exceptions=(), examples=(),
+    id=uuid4(),
+    name="Chỉ trạm chính",
+    table_id=TABLE_ID,
+    description=None,
+    conditions=(RuleCondition("loai_tram", "equals", "chinh"),),
+    exceptions=(),
+    examples=(),
     metric_ids=frozenset({METRIC_ID}),
 )
 
@@ -81,7 +86,15 @@ RULE = RuleInfo(
 def make_catalog() -> AgentCatalog:
     table = TableInfo(TABLE_ID, "weather", "daily", "Thời tiết ngày", None, None, COLUMNS)
     metric = MetricInfo(
-        METRIC_ID, "tong_luong_mua", "Tổng lượng mưa", "SUM(luong_mua)", None, None, None, None, TABLE_ID,
+        METRIC_ID,
+        "tong_luong_mua",
+        "Tổng lượng mưa",
+        "SUM(luong_mua)",
+        None,
+        None,
+        None,
+        None,
+        TABLE_ID,
     )
     return AgentCatalog(tables={TABLE_ID: table}, metrics={METRIC_ID: metric}, rules=[RULE])
 
@@ -96,7 +109,9 @@ class FakeRunner:
         self.calls.append(sql)
         if self.error is not None:
             raise self.error
-        return QueryRows(columns=["thanh_pho", "value"], rows=self.rows, truncated=False, elapsed_ms=1)
+        return QueryRows(
+            columns=["thanh_pho", "value"], rows=self.rows, truncated=False, elapsed_ms=1
+        )
 
 
 class ValueRunner:
@@ -165,7 +180,8 @@ class SqlGuardTests(unittest.TestCase):
 
     def test_ctes_resolve_by_scope(self) -> None:
         cases = (
-            "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM r WHERE n < 3) SELECT * FROM r",
+            "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM r WHERE n < 3) "
+            "SELECT * FROM r",
             "WITH a AS (SELECT 1), b AS (SELECT * FROM a) SELECT * FROM b",
             "SELECT * FROM (WITH x AS (SELECT * FROM daily) SELECT * FROM x) AS s",
         )
@@ -176,26 +192,43 @@ class SqlGuardTests(unittest.TestCase):
 
 class SqlBuilderTests(unittest.TestCase):
     def test_builds_grouped_query_and_applies_linked_rule(self) -> None:
-        built = build_metric_query(make_catalog(), QueryMetricArgs(
-            metric="Tổng lượng mưa", group_by=["tỉnh"], time_grain={"column": "ngay", "grain": "week"},
-            filters=[{"column": "ngay", "operator": "greater_than_or_equal", "value": "2026-11-01"}],
-            order_by=[{"field": "value"}], limit=3,
-        ))
-        self.assertEqual(built.sql, (
-            'SELECT CAST(DATE_TRUNC(\'WEEK\', "ngay") AS DATE) AS "ngay", "thanh_pho", '
-            'SUM("luong_mua") AS "tong_luong_mua" '
-            'FROM "weather"."daily" WHERE "ngay" >= \'2026-11-01\' AND "loai_tram" = \'chinh\' '
-            'GROUP BY CAST(DATE_TRUNC(\'WEEK\', "ngay") AS DATE), "thanh_pho" '
-            'ORDER BY "tong_luong_mua" DESC NULLS LAST LIMIT 3'
-        ))
+        built = build_metric_query(
+            make_catalog(),
+            QueryMetricArgs(
+                metric="Tổng lượng mưa",
+                group_by=["tỉnh"],
+                time_grain={"column": "ngay", "grain": "week"},
+                filters=[
+                    {"column": "ngay", "operator": "greater_than_or_equal", "value": "2026-11-01"}
+                ],
+                order_by=[{"field": "value"}],
+                limit=3,
+            ),
+        )
+        self.assertEqual(
+            built.sql,
+            (
+                'SELECT CAST(DATE_TRUNC(\'WEEK\', "ngay") AS DATE) AS "ngay", "thanh_pho", '
+                'SUM("luong_mua") AS "tong_luong_mua" '
+                'FROM "weather"."daily" WHERE "ngay" >= \'2026-11-01\' AND "loai_tram" = \'chinh\' '
+                'GROUP BY CAST(DATE_TRUNC(\'WEEK\', "ngay") AS DATE), "thanh_pho" '
+                'ORDER BY "tong_luong_mua" DESC NULLS LAST LIMIT 3'
+            ),
+        )
         self.assertIn("Đã áp quy tắc 'Chỉ trạm chính'", built.notes[0])
 
     def test_rule_already_in_metric_expression_is_not_filtered_again(self) -> None:
         catalog = make_catalog()
         catalog.metrics[METRIC_ID] = MetricInfo(
-            METRIC_ID, "ty_le_tram_chinh", "Tỷ lệ trạm chính",
+            METRIC_ID,
+            "ty_le_tram_chinh",
+            "Tỷ lệ trạm chính",
             "100.0 * COUNT(CASE WHEN loai_tram = 'chinh' THEN 1 END) / NULLIF(COUNT(*), 0)",
-            None, None, None, None, TABLE_ID,
+            None,
+            None,
+            None,
+            None,
+            TABLE_ID,
         )
         built = build_metric_query(catalog, QueryMetricArgs(metric="ty_le_tram_chinh"))
         self.assertNotIn("WHERE", built.sql)
@@ -204,16 +237,29 @@ class SqlBuilderTests(unittest.TestCase):
     def test_extract_epoch_expression_is_buildable(self) -> None:
         catalog = make_catalog()
         catalog.metrics[METRIC_ID] = MetricInfo(
-            METRIC_ID, "so_ngay_tb", "Số ngày", "AVG(EXTRACT(EPOCH FROM (ngay - ngay)))",
-            None, None, None, None, TABLE_ID,
+            METRIC_ID,
+            "so_ngay_tb",
+            "Số ngày",
+            "AVG(EXTRACT(EPOCH FROM (ngay - ngay)))",
+            None,
+            None,
+            None,
+            None,
+            TABLE_ID,
         )
-        built = build_metric_query(catalog, QueryMetricArgs(metric="so_ngay_tb", skip_rules=["Chỉ trạm chính"]))
+        built = build_metric_query(
+            catalog, QueryMetricArgs(metric="so_ngay_tb", skip_rules=["Chỉ trạm chính"])
+        )
         self.assertIn('AVG(EXTRACT(EPOCH FROM ("ngay" - "ngay")))', built.sql)
 
     def test_question_filter_overrides_rule_on_same_column(self) -> None:
-        built = build_metric_query(make_catalog(), QueryMetricArgs(
-            metric="tong_luong_mua", filters=[{"column": "loai_tram", "operator": "equals", "value": "phu"}],
-        ))
+        built = build_metric_query(
+            make_catalog(),
+            QueryMetricArgs(
+                metric="tong_luong_mua",
+                filters=[{"column": "loai_tram", "operator": "equals", "value": "phu"}],
+            ),
+        )
         self.assertIn("\"loai_tram\" = 'phu'", built.sql)
         self.assertNotIn("'chinh'", built.sql)
         self.assertIn("đã lọc cột này", built.notes[0])
@@ -226,16 +272,24 @@ class SqlBuilderTests(unittest.TestCase):
 
     def test_errors_name_valid_alternatives(self) -> None:
         with self.assertRaisesRegex(ToolError, "Các cột hợp lệ: ngay, thanh_pho"):
-            build_metric_query(make_catalog(), QueryMetricArgs(metric="tong_luong_mua", group_by=["quan"]))
+            build_metric_query(
+                make_catalog(), QueryMetricArgs(metric="tong_luong_mua", group_by=["quan"])
+            )
         with self.assertRaisesRegex(ToolError, "không phải số"):
-            build_metric_query(make_catalog(), QueryMetricArgs(
-                metric="tong_luong_mua", filters=[{"column": "luong_mua", "operator": "greater_than", "value": "x"}],
-            ))
+            build_metric_query(
+                make_catalog(),
+                QueryMetricArgs(
+                    metric="tong_luong_mua",
+                    filters=[{"column": "luong_mua", "operator": "greater_than", "value": "x"}],
+                ),
+            )
 
 
 class ToolkitTests(unittest.TestCase):
     def make(self, runner: FakeRunner, max_rows_to_llm: int = 50) -> Text2SqlToolkit:
-        return Text2SqlToolkit(make_catalog(), QueryCache(runner=runner, max_rows=200), max_rows_to_llm)
+        return Text2SqlToolkit(
+            make_catalog(), QueryCache(runner=runner, max_rows=200), max_rows_to_llm
+        )
 
     def test_query_metric_records_step_and_caps_rows_for_llm(self) -> None:
         runner = FakeRunner(rows=[("Huế", Decimal("12.5")), ("Vinh", Decimal(3))])
@@ -264,7 +318,9 @@ class ToolkitTests(unittest.TestCase):
         self.assertIn("SELECT", toolkit.steps[0].error)
 
     def test_database_error_is_recorded(self) -> None:
-        toolkit = self.make(FakeRunner(error=ToolError("Database báo lỗi 42703: column \"x\" does not exist")))
+        toolkit = self.make(
+            FakeRunner(error=ToolError('Database báo lỗi 42703: column "x" does not exist'))
+        )
         with self.assertRaisesRegex(ToolError, "42703"):
             toolkit.run_sql("SELECT x FROM daily", "thử")
         self.assertIn("42703", toolkit.steps[0].error)
@@ -277,12 +333,14 @@ class ToolkitTests(unittest.TestCase):
         runner = ValueRunner(["Da Nang", "Ha Noi", "Hue"])
         toolkit = self.make(runner)
         output = toolkit.query_metric(
-            metric="tong_luong_mua", filters=[{"column": "thanh_pho", "operator": "equals", "value": "Đà Nẵng"}],
+            metric="tong_luong_mua",
+            filters=[{"column": "thanh_pho", "operator": "equals", "value": "Đà Nẵng"}],
         )
         self.assertIn("\"thanh_pho\" = 'Da Nang'", runner.calls[-1])
         self.assertIn("'Da Nang'", output["notes"][0])
         toolkit.query_metric(
-            metric="tong_luong_mua", filters=[{"column": "thanh_pho", "operator": "contains", "value": "Huế"}],
+            metric="tong_luong_mua",
+            filters=[{"column": "thanh_pho", "operator": "contains", "value": "Huế"}],
         )
         self.assertIn("\"thanh_pho\" IN ('Hue')", runner.calls[-1])
 
@@ -290,35 +348,60 @@ class ToolkitTests(unittest.TestCase):
         toolkit = self.make(ValueRunner(["Da Nang", "Ha Noi"]))
         with self.assertRaisesRegex(ToolError, "không có giá trị 'Sa Pa'.*Da Nang"):
             toolkit.query_metric(
-                metric="tong_luong_mua", filters=[{"column": "thanh_pho", "operator": "equals", "value": "Sa Pa"}],
+                metric="tong_luong_mua",
+                filters=[{"column": "thanh_pho", "operator": "equals", "value": "Sa Pa"}],
             )
         self.assertIsNotNone(toolkit.steps[-1].error)
 
     def test_query_metric_notes_when_all_entities_are_merged(self) -> None:
         toolkit = self.make(ValueRunner(["Da Nang", "Hue"]))
         merged = toolkit.query_metric(
-            metric="tong_luong_mua", filters=[{"column": "ngay", "operator": "equals", "value": "2026-03-03"}],
+            metric="tong_luong_mua",
+            filters=[{"column": "ngay", "operator": "equals", "value": "2026-03-03"}],
         )
-        self.assertTrue(any("một số gộp mọi dòng của bảng weather.daily" in note for note in merged["notes"]))
+        self.assertTrue(
+            any("một số gộp mọi dòng của bảng weather.daily" in note for note in merged["notes"])
+        )
         for arguments in (
             {"group_by": ["thanh_pho"]},
             {"filters": [{"column": "thanh_pho", "operator": "equals", "value": "Hue"}]},
         ):
             output = toolkit.query_metric(metric="tong_luong_mua", **arguments)
-            self.assertFalse(any("gộp mọi dòng" in note for note in output.get("notes", [])), arguments)
+            self.assertFalse(
+                any("gộp mọi dòng" in note for note in output.get("notes", [])), arguments
+            )
 
     def test_group_by_points_to_narrower_column_in_other_table(self) -> None:
         catalog = make_catalog()
         fact = catalog.tables[TABLE_ID]
-        fact = TableInfo(fact.id, fact.schema, fact.name, fact.label, None, None, (
-            *fact.columns, ColumnInfo("vung", "text", "Vùng", None, (), False),
-        ))
-        city = TableInfo(uuid4(), "weather", "city", "Thành phố", None, None, (
-            ColumnInfo("thanh_pho", "text", "Thành phố", None, (), False),
-            ColumnInfo("vung_khi_hau", "text", "Vùng khí hậu", None, (), False),
-            ColumnInfo("vung", "text", "Vùng", None, (), False),
-        ))
-        catalog = AgentCatalog(tables={fact.id: fact, city.id: city}, metrics=catalog.metrics, rules=[])
+        fact = TableInfo(
+            fact.id,
+            fact.schema,
+            fact.name,
+            fact.label,
+            None,
+            None,
+            (
+                *fact.columns,
+                ColumnInfo("vung", "text", "Vùng", None, (), False),
+            ),
+        )
+        city = TableInfo(
+            uuid4(),
+            "weather",
+            "city",
+            "Thành phố",
+            None,
+            None,
+            (
+                ColumnInfo("thanh_pho", "text", "Thành phố", None, (), False),
+                ColumnInfo("vung_khi_hau", "text", "Vùng khí hậu", None, (), False),
+                ColumnInfo("vung", "text", "Vùng", None, (), False),
+            ),
+        )
+        catalog = AgentCatalog(
+            tables={fact.id: fact, city.id: city}, metrics=catalog.metrics, rules=[]
+        )
         toolkit = Text2SqlToolkit(catalog, QueryCache(runner=FakeRunner(), max_rows=200), 50)
         notes = toolkit.query_metric(metric="tong_luong_mua", group_by=["vung"])["notes"]
         related = [note for note in notes if "tên gần giống" in note]
@@ -340,11 +423,15 @@ class ToolAgentTests(unittest.TestCase):
         return Text2SqlToolkit(make_catalog(), QueryCache(runner=runner, max_rows=200), 50).tools()
 
     def test_tool_error_goes_back_to_model_which_retries(self) -> None:
-        model = ScriptedModel([
-            tool_call("query_metric", {"metric": "tong_luong_mua", "group_by": ["quan"]}),
-            tool_call("query_metric", {"metric": "tong_luong_mua", "group_by": ["thanh_pho"]}, "c2"),
-            AIMessage(content="Huế mưa nhiều nhất."),
-        ])
+        model = ScriptedModel(
+            [
+                tool_call("query_metric", {"metric": "tong_luong_mua", "group_by": ["quan"]}),
+                tool_call(
+                    "query_metric", {"metric": "tong_luong_mua", "group_by": ["thanh_pho"]}, "c2"
+                ),
+                AIMessage(content="Huế mưa nhiều nhất."),
+            ]
+        )
         result = run_tool_agent("prompt", {"question": "q"}, self.tools(FakeRunner()), 5, model)
         self.assertEqual(result.answer, "Huế mưa nhiều nhất.")
         self.assertFalse(result.exhausted)
@@ -355,7 +442,9 @@ class ToolAgentTests(unittest.TestCase):
 
     def test_repeating_a_failed_call_is_blocked(self) -> None:
         bad = {"sql": "SELECT * FROM other", "purpose": "x"}
-        model = ScriptedModel([tool_call("run_sql", bad), tool_call("run_sql", bad, "c2"), AIMessage(content="xong")])
+        model = ScriptedModel(
+            [tool_call("run_sql", bad), tool_call("run_sql", bad, "c2"), AIMessage(content="xong")]
+        )
         run_tool_agent("prompt", {}, self.tools(FakeRunner()), 5, model)
         self.assertEqual(json.loads(model.received[2][-1].content)["error"], REPEATED_FAILURE)
 
@@ -365,9 +454,12 @@ class ToolAgentTests(unittest.TestCase):
         self.assertIn("metric", json.loads(model.received[1][-1].content)["error"])
 
     def test_exhausted_steps_force_final_answer_without_tools(self) -> None:
-        model = ScriptedModel([
-            tool_call("get_metric", {"metric": "tong_luong_mua"}), AIMessage(content="Trả lời một phần."),
-        ])
+        model = ScriptedModel(
+            [
+                tool_call("get_metric", {"metric": "tong_luong_mua"}),
+                AIMessage(content="Trả lời một phần."),
+            ]
+        )
         result = run_tool_agent("prompt", {}, self.tools(FakeRunner()), 1, model)
         self.assertTrue(result.exhausted)
         self.assertEqual(result.answer, "Trả lời một phần.")
@@ -377,18 +469,30 @@ class ToolAgentTests(unittest.TestCase):
     def test_every_tool_call_is_reported_with_recorded_step(self) -> None:
         toolkit = Text2SqlToolkit(make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), 50)
         events: list[tuple[str, dict]] = []
-        model = ScriptedModel([
-            tool_call("get_metric", {"metric": "khong_co"}),
-            tool_call("query_metric", {"metric": "tong_luong_mua", "group_by": ["thanh_pho"]}, "c2"),
-            AIMessage(content="xong"),
-        ])
+        model = ScriptedModel(
+            [
+                tool_call("get_metric", {"metric": "khong_co"}),
+                tool_call(
+                    "query_metric", {"metric": "tong_luong_mua", "group_by": ["thanh_pho"]}, "c2"
+                ),
+                AIMessage(content="xong"),
+            ]
+        )
         run_tool_agent(
-            "prompt", {}, toolkit.tools(), 5, model,
+            "prompt",
+            {},
+            toolkit.tools(),
+            5,
+            model,
             on_tool=tool_reporter(3, toolkit, lambda event, data: events.append((event, data))),
         )
-        self.assertEqual([(event, data["position"], data["tool"]) for event, data in events], [
-            ("tool", 3, "get_metric"), ("tool", 3, "query_metric"),
-        ])
+        self.assertEqual(
+            [(event, data["position"], data["tool"]) for event, data in events],
+            [
+                ("tool", 3, "get_metric"),
+                ("tool", 3, "query_metric"),
+            ],
+        )
         self.assertIsNotNone(events[0][1]["error"])
         self.assertIsNone(events[0][1]["sql"])
         self.assertEqual(events[1][1]["rows"], [["Huế", 12.5]])
@@ -396,18 +500,27 @@ class ToolAgentTests(unittest.TestCase):
 
 
 EMPTY_KNOWLEDGE = QuestionKnowledgeOut(
-    metrics=[], tables=[], columns=[], glossary=[], expert_rules=[],
+    metrics=[],
+    tables=[],
+    columns=[],
+    glossary=[],
+    expert_rules=[],
 )
 
 
 def make_preprocess(depends_on: list[list[int]]) -> PreprocessOut:
     return PreprocessOut(
-        rewritten_question="câu đầy đủ", is_split=len(depends_on) > 1,
+        rewritten_question="câu đầy đủ",
+        is_split=len(depends_on) > 1,
         execution_mode="sequential" if any(depends_on) else "parallel",
         questions=[
             PreprocessedQuestionOut(
-                position=position, question=f"câu {position}", depends_on=dependencies, question_type="T2",
-                business_concepts=[], knowledge=EMPTY_KNOWLEDGE,
+                position=position,
+                question=f"câu {position}",
+                depends_on=dependencies,
+                question_type="T2",
+                business_concepts=[],
+                knowledge=EMPTY_KNOWLEDGE,
             )
             for position, dependencies in enumerate(depends_on, start=1)
         ],
@@ -424,15 +537,22 @@ class ChatGraphTests(unittest.TestCase):
             if barrier is not None and not item.depends_on:
                 barrier.wait()
             prior_seen[item.position] = [answer.position for answer in prior]
-            return QuestionAnswerOut(position=item.position, question=item.question, answer=f"đáp án {item.position}")
+            return QuestionAnswerOut(
+                position=item.position, question=item.question, answer=f"đáp án {item.position}"
+            )
 
         def synthesize(preprocess, answers):
             synthesized.append([answer.position for answer in answers])
             return "tổng hợp"
 
-        run = run_chat_graph(ChatGraphContext(
-            preprocess=lambda: make_preprocess(depends_on), answer_question=answer, synthesize=synthesize,
-        ), "thread-1")
+        run = run_chat_graph(
+            ChatGraphContext(
+                preprocess=lambda: make_preprocess(depends_on),
+                answer_question=answer,
+                synthesize=synthesize,
+            ),
+            "thread-1",
+        )
         self.assertIsNone(run.clarification)
         return run.state, prior_seen, synthesized
 
@@ -452,10 +572,19 @@ class ChatGraphTests(unittest.TestCase):
         self.assertEqual(synthesized, [])
 
 
-def pending_question(position: int, question: str, options: list[str] | None = None) -> PendingQuestion:
-    messages = [HumanMessage(content="ngữ cảnh"), tool_call("ask_user", {"question": question}, f"ask-{position}")]
+def pending_question(
+    position: int, question: str, options: list[str] | None = None
+) -> PendingQuestion:
+    messages = [
+        HumanMessage(content="ngữ cảnh"),
+        tool_call("ask_user", {"question": question}, f"ask-{position}"),
+    ]
     pause = ToolAgentPause(
-        tool_call_id=f"ask-{position}", tool="ask_user", payload={"question": question}, messages=messages, rounds=1,
+        tool_call_id=f"ask-{position}",
+        tool="ask_user",
+        payload={"question": question},
+        messages=messages,
+        rounds=1,
     )
     step = AgentStepOut(tool="ask_user", arguments={"question": question})
     return PendingQuestion(position, question, options or [], pause, [step])
@@ -471,7 +600,9 @@ class ClarifyingGraph:
         self.lock = threading.Lock()
 
     def context(self) -> ChatGraphContext:
-        return ChatGraphContext(preprocess=self.preprocess, answer_question=self.answer, synthesize=self.synthesize)
+        return ChatGraphContext(
+            preprocess=self.preprocess, answer_question=self.answer, synthesize=self.synthesize
+        )
 
     def preprocess(self) -> PreprocessOut:
         self.preprocessed += 1
@@ -497,7 +628,9 @@ class ChatGraphInterruptTests(unittest.TestCase):
     def test_pause_returns_question_and_resume_skips_finished_work(self) -> None:
         graph = ClarifyingGraph([[], [], [2]], {2: "Thành phố nào?"})
         paused = run_chat_graph(graph.context(), "t-1")
-        self.assertEqual(paused.clarification, Clarification("Thành phố nào?", ["Huế", "Vinh"], [2]))
+        self.assertEqual(
+            paused.clarification, Clarification("Thành phố nào?", ["Huế", "Vinh"], [2])
+        )
         self.assertIsInstance(paused.snapshot, bytes)
         self.assertEqual(sorted(paused.state["answers"]), [1])
         self.assertNotIn(3, [position for position, _ in graph.calls])
@@ -519,7 +652,9 @@ class ChatGraphInterruptTests(unittest.TestCase):
         self.assertEqual(paused.clarification.positions, [1, 2])
         self.assertEqual(paused.clarification.question, "1. Metric nào?\n2. Năm nào?")
         self.assertEqual(paused.clarification.options, [])
-        resumed = run_chat_graph(graph.context(), "t-2", reply="lượng mưa, 2026", snapshot=paused.snapshot)
+        resumed = run_chat_graph(
+            graph.context(), "t-2", reply="lượng mưa, 2026", snapshot=paused.snapshot
+        )
         self.assertEqual(sorted(graph.calls[2:]), [(1, "lượng mưa, 2026"), (2, "lượng mưa, 2026")])
         self.assertEqual(sorted(resumed.state["answers"]), [1, 2])
 
@@ -531,7 +666,9 @@ class ChatGraphInterruptTests(unittest.TestCase):
             graph.calls.append((item.position, reply))
             return pending_question(item.position, "Khoảng thời gian nào?")
 
-        context = ChatGraphContext(preprocess=graph.preprocess, answer_question=ask_again, synthesize=graph.synthesize)
+        context = ChatGraphContext(
+            preprocess=graph.preprocess, answer_question=ask_again, synthesize=graph.synthesize
+        )
         second = run_chat_graph(context, "t-3", reply="Huế", snapshot=first.snapshot)
         self.assertEqual(second.clarification.question, "Khoảng thời gian nào?")
         third = run_chat_graph(graph.context(), "t-3", reply="tuần trước", snapshot=second.snapshot)
@@ -541,18 +678,31 @@ class ChatGraphInterruptTests(unittest.TestCase):
 
 class AgentPauseTests(unittest.TestCase):
     def make_run(self, model: ScriptedModel) -> AgentRun:
-        return AgentRun(make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), date(2026, 11, 19), model)
+        return AgentRun(
+            make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), date(2026, 11, 19), model
+        )
 
     def test_ask_user_pauses_and_resume_continues_the_same_conversation(self) -> None:
-        model = ScriptedModel([
-            tool_call("get_metric", {"metric": "tong_luong_mua"}),
-            AIMessage(content="", tool_calls=[
-                {"name": "ask_user", "args": {"question": "Thành phố nào?", "options": ["Huế", " Huế", "Vinh"]},
-                 "id": "ask"},
-                {"name": "ask_user", "args": {"question": "Lần hai?"}, "id": "ask-2"},
-            ]),
-            AIMessage(content="Huế mưa 12,5 mm."),
-        ])
+        model = ScriptedModel(
+            [
+                tool_call("get_metric", {"metric": "tong_luong_mua"}),
+                AIMessage(
+                    content="",
+                    tool_calls=[
+                        {
+                            "name": "ask_user",
+                            "args": {
+                                "question": "Thành phố nào?",
+                                "options": ["Huế", " Huế", "Vinh"],
+                            },
+                            "id": "ask",
+                        },
+                        {"name": "ask_user", "args": {"question": "Lần hai?"}, "id": "ask-2"},
+                    ],
+                ),
+                AIMessage(content="Huế mưa 12,5 mm."),
+            ]
+        )
         run = self.make_run(model)
         item = make_preprocess([[]]).questions[0]
         pending = run.answer(make_preprocess([[]]), item, [])
@@ -570,11 +720,15 @@ class AgentPauseTests(unittest.TestCase):
 
     def test_ask_user_is_limited_per_question(self) -> None:
         steps = [AgentStepOut(tool="ask_user", arguments={})] * MAX_CLARIFICATIONS
-        toolkit = Text2SqlToolkit(make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), 50, steps)
+        toolkit = Text2SqlToolkit(
+            make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), 50, steps
+        )
         with self.assertRaisesRegex(ToolError, "đủ số lần"):
             toolkit.ask_user("Hỏi nữa?")
-        with self.assertRaises(AgentPause):
-            Text2SqlToolkit(make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), 50).ask_user("Hỏi?")
+        with self.assertRaises(AgentPauseError):
+            Text2SqlToolkit(
+                make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), 50
+            ).ask_user("Hỏi?")
 
 
 class DateRangeTests(unittest.TestCase):
@@ -586,15 +740,18 @@ class DateRangeTests(unittest.TestCase):
         self.assertEqual(ranges["this_week"], {"from": "2026-03-02", "before": "2026-03-09"})
         self.assertEqual(ranges["this_month"], {"from": "2026-03-01", "before": "2026-04-01"})
         self.assertEqual(ranges["last_month"], {"from": "2026-02-01", "before": "2026-03-01"})
-        self.assertEqual(date_ranges(date(2026, 1, 31))["last_month"], {"from": "2025-12-01", "before": "2026-01-01"})
+        self.assertEqual(
+            date_ranges(date(2026, 1, 31))["last_month"],
+            {"from": "2025-12-01", "before": "2026-01-01"},
+        )
 
 
 class SourceUrlTests(unittest.TestCase):
     def test_missing_or_paused_connection_is_rejected(self) -> None:
-        with self.assertRaises(Text2SqlConnectionNotFound):
+        with self.assertRaises(Text2SqlConnectionNotFoundError):
             source_url(SimpleNamespace(get=lambda model, key: None), uuid4())
         paused = SimpleNamespace(is_active=False, uri_ciphertext="")
-        with self.assertRaises(Text2SqlInvalidRequest):
+        with self.assertRaises(Text2SqlInvalidRequestError):
             source_url(SimpleNamespace(get=lambda model, key: paused), uuid4())
 
 
@@ -606,13 +763,19 @@ class JsonCellTests(unittest.TestCase):
         )
 
     def test_non_finite_numbers_stay_valid_json(self) -> None:
-        cells = [json_cell(value) for value in (Decimal("NaN"), Decimal("-Infinity"), float("nan"), float("inf"))]
+        cells = [
+            json_cell(value)
+            for value in (Decimal("NaN"), Decimal("-Infinity"), float("nan"), float("inf"))
+        ]
         self.assertEqual(cells, ["NaN", "-Infinity", "nan", "inf"])
         json.loads(json.dumps(cells, allow_nan=False))
 
 
 CITY_ROWS = [("Huế", Decimal("12.5")), ("Vinh", Decimal(3)), ("Hà Nội", Decimal(1))]
-HORIZONTAL = {"type": "bar_horizontal", "encoding": {"x": {"field": "thanh_pho"}, "y": [{"field": "value"}]}}
+HORIZONTAL = {
+    "type": "bar_horizontal",
+    "encoding": {"x": {"field": "thanh_pho"}, "y": [{"field": "value"}]},
+}
 
 
 class ChartToolTests(unittest.TestCase):
@@ -627,7 +790,9 @@ class ChartToolTests(unittest.TestCase):
         self.assertEqual((output["result_id"], step.result_id), ("2-1", "2-1"))
         self.assertEqual([item.name for item in step.fields], ["thanh_pho", "value"])
         self.assertEqual([item.kind for item in step.explanations][:2], ["metric", "source"])
-        self.assertEqual((step.chart["type"], step.chart_source, step.display), ("bar", "auto", "chart_if_last"))
+        self.assertEqual(
+            (step.chart["type"], step.chart_source, step.display), ("bar", "auto", "chart_if_last")
+        )
         self.assertEqual(step.chart_types[-1], "table")
         self.assertEqual(output["chart"], {"type": "bar", "x": "thanh_pho", "y": ["value"]})
         self.assertEqual(output["rows"][0], ["Huế", "12,5"])
@@ -644,7 +809,9 @@ class ChartToolTests(unittest.TestCase):
 
     def test_chart_with_call_valid_and_invalid(self) -> None:
         toolkit = self.make()
-        output = toolkit.query_metric(metric="tong_luong_mua", group_by=["thanh_pho"], chart=HORIZONTAL)
+        output = toolkit.query_metric(
+            metric="tong_luong_mua", group_by=["thanh_pho"], chart=HORIZONTAL
+        )
         self.assertEqual((toolkit.steps[0].chart_source, output["display"]), ("agent", "chart"))
         self.assertNotIn("chart_error", output)
         bad = {"type": "bar", "encoding": {"x": {"field": "thanh_pho"}, "y": [{"field": "tong"}]}}
@@ -656,26 +823,42 @@ class ChartToolTests(unittest.TestCase):
     def test_make_chart_updates_data_step(self) -> None:
         toolkit = self.make()
         toolkit.query_metric(metric="tong_luong_mua", group_by=["thanh_pho"])
-        output = toolkit.make_chart("1-1", {"type": "pie", "encoding": {
-            "x": {"field": "thanh_pho"}, "y": [{"field": "value"}]}})
-        self.assertEqual(output, {"result_id": "1-1", "chart": {"type": "pie", "x": "thanh_pho", "y": ["value"]},
-                                  "display": "chart"})
+        output = toolkit.make_chart(
+            "1-1",
+            {"type": "pie", "encoding": {"x": {"field": "thanh_pho"}, "y": [{"field": "value"}]}},
+        )
+        self.assertEqual(
+            output,
+            {
+                "result_id": "1-1",
+                "chart": {"type": "pie", "x": "thanh_pho", "y": ["value"]},
+                "display": "chart",
+            },
+        )
         data, chart = toolkit.steps
-        self.assertEqual((data.chart["type"], data.chart_source, data.display), ("pie", "agent", "chart"))
+        self.assertEqual(
+            (data.chart["type"], data.chart_source, data.display), ("pie", "agent", "chart")
+        )
         self.assertIn("pie", data.chart_types)
-        self.assertEqual((chart.tool, chart.result_id, chart.chart["type"]), ("make_chart", "1-1", "pie"))
+        self.assertEqual(
+            (chart.tool, chart.result_id, chart.chart["type"]), ("make_chart", "1-1", "pie")
+        )
 
     def test_make_chart_errors(self) -> None:
         toolkit = self.make()
-        with self.assertRaisesRegex(ToolError, "Không có kết quả '1-1'. Các result_id: chưa có kết quả nào."):
+        with self.assertRaisesRegex(
+            ToolError, "Không có kết quả '1-1'. Các result_id: chưa có kết quả nào."
+        ):
             toolkit.make_chart("1-1", HORIZONTAL)
         toolkit.query_metric(metric="tong_luong_mua", group_by=["thanh_pho"])
         with self.assertRaisesRegex(ToolError, "Các result_id: 1-1"):
             toolkit.make_chart("1-7", HORIZONTAL)
         with self.assertRaisesRegex(ToolError, "axes.y2: không hỗ trợ trục y thứ hai"):
             toolkit.make_chart("1-1", {**HORIZONTAL, "axes": {"y2": {}}})
-        self.assertEqual([step.tool for step in toolkit.steps], ["make_chart", "query_metric", "make_chart",
-                                                                  "make_chart"])
+        self.assertEqual(
+            [step.tool for step in toolkit.steps],
+            ["make_chart", "query_metric", "make_chart", "make_chart"],
+        )
         self.assertTrue(all(step.error for step in toolkit.steps if step.tool == "make_chart"))
         self.assertEqual(toolkit.steps[1].chart_source, "auto")
 
@@ -683,8 +866,13 @@ class ChartToolTests(unittest.TestCase):
         toolkit = self.make()
         toolkit.query_metric(metric="tong_luong_mua", group_by=["thanh_pho"])
         bad = {"result_id": "1-1", "chart": {"type": "stacked_bar"}}
-        model = ScriptedModel([tool_call("make_chart", bad), tool_call("make_chart", bad, "c2"),
-                               AIMessage(content="xong")])
+        model = ScriptedModel(
+            [
+                tool_call("make_chart", bad),
+                tool_call("make_chart", bad, "c2"),
+                AIMessage(content="xong"),
+            ]
+        )
         run_tool_agent("prompt", {}, toolkit.tools(), 5, model)
         self.assertIn("bar_stacked", json.loads(model.received[1][-1].content)["error"])
         self.assertEqual(json.loads(model.received[2][-1].content)["error"], REPEATED_FAILURE)
@@ -692,9 +880,16 @@ class ChartToolTests(unittest.TestCase):
     def test_resume_keeps_result_counter(self) -> None:
         first = self.make()
         first.query_metric(metric="tong_luong_mua", group_by=["thanh_pho"])
-        old = [AgentStepOut.model_validate({key: value for key, value in step.model_dump().items()
-                                            if key in ("tool", "arguments", "sql", "rows", "row_count")})
-               for step in first.steps]
+        old = [
+            AgentStepOut.model_validate(
+                {
+                    key: value
+                    for key, value in step.model_dump().items()
+                    if key in ("tool", "arguments", "sql", "rows", "row_count")
+                }
+            )
+            for step in first.steps
+        ]
         resumed = self.make(steps=old)
         output = resumed.run_sql("SELECT thanh_pho, luong_mua AS value FROM daily", "x")
         self.assertEqual(output["result_id"], "1-2")
@@ -705,14 +900,19 @@ class ChartToolTests(unittest.TestCase):
         self.assertEqual(toolkit.steps[0].display, "none")
         limited = self.make(enabled=frozenset({"line", "table"}))
         output = limited.query_metric(metric="tong_luong_mua", group_by=["thanh_pho"])
-        self.assertEqual((output["chart"]["type"], output["chart_types"], output["display"]),
-                         ("table", ["table"], "none"))
+        self.assertEqual(
+            (output["chart"]["type"], output["chart_types"], output["display"]),
+            ("table", ["table"], "none"),
+        )
         with self.assertRaisesRegex(ToolError, "chưa được hỗ trợ"):
             limited.make_chart("1-1", HORIZONTAL)
 
     def test_toolkit_defaults_without_position(self) -> None:
         toolkit = Text2SqlToolkit(make_catalog(), QueryCache(runner=FakeRunner(), max_rows=200), 50)
-        self.assertEqual(toolkit.query_metric(metric="tong_luong_mua", group_by=["thanh_pho"])["result_id"], "1-1")
+        self.assertEqual(
+            toolkit.query_metric(metric="tong_luong_mua", group_by=["thanh_pho"])["result_id"],
+            "1-1",
+        )
         self.assertIn("make_chart", [tool.name for tool in toolkit.tools()])
 
 

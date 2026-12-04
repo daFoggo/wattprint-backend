@@ -156,8 +156,20 @@ class PreprocessOut(BaseModel):
 FieldKind = Literal["number", "date", "datetime", "text", "boolean", "other"]
 TimeUnit = Literal["day", "week", "month", "quarter", "year"]
 ExplanationKind = Literal[
-    "metric", "source", "period", "filter", "group", "order", "rule", "value_match", "data_range", "scope",
-    "assumption", "method", "truncated", "warning",
+    "metric",
+    "source",
+    "period",
+    "filter",
+    "group",
+    "order",
+    "rule",
+    "value_match",
+    "data_range",
+    "scope",
+    "assumption",
+    "method",
+    "truncated",
+    "warning",
 ]
 ChartDisplay = Literal["chart", "chart_if_last", "none"]
 
@@ -234,7 +246,8 @@ class ChatOut(BaseModel):
     clarification_options: list[str] = Field(default_factory=list)
     resume_id: UUID | None = None
     resume_expires_at: datetime | None = None
-    # Câu trả lời cho bước viết lại câu hỏi ở lượt sau: còn nhãn thay thế (bỏ số thứ tự) thay cho giá trị thật;
+    # Câu trả lời cho bước viết lại câu hỏi ở lượt sau: còn nhãn thay thế (bỏ số thứ tự) thay cho
+    # giá trị thật;
     # None khi giống answer.
     history_answer: str | None = None
     preprocess: PreprocessOut

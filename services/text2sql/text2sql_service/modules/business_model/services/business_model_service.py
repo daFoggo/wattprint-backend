@@ -85,8 +85,11 @@ class BusinessModelService:
         if self.layers.read_by_name(name):
             raise BusinessModelConflictError()
         layer = DataLayer(
-            name=name, description=_description(values.get("description")), color=_color(values.get("color")),
-            level=values.get("level", 0), sort_order=values.get("sort_order", 0),
+            name=name,
+            description=_description(values.get("description")),
+            color=_color(values.get("color")),
+            level=values.get("level", 0),
+            sort_order=values.get("sort_order", 0),
         )
         try:
             return self.layers.create(layer)
@@ -100,11 +103,16 @@ class BusinessModelService:
         if other is not None and other.id != layer_id:
             raise BusinessModelConflictError()
         try:
-            return self.layers.update(layer, {
-                "name": name, "description": _description(values.get("description")),
-                "color": _color(values.get("color")), "level": values.get("level", 0),
-                "sort_order": values.get("sort_order", 0),
-            })
+            return self.layers.update(
+                layer,
+                {
+                    "name": name,
+                    "description": _description(values.get("description")),
+                    "color": _color(values.get("color")),
+                    "level": values.get("level", 0),
+                    "sort_order": values.get("sort_order", 0),
+                },
+            )
         except IntegrityError:
             raise BusinessModelConflictError() from None
 
@@ -135,7 +143,9 @@ class BusinessModelService:
             raise BusinessModelConflictError()
         dictionary_ids = self._dictionary_ids(values.get("table_ids", []))
         domain = BusinessDomain(
-            name=name, description=_description(values.get("description")), color=_color(values.get("color"))
+            name=name,
+            description=_description(values.get("description")),
+            color=_color(values.get("color")),
         )
         try:
             self.domains.create(domain)
@@ -152,11 +162,14 @@ class BusinessModelService:
             raise BusinessModelConflictError()
         dictionary_ids = self._dictionary_ids(values.get("table_ids", []))
         try:
-            self.domains.update(domain, {
-                "name": name,
-                "description": _description(values.get("description")),
-                "color": _color(values.get("color")),
-            })
+            self.domains.update(
+                domain,
+                {
+                    "name": name,
+                    "description": _description(values.get("description")),
+                    "color": _color(values.get("color")),
+                },
+            )
         except IntegrityError:
             raise BusinessModelConflictError() from None
         self.domains.replace_memberships(domain.id, dictionary_ids)
@@ -184,15 +197,28 @@ class BusinessModelService:
         return {
             "connection_id": connection_id,
             "layers": layers,
-            "domains": [self._domain_out(domain, memberships) for domain in self.domains.read_ordered()],
-            "tables": [{
-                "table_id": table.id, "schema_name": schema.name, "table_name": table.name,
-                "table_type": table.table_type, "display_name": dictionaries[table.id].display_name
-                if table.id in dictionaries else table.name,
-                "table_kind": dictionaries[table.id].table_kind if table.id in dictionaries else None,
-                "layer_id": dictionaries[table.id].layer_id if table.id in dictionaries else None,
-                "is_saved": table.id in dictionaries,
-            } for schema, table in table_rows],
+            "domains": [
+                self._domain_out(domain, memberships) for domain in self.domains.read_ordered()
+            ],
+            "tables": [
+                {
+                    "table_id": table.id,
+                    "schema_name": schema.name,
+                    "table_name": table.name,
+                    "table_type": table.table_type,
+                    "display_name": dictionaries[table.id].display_name
+                    if table.id in dictionaries
+                    else table.name,
+                    "table_kind": dictionaries[table.id].table_kind
+                    if table.id in dictionaries
+                    else None,
+                    "layer_id": dictionaries[table.id].layer_id
+                    if table.id in dictionaries
+                    else None,
+                    "is_saved": table.id in dictionaries,
+                }
+                for schema, table in table_rows
+            ],
             "business_canvas": json.loads(business_canvas.layout) if business_canvas else {},
             "lineage_canvas": json.loads(lineage_canvas.layout) if lineage_canvas else {},
             "lineage_edges": self._visible_edges(table_ids, dictionaries),
@@ -203,8 +229,10 @@ class BusinessModelService:
         if view not in {"business", "lineage"}:
             raise BusinessModelValidationError("Loại canvas không hợp lệ.")
         try:
-            serialized = json.dumps(layout, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-        except (TypeError, ValueError):
+            serialized = json.dumps(
+                layout, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+            )
+        except TypeError, ValueError:
             raise BusinessModelValidationError("Bố cục canvas phải là JSON hợp lệ.") from None
         if len(serialized.encode("utf-8")) > MAX_LAYOUT_BYTES:
             raise BusinessModelValidationError("Bố cục canvas vượt quá 1 MB.")
@@ -223,8 +251,13 @@ class BusinessModelService:
         source_table_id = values["source_table_id"]
         target_table_id = values["target_table_id"]
         kind = values["kind"]
-        if source_table_id == target_table_id or {source_table_id, target_table_id} - valid_table_ids:
-            raise BusinessModelValidationError("Hai bảng của cạnh phải khác nhau và thuộc cùng kết nối.")
+        if (
+            source_table_id == target_table_id
+            or {source_table_id, target_table_id} - valid_table_ids
+        ):
+            raise BusinessModelValidationError(
+                "Hai bảng của cạnh phải khác nhau và thuộc cùng kết nối."
+            )
         if kind not in EDGE_KINDS:
             raise BusinessModelValidationError("Loại cạnh phải là flow hoặc relation.")
         color = _color(values.get("color"))
@@ -235,38 +268,58 @@ class BusinessModelService:
         target = self._ensure_dictionary(target_table_id)
         edge = self.edges.read_by_key(source.id, target.id, kind)
         fields = {
-            "label": label, "color": color, "is_hidden": values.get("is_hidden", False),
+            "label": label,
+            "color": color,
+            "is_hidden": values.get("is_hidden", False),
             "is_manual": values.get("is_manual", True),
         }
         if edge is None:
-            edge = self.edges.create(LineageEdge(
-                source_table_dictionary_id=source.id, target_table_dictionary_id=target.id, kind=kind, **fields,
-            ))
+            edge = self.edges.create(
+                LineageEdge(
+                    source_table_dictionary_id=source.id,
+                    target_table_dictionary_id=target.id,
+                    kind=kind,
+                    **fields,
+                )
+            )
         else:
             self.edges.update(edge, fields)
-        return self._edge_out(edge, source_table_id, target_table_id, "manual" if edge.is_manual else "override")
+        return self._edge_out(
+            edge, source_table_id, target_table_id, "manual" if edge.is_manual else "override"
+        )
 
     def delete_edge(self, connection_id: UUID, edge_id: UUID) -> None:
         table_ids = {table.id for _, table in self._connection_tables(connection_id)}
         dictionaries = self.dictionaries.read_by_table_ids(table_ids)
         valid_dictionary_ids = {dictionary.id for dictionary in dictionaries}
         edge = self.edges.read_by_id(edge_id)
-        if edge is None or edge.source_table_dictionary_id not in valid_dictionary_ids or (
-            edge.target_table_dictionary_id not in valid_dictionary_ids
+        if (
+            edge is None
+            or edge.source_table_dictionary_id not in valid_dictionary_ids
+            or (edge.target_table_dictionary_id not in valid_dictionary_ids)
         ):
             raise BusinessModelNotFoundError("Không tìm thấy cạnh lineage trong kết nối này.")
         self.edges.delete(edge)
 
     def _visible_edges(
-        self, table_ids: list[UUID], dictionaries: dict[UUID, TableDictionary],
+        self,
+        table_ids: list[UUID],
+        dictionaries: dict[UUID, TableDictionary],
     ) -> list[dict[str, Any]]:
         by_dictionary = {dictionary.id: dictionary.table_id for dictionary in dictionaries.values()}
         inferred: dict[tuple[UUID, UUID, str], dict[str, Any]] = {}
-        for referencing_id, referenced_id in self.column_dictionaries.read_table_references(table_ids):
+        for referencing_id, referenced_id in self.column_dictionaries.read_table_references(
+            table_ids
+        ):
             source_id, target_id, kind = referencing_id, referenced_id, "relation"
             inferred[(source_id, target_id, kind)] = {
-                "id": None, "source_table_id": source_id, "target_table_id": target_id,
-                "kind": kind, "origin": "dictionary", "label": None, "color": None,
+                "id": None,
+                "source_table_id": source_id,
+                "target_table_id": target_id,
+                "kind": kind,
+                "origin": "dictionary",
+                "label": None,
+                "color": None,
             }
         for edge in self.edges.read_between(by_dictionary):
             source_id = by_dictionary[edge.source_table_dictionary_id]
@@ -280,20 +333,34 @@ class BusinessModelService:
                 inferred[key] = self._edge_out(edge, source_id, target_id, "manual")
         return sorted(
             inferred.values(),
-            key=lambda item: (str(item["source_table_id"]), str(item["target_table_id"]), item["kind"]),
+            key=lambda item: (
+                str(item["source_table_id"]),
+                str(item["target_table_id"]),
+                item["kind"],
+            ),
         )
 
     @staticmethod
-    def _edge_out(edge: LineageEdge, source_table_id: UUID, target_table_id: UUID, origin: str) -> dict[str, Any]:
+    def _edge_out(
+        edge: LineageEdge, source_table_id: UUID, target_table_id: UUID, origin: str
+    ) -> dict[str, Any]:
         return {
-            "id": edge.id, "source_table_id": source_table_id, "target_table_id": target_table_id,
-            "kind": edge.kind, "origin": origin, "label": edge.label, "color": edge.color,
+            "id": edge.id,
+            "source_table_id": source_table_id,
+            "target_table_id": target_table_id,
+            "kind": edge.kind,
+            "origin": origin,
+            "label": edge.label,
+            "color": edge.color,
         }
 
     @staticmethod
     def _domain_out(domain: BusinessDomain, memberships: dict[UUID, list[UUID]]) -> dict[str, Any]:
         return {
-            "id": domain.id, "name": domain.name, "description": domain.description, "color": domain.color,
+            "id": domain.id,
+            "name": domain.name,
+            "description": domain.description,
+            "color": domain.color,
             "table_ids": sorted(memberships.get(domain.id, [])),
         }
 
@@ -304,11 +371,19 @@ class BusinessModelService:
         if len(tables) != len(table_ids):
             raise BusinessModelNotFoundError("Không tìm thấy bảng đã đồng bộ.")
         dictionaries = {
-            dictionary.table_id: dictionary for dictionary in self.dictionaries.read_by_table_ids(table_ids)
+            dictionary.table_id: dictionary
+            for dictionary in self.dictionaries.read_by_table_ids(table_ids)
         }
-        missing = [TableDictionary(
-            table_id=table.id, display_name=table.name, description=table.description, layout="wide",
-        ) for table in tables if table.id not in dictionaries]
+        missing = [
+            TableDictionary(
+                table_id=table.id,
+                display_name=table.name,
+                description=table.description,
+                layout="wide",
+            )
+            for table in tables
+            if table.id not in dictionaries
+        ]
         for dictionary in self.dictionaries.create_many(missing):
             dictionaries[dictionary.table_id] = dictionary
         return [dictionaries[table_id].id for table_id in table_ids]
@@ -319,19 +394,29 @@ class BusinessModelService:
             raise BusinessModelNotFoundError("Không tìm thấy bảng đã đồng bộ.")
         dictionary = self.dictionaries.read_by_table_id(table_id)
         if dictionary is None:
-            dictionary = self.dictionaries.create(TableDictionary(
-                table_id=table.id, display_name=table.name, description=table.description, layout="wide",
-            ))
+            dictionary = self.dictionaries.create(
+                TableDictionary(
+                    table_id=table.id,
+                    display_name=table.name,
+                    description=table.description,
+                    layout="wide",
+                )
+            )
         return dictionary
 
     def _connection_tables(self, connection_id: UUID) -> list[tuple[Any, DatabaseTable]]:
         self._connection(connection_id)
         scope = MetadataScope(self.connections.read_by_id(connection_id))
-        schemas = [schema for schema in self.schemas.read_by_connection_id(connection_id) if scope.schema(schema.name)]
+        schemas = [
+            schema
+            for schema in self.schemas.read_by_connection_id(connection_id)
+            if scope.schema(schema.name)
+        ]
         tables = self.tables.read_by_schema_ids([schema.id for schema in schemas])
         schema_by_id = {schema.id: schema for schema in schemas}
         return [
-            (schema_by_id[table.schema_id], table) for table in tables
+            (schema_by_id[table.schema_id], table)
+            for table in tables
             if scope.table(schema_by_id[table.schema_id].name, table.name)
         ]
 

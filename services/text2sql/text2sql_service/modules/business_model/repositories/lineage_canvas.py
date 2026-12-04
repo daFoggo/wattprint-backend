@@ -13,4 +13,6 @@ class LineageCanvasRepository(BaseRepository[LineageCanvas]):
         super().__init__(session, LineageCanvas)
 
     def read_by_connection_id(self, connection_id: UUID) -> LineageCanvas | None:
-        return self.session.scalar(select(self.model).where(self.model.connection_id == connection_id))
+        return self.session.scalar(
+            select(self.model).where(self.model.connection_id == connection_id)
+        )

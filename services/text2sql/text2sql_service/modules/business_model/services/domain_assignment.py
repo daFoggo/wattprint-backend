@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from ..models import BusinessDomain
 
 
-# Domains of glossary terms, expert rules and metrics; each module owns a `(owner, domain_id)` join table.
+# Domains of glossary terms, expert rules and metrics; each module owns a `(owner, domain_id)` join
+# table.
 class DomainAssignment:
     def __init__(self, session: Session, table: Table, owner_column: str) -> None:
         self.session = session
@@ -19,7 +20,9 @@ class DomainAssignment:
         wanted = list(dict.fromkeys(domain_ids))
         if not wanted:
             return []
-        found = set(self.session.scalars(select(BusinessDomain.id).where(BusinessDomain.id.in_(wanted))))
+        found = set(
+            self.session.scalars(select(BusinessDomain.id).where(BusinessDomain.id.in_(wanted)))
+        )
         return [domain_id for domain_id in wanted if domain_id not in found]
 
     def read(self, owner_ids: Collection[UUID]) -> dict[UUID, list[dict[str, Any]]]:
@@ -40,12 +43,15 @@ class DomainAssignment:
         return self.read([owner_id]).get(owner_id, [])
 
     def ids(self, owner_id: UUID) -> set[UUID]:
-        return set(self.session.scalars(select(self.table.c.domain_id).where(self.owner == owner_id)))
+        return set(
+            self.session.scalars(select(self.table.c.domain_id).where(self.owner == owner_id))
+        )
 
     def replace(self, owner_id: UUID, domain_ids: Iterable[UUID]) -> None:
         self.session.execute(delete(self.table).where(self.owner == owner_id))
         wanted = list(dict.fromkeys(domain_ids))
         if wanted:
-            self.session.execute(insert(self.table), [
-                {self.owner.name: owner_id, "domain_id": domain_id} for domain_id in wanted
-            ])
+            self.session.execute(
+                insert(self.table),
+                [{self.owner.name: owner_id, "domain_id": domain_id} for domain_id in wanted],
+            )

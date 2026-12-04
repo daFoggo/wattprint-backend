@@ -23,8 +23,10 @@ class LineageEdgeRepository(BaseRepository[LineageEdge]):
         return list(self.session.scalars(statement).all())
 
     def read_by_key(self, source_id: UUID, target_id: UUID, kind: str) -> LineageEdge | None:
-        return self.session.scalar(select(self.model).where(
-            self.model.source_table_dictionary_id == source_id,
-            self.model.target_table_dictionary_id == target_id,
-            self.model.kind == kind,
-        ))
+        return self.session.scalar(
+            select(self.model).where(
+                self.model.source_table_dictionary_id == source_id,
+                self.model.target_table_dictionary_id == target_id,
+                self.model.kind == kind,
+            )
+        )

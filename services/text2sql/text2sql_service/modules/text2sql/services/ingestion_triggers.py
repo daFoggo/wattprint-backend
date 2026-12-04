@@ -58,43 +58,56 @@ class ConnectionLookup:
 
     def table(self, table_id: UUID | None) -> UUID | None:
         return self._scalar(
-            "table", table_id,
-            select(DatabaseSchema.connection_id).join(DatabaseTable, DatabaseTable.schema_id == DatabaseSchema.id)
+            "table",
+            table_id,
+            select(DatabaseSchema.connection_id)
+            .join(DatabaseTable, DatabaseTable.schema_id == DatabaseSchema.id)
             .where(DatabaseTable.id == table_id),
         )
 
     def column(self, column_id: UUID | None) -> UUID | None:
         table_id = self._scalar(
-            "column_table", column_id, select(DatabaseColumn.table_id).where(DatabaseColumn.id == column_id)
+            "column_table",
+            column_id,
+            select(DatabaseColumn.table_id).where(DatabaseColumn.id == column_id),
         )
         return self.table(table_id)
 
     def column_dictionary(self, dictionary_id: UUID | None) -> UUID | None:
         column_id = self._scalar(
-            "dictionary_column", dictionary_id,
+            "dictionary_column",
+            dictionary_id,
             select(ColumnDictionary.column_id).where(ColumnDictionary.id == dictionary_id),
         )
         return self.column(column_id)
 
     def glossary_term(self, term_id: UUID | None) -> UUID | None:
         return self._scalar(
-            "glossary_term", term_id, select(GlossaryTerm.connection_id).where(GlossaryTerm.id == term_id)
+            "glossary_term",
+            term_id,
+            select(GlossaryTerm.connection_id).where(GlossaryTerm.id == term_id),
         )
 
     def glossary_revision(self, revision_id: UUID | None) -> UUID | None:
         return self._scalar(
-            "glossary_revision", revision_id,
-            select(GlossaryTerm.connection_id).join(GlossaryRevision, GlossaryRevision.term_id == GlossaryTerm.id)
+            "glossary_revision",
+            revision_id,
+            select(GlossaryTerm.connection_id)
+            .join(GlossaryRevision, GlossaryRevision.term_id == GlossaryTerm.id)
             .where(GlossaryRevision.id == revision_id),
         )
 
     def rule(self, rule_id: UUID | None) -> UUID | None:
-        return self._scalar("rule", rule_id, select(ExpertRule.connection_id).where(ExpertRule.id == rule_id))
+        return self._scalar(
+            "rule", rule_id, select(ExpertRule.connection_id).where(ExpertRule.id == rule_id)
+        )
 
     def rule_revision(self, revision_id: UUID | None) -> UUID | None:
         return self._scalar(
-            "rule_revision", revision_id,
-            select(ExpertRule.connection_id).join(ExpertRuleRevision, ExpertRuleRevision.rule_id == ExpertRule.id)
+            "rule_revision",
+            revision_id,
+            select(ExpertRule.connection_id)
+            .join(ExpertRuleRevision, ExpertRuleRevision.rule_id == ExpertRule.id)
             .where(ExpertRuleRevision.id == revision_id),
         )
 
@@ -105,15 +118,27 @@ WATCHED: dict[type, tuple[tuple[str, ...], ConnectionResolver]] = {
     DatabaseColumn: (STRUCTURE_TOPICS, lambda lookup, item: lookup.table(item.table_id)),
     TableDictionary: (STRUCTURE_TOPICS, lambda lookup, item: lookup.table(item.table_id)),
     ColumnDictionary: (STRUCTURE_TOPICS, lambda lookup, item: lookup.column(item.column_id)),
-    ColumnSynonym: (STRUCTURE_TOPICS, lambda lookup, item: lookup.column_dictionary(item.column_dictionary_id)),
+    ColumnSynonym: (
+        STRUCTURE_TOPICS,
+        lambda lookup, item: lookup.column_dictionary(item.column_dictionary_id),
+    ),
     Metric: (METRIC_TOPICS, lambda lookup, item: lookup.table(item.table_id)),
     GlossaryTerm: (GLOSSARY_TOPICS, lambda lookup, item: item.connection_id),
     GlossaryRevision: (GLOSSARY_TOPICS, lambda lookup, item: lookup.glossary_term(item.term_id)),
-    GlossaryLink: (GLOSSARY_TOPICS, lambda lookup, item: lookup.glossary_revision(item.revision_id)),
+    GlossaryLink: (
+        GLOSSARY_TOPICS,
+        lambda lookup, item: lookup.glossary_revision(item.revision_id),
+    ),
     ExpertRule: (EXPERT_RULE_TOPICS, lambda lookup, item: item.connection_id),
     ExpertRuleRevision: (EXPERT_RULE_TOPICS, lambda lookup, item: lookup.rule(item.rule_id)),
-    ExpertRuleGlossaryLink: (EXPERT_RULE_TOPICS, lambda lookup, item: lookup.rule_revision(item.revision_id)),
-    ExpertRuleMetricLink: (EXPERT_RULE_TOPICS, lambda lookup, item: lookup.rule_revision(item.revision_id)),
+    ExpertRuleGlossaryLink: (
+        EXPERT_RULE_TOPICS,
+        lambda lookup, item: lookup.rule_revision(item.revision_id),
+    ),
+    ExpertRuleMetricLink: (
+        EXPERT_RULE_TOPICS,
+        lambda lookup, item: lookup.rule_revision(item.revision_id),
+    ),
 }
 
 
@@ -138,7 +163,12 @@ def enqueue_for_changes(session: Session, flush_context: object) -> None:
     if lookup is None:
         return
     for connection_id, topics in pending.items():
-        enqueue_jobs(lookup.connection, [connection_id], [topic for topic in TOPICS if topic in topics], EVENT)
+        enqueue_jobs(
+            lookup.connection,
+            [connection_id],
+            [topic for topic in TOPICS if topic in topics],
+            EVENT,
+        )
 
 
 def register_triggers() -> None:

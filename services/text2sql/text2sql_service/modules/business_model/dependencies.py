@@ -8,5 +8,7 @@ from text2sql_service.database import get_database
 from .services import BusinessModelService
 
 
-def get_business_model_service(session: Annotated[Session, Depends(get_database)]) -> BusinessModelService:
+def get_business_model_service(
+    session: Annotated[Session, Depends(get_database)],
+) -> BusinessModelService:
     return BusinessModelService(session)

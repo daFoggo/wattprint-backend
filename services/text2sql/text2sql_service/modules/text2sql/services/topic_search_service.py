@@ -13,9 +13,9 @@ from text2sql_service.settings import settings
 
 from ..repositories.qdrant_repository import QdrantRepository
 from ..utils.exceptions import (
-    Text2SqlConnectionNotFound,
-    Text2SqlInvalidRequest,
-    Text2SqlRerankUnavailable,
+    Text2SqlConnectionNotFoundError,
+    Text2SqlInvalidRequestError,
+    Text2SqlRerankUnavailableError,
 )
 from ..utils.topics import TOPICS
 from .reranker import Reranker
@@ -46,26 +46,37 @@ def _hit(point: dict[str, Any]) -> TopicHit:
     payload = point["payload"]
     table_id = payload.get("table_id")
     return TopicHit(
-        entity_id=UUID(payload["entity_id"]), table_id=UUID(table_id) if table_id else None,
-        name=payload.get("name", ""), display_name=payload.get("display_name", payload.get("name", "")),
-        text=payload.get("text", ""), score=round(float(point.get("score", 0.0)), 6), payload=payload,
+        entity_id=UUID(payload["entity_id"]),
+        table_id=UUID(table_id) if table_id else None,
+        name=payload.get("name", ""),
+        display_name=payload.get("display_name", payload.get("name", "")),
+        text=payload.get("text", ""),
+        score=round(float(point.get("score", 0.0)), 6),
+        payload=payload,
     )
 
 
 class TopicSearchService:
-    def __init__(self, session: Session, index: QdrantRepository, embedding: OpenRouterEmbedding) -> None:
+    def __init__(
+        self, session: Session, index: QdrantRepository, embedding: OpenRouterEmbedding
+    ) -> None:
         self.session = session
         self.index = index
         self.embedding = embedding
 
     def search(
-        self, connection_id: UUID, topic: str, question: str, k: int = 5, reranker: Reranker | None = None,
+        self,
+        connection_id: UUID,
+        topic: str,
+        question: str,
+        k: int = 5,
+        reranker: Reranker | None = None,
         vector: list[float] | None = None,
     ) -> TopicSearchOutcome:
         if topic not in TOPICS:
-            raise Text2SqlInvalidRequest(f"Topic không hợp lệ: {topic}.")
+            raise Text2SqlInvalidRequestError(f"Topic không hợp lệ: {topic}.")
         if self.session.get(DatabaseConnection, connection_id) is None:
-            raise Text2SqlConnectionNotFound()
+            raise Text2SqlConnectionNotFoundError()
         vector = vector or self.embedding.embed([question])[0]
         pool = max(k, settings.text2sql_rerank_pool) if reranker is not None else k
         points = self.index.search(question, vector, str(connection_id), topic, pool)
@@ -74,10 +85,13 @@ class TopicSearchService:
             return TopicSearchOutcome(hits=hits[:k])
         try:
             scores = reranker.rerank(question, [hit.text for hit in hits], topic)
-        except Text2SqlRerankUnavailable as error:
+        except Text2SqlRerankUnavailableError as error:
             logger.warning("Rerank %s lỗi, dùng thứ tự gốc: %s", topic, error.code)
             return TopicSearchOutcome(hits=hits[:k], rerank_error=error.code)
-        rescored = [replace(hit, rerank_score=round(score, 6)) for hit, score in zip(hits, scores, strict=True)]
+        rescored = [
+            replace(hit, rerank_score=round(score, 6))
+            for hit, score in zip(hits, scores, strict=True)
+        ]
         order = {hit.entity_id: position for position, hit in enumerate(hits)}
         rescored.sort(key=lambda hit: (-(hit.rerank_score or 0.0), order[hit.entity_id]))
         return TopicSearchOutcome(hits=rescored[:k], reranked=True)

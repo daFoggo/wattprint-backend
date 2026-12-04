@@ -13,8 +13,13 @@ Clock = Callable[[], float]
 
 class DeltaBuffer:
     def __init__(
-        self, emit: Emit, position: int | None, final: bool, min_chars: int = MIN_CHARS,
-        max_delay: float = MAX_DELAY, clock: Clock = time.monotonic,
+        self,
+        emit: Emit,
+        position: int | None,
+        final: bool,
+        min_chars: int = MIN_CHARS,
+        max_delay: float = MAX_DELAY,
+        clock: Clock = time.monotonic,
     ) -> None:
         self.emit = emit
         self.position = position

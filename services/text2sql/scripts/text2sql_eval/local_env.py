@@ -6,10 +6,11 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pydantic import SecretStr
-from sqlalchemy.engine import URL, make_url
+# E402: the script is run by path, so the package root goes on sys.path before these imports
+from pydantic import SecretStr  # noqa: E402
+from sqlalchemy.engine import URL, make_url  # noqa: E402
 
-from text2sql_service.settings import settings
+from text2sql_service.settings import settings  # noqa: E402
 
 
 def override_app_db(address: str) -> None:
@@ -35,8 +36,15 @@ def host_mapper(entries: list[str]) -> Any:
 
 
 def add_local_arguments(parser: Any) -> None:
-    parser.add_argument("--app-db", default="", help="host:port thay cho host:port trong DATABASE_URL")
     parser.add_argument(
-        "--source-host-map", action="append", default=[],
-        help="host=host:port, đổi host của URI database nguồn khi chạy từ máy host (ví dụ tên service Compose)",
+        "--app-db", default="", help="host:port thay cho host:port trong DATABASE_URL"
+    )
+    parser.add_argument(
+        "--source-host-map",
+        action="append",
+        default=[],
+        help=(
+            "host=host:port, đổi host của URI database nguồn khi chạy từ máy host (ví dụ tên "
+            "service Compose)"
+        ),
     )

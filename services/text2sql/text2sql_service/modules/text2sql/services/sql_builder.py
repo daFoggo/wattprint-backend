@@ -20,8 +20,18 @@ from .agent_catalog import (
 from .sql_guard import DIALECT
 
 Operator = Literal[
-    "equals", "not_equals", "contains", "not_contains", "greater_than", "greater_than_or_equal",
-    "less_than", "less_than_or_equal", "in", "not_in", "is_null", "is_not_null",
+    "equals",
+    "not_equals",
+    "contains",
+    "not_contains",
+    "greater_than",
+    "greater_than_or_equal",
+    "less_than",
+    "less_than_or_equal",
+    "in",
+    "not_in",
+    "is_null",
+    "is_not_null",
 ]
 Grain = Literal["day", "week", "month", "quarter", "year"]
 
@@ -31,21 +41,55 @@ NUMERIC_TYPES = re.compile(
     r"^(?:(?:small|big)?int(?:eger)?\d*|(?:small|big)?serial\d*|numeric|decimal|double|real|float|money)\b"
 )
 COMPARISONS: dict[str, type[exp.Binary]] = {
-    "equals": exp.EQ, "not_equals": exp.NEQ, "greater_than": exp.GT, "greater_than_or_equal": exp.GTE,
-    "less_than": exp.LT, "less_than_or_equal": exp.LTE,
+    "equals": exp.EQ,
+    "not_equals": exp.NEQ,
+    "greater_than": exp.GT,
+    "greater_than_or_equal": exp.GTE,
+    "less_than": exp.LT,
+    "less_than_or_equal": exp.LTE,
 }
 ALLOWED_EXPRESSION_NODES: tuple[type[exp.Expression], ...] = (
-    exp.Column, exp.Identifier, exp.Literal, exp.Null, exp.Boolean, exp.Paren, exp.Neg, exp.Star, exp.Distinct,
-    exp.AggFunc, exp.Filter, exp.Where, exp.Binary, exp.Not, exp.In, exp.Between, exp.Case, exp.If, exp.Coalesce,
-    exp.Nullif, exp.Round, exp.Abs, exp.Ceil, exp.Floor, exp.Greatest, exp.Least, exp.Cast, exp.DataType,
-    exp.Tuple, exp.Extract, exp.Var,
+    exp.Column,
+    exp.Identifier,
+    exp.Literal,
+    exp.Null,
+    exp.Boolean,
+    exp.Paren,
+    exp.Neg,
+    exp.Star,
+    exp.Distinct,
+    exp.AggFunc,
+    exp.Filter,
+    exp.Where,
+    exp.Binary,
+    exp.Not,
+    exp.In,
+    exp.Between,
+    exp.Case,
+    exp.If,
+    exp.Coalesce,
+    exp.Nullif,
+    exp.Round,
+    exp.Abs,
+    exp.Ceil,
+    exp.Floor,
+    exp.Greatest,
+    exp.Least,
+    exp.Cast,
+    exp.DataType,
+    exp.Tuple,
+    exp.Extract,
+    exp.Var,
 )
 
 
 class FilterArg(BaseModel):
     column: str = Field(description="Tên cột thuộc bảng của metric")
     operator: Operator
-    value: Any = Field(default=None, description="Ngày dạng YYYY-MM-DD; danh sách cho in/not_in; bỏ trống cho is_null")
+    value: Any = Field(
+        default=None,
+        description="Ngày dạng YYYY-MM-DD; danh sách cho in/not_in; bỏ trống cho is_null",
+    )
 
 
 class TimeGrainArg(BaseModel):
@@ -54,7 +98,9 @@ class TimeGrainArg(BaseModel):
 
 
 class OrderArg(BaseModel):
-    field: str = Field(description="'value' (giá trị metric) hoặc một cột trong group_by/time_grain")
+    field: str = Field(
+        description="'value' (giá trị metric) hoặc một cột trong group_by/time_grain"
+    )
     direction: Literal["asc", "desc"] = "desc"
 
 
@@ -62,19 +108,27 @@ class QueryMetricArgs(BaseModel):
     metric: str = Field(description="Tên hoặc id của metric")
     filters: list[FilterArg] = Field(default_factory=list)
     group_by: list[str] = Field(default_factory=list, description="Các cột để phân nhóm")
-    time_grain: TimeGrainArg | None = Field(default=None, description="Gom theo ngày/tuần/tháng/quý/năm")
+    time_grain: TimeGrainArg | None = Field(
+        default=None, description="Gom theo ngày/tuần/tháng/quý/năm"
+    )
     order_by: list[OrderArg] = Field(default_factory=list)
     limit: int | None = Field(default=None, ge=1, le=1000)
     skip_rules: list[str] = Field(
-        default_factory=list, description="Tên quy tắc chuyên gia không áp dụng, chỉ khi câu hỏi yêu cầu rõ"
+        default_factory=list,
+        description="Tên quy tắc chuyên gia không áp dụng, chỉ khi câu hỏi yêu cầu rõ",
     )
     assumption: str | None = Field(
-        default=None, max_length=300,
-        description="Giả định đã chọn khi câu hỏi thiếu thông tin, viết bằng lời thường cho người dùng",
+        default=None,
+        max_length=300,
+        description=(
+            "Giả định đã chọn khi câu hỏi thiếu thông tin, viết bằng lời thường cho người dùng"
+        ),
     )
     chart: dict[str, Any] | None = Field(
         default=None,
-        description="Biểu đồ cho kết quả (tùy chọn), cùng dạng như make_chart, dùng tên cột sẽ trả về",
+        description=(
+            "Biểu đồ cho kết quả (tùy chọn), cùng dạng như make_chart, dùng tên cột sẽ trả về"
+        ),
     )
 
 
@@ -121,21 +175,28 @@ def _literal(value: Any, column: ColumnInfo) -> exp.Expression:
         try:
             return exp.Literal.number(str(Decimal(str(value).strip())))
         except InvalidOperation:
-            raise ToolError(f"Giá trị '{value}' không phải số hợp lệ cho cột '{column.name}'.") from None
+            raise ToolError(
+                f"Giá trị '{value}' không phải số hợp lệ cho cột '{column.name}'."
+            ) from None
     if category in ("date", "timestamp"):
         try:
             parsed = datetime.fromisoformat(str(value).strip())
         except ValueError:
             raise ToolError(
-                f"Cột '{column.name}' là cột thời gian; giá trị phải là ngày ISO như {date.today().isoformat()}."
+                f"Cột '{column.name}' là cột thời gian; giá trị phải là ngày ISO như "
+                f"{date.today().isoformat()}."
             ) from None
-        return exp.Literal.string(parsed.date().isoformat() if category == "date" else parsed.isoformat(sep=" "))
+        return exp.Literal.string(
+            parsed.date().isoformat() if category == "date" else parsed.isoformat(sep=" ")
+        )
     if category == "boolean":
         if not isinstance(value, bool):
             raise ToolError(f"Cột '{column.name}' chỉ nhận true hoặc false.")
         return exp.Boolean(this=value)
     if category == "other":
-        raise ToolError(f"Không lọc được theo cột '{column.name}' (kiểu {column.data_type}); hãy dùng run_sql.")
+        raise ToolError(
+            f"Không lọc được theo cột '{column.name}' (kiểu {column.data_type}); hãy dùng run_sql."
+        )
     return exp.Literal.string(str(value))
 
 
@@ -160,10 +221,14 @@ def condition(column: ColumnInfo, operator: str, value: Any) -> exp.Expression:
     if operator in ("contains", "not_contains"):
         if type_category(column.data_type) != "text":
             raise ToolError(f"Toán tử {operator} chỉ dùng cho cột văn bản ('{column.name}').")
-        node = exp.ILike(this=target, expression=exp.Literal.string(f"%{_escape_like(str(value))}%"))
+        node = exp.ILike(
+            this=target, expression=exp.Literal.string(f"%{_escape_like(str(value))}%")
+        )
         return exp.Not(this=node) if operator == "not_contains" else node
     if operator not in ("equals", "not_equals") and type_category(column.data_type) not in (
-        "numeric", "date", "timestamp",
+        "numeric",
+        "date",
+        "timestamp",
     ):
         raise ToolError(f"Toán tử {operator} chỉ dùng cho cột số hoặc thời gian ('{column.name}').")
     return COMPARISONS[operator](this=target, expression=_literal(value, column))
@@ -173,15 +238,21 @@ def metric_expression(metric: MetricInfo, table: TableInfo) -> exp.Expression:
     advice = "hãy dùng get_metric để xem biểu thức rồi tự viết bằng run_sql."
     try:
         statements = parse(metric.expression, read=DIALECT)
-    except (SqlglotError, RecursionError):
+    except SqlglotError, RecursionError:
         raise ToolError(f"Không đọc được biểu thức của metric '{metric.name}'; {advice}") from None
     if len(statements) != 1 or statements[0] is None:
-        raise ToolError(f"Biểu thức của metric '{metric.name}' phải là đúng một biểu thức; {advice}")
+        raise ToolError(
+            f"Biểu thức của metric '{metric.name}' phải là đúng một biểu thức; {advice}"
+        )
     tree = statements[0]
     nodes = list(tree.walk())
-    unsupported = next((node for node in nodes if not isinstance(node, ALLOWED_EXPRESSION_NODES)), None)
-    if len(nodes) > MAX_EXPRESSION_NODES or unsupported is not None or not any(
-        isinstance(node, exp.AggFunc) for node in nodes
+    unsupported = next(
+        (node for node in nodes if not isinstance(node, ALLOWED_EXPRESSION_NODES)), None
+    )
+    if (
+        len(nodes) > MAX_EXPRESSION_NODES
+        or unsupported is not None
+        or not any(isinstance(node, exp.AggFunc) for node in nodes)
     ):
         raise ToolError(f"Biểu thức của metric '{metric.name}' không dựng tự động được; {advice}")
     for column in list(tree.find_all(exp.Column)):
@@ -196,11 +267,17 @@ def conditioned_columns(expression: exp.Expression) -> set[str]:
             conditions.append(node.this)
         elif isinstance(node, exp.Filter):
             conditions.append(node.expression)
-    return {column.name.lower() for condition in conditions for column in condition.find_all(exp.Column)}
+    return {
+        column.name.lower() for condition in conditions for column in condition.find_all(exp.Column)
+    }
 
 
 def _rule_conditions(
-    catalog: AgentCatalog, metric: MetricInfo, table: TableInfo, filtered: set[str], skipped: set[str],
+    catalog: AgentCatalog,
+    metric: MetricInfo,
+    table: TableInfo,
+    filtered: set[str],
+    skipped: set[str],
     built_in: set[str],
 ) -> tuple[list[exp.Expression], list[str], list[RuleUse]]:
     conditions: list[exp.Expression] = []
@@ -217,13 +294,15 @@ def _rule_conditions(
         for item in rule.conditions:
             if item.column.lower() in filtered:
                 notes.append(
-                    f"Quy tắc '{rule.name}': không áp điều kiện trên cột {item.column} vì câu hỏi đã lọc cột này."
+                    f"Quy tắc '{rule.name}': không áp điều kiện trên cột {item.column} vì câu "
+                    "hỏi đã lọc cột này."
                 )
                 yielded.append(item.column)
                 continue
             if item.column.lower() in built_in:
                 notes.append(
-                    f"Quy tắc '{rule.name}': điều kiện trên cột {item.column} đã nằm trong biểu thức metric nên không "
+                    f"Quy tắc '{rule.name}': điều kiện trên cột {item.column} đã nằm trong biểu "
+                    "thức metric nên không "
                     "lọc thêm."
                 )
                 inside.append(item.column)
@@ -238,8 +317,10 @@ def _rule_conditions(
             uses.append(RuleUse(rule.name, "yielded", yielded))
         if inside:
             uses.append(RuleUse(rule.name, "built_in", inside))
-        notes.extend(f"Ngoại lệ của quy tắc '{rule.name}': khi {item['when']} thì {item['outcome']}."
-                     for item in rule.exceptions)
+        notes.extend(
+            f"Ngoại lệ của quy tắc '{rule.name}': khi {item['when']} thì {item['outcome']}."
+            for item in rule.exceptions
+        )
     return conditions, notes, uses
 
 
@@ -254,7 +335,9 @@ def build_metric_query(catalog: AgentCatalog, args: QueryMetricArgs) -> BuiltQue
         column = table.column(args.time_grain.column)
         if type_category(column.data_type) not in ("date", "timestamp"):
             raise ToolError(f"Cột '{column.name}' không phải cột ngày hoặc ngày giờ.")
-        bucket: exp.Expression = exp.func("DATE_TRUNC", exp.Literal.string(args.time_grain.grain), _column(column))
+        bucket: exp.Expression = exp.func(
+            "DATE_TRUNC", exp.Literal.string(args.time_grain.grain), _column(column)
+        )
         if type_category(column.data_type) == "date":
             bucket = exp.cast(bucket, "date")
         projections.append(exp.alias_(bucket, column.name, quoted=True))
@@ -277,7 +360,11 @@ def build_metric_query(catalog: AgentCatalog, args: QueryMetricArgs) -> BuiltQue
         filtered.add(column.name.lower())
         where.append(condition(column, item.operator, item.value))
     rule_conditions, notes, uses = _rule_conditions(
-        catalog, metric, table, filtered, {name.strip().lower() for name in args.skip_rules},
+        catalog,
+        metric,
+        table,
+        filtered,
+        {name.strip().lower() for name in args.skip_rules},
         conditioned_columns(expression),
     )
     if where or rule_conditions:
@@ -285,11 +372,17 @@ def build_metric_query(catalog: AgentCatalog, args: QueryMetricArgs) -> BuiltQue
     if groups:
         query = query.group_by(*groups)
     for item in args.order_by:
-        alias = outputs.get(item.field.lower()) or outputs.get(table.column(item.field).name.lower())
+        alias = outputs.get(item.field.lower()) or outputs.get(
+            table.column(item.field).name.lower()
+        )
         if alias is None:
-            raise ToolError(f"Chỉ sắp xếp được theo 'value' hoặc cột có trong group_by/time_grain, không theo "
-                            f"'{item.field}'.")
-        query = query.order_by(exp.Ordered(this=exp.column(alias, quoted=True), desc=item.direction == "desc"))
+            raise ToolError(
+                f"Chỉ sắp xếp được theo 'value' hoặc cột có trong group_by/time_grain, không theo "
+                f"'{item.field}'."
+            )
+        query = query.order_by(
+            exp.Ordered(this=exp.column(alias, quoted=True), desc=item.direction == "desc")
+        )
     if args.limit is not None:
         query = query.limit(args.limit)
     if metric.warning_text:

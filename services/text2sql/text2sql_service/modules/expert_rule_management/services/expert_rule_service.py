@@ -24,9 +24,19 @@ from text2sql_service.modules.metric_management.api import (
     Metric,
 )
 
-from ..models import ExpertRule, ExpertRuleGlossaryLink, ExpertRuleMetricLink, ExpertRuleRevision, expert_rule_domains
+from ..models import (
+    ExpertRule,
+    ExpertRuleGlossaryLink,
+    ExpertRuleMetricLink,
+    ExpertRuleRevision,
+    expert_rule_domains,
+)
 from ..repositories import ExpertRuleRepository
-from ..utils.exceptions import ExpertRuleConflictError, ExpertRuleNotFoundError, ExpertRuleValidationError
+from ..utils.exceptions import (
+    ExpertRuleConflictError,
+    ExpertRuleNotFoundError,
+    ExpertRuleValidationError,
+)
 
 
 class ExpertRuleService:
@@ -57,7 +67,12 @@ class ExpertRuleService:
             raise ExpertRuleConflictError("Tên expert rule đã tồn tại trong kết nối này.")
         content = self._content(values, connection_id, table_id)
         domain_ids = self._domain_ids(values.get("business_domain_ids") or [])
-        rule = ExpertRule(connection_id=connection_id, table_id=table_id, name=name, normalized_name=name.casefold())
+        rule = ExpertRule(
+            connection_id=connection_id,
+            table_id=table_id,
+            name=name,
+            normalized_name=name.casefold(),
+        )
         self.session.add(rule)
         self.session.flush()
         self.domains.replace(rule.id, domain_ids)
@@ -96,7 +111,9 @@ class ExpertRuleService:
         if current.status != "draft":
             raise ExpertRuleConflictError("Chỉ có thể duyệt bản nháp hiện tại.")
         if not self._revision_is_live(rule, current):
-            raise ExpertRuleConflictError("Liên kết hoặc điều kiện đã thay đổi; hãy sửa bản nháp trước khi duyệt.")
+            raise ExpertRuleConflictError(
+                "Liên kết hoặc điều kiện đã thay đổi; hãy sửa bản nháp trước khi duyệt."
+            )
         current.status = "approved"
         rule.updated_at = utc_now()
         self.session.flush()
@@ -110,12 +127,18 @@ class ExpertRuleService:
         if serving is None:
             raise ExpertRuleConflictError("Expert rule chưa có bản được duyệt để thu hồi.")
         content = {
-            "description": serving.description, "conditions": serving.conditions,
-            "exceptions": serving.exceptions, "examples": serving.examples,
+            "description": serving.description,
+            "conditions": serving.conditions,
+            "exceptions": serving.exceptions,
+            "examples": serving.examples,
             "glossary": [
-                (link.term_id, link.glossary_revision_id) for link in self.repository.glossary_links(serving.id)
+                (link.term_id, link.glossary_revision_id)
+                for link in self.repository.glossary_links(serving.id)
             ],
-            "metrics": [(link.metric_id, link.fingerprint) for link in self.repository.metric_links(serving.id)],
+            "metrics": [
+                (link.metric_id, link.fingerprint)
+                for link in self.repository.metric_links(serving.id)
+            ],
         }
         rule.updated_at = utc_now()
         self._add_revision(rule.id, revisions[0].number + 1, content, status="revoked")
@@ -132,46 +155,73 @@ class ExpertRuleService:
             serving = self._serving(self.repository.revisions(rule.id))
             if serving is None or not self._revision_is_live(rule, serving):
                 continue
-            result.append({
-                "id": rule.id, "table_id": rule.table_id, "name": rule.name,
-                "business_domains": self.domains.read_one(rule.id),
-                "description": serving.description, "conditions": serving.conditions,
-                "exceptions": serving.exceptions, "examples": serving.examples,
-                "glossary_term_ids": self._glossary_ids(serving.id), "metric_ids": self._metric_ids(serving.id),
-            })
+            result.append(
+                {
+                    "id": rule.id,
+                    "table_id": rule.table_id,
+                    "name": rule.name,
+                    "business_domains": self.domains.read_one(rule.id),
+                    "description": serving.description,
+                    "conditions": serving.conditions,
+                    "exceptions": serving.exceptions,
+                    "examples": serving.examples,
+                    "glossary_term_ids": self._glossary_ids(serving.id),
+                    "metric_ids": self._metric_ids(serving.id),
+                }
+            )
         return result
 
     def options(self, connection_id: UUID) -> list[dict[str, Any]]:
         self._connection(connection_id)
-        tables = list(self.session.scalars(
-            select(DatabaseTable).join(DatabaseSchema).where(DatabaseSchema.connection_id == connection_id)
-            .order_by(DatabaseTable.name)
-        ))
+        tables = list(
+            self.session.scalars(
+                select(DatabaseTable)
+                .join(DatabaseSchema)
+                .where(DatabaseSchema.connection_id == connection_id)
+                .order_by(DatabaseTable.name)
+            )
+        )
         result = []
         for table in tables:
-            columns = list(self.session.scalars(
-                select(DatabaseColumn).where(DatabaseColumn.table_id == table.id)
-                .order_by(DatabaseColumn.ordinal_position)
-            ))
-            metrics = list(self.session.scalars(
-                select(Metric).where(Metric.table_id == table.id, Metric.is_active.is_(True)).order_by(Metric.name)
-            ))
+            columns = list(
+                self.session.scalars(
+                    select(DatabaseColumn)
+                    .where(DatabaseColumn.table_id == table.id)
+                    .order_by(DatabaseColumn.ordinal_position)
+                )
+            )
+            metrics = list(
+                self.session.scalars(
+                    select(Metric)
+                    .where(Metric.table_id == table.id, Metric.is_active.is_(True))
+                    .order_by(Metric.name)
+                )
+            )
             terms = []
             for term in self.glossary.repository.list(connection_id):
                 serving = self.glossary.serving_revision(term.id)
                 if serving and self._term_matches_table(connection_id, table.id, serving.id):
                     terms.append({"id": term.id, "name": term.canonical_name})
-            result.append({
-                "table_id": table.id, "name": table.name,
-                "columns": [
-                    {"id": column.id, "name": column.name, "data_type": column.data_type} for column in columns
-                ],
-                "glossary_terms": terms, "metrics": [{"id": metric.id, "name": metric.name} for metric in metrics],
-            })
+            result.append(
+                {
+                    "table_id": table.id,
+                    "name": table.name,
+                    "columns": [
+                        {"id": column.id, "name": column.name, "data_type": column.data_type}
+                        for column in columns
+                    ],
+                    "glossary_terms": terms,
+                    "metrics": [{"id": metric.id, "name": metric.name} for metric in metrics],
+                }
+            )
         return result
 
-    def _content(self, values: dict[str, Any], connection_id: UUID, table_id: UUID) -> dict[str, Any]:
-        conditions = [item if isinstance(item, dict) else item.model_dump() for item in values["conditions"]]
+    def _content(
+        self, values: dict[str, Any], connection_id: UUID, table_id: UUID
+    ) -> dict[str, Any]:
+        conditions = [
+            item if isinstance(item, dict) else item.model_dump() for item in values["conditions"]
+        ]
         for condition in conditions:
             column = self.session.get(DatabaseColumn, condition["column_id"])
             if column is None or column.table_id != table_id:
@@ -188,7 +238,9 @@ class ExpertRuleService:
                 raise ExpertRuleValidationError("Thuật ngữ không thuộc kết nối đang chọn.")
             serving = self.glossary.serving_revision(term_id)
             if serving is None or not self._term_matches_table(connection_id, table_id, serving.id):
-                raise ExpertRuleValidationError("Thuật ngữ cần bản đã duyệt liên kết tới bảng của rule.")
+                raise ExpertRuleValidationError(
+                    "Thuật ngữ cần bản đã duyệt liên kết tới bảng của rule."
+                )
             glossary.append((term_id, serving.id))
         metrics = []
         for metric_id in sorted(metric_ids):
@@ -199,27 +251,47 @@ class ExpertRuleService:
         return {
             "description": values["description"].strip() or None if values["description"] else None,
             "conditions": conditions,
-            "exceptions": [item if isinstance(item, dict) else item.model_dump() for item in values["exceptions"]],
-            "examples": [item if isinstance(item, dict) else item.model_dump() for item in values["examples"]],
-            "glossary": glossary, "metrics": metrics,
+            "exceptions": [
+                item if isinstance(item, dict) else item.model_dump()
+                for item in values["exceptions"]
+            ],
+            "examples": [
+                item if isinstance(item, dict) else item.model_dump() for item in values["examples"]
+            ],
+            "glossary": glossary,
+            "metrics": metrics,
         }
 
-    def _add_revision(self, rule_id: UUID, number: int, content: dict[str, Any], status: str = "draft") -> None:
+    def _add_revision(
+        self, rule_id: UUID, number: int, content: dict[str, Any], status: str = "draft"
+    ) -> None:
         revision = ExpertRuleRevision(
-            rule_id=rule_id, number=number, description=content["description"],
-            conditions=content["conditions"], exceptions=content["exceptions"],
-            examples=content["examples"], status=status,
+            rule_id=rule_id,
+            number=number,
+            description=content["description"],
+            conditions=content["conditions"],
+            exceptions=content["exceptions"],
+            examples=content["examples"],
+            status=status,
         )
         self.session.add(revision)
         self.session.flush()
         for term_id, glossary_revision_id in content["glossary"]:
-            self.session.add(ExpertRuleGlossaryLink(
-                revision_id=revision.id, term_id=term_id, glossary_revision_id=glossary_revision_id,
-            ))
+            self.session.add(
+                ExpertRuleGlossaryLink(
+                    revision_id=revision.id,
+                    term_id=term_id,
+                    glossary_revision_id=glossary_revision_id,
+                )
+            )
         for metric_id, fingerprint in content["metrics"]:
-            self.session.add(ExpertRuleMetricLink(
-                revision_id=revision.id, metric_id=metric_id, fingerprint=fingerprint,
-            ))
+            self.session.add(
+                ExpertRuleMetricLink(
+                    revision_id=revision.id,
+                    metric_id=metric_id,
+                    fingerprint=fingerprint,
+                )
+            )
         self.session.flush()
 
     def _revision_is_live(self, rule: ExpertRule, revision: ExpertRuleRevision) -> bool:
@@ -248,7 +320,7 @@ class ExpertRuleService:
                 if self._metric_fingerprint(metric) != link.fingerprint:
                     return False
             return True
-        except (ExpertRuleValidationError, ValueError):
+        except ExpertRuleValidationError, ValueError:
             return False
 
     def _term_matches_table(self, connection_id: UUID, table_id: UUID, revision_id: UUID) -> bool:
@@ -268,7 +340,13 @@ class ExpertRuleService:
 
     @staticmethod
     def _metric_fingerprint(metric: Metric) -> str:
-        value = [str(metric.table_id), metric.name, metric.expression, metric.description, metric.is_active]
+        value = [
+            str(metric.table_id),
+            metric.name,
+            metric.expression,
+            metric.description,
+            metric.is_active,
+        ]
         return hashlib.sha256(json.dumps(value, ensure_ascii=False).encode("utf-8")).hexdigest()
 
     def _glossary_ids(self, revision_id: UUID) -> list[UUID]:
@@ -279,11 +357,14 @@ class ExpertRuleService:
 
     def _glossary_targets(self, revision_id: UUID) -> list[tuple[UUID, UUID]]:
         return [
-            (link.term_id, link.glossary_revision_id) for link in self.repository.glossary_links(revision_id)
+            (link.term_id, link.glossary_revision_id)
+            for link in self.repository.glossary_links(revision_id)
         ]
 
     def _metric_targets(self, revision_id: UUID) -> list[tuple[UUID, str]]:
-        return [(link.metric_id, link.fingerprint) for link in self.repository.metric_links(revision_id)]
+        return [
+            (link.metric_id, link.fingerprint) for link in self.repository.metric_links(revision_id)
+        ]
 
     def _connection(self, connection_id: UUID) -> None:
         if self.session.get(DatabaseConnection, connection_id) is None:
@@ -291,7 +372,8 @@ class ExpertRuleService:
 
     def _table(self, connection_id: UUID, table_id: UUID) -> None:
         owner = self.session.scalar(
-            select(DatabaseSchema.connection_id).join(DatabaseTable, DatabaseTable.schema_id == DatabaseSchema.id)
+            select(DatabaseSchema.connection_id)
+            .join(DatabaseTable, DatabaseTable.schema_id == DatabaseSchema.id)
             .where(DatabaseTable.id == table_id)
         )
         if owner != connection_id:
@@ -324,20 +406,29 @@ class ExpertRuleService:
 
     def _revision(self, revision: ExpertRuleRevision) -> dict[str, Any]:
         return {
-            "number": revision.number, "status": revision.status,
-            "description": revision.description, "conditions": revision.conditions,
-            "exceptions": revision.exceptions, "examples": revision.examples,
+            "number": revision.number,
+            "status": revision.status,
+            "description": revision.description,
+            "conditions": revision.conditions,
+            "exceptions": revision.exceptions,
+            "examples": revision.examples,
             "glossary_term_ids": self._glossary_ids(revision.id),
-            "metric_ids": self._metric_ids(revision.id), "created_at": revision.created_at,
+            "metric_ids": self._metric_ids(revision.id),
+            "created_at": revision.created_at,
         }
 
     def _serialize(self, rule: ExpertRule) -> dict[str, Any]:
         revisions = self.repository.revisions(rule.id)
         serving = self._serving(revisions)
         return {
-            "id": rule.id, "connection_id": rule.connection_id, "table_id": rule.table_id,
-            "name": rule.name, "business_domains": self.domains.read_one(rule.id),
-            "current": self._revision(revisions[0]), "serving": self._revision(serving) if serving else None,
+            "id": rule.id,
+            "connection_id": rule.connection_id,
+            "table_id": rule.table_id,
+            "name": rule.name,
+            "business_domains": self.domains.read_one(rule.id),
+            "current": self._revision(revisions[0]),
+            "serving": self._revision(serving) if serving else None,
             "is_discoverable": serving is not None and self._revision_is_live(rule, serving),
-            "created_at": rule.created_at, "updated_at": rule.updated_at,
+            "created_at": rule.created_at,
+            "updated_at": rule.updated_at,
         }

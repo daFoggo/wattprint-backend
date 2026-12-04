@@ -7,6 +7,11 @@ from .table_dictionary import TableDictionary
 from .table_time_grain import TableTimeGrain
 
 __all__ = [
-    "ColumnAggregation", "ColumnDictionary", "ColumnSynonym", "IndicatorAggregation", "TableColumnRole",
-    "TableDictionary", "TableTimeGrain",
+    "ColumnAggregation",
+    "ColumnDictionary",
+    "ColumnSynonym",
+    "IndicatorAggregation",
+    "TableColumnRole",
+    "TableDictionary",
+    "TableTimeGrain",
 ]

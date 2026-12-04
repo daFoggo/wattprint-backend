@@ -24,7 +24,10 @@ def list_connections(
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 100,
 ) -> list[ConnectionOut]:
-    return [ConnectionOut.model_validate(item) for item in service.list_connections(offset=offset, limit=limit)]
+    return [
+        ConnectionOut.model_validate(item)
+        for item in service.list_connections(offset=offset, limit=limit)
+    ]
 
 
 @router.get("/database-connections/dialects", response_model=list[DialectOut])
@@ -41,9 +44,12 @@ def test_connection(body: ConnectionTestIn, service: ConnectionServiceDep) -> Co
 @router.post("/database-connections", response_model=ConnectionOut, status_code=201)
 def create_connection(body: ConnectionCreateIn, service: ConnectionServiceDep) -> ConnectionOut:
     result = service.register(
-        name=body.name, uri=body.uri,
-        schema_includes=body.schema_includes, schema_excludes=body.schema_excludes,
-        table_includes=body.table_includes, table_excludes=body.table_excludes,
+        name=body.name,
+        uri=body.uri,
+        schema_includes=body.schema_includes,
+        schema_excludes=body.schema_excludes,
+        table_includes=body.table_includes,
+        table_excludes=body.table_excludes,
     )
     response = ConnectionOut.model_validate(result)
     service.session.commit()
@@ -56,7 +62,9 @@ def get_connection(connection_id: UUID, service: ConnectionServiceDep) -> Connec
 
 
 @router.patch("/database-connections/{connection_id}", response_model=ConnectionOut)
-def update_connection(connection_id: UUID, body: ConnectionPatchIn, service: ConnectionServiceDep) -> ConnectionOut:
+def update_connection(
+    connection_id: UUID, body: ConnectionPatchIn, service: ConnectionServiceDep
+) -> ConnectionOut:
     result = service.update(connection_id, body.model_dump(exclude_unset=True))
     response = ConnectionOut.model_validate(result)
     service.session.commit()

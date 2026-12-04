@@ -17,7 +17,7 @@ from ..schemas import (
     PreprocessOut,
     QuestionAnswerOut,
 )
-from ..utils.exceptions import Text2SqlClientDisconnected
+from ..utils.exceptions import Text2SqlClientDisconnectedError
 from .answer_stream import SynthesizeStream
 from .chat_events import QUESTION_STARTED, SYNTHESIZE_STARTED, Emit, update_events
 
@@ -36,7 +36,11 @@ class PendingQuestion:
 
 AnswerQuestion = Callable[
     [
-        PreprocessOut, PreprocessedQuestionOut, Sequence[QuestionAnswerOut], PendingQuestion | None, str | None,
+        PreprocessOut,
+        PreprocessedQuestionOut,
+        Sequence[QuestionAnswerOut],
+        PendingQuestion | None,
+        str | None,
         Emit | None,
     ],
     QuestionAnswerOut | PendingQuestion,
@@ -46,16 +50,27 @@ TextCallback = Callable[[str], None]
 
 class Synthesize(Protocol):
     def __call__(
-        self, preprocess: PreprocessOut, answers: list[QuestionAnswerOut], on_text: TextCallback | None = None,
+        self,
+        preprocess: PreprocessOut,
+        answers: list[QuestionAnswerOut],
+        on_text: TextCallback | None = None,
     ) -> str: ...
 
 
 SCHEMA_MODULE = "text2sql_service.modules.text2sql.schemas.schema_text2sql"
 CHECKPOINT_TYPES = (
-    *((SCHEMA_MODULE, name) for name in (
-        "PreprocessOut", "PreprocessedQuestionOut", "QuestionKnowledgeOut", "CandidateOut", "KnowledgeHitOut",
-        "QuestionAnswerOut", "AgentStepOut",
-    )),
+    *(
+        (SCHEMA_MODULE, name)
+        for name in (
+            "PreprocessOut",
+            "PreprocessedQuestionOut",
+            "QuestionKnowledgeOut",
+            "CandidateOut",
+            "KnowledgeHitOut",
+            "QuestionAnswerOut",
+            "AgentStepOut",
+        )
+    ),
     (__name__, "PendingQuestion"),
     ("text2sql_service.agent.tool_agent", "ToolAgentPause"),
 )
@@ -117,10 +132,17 @@ class ChatRun:
 def clarification_request(pending: dict[int, PendingQuestion]) -> dict[str, Any]:
     items = [pending[position] for position in sorted(pending)]
     if len(items) == 1:
-        return {"question": items[0].question, "options": items[0].options, "positions": [items[0].position]}
+        return {
+            "question": items[0].question,
+            "options": items[0].options,
+            "positions": [items[0].position],
+        }
     return {
-        "question": "\n".join(f"{index}. {item.question}" for index, item in enumerate(items, start=1)),
-        "options": [], "positions": [item.position for item in items],
+        "question": "\n".join(
+            f"{index}. {item.question}" for index, item in enumerate(items, start=1)
+        ),
+        "options": [],
+        "positions": [item.position for item in items],
     }
 
 
@@ -142,14 +164,23 @@ def _ready_questions(state: ChatState) -> list[Send] | str:
         if item.position in done or not all(position in done for position in item.depends_on):
             continue
         task: QuestionTask = {
-            "preprocess": preprocess, "item": item, "prior": [done[position] for position in item.depends_on],
+            "preprocess": preprocess,
+            "item": item,
+            "prior": [done[position] for position in item.depends_on],
         }
         if item.position not in pending:
             sends.append(Send("answer_question", task))
         elif item.position in replies:
-            sends.append(Send("answer_question", {
-                **task, "pending": pending[item.position], "reply": replies[item.position],
-            }))
+            sends.append(
+                Send(
+                    "answer_question",
+                    {
+                        **task,
+                        "pending": pending[item.position],
+                        "reply": replies[item.position],
+                    },
+                )
+            )
     if sends:
         return sends
     return "clarify" if pending else "synthesize"
@@ -160,7 +191,7 @@ def _emitter(runtime: Runtime[ChatGraphContext]) -> Emit:
 
     def emit(event: str, data: dict[str, Any]) -> None:
         if runtime.context.should_stop():
-            raise Text2SqlClientDisconnected()
+            raise Text2SqlClientDisconnectedError()
         writer({"event": event, "data": data})
 
     return emit
@@ -171,9 +202,17 @@ def _answer_question(task: QuestionTask, runtime: Runtime[ChatGraphContext]) -> 
     pending = task.get("pending")
     emit = _emitter(runtime) if runtime.context.streaming else None
     if emit is not None:
-        emit(QUESTION_STARTED, {"position": item.position, "question": item.question, "resumed": pending is not None})
+        emit(
+            QUESTION_STARTED,
+            {"position": item.position, "question": item.question, "resumed": pending is not None},
+        )
     result = runtime.context.answer_question(
-        task["preprocess"], item, task["prior"], pending, task.get("reply"), emit,
+        task["preprocess"],
+        item,
+        task["prior"],
+        pending,
+        task.get("reply"),
+        emit,
     )
     update: dict[str, Any] = {"replies": {item.position: None}} if pending is not None else {}
     if isinstance(result, PendingQuestion):
@@ -211,7 +250,9 @@ def _build_graph() -> StateGraph:
     graph.add_node("synthesize", _synthesize)
     graph.add_edge(START, "preprocess")
     graph.add_edge("preprocess", "dispatch")
-    graph.add_conditional_edges("dispatch", _ready_questions, ["answer_question", "clarify", "synthesize"])
+    graph.add_conditional_edges(
+        "dispatch", _ready_questions, ["answer_question", "clarify", "synthesize"]
+    )
     graph.add_edge("answer_question", "dispatch")
     graph.add_edge("clarify", "dispatch")
     graph.add_edge("synthesize", END)
@@ -233,12 +274,14 @@ class SnapshotSaver(InMemorySaver):
         ]
         writes = [
             [namespace, checkpoint_id, task_id, index, task, channel, list(value), path]
-            for (thread, namespace, checkpoint_id), items in self.writes.items() if thread == thread_id
+            for (thread, namespace, checkpoint_id), items in self.writes.items()
+            if thread == thread_id
             for (task_id, index), (task, channel, value, path) in items.items()
         ]
         blobs = [
             [namespace, channel, version, list(value)]
-            for (thread, namespace, channel, version), value in self.blobs.items() if thread == thread_id
+            for (thread, namespace, channel, version), value in self.blobs.items()
+            if thread == thread_id
         ]
         kind, data = self.serde.dumps_typed({"storage": storage, "writes": writes, "blobs": blobs})
         if kind != "msgpack":
@@ -248,15 +291,27 @@ class SnapshotSaver(InMemorySaver):
     def import_thread(self, thread_id: str, snapshot: bytes) -> None:
         data = self.serde.loads_typed(("msgpack", snapshot))
         for namespace, checkpoint_id, checkpoint, metadata, parent in data["storage"]:
-            self.storage[thread_id][namespace][checkpoint_id] = (tuple(checkpoint), tuple(metadata), parent)
+            self.storage[thread_id][namespace][checkpoint_id] = (
+                tuple(checkpoint),
+                tuple(metadata),
+                parent,
+            )
         for namespace, checkpoint_id, task_id, index, task, channel, value, path in data["writes"]:
-            self.writes[(thread_id, namespace, checkpoint_id)][(task_id, index)] = (task, channel, tuple(value), path)
+            self.writes[(thread_id, namespace, checkpoint_id)][(task_id, index)] = (
+                task,
+                channel,
+                tuple(value),
+                path,
+            )
         for namespace, channel, version, value in data["blobs"]:
             self.blobs[(thread_id, namespace, channel, version)] = tuple(value)
 
 
 def run_chat_graph(
-    context: ChatGraphContext, thread_id: str, reply: str | None = None, snapshot: bytes | None = None,
+    context: ChatGraphContext,
+    thread_id: str,
+    reply: str | None = None,
+    snapshot: bytes | None = None,
     on_event: Emit | None = None,
 ) -> ChatRun:
     saver = SnapshotSaver()
@@ -265,12 +320,16 @@ def run_chat_graph(
     graph = chat_graph_builder.compile(checkpointer=saver)
     config = {"configurable": {"thread_id": thread_id}, "recursion_limit": RECURSION_LIMIT}
     start: Any = Command(resume=reply) if snapshot is not None else {"answers": {}}
-    for mode, chunk in graph.stream(start, config, context=context, stream_mode=STREAM_MODES, durability="exit"):
+    for mode, chunk in graph.stream(
+        start, config, context=context, stream_mode=STREAM_MODES, durability="exit"
+    ):
         if on_event is None:
             continue
-        events = [(chunk["event"], chunk["data"])] if mode == "custom" else [
-            event for node, update in chunk.items() for event in update_events(node, update)
-        ]
+        events = (
+            [(chunk["event"], chunk["data"])]
+            if mode == "custom"
+            else [event for node, update in chunk.items() for event in update_events(node, update)]
+        )
         for event, data in events:
             on_event(event, data)
     snapshot_state = graph.get_state(config)
@@ -278,5 +337,9 @@ def run_chat_graph(
     if not snapshot_state.interrupts:
         return ChatRun(state=state)
     request = snapshot_state.interrupts[0].value
-    clarification = Clarification(request["question"], list(request["options"]), list(request["positions"]))
-    return ChatRun(state=state, clarification=clarification, snapshot=saver.export_thread(thread_id))
+    clarification = Clarification(
+        request["question"], list(request["options"]), list(request["positions"])
+    )
+    return ChatRun(
+        state=state, clarification=clarification, snapshot=saver.export_thread(thread_id)
+    )

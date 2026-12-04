@@ -34,8 +34,13 @@ class ColumnInfo:
 
     def describe(self) -> dict[str, Any]:
         return {
-            "name": self.name, "data_type": self.data_type, "label": self.label, "description": self.description,
-            "synonyms": list(self.synonyms), "contains_pii": self.contains_pii, "unit": self.unit,
+            "name": self.name,
+            "data_type": self.data_type,
+            "label": self.label,
+            "description": self.description,
+            "synonyms": list(self.synonyms),
+            "contains_pii": self.contains_pii,
+            "unit": self.unit,
             "format": self.format,
         }
 
@@ -57,10 +62,16 @@ class TableInfo:
     def column(self, reference: str) -> ColumnInfo:
         key = normalized(reference)
         for column in self.columns:
-            if key in (column.name.lower(), normalized(column.label), *(normalized(item) for item in column.synonyms)):
+            if key in (
+                column.name.lower(),
+                normalized(column.label),
+                *(normalized(item) for item in column.synonyms),
+            ):
                 return column
         names = ", ".join(column.name for column in self.columns)
-        raise ToolError(f"Cột '{reference}' không thuộc bảng {self.qualified_name}. Các cột hợp lệ: {names}.")
+        raise ToolError(
+            f"Cột '{reference}' không thuộc bảng {self.qualified_name}. Các cột hợp lệ: {names}."
+        )
 
 
 @dataclass(frozen=True)
@@ -96,11 +107,15 @@ class RuleInfo:
 
     def describe(self, table: TableInfo | None) -> dict[str, Any]:
         return {
-            "name": self.name, "table": table.qualified_name if table else None, "description": self.description,
+            "name": self.name,
+            "table": table.qualified_name if table else None,
+            "description": self.description,
             "conditions": [
-                {"column": item.column, "operator": item.operator, "value": item.value} for item in self.conditions
+                {"column": item.column, "operator": item.operator, "value": item.value}
+                for item in self.conditions
             ],
-            "exceptions": list(self.exceptions), "examples": list(self.examples),
+            "exceptions": list(self.exceptions),
+            "examples": list(self.examples),
         }
 
 
@@ -121,18 +136,40 @@ class AgentCatalog:
                 self.table_names.setdefault(name, qualified[0])
 
     def table(self, reference: str) -> TableInfo:
-        return _find(reference, self.tables.values(), lambda item: (
-            str(item.id), item.qualified_name.lower(), item.name.lower(), normalized(item.label),
-        ), "bảng", lambda item: item.qualified_name)
+        return _find(
+            reference,
+            self.tables.values(),
+            lambda item: (
+                str(item.id),
+                item.qualified_name.lower(),
+                item.name.lower(),
+                normalized(item.label),
+            ),
+            "bảng",
+            lambda item: item.qualified_name,
+        )
 
     def metric(self, reference: str) -> MetricInfo:
-        return _find(reference, self.metrics.values(), lambda item: (
-            str(item.id), item.name.lower(), normalized(item.label or item.name),
-        ), "metric", lambda item: item.name)
+        return _find(
+            reference,
+            self.metrics.values(),
+            lambda item: (
+                str(item.id),
+                item.name.lower(),
+                normalized(item.label or item.name),
+            ),
+            "metric",
+            lambda item: item.name,
+        )
 
     def rule(self, reference: str) -> RuleInfo:
-        return _find(reference, self.rules, lambda item: (str(item.id), normalized(item.name)), "quy tắc",
-                     lambda item: item.name)
+        return _find(
+            reference,
+            self.rules,
+            lambda item: (str(item.id), normalized(item.name)),
+            "quy tắc",
+            lambda item: item.name,
+        )
 
     def metric_rules(self, metric_id: UUID) -> list[RuleInfo]:
         return [rule for rule in self.rules if metric_id in rule.metric_ids]
@@ -141,16 +178,29 @@ class AgentCatalog:
         return [metric for metric in self.metrics.values() if metric.table_id == table_id]
 
 
-def _find[Entry](reference: str, entries: Iterable[Entry], keys: Any, kind: str, label: Any) -> Entry:
+def _find[Entry](
+    reference: str, entries: Iterable[Entry], keys: Any, kind: str, label: Any
+) -> Entry:
     wanted = reference.strip()
     candidates = list(entries)
-    matches = [entry for entry in candidates if wanted.lower() in keys(entry) or normalized(wanted) in keys(entry)]
+    matches = [
+        entry
+        for entry in candidates
+        if wanted.lower() in keys(entry) or normalized(wanted) in keys(entry)
+    ]
     if len(matches) == 1:
         return matches[0]
     if matches:
-        raise ToolError(f"'{reference}' khớp nhiều {kind}: {', '.join(label(item) for item in matches)}. Dùng id.")
+        raise ToolError(
+            f"'{reference}' khớp nhiều {kind}: {', '.join(label(item) for item in matches)}. "
+            "Dùng id."
+        )
     query = normalized(wanted)
-    similar = [label(entry) for entry in candidates if any(query in key or key in query for key in keys(entry) if key)]
+    similar = [
+        label(entry)
+        for entry in candidates
+        if any(query in key or key in query for key in keys(entry) if key)
+    ]
     hint = f" Gần giống: {', '.join(similar[:MAX_SUGGESTIONS])}." if similar else ""
     raise ToolError(f"Không tìm thấy {kind} '{reference}'.{hint}")
 
@@ -162,17 +212,27 @@ def load_catalog(session: Session, connection_id: UUID) -> AgentCatalog:
     for entry in context.columns:
         dictionary = entry.dictionary
         column_names[entry.column.id] = entry.column.name
-        columns_by_table.setdefault(entry.column.table_id, []).append(ColumnInfo(
-            name=entry.column.name, data_type=entry.column.data_type, label=entry.label,
-            description=(dictionary.description if dictionary else None) or entry.column.description,
-            synonyms=tuple(entry.synonyms), contains_pii=bool(dictionary and dictionary.contains_pii),
-            unit=(dictionary.unit if dictionary else None) or None,
-            format=(dictionary.format if dictionary else None) or None,
-        ))
+        columns_by_table.setdefault(entry.column.table_id, []).append(
+            ColumnInfo(
+                name=entry.column.name,
+                data_type=entry.column.data_type,
+                label=entry.label,
+                description=(dictionary.description if dictionary else None)
+                or entry.column.description,
+                synonyms=tuple(entry.synonyms),
+                contains_pii=bool(dictionary and dictionary.contains_pii),
+                unit=(dictionary.unit if dictionary else None) or None,
+                format=(dictionary.format if dictionary else None) or None,
+            )
+        )
     tables = {
         table_id: TableInfo(
-            id=table_id, schema=entry.schema.name, name=entry.table.name, label=entry.label,
-            description=(entry.dictionary.description if entry.dictionary else None) or entry.table.description,
+            id=table_id,
+            schema=entry.schema.name,
+            name=entry.table.name,
+            label=entry.label,
+            description=(entry.dictionary.description if entry.dictionary else None)
+            or entry.table.description,
             grain=entry.dictionary.grain_description if entry.dictionary else None,
             columns=tuple(columns_by_table.get(table_id, [])),
         )
@@ -180,23 +240,35 @@ def load_catalog(session: Session, connection_id: UUID) -> AgentCatalog:
     }
     metrics = {
         metric.id: MetricInfo(
-            id=metric.id, name=metric.name, label=metric.label, expression=metric.expression,
-            description=metric.description, format=metric.format, currency=metric.currency,
-            warning_text=metric.warning_text, table_id=metric.table_id,
+            id=metric.id,
+            name=metric.name,
+            label=metric.label,
+            expression=metric.expression,
+            description=metric.description,
+            format=metric.format,
+            currency=metric.currency,
+            warning_text=metric.warning_text,
+            table_id=metric.table_id,
         )
-        for metric in context.metrics if metric.table_id is not None
+        for metric in context.metrics
+        if metric.table_id is not None
     }
     rules = [
         RuleInfo(
-            id=rule["id"], name=rule["name"], table_id=rule["table_id"], description=rule["description"],
+            id=rule["id"],
+            name=rule["name"],
+            table_id=rule["table_id"],
+            description=rule["description"],
             conditions=tuple(
                 RuleCondition(
                     column=column_names.get(UUID(str(item["column_id"])), str(item["column_id"])),
-                    operator=item["operator"], value=item.get("value"),
+                    operator=item["operator"],
+                    value=item.get("value"),
                 )
                 for item in rule["conditions"]
             ),
-            exceptions=tuple(rule["exceptions"] or ()), examples=tuple(rule["examples"] or ()),
+            exceptions=tuple(rule["exceptions"] or ()),
+            examples=tuple(rule["examples"] or ()),
             metric_ids=frozenset(UUID(str(item)) for item in rule["metric_ids"]),
         )
         for rule in ExpertRuleService(session).discovery(connection_id)

@@ -1,4 +1,3 @@
-
 from collections.abc import Iterator
 from typing import Any, Protocol
 
@@ -15,8 +14,12 @@ class ColumnSuggestion(BaseModel):
     column_name: str = Field(description="Tên cột vật lý, giữ nguyên như đầu vào.")
     display_name: str = Field(description="Nhãn dễ hiểu bằng tiếng Việt, tối đa 255 ký tự.")
     description: str | None = Field(default=None, description="Mô tả cột, null nếu thiếu căn cứ.")
-    business_term: str | None = Field(default=None, description="Thuật ngữ nghiệp vụ, null nếu không rõ.")
-    unit: str | None = Field(default=None, description="Đơn vị đo nếu biết chắc, nếu không thì null.")
+    business_term: str | None = Field(
+        default=None, description="Thuật ngữ nghiệp vụ, null nếu không rõ."
+    )
+    unit: str | None = Field(
+        default=None, description="Đơn vị đo nếu biết chắc, nếu không thì null."
+    )
 
 
 class ColumnSuggestions(BaseModel):
@@ -28,9 +31,12 @@ class ColumnSuggestions(BaseModel):
 class TableSuggestion(BaseModel):
     display_name: str = Field(description="Tên hiển thị ngắn gọn, dễ hiểu bằng tiếng Việt.")
     description: str | None = Field(default=None, description="Mô tả bảng, null nếu thiếu căn cứ.")
-    grain_description: str | None = Field(default=None, description="Một dòng đại diện cho điều gì, null nếu chưa rõ.")
+    grain_description: str | None = Field(
+        default=None, description="Một dòng đại diện cho điều gì, null nếu chưa rõ."
+    )
     created_at_column: str | None = Field(
-        default=None, description="Tên cột ghi thời điểm tạo bản ghi, phải khớp tên cột đầu vào hoặc null."
+        default=None,
+        description="Tên cột ghi thời điểm tạo bản ghi, phải khớp tên cột đầu vào hoặc null.",
     )
 
 
@@ -38,7 +44,8 @@ class DictionarySuggester(Protocol):
     def ensure_ready(self) -> None: ...
 
     def suggest_column_batches(
-        self, contexts: list[dict[str, Any]],
+        self,
+        contexts: list[dict[str, Any]],
     ) -> Iterator[tuple[int, ColumnSuggestions | Exception | None]]: ...
 
     def suggest_table(self, context: dict[str, Any]) -> TableSuggestion | None: ...
@@ -49,11 +56,14 @@ class LlmDictionarySuggester:
         get_chat_model()
 
     def suggest_column_batches(
-        self, contexts: list[dict[str, Any]],
+        self,
+        contexts: list[dict[str, Any]],
     ) -> Iterator[tuple[int, ColumnSuggestions | Exception | None]]:
         model = structured_model(ColumnSuggestions)
         inputs = [build_messages(column_dictionary_prompt, context) for context in contexts]
-        results = model.batch_as_completed(inputs, config={"max_concurrency": MAX_CONCURRENCY}, return_exceptions=True)
+        results = model.batch_as_completed(
+            inputs, config={"max_concurrency": MAX_CONCURRENCY}, return_exceptions=True
+        )
         for index, result in results:
             if isinstance(result, Exception) or result is None:
                 yield index, result

@@ -11,7 +11,10 @@ class DatabaseColumn(BaseModel):
     __table_args__ = (UniqueConstraint("table_id", "name"),)
 
     table_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("database_tables.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True),
+        ForeignKey("database_tables.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     data_type: Mapped[str] = mapped_column(Text, nullable=False)

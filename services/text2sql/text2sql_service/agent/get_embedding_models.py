@@ -8,7 +8,7 @@ from wattprint_common.exceptions import (
 from text2sql_service.settings import settings
 
 
-class EmbeddingUnavailable(ServiceUnavailableError):
+class EmbeddingUnavailableError(ServiceUnavailableError):
     abstract = False
     code = "embedding_unavailable"
     message = "Không thể tạo embedding."
@@ -16,7 +16,10 @@ class EmbeddingUnavailable(ServiceUnavailableError):
 
 class OpenRouterEmbedding:
     def __init__(
-        self, client: httpx.Client | None = None, model: str | None = None, dimensions: int | None = None
+        self,
+        client: httpx.Client | None = None,
+        model: str | None = None,
+        dimensions: int | None = None,
     ) -> None:
         self.client = client or httpx.Client(timeout=60)
         self.model = model or settings.text2sql_embedding_model
@@ -26,11 +29,13 @@ class OpenRouterEmbedding:
         if not texts:
             return []
         if settings.openrouter_api_key is None:
-            raise EmbeddingUnavailable("Cần cấu hình OPENROUTER_API_KEY để tạo embedding.")
+            raise EmbeddingUnavailableError("Cần cấu hình OPENROUTER_API_KEY để tạo embedding.")
         try:
             response = self.client.post(
                 f"{settings.openrouter_base_url.rstrip('/')}/embeddings",
-                headers={"Authorization": f"Bearer {settings.openrouter_api_key.get_secret_value()}"},
+                headers={
+                    "Authorization": f"Bearer {settings.openrouter_api_key.get_secret_value()}"
+                },
                 json={"model": self.model, "input": list(texts), "dimensions": self.dimensions},
             )
             response.raise_for_status()
@@ -41,14 +46,18 @@ class OpenRouterEmbedding:
             for item in data:
                 index = item["index"]
                 vector = item["embedding"]
-                if not isinstance(index, int) or not 0 <= index < len(texts) or len(vector) != self.dimensions:
+                if (
+                    not isinstance(index, int)
+                    or not 0 <= index < len(texts)
+                    or len(vector) != self.dimensions
+                ):
                     raise ValueError("invalid embedding response")
                 vectors[index] = vector
             if any(vector is None for vector in vectors):
                 raise ValueError("missing embedding")
             return [vector for vector in vectors if vector is not None]
         except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
-            raise EmbeddingUnavailable() from error
+            raise EmbeddingUnavailableError() from error
 
     def close(self) -> None:
         self.client.close()

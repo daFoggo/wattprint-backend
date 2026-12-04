@@ -69,9 +69,9 @@
 
 ### Task 4: Lint và test theo chuẩn chung
 
-- [ ] Ruff chung (100 ký tự, `B`, `UP`, `N`), commit riêng; bỏ `check_conventions.py`, chuyển luật import của `agent/` sang `check_boundaries.py`.
-- [ ] `unittest` chạy bằng `pytest`; thêm vào `testpaths`; số test không đổi.
-- [ ] Verify: verify chung xanh.
+- [x] Ruff chung (100 ký tự, `B`, `UP`, `N`), commit riêng; bỏ `check_conventions.py`, chuyển luật import của `agent/` sang `check_boundaries.py`.
+- [x] `unittest` chạy bằng `pytest`; thêm vào `testpaths`; số test không đổi.
+- [x] Verify: verify chung xanh.
 
 ### Task 5: Async, mã nền chung, baseline database
 
@@ -114,7 +114,8 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - Task 0, 1 xong. Dọn đã commit ở repo agent (`f1359dd`): 347 test, bỏ qua 18; bảng đối chiếu khớp sau khi dựng lại.
 - Task 2 xong: stack chạy `services/text2sql` (348 test, bỏ qua 18; contract + copilot + export/watch/outbound 202 passed); bảng đối chiếu khớp. Connection `wattprint` mới, id đã ghi vào `.env`. Stack agent cũ đã dừng (chưa xóa).
 - Task 3 xong: 347 test text2sql (bỏ qua 18), contract + copilot + export 178 passed, bảng đối chiếu khớp.
-- Tiếp: Task 4.
+- Task 4 xong: ruff chung, `uv run --group text2sql pytest services/text2sql/tests` (329 passed, 18 skipped).
+- Tiếp: Task 5.
 - Câu Wappi (dòng 11) dao động theo LLM: một lần trả "không có dữ liệu", hai lần chạy lại trùng số mốc.
 
 ## Phán quyết
@@ -129,4 +130,6 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - Database mất kết nối trả 503 `database_unavailable` như service khác (trước là 500).
 - `check_ownership.py` cho text2sql đọc `reading_1h`, `reading_1d` của bản đọc riêng (`OWN_COPIES`).
 - `model_registry.py` đặt ở gốc package.
+- Ruff format không đụng `services/text2sql/alembic/versions` (như service khác); lint bỏ E501/B905 ở đó tới khi baseline thay.
+- Test text2sql bị bỏ qua khi không cài nhóm `text2sql` (image khác không có gói đó).
 - Bỏ hai test khóa/token chung trong text2sql: cùng một thư viện, `tests/contract/test_claims.py` giữ định dạng.

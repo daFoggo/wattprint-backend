@@ -17,7 +17,11 @@ class ChildRepository(BaseRepository[ChildModel]):
         ids = list(parent_ids)
         if not ids:
             return []
-        statement = select(self.model).where(getattr(self.model, self.parent_key).in_(ids)).order_by(self.model.id)
+        statement = (
+            select(self.model)
+            .where(getattr(self.model, self.parent_key).in_(ids))
+            .order_by(self.model.id)
+        )
         return list(self.session.scalars(statement).all())
 
     def delete_by_parent_id(self, parent_id: UUID) -> None:

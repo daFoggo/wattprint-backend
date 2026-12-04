@@ -26,9 +26,12 @@ from .get_chat_models import build_messages, get_chat_model
 logger = logging.getLogger(__name__)
 
 EXHAUSTED_NOTICE = (
-    "Đã hết lượt gọi công cụ. Trả lời ngay bằng các kết quả đã có; nói rõ phần nào chưa trả lời được và vì sao."
+    "Đã hết lượt gọi công cụ. Trả lời ngay bằng các kết quả đã có; nói rõ phần nào chưa trả lời "
+    "được và vì sao."
 )
-REPEATED_FAILURE = "Lời gọi này đã lỗi trước đó với đúng các tham số này. Hãy sửa tham số hoặc đổi cách làm."
+REPEATED_FAILURE = (
+    "Lời gọi này đã lỗi trước đó với đúng các tham số này. Hãy sửa tham số hoặc đổi cách làm."
+)
 SECOND_PAUSE = "Mỗi lượt chỉ dừng chờ người dùng một lần; lời gọi này bị bỏ qua."
 
 
@@ -36,7 +39,7 @@ class ToolError(Exception):
     pass
 
 
-class AgentPause(Exception):
+class AgentPauseError(Exception):
     def __init__(self, payload: dict[str, Any]) -> None:
         super().__init__("agent paused")
         self.payload = payload
@@ -94,7 +97,11 @@ class ToolAgentResult:
 
 
 def _stream_round(
-    runnable: Any, messages: list[AnyMessage], on_text: TextStream, round_: int, can_call_tools: bool = True,
+    runnable: Any,
+    messages: list[AnyMessage],
+    on_text: TextStream,
+    round_: int,
+    can_call_tools: bool = True,
 ) -> AIMessage:
     acc: AIMessageChunk | None = None
     pushed = 0
@@ -117,7 +124,11 @@ def _stream_round(
 
 
 def _model_reply(
-    runnable: Any, messages: list[AnyMessage], context: ToolAgentContext, round_: int, can_call_tools: bool = True,
+    runnable: Any,
+    messages: list[AnyMessage],
+    context: ToolAgentContext,
+    round_: int,
+    can_call_tools: bool = True,
 ) -> AIMessage:
     if context.on_text is None:
         return runnable.invoke(messages)
@@ -130,24 +141,35 @@ def _call_model(state: ToolAgentState, runtime: Runtime[ToolAgentContext]) -> di
     round_ = state["rounds"]
     if round_ >= context.max_steps:
         notice = HumanMessage(content=EXHAUSTED_NOTICE)
-        reply = _model_reply(model, [*state["messages"], notice], context, round_, can_call_tools=False)
+        reply = _model_reply(
+            model, [*state["messages"], notice], context, round_, can_call_tools=False
+        )
         return {"messages": [notice, reply], "exhausted": True}
-    return {"messages": [_model_reply(model.bind_tools(list(context.tools)), state["messages"], context, round_)]}
+    return {
+        "messages": [
+            _model_reply(model.bind_tools(list(context.tools)), state["messages"], context, round_)
+        ]
+    }
 
 
 def _validation_message(error: ValidationError) -> str:
     return "; ".join(
-        f"{'.'.join(str(part) for part in item['loc']) or 'arguments'}: {item['msg']}" for item in error.errors()
+        f"{'.'.join(str(part) for part in item['loc']) or 'arguments'}: {item['msg']}"
+        for item in error.errors()
     )
 
 
-def _run_tool(tools: dict[str, BaseTool], name: str, arguments: dict[str, Any], failed_calls: set[str]) -> Any:
+def _run_tool(
+    tools: dict[str, BaseTool], name: str, arguments: dict[str, Any], failed_calls: set[str]
+) -> Any:
     key = json.dumps([name, arguments], ensure_ascii=False, sort_keys=True, default=str)
     if key in failed_calls:
         return {"error": REPEATED_FAILURE}
     tool = tools.get(name)
     if tool is None:
-        output: Any = {"error": f"Không có công cụ '{name}'. Các công cụ hợp lệ: {', '.join(sorted(tools))}."}
+        output: Any = {
+            "error": f"Không có công cụ '{name}'. Các công cụ hợp lệ: {', '.join(sorted(tools))}."
+        }
     else:
         try:
             return tool.invoke(arguments)
@@ -171,24 +193,35 @@ def _call_tools(state: ToolAgentState, runtime: Runtime[ToolAgentContext]) -> di
             on_tool_start(call["name"], call["args"])
         try:
             output = _run_tool(tools, call["name"], call["args"], runtime.context.failed_calls)
-        except AgentPause as signal:
+        except AgentPauseError as signal:
             if pause is None:
-                pause = {"tool_call_id": call["id"], "tool": call["name"], "payload": signal.payload}
+                pause = {
+                    "tool_call_id": call["id"],
+                    "tool": call["name"],
+                    "payload": signal.payload,
+                }
                 continue
             output = {"error": SECOND_PAUSE}
         if runtime.context.on_tool is not None:
             runtime.context.on_tool(call["name"], call["args"], output)
-        messages.append(ToolMessage(
-            content=json.dumps(output, ensure_ascii=False, default=to_jsonable_python),
-            tool_call_id=call["id"], name=call["name"],
-            status="error" if isinstance(output, dict) and "error" in output else "success",
-        ))
+        messages.append(
+            ToolMessage(
+                content=json.dumps(output, ensure_ascii=False, default=to_jsonable_python),
+                tool_call_id=call["id"],
+                name=call["name"],
+                status="error" if isinstance(output, dict) and "error" in output else "success",
+            )
+        )
     return {"messages": messages, "rounds": state["rounds"] + 1, "pause": pause}
 
 
 def _next_step(state: ToolAgentState) -> str:
     last = state["messages"][-1]
-    return "tools" if isinstance(last, AIMessage) and last.tool_calls and not state["exhausted"] else END
+    return (
+        "tools"
+        if isinstance(last, AIMessage) and last.tool_calls and not state["exhausted"]
+        else END
+    )
 
 
 def _after_tools(state: ToolAgentState) -> str:
@@ -209,22 +242,35 @@ tool_agent_graph = _build_graph()
 
 
 def run_tool_agent(
-    system_prompt: str, context: dict[str, Any], tools: Sequence[BaseTool], max_steps: int,
-    model: BaseChatModel | None = None, resume: ToolAgentResume | None = None, on_tool: ToolCallback | None = None,
-    on_text: TextStream | None = None, on_tool_start: ToolStartCallback | None = None,
+    system_prompt: str,
+    context: dict[str, Any],
+    tools: Sequence[BaseTool],
+    max_steps: int,
+    model: BaseChatModel | None = None,
+    resume: ToolAgentResume | None = None,
+    on_tool: ToolCallback | None = None,
+    on_text: TextStream | None = None,
+    on_tool_start: ToolStartCallback | None = None,
 ) -> ToolAgentResult:
     messages, rounds = build_messages(system_prompt, context), 0
     if resume is not None:
         pause = resume.pause
         reply = ToolMessage(
-            content=json.dumps({"user_reply": resume.reply}, ensure_ascii=False, default=to_jsonable_python),
-            tool_call_id=pause.tool_call_id, name=pause.tool,
+            content=json.dumps(
+                {"user_reply": resume.reply}, ensure_ascii=False, default=to_jsonable_python
+            ),
+            tool_call_id=pause.tool_call_id,
+            name=pause.tool,
         )
         messages, rounds = [*pause.messages, reply], pause.rounds
     state = tool_agent_graph.invoke(
         {"messages": messages, "rounds": rounds, "exhausted": False, "pause": None},
         context=ToolAgentContext(
-            tools=tools, max_steps=max_steps, model=model, on_tool=on_tool, on_text=on_text,
+            tools=tools,
+            max_steps=max_steps,
+            model=model,
+            on_tool=on_tool,
+            on_text=on_text,
             on_tool_start=on_tool_start,
         ),
         config={"recursion_limit": 2 * max_steps + 5},
@@ -232,11 +278,18 @@ def run_tool_agent(
     if state.get("pause"):
         found = state["pause"]
         return ToolAgentResult(
-            answer="", exhausted=False, messages=state["messages"],
+            answer="",
+            exhausted=False,
+            messages=state["messages"],
             pause=ToolAgentPause(
-                tool_call_id=found["tool_call_id"], tool=found["tool"], payload=found["payload"],
-                messages=state["messages"], rounds=state["rounds"],
+                tool_call_id=found["tool_call_id"],
+                tool=found["tool"],
+                payload=found["payload"],
+                messages=state["messages"],
+                rounds=state["rounds"],
             ),
         )
     last = state["messages"][-1]
-    return ToolAgentResult(answer=last.text.strip(), exhausted=state["exhausted"], messages=state["messages"])
+    return ToolAgentResult(
+        answer=last.text.strip(), exhausted=state["exhausted"], messages=state["messages"]
+    )
