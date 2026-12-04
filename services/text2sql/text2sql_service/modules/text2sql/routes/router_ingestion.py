@@ -2,9 +2,8 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
-from sqlalchemy.orm import Session
 
-from text2sql_service.database import get_database
+from text2sql_service.database import DbSession
 from text2sql_service.modules.database_connection.api import (
     DatabaseConnection,
 )
@@ -30,13 +29,12 @@ from ..utils.topics import TOPICS
 router = APIRouter()
 
 ServiceDep = Annotated[IndexServices, Depends(get_index_services)]
-SessionDep = Annotated[Session, Depends(get_database)]
 
 
 @router.post("/ingestion/sync", response_model=SyncOut)
-def sync_index(body: SyncIn, services: ServiceDep) -> SyncOut:
+async def sync_index(body: SyncIn, services: ServiceDep) -> SyncOut:
     index, embedding, session = services
-    result = IngestionService(session, index, embedding).sync(
+    result = await IngestionService(session, index, embedding).sync(
         body.connection_id, body.topics or TOPICS
     )
     return SyncOut(
@@ -50,30 +48,30 @@ def sync_index(body: SyncIn, services: ServiceDep) -> SyncOut:
 
 
 @router.post("/ingestion/jobs", response_model=JobEnqueueOut, status_code=status.HTTP_202_ACCEPTED)
-def enqueue_ingestion(body: JobEnqueueIn, session: SessionDep) -> JobEnqueueOut:
-    if session.get(DatabaseConnection, body.connection_id) is None:
+async def enqueue_ingestion(body: JobEnqueueIn, session: DbSession) -> JobEnqueueOut:
+    if await session.get(DatabaseConnection, body.connection_id) is None:
         raise Text2SqlConnectionNotFoundError()
     topics = body.topics or list(TOPICS)
-    IngestionJobRepository(session).enqueue([body.connection_id], topics, MANUAL)
-    session.commit()
+    await IngestionJobRepository(session).enqueue([body.connection_id], topics, MANUAL)
+    await session.commit()
     return JobEnqueueOut(connection_id=body.connection_id, topics=topics)
 
 
 @router.get("/ingestion/jobs", response_model=list[JobOut])
-def list_ingestion_jobs(
-    session: SessionDep,
+async def list_ingestion_jobs(
+    session: DbSession,
     connection_id: UUID | None = None,
     job_status: Annotated[JobStatus | None, Query(alias="status")] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> list[JobOut]:
-    jobs = IngestionJobRepository(session).list_recent(connection_id, job_status, limit)
+    jobs = await IngestionJobRepository(session).list_recent(connection_id, job_status, limit)
     return [JobOut.model_validate(job) for job in jobs]
 
 
 @router.post("/retrieve", response_model=RetrieveOut)
-def retrieve_metrics(body: RetrieveIn, services: ServiceDep) -> RetrieveOut:
+async def retrieve_metrics(body: RetrieveIn, services: ServiceDep) -> RetrieveOut:
     index, embedding, session = services
-    candidates = RetrievalService(session, index, embedding).top_metrics(
+    candidates = await RetrievalService(session, index, embedding).top_metrics(
         body.connection_id, body.question, body.k
     )
     return RetrieveOut(

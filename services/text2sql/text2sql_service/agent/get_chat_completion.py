@@ -36,14 +36,15 @@ def get_prompt_by_task(task: str) -> tuple[ChatPromptTemplate, PydanticOutputPar
     return prompt_template, parser
 
 
-def get_chat_completion(task: str, params: dict[str, Any]) -> dict[str, Any]:
+async def get_chat_completion(task: str, params: dict[str, Any]) -> dict[str, Any]:
     prompt, parser = get_prompt_by_task(task)
     chain = prompt | get_chat_model() | parser
 
     start = time.perf_counter()
-    result = chain.invoke(
+    parsed = await chain.ainvoke(
         {"input": json.dumps(params, ensure_ascii=False, indent=2, default=to_jsonable_python)}
-    ).model_dump(mode="json")
+    )
+    result = parsed.model_dump(mode="json")
     elapsed = time.perf_counter() - start
     logger.info("[Timing] LLM task='%s' took %.2fs", task, elapsed)
     return result

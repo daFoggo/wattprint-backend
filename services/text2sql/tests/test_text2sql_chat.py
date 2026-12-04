@@ -1,10 +1,10 @@
+import asyncio
 import json
-import threading
 import unittest
 from contextlib import nullcontext
 from datetime import date, timedelta
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 import httpx
@@ -16,8 +16,8 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from openai import APIConnectionError
 
 from text2sql_service.agent.tool_agent import ToolAgentPause
-from text2sql_service.common.base_model import utc_now
-from text2sql_service.database import get_database
+from text2sql_service.base_model import utcnow
+from text2sql_service.database import get_session
 from text2sql_service.main import app
 from text2sql_service.modules.text2sql.dependencies import (
     get_chat_service,
@@ -98,7 +98,7 @@ class FakeCompletion:
         self,
         error: Exception | None = None,
         rewrite: dict | None = None,
-        wait_for: threading.Event | None = None,
+        wait_for: asyncio.Event | None = None,
     ) -> None:
         self.calls: list[tuple[str, dict]] = []
         self.error = error
@@ -106,14 +106,15 @@ class FakeCompletion:
         self.wait_for = wait_for
         self.saw_retrieval: list[bool] = []
 
-    def __call__(self, task: str, params: dict) -> dict:
+    async def __call__(self, task: str, params: dict) -> dict:
         self.calls.append((task, params))
         if self.error is not None:
             raise self.error
         if task == "rewrite":
             return self.rewrite
         if self.wait_for is not None:
-            self.saw_retrieval.append(self.wait_for.wait(timeout=2))
+            await asyncio.wait_for(self.wait_for.wait(), 2)
+            self.saw_retrieval.append(self.wait_for.is_set())
         return INTENTS[params["question"]]
 
 
@@ -123,7 +124,7 @@ class FakeText:
         self.error = error
         self.pieces = pieces
 
-    def __call__(self, system_prompt: str, params: dict, on_text=None) -> str:
+    async def __call__(self, system_prompt: str, params: dict, on_text=None) -> str:
         self.calls.append((system_prompt, params, on_text is not None))
         if self.error is not None:
             raise self.error
@@ -135,11 +136,11 @@ class FakeText:
 
 
 class FakeEmbedding:
-    def __init__(self, started: threading.Event | None = None) -> None:
+    def __init__(self, started: asyncio.Event | None = None) -> None:
         self.calls: list[list[str]] = []
         self.started = started
 
-    def embed(self, texts):
+    async def embed(self, texts):
         self.calls.append(list(texts))
         if self.started is not None:
             self.started.set()
@@ -150,7 +151,7 @@ class FakeRetrieval:
     def __init__(self) -> None:
         self.calls: list[tuple[str, list[float] | None]] = []
 
-    def search(self, connection_id, question, k=5, reranker=None, vector=None):
+    async def search(self, connection_id, question, k=5, reranker=None, vector=None):
         self.calls.append((question, vector))
         return RetrievalOutcome(
             candidates=[
@@ -171,7 +172,7 @@ class FakeTopicSearch:
     def __init__(self) -> None:
         self.calls: list[tuple[str, str, str | None, list[float] | None]] = []
 
-    def search(self, connection_id, topic, question, k=5, reranker=None, vector=None):
+    async def search(self, connection_id, topic, question, k=5, reranker=None, vector=None):
         self.calls.append((topic, question, vector))
         return TopicSearchOutcome(
             hits=[
@@ -192,11 +193,11 @@ class FakeAgent:
         self.started: list = []
         self.prior: dict[int, list[int]] = {}
 
-    def start(self, connection_id):
+    async def start(self, connection_id):
         self.started.append(connection_id)
         return SimpleNamespace(answer=self.answer, today=TODAY, masker=PiiMasker())
 
-    def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
+    async def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
         self.prior[item.position] = [answer.position for answer in prior]
         return QuestionAnswerOut(
             position=item.position, question=item.question, answer=f"đáp án {item.position}"
@@ -229,11 +230,11 @@ class ExecutionStageTests(unittest.TestCase):
         self.assertEqual(execution_stages([[], [], [1], [2, 3]]), [[1, 2], [3], [4]])
 
 
-class ChatServiceTests(unittest.TestCase):
-    def test_rewrites_then_classifies_and_retrieves_every_question(self) -> None:
+class ChatServiceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_rewrites_then_classifies_and_retrieves_every_question(self) -> None:
         completion = FakeCompletion()
         service = make_service(completion)
-        result = service.preprocess(CONNECTION_ID, "câu hỏi", [])
+        result = await service.preprocess(CONNECTION_ID, "câu hỏi", [])
         self.assertEqual(
             completion.calls[0], ("rewrite", {"question": "câu hỏi", "chat_history": []})
         )
@@ -249,10 +250,10 @@ class ChatServiceTests(unittest.TestCase):
         self.assertEqual([metric.name for metric in first.metrics], ["tong_luong_mua"])
         self.assertEqual(first.glossary[0].text, "glossary: Thành phố nào mưa nhiều nhất tuần qua?")
 
-    def test_embeds_all_questions_once_and_reuses_vectors(self) -> None:
+    async def test_embeds_all_questions_once_and_reuses_vectors(self) -> None:
         embedding = FakeEmbedding()
         service = make_service(FakeCompletion(), embedding)
-        service.preprocess(CONNECTION_ID, "câu hỏi", [])
+        await service.preprocess(CONNECTION_ID, "câu hỏi", [])
         self.assertEqual(embedding.calls, [[item["question"] for item in REWRITE["sub_questions"]]])
         self.assertEqual([vector for _, vector in service.retrieval.calls], [[0.0], [1.0]])
         self.assertEqual(
@@ -261,16 +262,18 @@ class ChatServiceTests(unittest.TestCase):
         )
         self.assertTrue(all(vector is not None for *_, vector in service.topic_search.calls))
 
-    def test_classification_runs_while_retrieval_is_in_progress(self) -> None:
-        started = threading.Event()
+    async def test_classification_runs_while_retrieval_is_in_progress(self) -> None:
+        started = asyncio.Event()
         completion = FakeCompletion(wait_for=started)
-        make_service(completion, FakeEmbedding(started)).preprocess(CONNECTION_ID, "câu hỏi", [])
+        await make_service(completion, FakeEmbedding(started)).preprocess(
+            CONNECTION_ID, "câu hỏi", []
+        )
         self.assertEqual(completion.saw_retrieval, [True, True])
 
-    def test_unsplit_question_uses_rewritten_question(self) -> None:
+    async def test_unsplit_question_uses_rewritten_question(self) -> None:
         completion = FakeCompletion(rewrite=SINGLE_REWRITE)
         service = make_service(completion)
-        result = service.preprocess(CONNECTION_ID, "Còn 3 ngày qua?", [])
+        result = await service.preprocess(CONNECTION_ID, "Còn 3 ngày qua?", [])
         self.assertEqual(
             completion.calls[1],
             ("intent_classify", {"question": SINGLE_REWRITE["rewritten_question"]}),
@@ -283,31 +286,31 @@ class ChatServiceTests(unittest.TestCase):
         )
         self.assertEqual(result.stages, [[1]])
 
-    def test_history_keeps_last_six_turns_and_clips_answers(self) -> None:
+    async def test_history_keeps_last_six_turns_and_clips_answers(self) -> None:
         completion = FakeCompletion()
         history = [
             ChatHistoryTurnIn(question=f"câu {index}", answer="x" * 600) for index in range(8)
         ]
-        make_service(completion).preprocess(CONNECTION_ID, "câu hỏi", history)
+        await make_service(completion).preprocess(CONNECTION_ID, "câu hỏi", history)
         sent = completion.calls[0][1]["chat_history"]
         self.assertEqual(
             [turn.question for turn in sent], [f"câu {index}" for index in range(2, 8)]
         )
         self.assertTrue(all(len(turn.answer) <= 501 for turn in sent))
 
-    def test_parser_error_becomes_agent_unavailable(self) -> None:
+    async def test_parser_error_becomes_agent_unavailable(self) -> None:
         with self.assertRaises(Text2SqlAgentUnavailableError):
-            make_service(FakeCompletion(OutputParserException("bad json"))).preprocess(
+            await make_service(FakeCompletion(OutputParserException("bad json"))).preprocess(
                 CONNECTION_ID, "câu hỏi", []
             )
 
 
-class ChatFlowTests(unittest.TestCase):
-    def test_answers_each_question_then_synthesizes(self) -> None:
+class ChatFlowTests(unittest.IsolatedAsyncioTestCase):
+    async def test_answers_each_question_then_synthesizes(self) -> None:
         agent = FakeAgent()
         completion = FakeCompletion()
         service = make_service(completion, agent=agent)
-        result = service.chat(CONNECTION_ID, "câu hỏi", [])
+        result = await service.chat(CONNECTION_ID, "câu hỏi", [])
         self.assertEqual(agent.started, [CONNECTION_ID])
         self.assertEqual(agent.prior, {1: [], 2: [1]})
         self.assertEqual([item.answer for item in result.answers], ["đáp án 1", "đáp án 2"])
@@ -330,45 +333,46 @@ class ChatFlowTests(unittest.TestCase):
             },
         )
 
-    def test_unsplit_question_returns_agent_answer(self) -> None:
+    async def test_unsplit_question_returns_agent_answer(self) -> None:
         service = make_service(FakeCompletion(rewrite=SINGLE_REWRITE))
-        result = service.chat(CONNECTION_ID, "câu hỏi", [])
+        result = await service.chat(CONNECTION_ID, "câu hỏi", [])
         self.assertEqual(result.answer, "đáp án 1")
         self.assertEqual(service.text_completion.calls, [])
 
-    def test_empty_synthesis_becomes_empty_answer(self) -> None:
+    async def test_empty_synthesis_becomes_empty_answer(self) -> None:
         service = make_service(FakeCompletion())
-        service.text_completion = lambda prompt, params, on_text=None: ""
+        service.text_completion = AsyncMock(return_value="")
         self.assertEqual(
-            service.chat(CONNECTION_ID, "câu hỏi", []).answer, "Chưa trả lời được câu hỏi này."
+            (await service.chat(CONNECTION_ID, "câu hỏi", [])).answer,
+            "Chưa trả lời được câu hỏi này.",
         )
 
-    def test_synthesis_llm_error_becomes_agent_unavailable(self) -> None:
+    async def test_synthesis_llm_error_becomes_agent_unavailable(self) -> None:
         service = make_service(FakeCompletion())
         service.text_completion = FakeText(
             error=APIConnectionError(request=httpx.Request("POST", "http://llm"))
         )
         with self.assertRaises(Text2SqlAgentUnavailableError):
-            service.chat(CONNECTION_ID, "câu hỏi", [])
+            await service.chat(CONNECTION_ID, "câu hỏi", [])
 
 
 class FakeSession:
     def __init__(self) -> None:
         self.events: list[str] = []
 
-    def commit(self) -> None:
+    async def commit(self) -> None:
         self.events.append("commit")
 
-    def rollback(self) -> None:
+    async def rollback(self) -> None:
         self.events.append("rollback")
 
 
-class ChatSessionTests(unittest.TestCase):
-    def test_client_history_is_used_and_nothing_is_stored(self) -> None:
+class ChatSessionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_client_history_is_used_and_nothing_is_stored(self) -> None:
         completion = FakeCompletion(rewrite=SINGLE_REWRITE)
         service = make_service(completion)
         service.session = FakeSession()
-        result = service.chat(
+        result = await service.chat(
             CONNECTION_ID, "câu hỏi", [ChatHistoryTurnIn(question="câu trước", answer="đáp")]
         )
         self.assertEqual(service.session.events, [])
@@ -395,17 +399,17 @@ class FakeCheckpoints:
         self.rows: dict = {}
         self.purged = 0
 
-    def locked(self, checkpoint_id, now):
+    async def locked(self, checkpoint_id, now):
         row = self.rows.get(checkpoint_id)
         return row if row is not None and row.expires_at > now else None
 
-    def add(self, checkpoint) -> None:
+    async def add(self, checkpoint) -> None:
         self.rows[checkpoint.id] = checkpoint
 
-    def remove(self, checkpoint) -> None:
+    async def remove(self, checkpoint) -> None:
         del self.rows[checkpoint.id]
 
-    def purge_expired(self, now) -> int:
+    async def purge_expired(self, now) -> int:
         self.purged += 1
         return 0
 
@@ -417,7 +421,7 @@ class ClarifyingAgent(FakeAgent):
         self.fail_on_reply = fail_on_reply
         self.calls: list[tuple[int, str | None]] = []
 
-    def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
+    async def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
         self.calls.append((item.position, reply))
         if reply is not None and self.fail_on_reply:
             raise Text2SqlAgentUnavailableError()
@@ -452,12 +456,12 @@ def clarifying_service(
     return service, session, checkpoints
 
 
-class ChatClarificationTests(unittest.TestCase):
-    def test_stateless_pause_then_resume_without_recomputing(self) -> None:
+class ChatClarificationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_stateless_pause_then_resume_without_recomputing(self) -> None:
         agent = ClarifyingAgent()
         completion = FakeCompletion()
         service, session, checkpoints = clarifying_service(agent, completion=completion)
-        paused = service.chat(CONNECTION_ID, "câu hỏi", [])
+        paused = await service.chat(CONNECTION_ID, "câu hỏi", [])
         self.assertEqual(paused.status, "needs_clarification")
         self.assertEqual(paused.answer, "Thành phố nào?")
         self.assertEqual(paused.clarification_options, ["Huế", "Vinh"])
@@ -468,7 +472,7 @@ class ChatClarificationTests(unittest.TestCase):
         self.assertEqual(stored.expires_at, paused.resume_expires_at)
         self.assertEqual(session.events, ["commit"])
         calls_before = len(completion.calls)
-        resumed = service.chat(CONNECTION_ID, "Huế", [], resume_id=paused.resume_id)
+        resumed = await service.chat(CONNECTION_ID, "Huế", [], resume_id=paused.resume_id)
         self.assertEqual(resumed.status, "answered")
         self.assertIsNone(resumed.resume_id)
         self.assertEqual(agent.calls, [(1, None), (2, None), (2, "Huế")])
@@ -477,32 +481,34 @@ class ChatClarificationTests(unittest.TestCase):
         self.assertEqual(resumed.answer, "đáp án 1 / đáp án 2 (Huế)")
         self.assertEqual(checkpoints.rows, {})
 
-    def test_unknown_or_expired_resume_id_is_not_found(self) -> None:
+    async def test_unknown_or_expired_resume_id_is_not_found(self) -> None:
         agent = ClarifyingAgent()
         service, _, checkpoints = clarifying_service(agent)
         with self.assertRaises(Text2SqlClarificationNotFoundError):
-            service.chat(CONNECTION_ID, "Huế", [], resume_id=uuid4())
-        paused = service.chat(CONNECTION_ID, "câu hỏi", [])
-        checkpoints.rows[paused.resume_id].expires_at = utc_now() - timedelta(seconds=1)
+            await service.chat(CONNECTION_ID, "Huế", [], resume_id=uuid4())
+        paused = await service.chat(CONNECTION_ID, "câu hỏi", [])
+        checkpoints.rows[paused.resume_id].expires_at = utcnow() - timedelta(seconds=1)
         with self.assertRaises(Text2SqlClarificationNotFoundError):
-            service.chat(CONNECTION_ID, "Huế", [], resume_id=paused.resume_id)
+            await service.chat(CONNECTION_ID, "Huế", [], resume_id=paused.resume_id)
         self.assertEqual(len(agent.started), 1)
 
-    def test_resume_by_another_owner_or_connection_is_not_found(self) -> None:
+    async def test_resume_by_another_owner_or_connection_is_not_found(self) -> None:
         service, _, checkpoints = clarifying_service(ClarifyingAgent())
-        paused = service.chat(CONNECTION_ID, "câu hỏi", [])
+        paused = await service.chat(CONNECTION_ID, "câu hỏi", [])
         with self.assertRaises(Text2SqlClarificationNotFoundError):
-            service.chat(CONNECTION_ID, "Huế", [], user_id="user-1", resume_id=paused.resume_id)
+            await service.chat(
+                CONNECTION_ID, "Huế", [], user_id="user-1", resume_id=paused.resume_id
+            )
         with self.assertRaises(Text2SqlClarificationNotFoundError):
-            service.chat(uuid4(), "Huế", [], resume_id=paused.resume_id)
+            await service.chat(uuid4(), "Huế", [], resume_id=paused.resume_id)
         self.assertIn(paused.resume_id, checkpoints.rows)
 
-    def test_failed_resume_restores_checkpoint(self) -> None:
+    async def test_failed_resume_restores_checkpoint(self) -> None:
         agent = ClarifyingAgent(fail_on_reply=True)
         service, session, checkpoints = clarifying_service(agent)
-        paused = service.chat(CONNECTION_ID, "câu hỏi", [])
+        paused = await service.chat(CONNECTION_ID, "câu hỏi", [])
         with self.assertRaises(Text2SqlAgentUnavailableError):
-            service.chat(CONNECTION_ID, "Huế", [], resume_id=paused.resume_id)
+            await service.chat(CONNECTION_ID, "Huế", [], resume_id=paused.resume_id)
         self.assertIn(paused.resume_id, checkpoints.rows)
         self.assertEqual(session.events[-2:], ["rollback", "commit"])
 
@@ -510,9 +516,9 @@ class ChatClarificationTests(unittest.TestCase):
 class ChatRouteTests(unittest.TestCase):
     def setUp(self) -> None:
         self.session = SimpleNamespace(
-            get=lambda model, key: object() if key == CONNECTION_ID else None
+            get=AsyncMock(side_effect=lambda model, key: object() if key == CONNECTION_ID else None)
         )
-        app.dependency_overrides[get_database] = lambda: self.session
+        app.dependency_overrides[get_session] = lambda: self.session
         self.client = TestClient(app)
 
     def tearDown(self) -> None:
@@ -593,12 +599,12 @@ PARALLEL_REWRITE = {
 
 
 class StreamSession(FakeSession):
-    def get(self, model, key):
+    async def get(self, model, key):
         return object() if key == CONNECTION_ID else None
 
 
 class StreamingAgent(FakeAgent):
-    def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
+    async def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
         self.prior[item.position] = [answer.position for answer in prior]
         step = AgentStepOut(
             tool="query_metric",
@@ -784,28 +790,28 @@ class ChatStreamRouteTests(unittest.TestCase):
         self.assertEqual(checkpoints.rows, {})
 
 
-class ChatStreamStopTests(unittest.TestCase):
+class ChatStreamStopTests(unittest.IsolatedAsyncioTestCase):
     def test_stopped_stream_refuses_more_events(self) -> None:
         stream = ChatStream(lambda: nullcontext(None), SimpleNamespace())
         stream.stopped.set()
         with self.assertRaises(Text2SqlClientDisconnectedError):
             stream._emit("tool", {})
 
-    def test_disconnect_stops_graph_and_marks_turn(self) -> None:
+    async def test_disconnect_stops_graph_and_marks_turn(self) -> None:
         agent = StreamingAgent()
         service, *_ = stream_service(FakeCompletion(rewrite=SINGLE_REWRITE), agent)
-        prepared = service.prepare(CONNECTION_ID, "câu hỏi", [])
+        prepared = await service.prepare(CONNECTION_ID, "câu hỏi", [])
         with self.assertRaises(Text2SqlClientDisconnectedError):
-            service.execute(prepared, lambda event, data: None, should_stop=lambda: True)
+            await service.execute(prepared, lambda event, data: None, should_stop=lambda: True)
         self.assertEqual(agent.prior, {})
 
-    def test_disconnect_during_resume_restores_checkpoint(self) -> None:
+    async def test_disconnect_during_resume_restores_checkpoint(self) -> None:
         service, _, checkpoints = stream_service(FakeCompletion(), ClarifyingAgent())
-        paused = service.chat(CONNECTION_ID, "câu hỏi", [])
-        prepared = service.prepare(CONNECTION_ID, "Huế", [], resume_id=paused.resume_id)
+        paused = await service.chat(CONNECTION_ID, "câu hỏi", [])
+        prepared = await service.prepare(CONNECTION_ID, "Huế", [], resume_id=paused.resume_id)
         self.assertEqual(checkpoints.rows, {})
         with self.assertRaises(Text2SqlClientDisconnectedError):
-            service.execute(prepared, lambda event, data: None, should_stop=lambda: True)
+            await service.execute(prepared, lambda event, data: None, should_stop=lambda: True)
         self.assertIn(paused.resume_id, checkpoints.rows)
 
 
@@ -817,7 +823,7 @@ CHART = {
 
 
 class ChartAgent(FakeAgent):
-    def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
+    async def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
         step = AgentStepOut(
             tool="query_metric",
             arguments={"metric": "tong_luong_mua"},
@@ -849,10 +855,10 @@ class ChartAgent(FakeAgent):
         )
 
 
-class ChartFieldsTests(unittest.TestCase):
+class ChartFieldsTests(unittest.IsolatedAsyncioTestCase):
     def test_chat_json_has_new_step_fields(self) -> None:
-        session = SimpleNamespace(get=lambda model, key: object())
-        app.dependency_overrides[get_database] = lambda: session
+        session = SimpleNamespace(get=AsyncMock(return_value=object()))
+        app.dependency_overrides[get_session] = lambda: session
         app.dependency_overrides[get_chat_service] = lambda: make_service(
             FakeCompletion(), agent=ChartAgent()
         )
@@ -875,7 +881,7 @@ class ChartFieldsTests(unittest.TestCase):
         )
         self.assertEqual(step["chart_types"], ["bar", "table"])
 
-    def test_old_snapshot_step_loads_and_result_ids_continue(self) -> None:
+    async def test_old_snapshot_step_loads_and_result_ids_continue(self) -> None:
         old = {
             "tool": "query_metric",
             "arguments": {"metric": "tong_luong_mua"},
@@ -907,7 +913,7 @@ class ChartFieldsTests(unittest.TestCase):
             (step.result_id, step.fields, step.chart, step.display), (None, [], None, None)
         )
 
-        def runner(sql, max_rows):
+        async def runner(sql, max_rows):
             return QueryRows(
                 columns=["thanh_pho", "value"], rows=[("Huế", 12.5)], truncated=False, elapsed_ms=1
             )
@@ -916,7 +922,7 @@ class ChartFieldsTests(unittest.TestCase):
         table = TableInfo(TABLE_ID, "weather", "daily", "Thời tiết ngày", None, None, (column,))
         catalog = AgentCatalog(tables={TABLE_ID: table}, metrics={}, rules=[])
         toolkit = Text2SqlToolkit(catalog, QueryCache(runner=runner, max_rows=10), 50, [step])
-        output = toolkit.run_sql("SELECT thanh_pho, 1 AS value FROM weather.daily", "Thử")
+        output = await toolkit.run_sql("SELECT thanh_pho, 1 AS value FROM weather.daily", "Thử")
         self.assertEqual(output["result_id"], "1-2")
 
 
@@ -927,13 +933,13 @@ class ScopeAgent(FakeAgent):
         super().__init__()
         self.tokens: list = []
 
-    def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
+    async def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
         from text2sql_service.modules.text2sql.repositories.source_query_repository import (
             SCOPE_TOKEN,
         )
 
         self.tokens.append(SCOPE_TOKEN.get())
-        return super().answer(preprocess, item, prior, pending, reply, emit)
+        return await super().answer(preprocess, item, prior, pending, reply, emit)
 
 
 class ServiceCallTests(unittest.TestCase):
@@ -941,8 +947,10 @@ class ServiceCallTests(unittest.TestCase):
         from text2sql_service.settings import settings
 
         self.config = settings
-        session = SimpleNamespace(get=lambda model, key: object() if key == CONNECTION_ID else None)
-        app.dependency_overrides[get_database] = lambda: session
+        session = SimpleNamespace(
+            get=AsyncMock(side_effect=lambda model, key: object() if key == CONNECTION_ID else None)
+        )
+        app.dependency_overrides[get_session] = lambda: session
         self.addCleanup(app.dependency_overrides.clear)
         self.client = TestClient(app)
 
@@ -955,7 +963,8 @@ class ServiceCallTests(unittest.TestCase):
 
     def open_scope(self, module: str) -> None:
         opened = patch(
-            f"{TEXT2SQL}.{module}.open_scope", lambda session, claim: claim and "t-" + claim
+            f"{TEXT2SQL}.{module}.open_scope",
+            AsyncMock(side_effect=lambda session, claim: claim and "t-" + claim),
         )
         opened.start()
         self.addCleanup(opened.stop)

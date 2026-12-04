@@ -1,7 +1,9 @@
+import asyncio
+
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
-from text2sql_service.database import get_session_factory
+from text2sql_service.database import get_async_engine, get_async_session_factory
 from text2sql_service.model_registry import register_all_models
 from text2sql_service.modules.database_connection.api import (
     ConnectionService,
@@ -16,34 +18,41 @@ ROLE = "analytics_ro"
 
 # Đặt mật khẩu role đọc, trỏ connection "wattprint" (giữ nguyên id nếu đã có) vào bản đọc và đồng bộ
 # metadata.
-def main() -> None:
+async def setup() -> None:
     register_all_models()
     if not settings.analytics_ro_password:
         raise SystemExit("Đặt ANALYTICS_RO_PASSWORD trước.")
     password = settings.analytics_ro_password.get_secret_value()
     url = make_url(settings.require_database_url()).set(username=ROLE, password=password)
     uri = url.render_as_string(hide_password=False)
-    with get_session_factory()() as session:
-        statement = session.execute(
+    async with get_async_session_factory()() as session:
+        formatted = await session.execute(
             text(f"SELECT format('ALTER ROLE {ROLE} PASSWORD %L', CAST(:p AS text))"),
             {"p": password},
-        ).scalar_one()
-        session.connection().exec_driver_sql(statement)
-        session.execute(text(f"ALTER ROLE {ROLE} SET statement_timeout = '15s'"))
-        session.commit()
+        )
+        await (await session.connection()).exec_driver_sql(formatted.scalar_one())
+        await session.execute(text(f"ALTER ROLE {ROLE} SET statement_timeout = '15s'"))
+        await session.commit()
         service = ConnectionService(session)
-        existing = DatabaseConnectionRepository(session).read_by_name(NAME)
+        existing = await DatabaseConnectionRepository(session).read_by_name(NAME)
         if existing is None:
-            summary = service.register(name=NAME, uri=uri, schema_includes=["copilot_ro"])
+            summary = await service.register(name=NAME, uri=uri, schema_includes=["copilot_ro"])
         else:
-            summary = service.update(existing.id, {"uri": uri, "schema_includes": ["copilot_ro"]})
-        session.commit()
-        result = MetadataService(session).sync(summary.id)
-        session.commit()
+            summary = await service.update(
+                existing.id, {"uri": uri, "schema_includes": ["copilot_ro"]}
+            )
+        await session.commit()
+        result = await MetadataService(session).sync(summary.id)
+        await session.commit()
     print(
         f"TEXT2SQL_CONNECTION_ID={summary.id} ({result.table_count} bảng, {result.column_count} "
         "cột)"
     )
+    await get_async_engine().dispose()
+
+
+def main() -> None:
+    asyncio.run(setup())
 
 
 if __name__ == "__main__":

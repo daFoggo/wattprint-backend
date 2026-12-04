@@ -6,13 +6,14 @@ from typing import Any
 from uuid import UUID
 
 from cryptography.fernet import Fernet, InvalidToken
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError, DBAPIError, SQLAlchemyError
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from text2sql_service.agent.tool_agent import ToolError
+from text2sql_service.database import async_url
 from text2sql_service.modules.database_connection.api import (
     DatabaseConnection,
 )
@@ -43,8 +44,8 @@ class QueryRows:
     elapsed_ms: int
 
 
-def source_url(session: Session, connection_id: UUID) -> URL:
-    connection = session.get(DatabaseConnection, connection_id)
+async def source_url(session: AsyncSession, connection_id: UUID) -> URL:
+    connection = await session.get(DatabaseConnection, connection_id)
     if connection is None:
         raise Text2SqlConnectionNotFoundError()
     if not connection.is_active:
@@ -60,47 +61,62 @@ def source_url(session: Session, connection_id: UUID) -> URL:
 
 
 def _database_message(error: DBAPIError) -> str:
-    diagnostic = getattr(error.orig, "diag", None)
-    message = getattr(diagnostic, "message_primary", None) or str(error.orig).splitlines()[0]
-    hint = getattr(diagnostic, "message_hint", None)
+    # SQLAlchemy wraps the asyncpg error; the server's own message and hint are on the cause.
+    cause = getattr(error.orig, "__cause__", None)
+    message = getattr(cause, "message", None) or str(error.orig).splitlines()[0]
+    hint = getattr(cause, "hint", None)
     return f"{message} (gợi ý: {hint})" if hint else message
 
 
-def run_read_only(url: URL, sql: str, max_rows: int, timeout_seconds: int) -> QueryRows:
+def _unreachable(error: BaseException) -> Text2SqlQueryFailedError:
+    logger.warning("Không kết nối được database nguồn: %s", type(error).__name__)
+    return Text2SqlQueryFailedError()
+
+
+async def run_read_only(url: URL, sql: str, max_rows: int, timeout_seconds: int) -> QueryRows:
     timeout_ms = timeout_seconds * 1000
-    options = (
-        f"-c default_transaction_read_only=on -c statement_timeout={timeout_ms} -c "
-        f"lock_timeout={LOCK_TIMEOUT_MS} "
-        f"-c idle_in_transaction_session_timeout={timeout_ms} -c "
-        f"TimeZone={settings.text2sql_timezone}"
-    )
-    engine = create_engine(
-        url,
+    engine = create_async_engine(
+        async_url(url),
         poolclass=NullPool,
         connect_args={
-            "connect_timeout": CONNECT_TIMEOUT_SECONDS,
-            "options": options,
-            "application_name": "superset-ai",
+            "timeout": CONNECT_TIMEOUT_SECONDS,
+            "server_settings": {
+                "default_transaction_read_only": "on",
+                "statement_timeout": str(timeout_ms),
+                "lock_timeout": str(LOCK_TIMEOUT_MS),
+                "idle_in_transaction_session_timeout": str(timeout_ms),
+                "TimeZone": settings.text2sql_timezone,
+                "application_name": "superset-ai",
+            },
         },
     )
     started = time.monotonic()
     try:
-        with engine.connect() as connection:
-            connection = connection.execution_options(
+        # Connect errors carry a SQLSTATE under asyncpg: none of them may reach the agent.
+        try:
+            connection = await engine.connect()
+        except Exception as error:
+            raise _unreachable(error) from None
+        try:
+            await connection.execution_options(
                 isolation_level="REPEATABLE READ", postgresql_readonly=True
             )
-            transaction = connection.begin()
+            transaction = await connection.begin()
             try:
-                connection.execute(text(f"SET LOCAL statement_timeout = {int(timeout_ms)}"))
+                await connection.execute(text(f"SET LOCAL statement_timeout = {int(timeout_ms)}"))
                 if (scope_token := SCOPE_TOKEN.get()) is not None:
-                    connection.execute(
+                    await connection.execute(
                         text("SELECT set_config('app.copilot_token', :t, true)"), {"t": scope_token}
                     )
-                result = connection.execute(text(sql))
+                # Sent verbatim (':' and '%' are not parameters) as one prepared statement, which
+                # PostgreSQL refuses to run if it holds several commands.
+                result = await connection.exec_driver_sql(sql)
                 columns = list(result.keys())
                 rows = [tuple(row) for row in result.fetchmany(max_rows + 1)]
             finally:
-                transaction.rollback()
+                await transaction.rollback()
+        finally:
+            await connection.close()
     except DBAPIError as error:
         sqlstate = getattr(error.orig, "sqlstate", None) or ""
         if sqlstate == QUERY_CANCELED:
@@ -113,14 +129,12 @@ def run_read_only(url: URL, sql: str, max_rows: int, timeout_seconds: int) -> Qu
             or not sqlstate
             or sqlstate.startswith(CONNECTION_ERROR_CLASS)
         ):
-            logger.warning("Không kết nối được database nguồn: %s", type(error.orig).__name__)
-            raise Text2SqlQueryFailedError() from None
+            raise _unreachable(error.orig) from None
         raise ToolError(f"Database báo lỗi {sqlstate}: {_database_message(error)}") from None
     except (SQLAlchemyError, OSError, TimeoutError) as error:
-        logger.warning("Không kết nối được database nguồn: %s", type(error).__name__)
-        raise Text2SqlQueryFailedError() from None
+        raise _unreachable(error) from None
     finally:
-        engine.dispose()
+        await engine.dispose()
     return QueryRows(
         columns=columns,
         rows=rows[:max_rows],

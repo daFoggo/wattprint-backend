@@ -5,11 +5,10 @@ from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from fastapi.testclient import TestClient
 from migration_loader import load_migration
-from sqlalchemy import create_engine, event, inspect
+from sqlalchemy import inspect
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlite_db import SqliteDatabase
 
-from text2sql_service.common.base_model import Base
 from text2sql_service.main import app
 from text2sql_service.modules.business_model.models import BusinessDomain
 from text2sql_service.modules.database_connection.models import (
@@ -27,15 +26,8 @@ BASE = "/api/v1/glossary"
 
 class GlossaryManagementApiTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.engine = create_engine(
-            "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
-        )
-
-        @event.listens_for(self.engine, "connect")
-        def enable_foreign_keys(dbapi_connection, _connection_record):
-            dbapi_connection.execute("PRAGMA foreign_keys=ON")
-
-        Base.metadata.create_all(self.engine)
+        self.database = SqliteDatabase()
+        self.engine = self.database.engine
         with Session(self.engine, expire_on_commit=False) as session:
             connection = DatabaseConnection(
                 name="Warehouse", dialect="postgresql", uri_ciphertext="x"
@@ -69,8 +61,8 @@ class GlossaryManagementApiTests(unittest.TestCase):
             self.table_id, self.other_table_id = table.id, other_table.id
             self.column_id, self.metric_id = column.id, metric.id
 
-        def service_dependency():
-            with Session(self.engine, expire_on_commit=False) as session:
+        async def service_dependency():
+            async with self.database.sessions() as session:
                 yield GlossaryService(session)
 
         app.dependency_overrides[get_glossary_service] = service_dependency
@@ -79,7 +71,7 @@ class GlossaryManagementApiTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.client.close()
         app.dependency_overrides.clear()
-        self.engine.dispose()
+        self.database.dispose()
 
     def body(self) -> dict:
         return {

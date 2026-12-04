@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.modules.database_connection.api import (
     DatabaseColumn,
@@ -16,13 +16,8 @@ from text2sql_service.modules.database_connection.api import (
 )
 
 from ..models import (
-    ColumnAggregation,
     ColumnDictionary,
-    ColumnSynonym,
-    IndicatorAggregation,
-    TableColumnRole,
     TableDictionary,
-    TableTimeGrain,
 )
 from ..repositories import (
     ColumnAggregationRepository,
@@ -63,7 +58,7 @@ def _choice(value: str | None, field: str, choices: tuple[str, ...]) -> str | No
 
 
 class DataDictionaryService:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: AsyncSession) -> None:
         self.session = session
         self.connections = DatabaseConnectionRepository(session)
         self.schemas = DatabaseSchemaRepository(session)
@@ -77,23 +72,23 @@ class DataDictionaryService:
         self.column_aggregations = ColumnAggregationRepository(session)
         self.column_synonyms = ColumnSynonymRepository(session)
 
-    def get_table_dictionary(self, table_id: UUID) -> dict[str, Any]:
-        return self._describe(self._table(table_id))
+    async def get_table_dictionary(self, table_id: UUID) -> dict[str, Any]:
+        return await self._describe(await self._table(table_id))
 
-    def get_connection_summary(self, connection_id: UUID) -> dict[str, Any]:
-        connection = self.connections.read_by_id(connection_id)
+    async def get_connection_summary(self, connection_id: UUID) -> dict[str, Any]:
+        connection = await self.connections.read_by_id(connection_id)
         if connection is None:
             raise DictionaryConnectionNotFoundError()
         scope = MetadataScope(connection)
         schemas = [
             schema
-            for schema in self.schemas.read_by_connection_id(connection_id)
+            for schema in await self.schemas.read_by_connection_id(connection_id)
             if scope.schema(schema.name)
         ]
         schema_names = {schema.id: schema.name for schema in schemas}
         tables = [
             table
-            for table in self.tables.read_by_schema_ids(schema_names)
+            for table in await self.tables.read_by_schema_ids(schema_names)
             if scope.table(schema_names[table.schema_id], table.name)
         ]
         if scope.table_includes or scope.table_excludes:
@@ -101,13 +96,14 @@ class DataDictionaryService:
             schemas = [schema for schema in schemas if schema.id in visible_schema_ids]
         table_ids = [table.id for table in tables]
         dictionaries = {
-            entry.table_id: entry for entry in self.table_dictionaries.read_by_table_ids(table_ids)
+            entry.table_id: entry
+            for entry in await self.table_dictionaries.read_by_table_ids(table_ids)
         }
-        table_by_column = self.columns.read_table_ids_by_column_id(table_ids)
+        table_by_column = await self.columns.read_table_ids_by_column_id(table_ids)
         column_counts = Counter(table_by_column.values())
         described_counts = Counter(
             table_by_column[column_id]
-            for column_id in self.column_dictionaries.read_saved_column_ids(table_by_column)
+            for column_id in await self.column_dictionaries.read_saved_column_ids(table_by_column)
         )
 
         tables_by_schema: dict[UUID, list[dict[str, Any]]] = defaultdict(list)
@@ -139,15 +135,15 @@ class DataDictionaryService:
             ],
         }
 
-    def get_connection_stats(self, connection_id: UUID, limit: int) -> dict[str, Any]:
-        summary = self.get_connection_summary(connection_id)
+    async def get_connection_stats(self, connection_id: UUID, limit: int) -> dict[str, Any]:
+        summary = await self.get_connection_summary(connection_id)
         tables = [
             {**table, "schema_name": schema["schema_name"]}
             for schema in summary["schemas"]
             for table in schema["tables"]
         ]
         referencing = defaultdict(set)
-        for source_id, target_id in self.column_dictionaries.read_table_references(
+        for source_id, target_id in await self.column_dictionaries.read_table_references(
             table["table_id"] for table in tables
         ):
             referencing[target_id].add(source_id)
@@ -197,9 +193,11 @@ class DataDictionaryService:
             ),
         }
 
-    def save_table_dictionary(self, table_id: UUID, values: dict[str, Any]) -> dict[str, Any]:
-        table = self._table(table_id)
-        columns_by_id = {column.id: column for column in self.columns.read_by_table_id(table.id)}
+    async def save_table_dictionary(self, table_id: UUID, values: dict[str, Any]) -> dict[str, Any]:
+        table = await self._table(table_id)
+        columns_by_id = {
+            column.id: column for column in await self.columns.read_by_table_id(table.id)
+        }
         layout = _choice(values.get("layout", "wide"), "layout", semantics.LAYOUTS) or "wide"
         roles = self._checked_roles(values.get("column_roles", []), layout, columns_by_id)
         has_row_kind = any(role["role"] == "row_kind" for role in roles)
@@ -222,48 +220,48 @@ class DataDictionaryService:
             "contains_pii": bool(values.get("contains_pii", False)),
         }
 
-        dictionary = self.table_dictionaries.read_by_table_id(table.id)
-        fields["indicator_catalog_id"] = self._checked_catalog(
+        dictionary = await self.table_dictionaries.read_by_table_id(table.id)
+        fields["indicator_catalog_id"] = await self._checked_catalog(
             table, layout, values.get("indicator_catalog_table_id"), dictionary
         )
         if dictionary is None:
-            dictionary = self.table_dictionaries.create(
-                TableDictionary(table_id=table.id, **fields)
-            )
+            dictionary = await self.table_dictionaries.create(table_id=table.id, **fields)
         else:
             if dictionary.layout == "indicator_catalog" and layout != "indicator_catalog":
-                self.table_dictionaries.clear_catalog_references(dictionary.id)
-            self.table_dictionaries.update(dictionary, fields)
+                await self.table_dictionaries.clear_catalog_references(dictionary.id)
+            await self.table_dictionaries.update(dictionary, **fields)
 
-        self.column_roles.delete_by_parent_id(dictionary.id)
-        self.time_grains.delete_by_parent_id(dictionary.id)
-        self.indicator_aggregations.delete_by_parent_id(dictionary.id)
-        self.column_roles.create_many(
-            TableColumnRole(table_dictionary_id=dictionary.id, **role) for role in roles
+        await self.column_roles.delete_by_parent_id(dictionary.id)
+        await self.time_grains.delete_by_parent_id(dictionary.id)
+        await self.indicator_aggregations.delete_by_parent_id(dictionary.id)
+        await self.column_roles.create_many(
+            dict(table_dictionary_id=dictionary.id, **role) for role in roles
         )
-        self.time_grains.create_many(
-            TableTimeGrain(table_dictionary_id=dictionary.id, **grain) for grain in grains
+        await self.time_grains.create_many(
+            dict(table_dictionary_id=dictionary.id, **grain) for grain in grains
         )
-        self.indicator_aggregations.create_many(
-            IndicatorAggregation(table_dictionary_id=dictionary.id, **item) for item in aggregations
+        await self.indicator_aggregations.create_many(
+            dict(table_dictionary_id=dictionary.id, **item) for item in aggregations
         )
-        return self._describe(table)
+        return await self._describe(table)
 
-    def save_column_dictionaries(
+    async def save_column_dictionaries(
         self, table_id: UUID, items: list[dict[str, Any]]
     ) -> dict[str, Any]:
-        table = self._table(table_id)
-        connection_id = self._connection_id(table)
-        columns_by_id = {column.id: column for column in self.columns.read_by_table_id(table.id)}
-        table_dictionary = self.table_dictionaries.read_by_table_id(table.id)
-        row_kind_ids = self._row_kind_column_ids(table_dictionary)
-        referenced = self._columns_in_connection(
+        table = await self._table(table_id)
+        connection_id = await self._connection_id(table)
+        columns_by_id = {
+            column.id: column for column in await self.columns.read_by_table_id(table.id)
+        }
+        table_dictionary = await self.table_dictionaries.read_by_table_id(table.id)
+        row_kind_ids = await self._row_kind_column_ids(table_dictionary)
+        referenced = await self._columns_in_connection(
             {item["referenced_column_id"] for item in items if item.get("referenced_column_id")},
             connection_id,
         )
         stored = {
             entry.column_id: entry
-            for entry in self.column_dictionaries.read_by_column_ids(columns_by_id)
+            for entry in await self.column_dictionaries.read_by_column_ids(columns_by_id)
         }
 
         checked = []
@@ -282,48 +280,45 @@ class DataDictionaryService:
         for column, fields, aggregations, synonyms in checked:
             entry = stored.get(column.id)
             if entry is None:
-                entry = self.column_dictionaries.create(
-                    ColumnDictionary(column_id=column.id, **fields)
-                )
+                entry = await self.column_dictionaries.create(column_id=column.id, **fields)
             else:
-                self.column_dictionaries.update(entry, fields)
-                self.column_aggregations.delete_by_parent_id(entry.id)
-                self.column_synonyms.delete_by_parent_id(entry.id)
-            self.column_aggregations.create_many(
-                ColumnAggregation(column_dictionary_id=entry.id, aggregation=value)
-                for value in aggregations
+                await self.column_dictionaries.update(entry, **fields)
+                await self.column_aggregations.delete_by_parent_id(entry.id)
+                await self.column_synonyms.delete_by_parent_id(entry.id)
+            await self.column_aggregations.create_many(
+                dict(column_dictionary_id=entry.id, aggregation=value) for value in aggregations
             )
-            self.column_synonyms.create_many(
-                ColumnSynonym(column_dictionary_id=entry.id, synonym=value) for value in synonyms
+            await self.column_synonyms.create_many(
+                dict(column_dictionary_id=entry.id, synonym=value) for value in synonyms
             )
-        return self._describe(table)
+        return await self._describe(table)
 
-    def _table(self, table_id: UUID) -> DatabaseTable:
-        table = self.tables.read_by_id(table_id)
+    async def _table(self, table_id: UUID) -> DatabaseTable:
+        table = await self.tables.read_by_id(table_id)
         if table is None:
             raise DictionaryTableNotFoundError()
         return table
 
-    def _connection_id(self, table: DatabaseTable) -> UUID:
-        return self.schemas.read_by_id(table.schema_id).connection_id
+    async def _connection_id(self, table: DatabaseTable) -> UUID:
+        return (await self.schemas.read_by_id(table.schema_id)).connection_id
 
-    def _row_kind_column_ids(self, dictionary: TableDictionary | None) -> set[UUID]:
+    async def _row_kind_column_ids(self, dictionary: TableDictionary | None) -> set[UUID]:
         if dictionary is None:
             return set()
-        roles = self.column_roles.read_by_parent_ids([dictionary.id])
+        roles = await self.column_roles.read_by_parent_ids([dictionary.id])
         return {role.column_id for role in roles if role.role == "row_kind"}
 
-    def _columns_in_connection(
+    async def _columns_in_connection(
         self, column_ids: set[UUID], connection_id: UUID
     ) -> dict[UUID, DatabaseColumn]:
-        columns = self.columns.read_by_ids(column_ids)
+        columns = await self.columns.read_by_ids(column_ids)
         tables = {
             table.id: table
-            for table in self.tables.read_by_ids({column.table_id for column in columns})
+            for table in await self.tables.read_by_ids({column.table_id for column in columns})
         }
         schemas = {
             schema.id: schema
-            for schema in self.schemas.read_by_ids({t.schema_id for t in tables.values()})
+            for schema in await self.schemas.read_by_ids({t.schema_id for t in tables.values()})
         }
         found = {
             column.id: column
@@ -456,7 +451,7 @@ class DataDictionaryService:
             checked.append({"source_code": source_code, "aggregation": aggregation})
         return checked
 
-    def _checked_catalog(
+    async def _checked_catalog(
         self,
         table: DatabaseTable,
         layout: str,
@@ -471,14 +466,16 @@ class DataDictionaryService:
             )
         if catalog_table_id == table.id:
             raise DataDictionaryValidationError("Bảng không thể là danh mục chỉ số của chính nó.")
-        catalog_table = self.tables.read_by_id(catalog_table_id)
+        catalog_table = await self.tables.read_by_id(catalog_table_id)
         catalog = (
-            self.table_dictionaries.read_by_table_id(catalog_table_id) if catalog_table else None
+            await self.table_dictionaries.read_by_table_id(catalog_table_id)
+            if catalog_table
+            else None
         )
         if (
             catalog is None
             or catalog.layout != "indicator_catalog"
-            or self._connection_id(catalog_table) != self._connection_id(table)
+            or await self._connection_id(catalog_table) != await self._connection_id(table)
         ):
             raise DataDictionaryValidationError(
                 "indicator_catalog_table_id phải là bảng cùng kết nối đã được mô tả với layout "
@@ -575,38 +572,42 @@ class DataDictionaryService:
             )
         return list(synonyms.values())
 
-    def _describe(self, table: DatabaseTable) -> dict[str, Any]:
-        schema = self.schemas.read_by_id(table.schema_id)
-        columns = self.columns.read_by_table_id(table.id)
+    async def _describe(self, table: DatabaseTable) -> dict[str, Any]:
+        schema = await self.schemas.read_by_id(table.schema_id)
+        columns = await self.columns.read_by_table_id(table.id)
         column_names = {column.id: column.name for column in columns}
-        dictionary = self.table_dictionaries.read_by_table_id(table.id)
+        dictionary = await self.table_dictionaries.read_by_table_id(table.id)
         dictionary_ids = [dictionary.id] if dictionary else []
-        roles = self.column_roles.read_by_parent_ids(dictionary_ids)
+        roles = await self.column_roles.read_by_parent_ids(dictionary_ids)
         row_kind_ids = {role.column_id for role in roles if role.role == "row_kind"}
 
         entries = {
             entry.column_id: entry
-            for entry in self.column_dictionaries.read_by_column_ids(column_names)
+            for entry in await self.column_dictionaries.read_by_column_ids(column_names)
         }
         aggregations: dict[UUID, list[str]] = defaultdict(list)
-        for row in self.column_aggregations.read_by_parent_ids(
+        for row in await self.column_aggregations.read_by_parent_ids(
             entry.id for entry in entries.values()
         ):
             aggregations[row.column_dictionary_id].append(row.aggregation)
         synonyms: dict[UUID, list[str]] = defaultdict(list)
-        for row in self.column_synonyms.read_by_parent_ids(entry.id for entry in entries.values()):
+        for row in await self.column_synonyms.read_by_parent_ids(
+            entry.id for entry in entries.values()
+        ):
             synonyms[row.column_dictionary_id].append(row.synonym)
-        references = self._column_labels(
+        references = await self._column_labels(
             {entry.referenced_column_id for entry in entries.values() if entry.referenced_column_id}
         )
 
         catalog = None
         if dictionary and dictionary.indicator_catalog_id:
-            catalog_dictionary = self.table_dictionaries.read_by_id(dictionary.indicator_catalog_id)
-            catalog_table = self.tables.read_by_id(catalog_dictionary.table_id)
+            catalog_dictionary = await self.table_dictionaries.read_by_id(
+                dictionary.indicator_catalog_id
+            )
+            catalog_table = await self.tables.read_by_id(catalog_dictionary.table_id)
             catalog = {
                 "table_id": catalog_table.id,
-                "schema_name": self.schemas.read_by_id(catalog_table.schema_id).name,
+                "schema_name": (await self.schemas.read_by_id(catalog_table.schema_id)).name,
                 "table_name": catalog_table.name,
                 "display_name": catalog_dictionary.display_name,
             }
@@ -641,11 +642,11 @@ class DataDictionaryService:
                     "label": grain.label,
                     "time_grain": grain.time_grain,
                 }
-                for grain in self.time_grains.read_by_parent_ids(dictionary_ids)
+                for grain in await self.time_grains.read_by_parent_ids(dictionary_ids)
             ],
             "indicator_aggregations": [
                 {"source_code": item.source_code, "aggregation": item.aggregation}
-                for item in self.indicator_aggregations.read_by_parent_ids(dictionary_ids)
+                for item in await self.indicator_aggregations.read_by_parent_ids(dictionary_ids)
             ],
             "columns": [
                 self._describe_column(
@@ -701,15 +702,15 @@ class DataDictionaryService:
             "updated_at": entry.updated_at if entry else None,
         }
 
-    def _column_labels(self, column_ids: set[UUID]) -> dict[UUID, dict[str, Any]]:
-        columns = self.columns.read_by_ids(column_ids)
+    async def _column_labels(self, column_ids: set[UUID]) -> dict[UUID, dict[str, Any]]:
+        columns = await self.columns.read_by_ids(column_ids)
         tables = {
             table.id: table
-            for table in self.tables.read_by_ids({column.table_id for column in columns})
+            for table in await self.tables.read_by_ids({column.table_id for column in columns})
         }
         schemas = {
             schema.id: schema
-            for schema in self.schemas.read_by_ids({t.schema_id for t in tables.values()})
+            for schema in await self.schemas.read_by_ids({t.schema_id for t in tables.values()})
         }
         return {
             column.id: {

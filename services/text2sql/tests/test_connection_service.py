@@ -2,10 +2,9 @@ import unittest
 from uuid import uuid7
 
 from cryptography.fernet import Fernet
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlite_db import SqliteDatabase
 
-from text2sql_service.common.base_model import Base
 from text2sql_service.modules.database_connection.models import DatabaseConnection
 from text2sql_service.modules.database_connection.services import ConnectionService
 from text2sql_service.modules.database_connection.utils.exceptions import (
@@ -18,27 +17,28 @@ from text2sql_service.modules.database_connection.utils.exceptions import (
 SOURCE_URI = "postgresql+psycopg://reader:secret@db.example.test:5432/source"
 
 
-class ConnectionServiceTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.engine = create_engine("sqlite://")
-        Base.metadata.create_all(self.engine)
-        self.session = Session(self.engine)
+class ConnectionServiceTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self.database = SqliteDatabase()
+        self.session = self.database.sessions()
         self.key = Fernet.generate_key()
         self.probed = []
+
+        async def probe(url):
+            self.probed.append(url)
+
         self.service = ConnectionService(
-            self.session,
-            encryption_key=self.key.decode(),
-            probe=self.probed.append,
+            self.session, encryption_key=self.key.decode(), probe=probe
         )
 
-    def tearDown(self) -> None:
-        self.session.rollback()
-        self.session.close()
-        self.engine.dispose()
+    async def asyncTearDown(self) -> None:
+        await self.session.rollback()
+        await self.session.close()
+        self.database.dispose()
 
-    def test_register_encrypts_uri_and_returns_only_safe_fields(self) -> None:
-        summary = self.service.register(name="  Analytics  ", uri=SOURCE_URI)
-        entity = self.session.scalar(select(DatabaseConnection))
+    async def test_register_encrypts_uri_and_returns_only_safe_fields(self) -> None:
+        summary = await self.service.register(name="  Analytics  ", uri=SOURCE_URI)
+        entity = await self.session.scalar(select(DatabaseConnection))
 
         self.assertEqual(summary.name, "Analytics")
         self.assertEqual(summary.id.version, 7)
@@ -50,38 +50,38 @@ class ConnectionServiceTests(unittest.TestCase):
             Fernet(self.key).decrypt(entity.uri_ciphertext.encode()).decode(), SOURCE_URI
         )
         self.assertEqual(len(self.probed), 1)
-        self.assertEqual(self.service.get_connection(summary.id).id, summary.id)
-        self.assertEqual([item.id for item in self.service.list_connections()], [summary.id])
+        self.assertEqual((await self.service.get_connection(summary.id)).id, summary.id)
+        self.assertEqual([item.id for item in await self.service.list_connections()], [summary.id])
         self.assertTrue(self.session.in_transaction())
 
-    def test_duplicate_name_is_rejected_before_probe(self) -> None:
-        self.service.register(name="Analytics", uri=SOURCE_URI)
+    async def test_duplicate_name_is_rejected_before_probe(self) -> None:
+        await self.service.register(name="Analytics", uri=SOURCE_URI)
         with self.assertRaises(ConnectionAlreadyExistsError):
-            self.service.register(name="Analytics", uri=SOURCE_URI)
+            await self.service.register(name="Analytics", uri=SOURCE_URI)
         self.assertEqual(len(self.probed), 1)
 
-    def test_invalid_url_and_name_do_not_create_rows(self) -> None:
+    async def test_invalid_url_and_name_do_not_create_rows(self) -> None:
         with self.assertRaises(InvalidConnectionError):
-            self.service.register(name=" ", uri=SOURCE_URI)
+            await self.service.register(name=" ", uri=SOURCE_URI)
         with self.assertRaises(InvalidConnectionError):
-            self.service.register(name="Invalid", uri="sqlite:///tmp/example.db")
-        self.assertEqual(self.service.list_connections(), [])
+            await self.service.register(name="Invalid", uri="sqlite:///tmp/example.db")
+        self.assertEqual(await self.service.list_connections(), [])
 
-    def test_probe_failure_uses_safe_error(self) -> None:
-        def unavailable(_url):
+    async def test_probe_failure_uses_safe_error(self) -> None:
+        async def unavailable(_url):
             raise OSError("secret connection detail")
 
         service = ConnectionService(
             self.session, encryption_key=self.key.decode(), probe=unavailable
         )
         with self.assertRaises(SourceDatabaseUnavailableError) as error:
-            service.register(name="Unavailable", uri=SOURCE_URI)
+            await service.register(name="Unavailable", uri=SOURCE_URI)
         self.assertNotIn("secret", str(error.exception))
-        self.assertEqual(self.service.list_connections(), [])
+        self.assertEqual(await self.service.list_connections(), [])
 
-    def test_missing_connection(self) -> None:
+    async def test_missing_connection(self) -> None:
         with self.assertRaises(ConnectionNotFoundError):
-            self.service.get_connection(uuid7())
+            await self.service.get_connection(uuid7())
 
 
 if __name__ == "__main__":

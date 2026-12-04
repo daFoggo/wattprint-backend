@@ -1,8 +1,7 @@
 import asyncio
 import logging
-import threading
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import AbstractContextManager
+from contextlib import AbstractAsyncContextManager
 from typing import Any
 
 from wattprint_common.exceptions import (
@@ -25,7 +24,7 @@ logger = logging.getLogger("text2sql.chat")
 KEEPALIVE_SECONDS = 10
 INTERNAL_ERROR = "Lỗi không mong muốn khi xử lý câu hỏi."
 
-ChatServiceFactory = Callable[[], AbstractContextManager[ChatService]]
+ChatServiceFactory = Callable[[], AbstractAsyncContextManager[ChatService]]
 Disconnected = Callable[[], Awaitable[bool]]
 
 READY = object()
@@ -45,13 +44,13 @@ class ChatStream:
         self.factory = factory
         self.body = body
         self.disconnected = disconnected
-        self.stopped = threading.Event()
+        self.stopped = asyncio.Event()
         self.queue: asyncio.Queue[Any] = asyncio.Queue()
-        self.loop: asyncio.AbstractEventLoop | None = None
+        self.task: asyncio.Task[None] | None = None
 
     async def start(self) -> None:
-        self.loop = asyncio.get_running_loop()
-        threading.Thread(target=self._work, name="text2sql-chat", daemon=True).start()
+        # Its own task and context. Never cancelled: a disconnect stops it at the next event.
+        self.task = asyncio.create_task(self._work(), name="text2sql-chat")
         first = await self.queue.get()
         if isinstance(first, Exception):
             raise first
@@ -72,17 +71,16 @@ class ChatStream:
         finally:
             self.stopped.set()
 
-    def _work(self) -> None:
+    async def _work(self) -> None:
         ready = False
         try:
-            with self.factory() as service:
+            async with self.factory() as service:
                 body = self.body
-                if service.session.get(DatabaseConnection, body.connection_id) is None:
+                if await service.session.get(DatabaseConnection, body.connection_id) is None:
                     raise Text2SqlConnectionNotFoundError()
-                # A new thread starts with an empty context, so the token is set here, not in the
-                # route.
-                SCOPE_TOKEN.set(open_scope(service.session, body.claim))
-                prepared = service.prepare(
+                # The task has its own copy of the context, so the token does not leak.
+                SCOPE_TOKEN.set(await open_scope(service.session, body.claim))
+                prepared = await service.prepare(
                     body.connection_id,
                     body.question,
                     body.chat_history,
@@ -91,7 +89,7 @@ class ChatStream:
                 )
                 ready = True
                 self._put(READY)
-                out = service.execute(prepared, self._emit, self.stopped.is_set)
+                out = await service.execute(prepared, self._emit, self.stopped.is_set)
                 if out.status == "needs_clarification":
                     self._put(sse("clarification", clarification_event(out)))
                 self._put(sse("done", done_event(out)))
@@ -114,7 +112,4 @@ class ChatStream:
         self._put(sse(event, data))
 
     def _put(self, item: Any) -> None:
-        try:
-            self.loop.call_soon_threadsafe(self.queue.put_nowait, item)
-        except RuntimeError:
-            self.stopped.set()
+        self.queue.put_nowait(item)

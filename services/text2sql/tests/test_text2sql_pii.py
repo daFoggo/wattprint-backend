@@ -175,18 +175,18 @@ class PiiRunner:
         self.rows = rows
         self.calls: list[str] = []
 
-    def __call__(self, sql: str, max_rows: int) -> QueryRows:
+    async def __call__(self, sql: str, max_rows: int) -> QueryRows:
         self.calls.append(sql)
         columns = ["quan_trac_vien", "thanh_pho", "luong_mua"]
         return QueryRows(columns=columns, rows=self.rows, truncated=False, elapsed_ms=1)
 
 
-class ToolkitMaskingTests(unittest.TestCase):
+class ToolkitMaskingTests(unittest.IsolatedAsyncioTestCase):
     def make(self, runner, masker: PiiMasker | None = None) -> Text2SqlToolkit:
         cache = QueryCache(runner=runner, max_rows=200)
         return Text2SqlToolkit(make_catalog(), cache, 50, today=date(2026, 11, 20), masker=masker)
 
-    def test_run_sql_masks_rows_for_the_llm_the_step_and_the_fields(self) -> None:
+    async def test_run_sql_masks_rows_for_the_llm_the_step_and_the_fields(self) -> None:
         runner = PiiRunner(
             [
                 ("Nguyễn Văn A", "gọi 0912345678", Decimal(5)),
@@ -194,7 +194,9 @@ class ToolkitMaskingTests(unittest.TestCase):
             ]
         )
         toolkit = self.make(runner)
-        output = toolkit.run_sql("SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "xem")
+        output = await toolkit.run_sql(
+            "SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "xem"
+        )
         step = toolkit.steps[0]
         self.assertEqual(
             step.rows, [["<PII_1>", "gọi <VN_PHONE_NUMBER_1>", 5], ["<PII_2>", "Huế", 3]]
@@ -210,42 +212,44 @@ class ToolkitMaskingTests(unittest.TestCase):
         field = next(item for item in step.fields if item.name == "quan_trac_vien")
         self.assertEqual((field.type, field.role, field.pii), ("text", "dimension", True))
 
-    def test_flagged_numeric_column_becomes_a_text_field(self) -> None:
+    async def test_flagged_numeric_column_becomes_a_text_field(self) -> None:
         runner = PiiRunner([(123, "Huế", Decimal(5))])
         toolkit = self.make(runner)
-        toolkit.run_sql("SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "xem")
+        await toolkit.run_sql("SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "xem")
         step = toolkit.steps[0]
         self.assertEqual(step.rows[0][0], "<PII_1>")
         field = next(item for item in step.fields if item.name == "quan_trac_vien")
         self.assertEqual(field.type, "text")
 
-    def test_results_without_personal_data_are_unchanged_and_carry_no_note(self) -> None:
+    async def test_results_without_personal_data_are_unchanged_and_carry_no_note(self) -> None:
         runner = PiiRunner([(None, "Huế", Decimal(5))])
         toolkit = self.make(runner)
-        output = toolkit.run_sql("SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "xem")
+        output = await toolkit.run_sql(
+            "SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "xem"
+        )
         self.assertEqual(toolkit.steps[0].rows, [[None, "Huế", 5]])
         self.assertFalse(any("Đã che" in note for note in output.get("notes", [])))
 
-    def test_one_masker_keeps_labels_consistent_across_questions(self) -> None:
+    async def test_one_masker_keeps_labels_consistent_across_questions(self) -> None:
         masker = PiiMasker()
         rows = [("Nguyễn Văn A", "Huế", Decimal(5))]
         first = self.make(PiiRunner(rows), masker)
         second = self.make(PiiRunner([("Trần Thị B", "Huế", Decimal(1)), *rows]), masker)
-        first.run_sql("SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "a")
-        second.run_sql("SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "b")
+        await first.run_sql("SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "a")
+        await second.run_sql("SELECT quan_trac_vien, thanh_pho, luong_mua FROM daily", "b")
         self.assertEqual(first.steps[0].rows[0][0], "<PII_1>")
         self.assertEqual([row[0] for row in second.steps[0].rows], ["<PII_2>", "<PII_1>"])
 
-    def test_column_values_are_masked(self) -> None:
+    async def test_column_values_are_masked(self) -> None:
         toolkit = self.make(ValueRunner(["a@example.com", "Huế"]))
-        output = toolkit.get_column_values("daily", "thanh_pho")
+        output = await toolkit.get_column_values("daily", "thanh_pho")
         self.assertEqual(output["rows"], [["<EMAIL_ADDRESS_1>"], ["Huế"]])
         self.assertTrue(any("Đã che" in note for note in output["notes"]))
 
-    def test_value_hints_in_errors_are_masked(self) -> None:
+    async def test_value_hints_in_errors_are_masked(self) -> None:
         toolkit = self.make(ValueRunner(["a@example.com", "Huế"]))
         with self.assertRaises(ToolError) as caught:
-            toolkit.query_metric(
+            await toolkit.query_metric(
                 metric="tong_luong_mua",
                 filters=[{"column": "thanh_pho", "operator": "equals", "value": "Vinh"}],
             )
@@ -377,8 +381,8 @@ class UnmaskingEmitTests(unittest.TestCase):
 
 
 class PiiAgent(FakeAgent):
-    def start(self, connection_id):
-        self.run = super().start(connection_id)
+    async def start(self, connection_id):
+        self.run = await super().start(connection_id)
         return self.run
 
     @property
@@ -387,7 +391,7 @@ class PiiAgent(FakeAgent):
         # start().
         return self.run.masker
 
-    def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
+    async def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
         self.prior[item.position] = [
             (
                 answer.answer,
@@ -418,13 +422,13 @@ class PiiAgent(FakeAgent):
         )
 
 
-class ChatUnmaskTests(unittest.TestCase):
-    def test_tables_and_charts_are_unmasked_for_the_user_but_not_for_the_next_question(
+class ChatUnmaskTests(unittest.IsolatedAsyncioTestCase):
+    async def test_tables_and_charts_are_unmasked_for_the_user_but_not_for_the_next_question(
         self,
     ) -> None:
         agent = PiiAgent()
         service = make_service(FakeCompletion(), agent=agent)
-        result = service.chat(CONNECTION_ID, "câu hỏi", [])
+        result = await service.chat(CONNECTION_ID, "câu hỏi", [])
         step = result.answers[0].steps[0]
         self.assertEqual((step.rows, step.chart["title"]), ([["Khách 1"]], "Đơn của Khách 1"))
         self.assertEqual(step.sql, "SELECT khach_hang")
@@ -433,16 +437,16 @@ class ChatUnmaskTests(unittest.TestCase):
             agent.prior[2], [("<PII_1> mua nhiều nhất", [[["<PII_1>"]]], [masked_chart])]
         )
 
-    def test_answer_is_unmasked_for_the_user_and_kept_masked_for_history(self) -> None:
+    async def test_answer_is_unmasked_for_the_user_and_kept_masked_for_history(self) -> None:
         service = make_service(FakeCompletion(rewrite=SINGLE_REWRITE), agent=PiiAgent())
-        result = service.chat(CONNECTION_ID, "câu hỏi", [])
+        result = await service.chat(CONNECTION_ID, "câu hỏi", [])
         self.assertEqual(result.answer, "Khách 1 mua nhiều nhất")
         self.assertEqual(result.answers[0].answer, "Khách 1 mua nhiều nhất")
         self.assertEqual(result.history_answer, "<PII> mua nhiều nhất")
 
-    def test_answers_without_personal_data_have_no_history_answer(self) -> None:
+    async def test_answers_without_personal_data_have_no_history_answer(self) -> None:
         service = make_service(FakeCompletion(rewrite=SINGLE_REWRITE))
-        result = service.chat(CONNECTION_ID, "câu hỏi", [])
+        result = await service.chat(CONNECTION_ID, "câu hỏi", [])
         self.assertIsNone(result.history_answer)
 
 
@@ -451,7 +455,7 @@ class PausingPiiAgent(PiiAgent):
         super().__init__()
         self.labels: list[str] = []
 
-    def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
+    async def answer(self, preprocess, item, prior, pending=None, reply=None, emit=None):
         if item.position == 2 and pending is None:
             rows, _ = self.masker.mask(
                 [MaskColumn("Khách hàng", "khach_hang", True)], [["Khách 1"]]
@@ -470,15 +474,15 @@ class PausingPiiAgent(PiiAgent):
         )
 
 
-class ClarificationUnmaskTests(unittest.TestCase):
-    def test_resumed_turn_reuses_the_labels_of_the_paused_turn(self) -> None:
+class ClarificationUnmaskTests(unittest.IsolatedAsyncioTestCase):
+    async def test_resumed_turn_reuses_the_labels_of_the_paused_turn(self) -> None:
         agent = PausingPiiAgent()
         service, _, checkpoints = clarifying_service(agent)
-        paused = service.chat(CONNECTION_ID, "câu hỏi", [])
+        paused = await service.chat(CONNECTION_ID, "câu hỏi", [])
         self.assertEqual(paused.answer, "Ý bạn là Khách 1?")
         self.assertEqual(paused.clarification_options, ["Khách 1"])
         self.assertEqual(checkpoints.rows[paused.resume_id].masked_values, {"<PII_1>": "Khách 1"})
-        resumed = service.chat(CONNECTION_ID, "đúng", [], resume_id=paused.resume_id)
+        resumed = await service.chat(CONNECTION_ID, "đúng", [], resume_id=paused.resume_id)
         self.assertEqual(agent.labels, ["<PII_1>", "<PII_2>"])
         self.assertEqual(resumed.answer, "Khách 1 mua nhiều nhất / Khách 2 mua nhiều nhất")
         self.assertEqual(resumed.history_answer, "<PII> mua nhiều nhất / <PII> mua nhiều nhất")

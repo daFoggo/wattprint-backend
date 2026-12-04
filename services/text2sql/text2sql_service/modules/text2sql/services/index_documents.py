@@ -1,12 +1,12 @@
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlglot import exp, parse_one
 from sqlglot.errors import SqlglotError
 
@@ -56,7 +56,7 @@ class IndexDocument:
     payload: dict[str, object]
 
 
-DocumentBuilder = Callable[[Session, CatalogContext], list[IndexDocument]]
+DocumentBuilder = Callable[[AsyncSession, CatalogContext], Awaitable[list[IndexDocument]]]
 
 
 def build_document(
@@ -94,7 +94,9 @@ def build_document(
     )
 
 
-def build_table_documents(session: Session, context: CatalogContext) -> list[IndexDocument]:
+async def build_table_documents(
+    session: AsyncSession, context: CatalogContext
+) -> list[IndexDocument]:
     documents: list[IndexDocument] = []
     for entry in context.tables.values():
         dictionary = entry.dictionary
@@ -127,7 +129,9 @@ def build_table_documents(session: Session, context: CatalogContext) -> list[Ind
     return documents
 
 
-def build_column_documents(session: Session, context: CatalogContext) -> list[IndexDocument]:
+async def build_column_documents(
+    session: AsyncSession, context: CatalogContext
+) -> list[IndexDocument]:
     documents: list[IndexDocument] = []
     for entry in context.columns:
         column, dictionary = entry.column, entry.dictionary
@@ -175,9 +179,11 @@ def referenced_columns(expression: str, columns_by_name: dict[str, UUID]) -> lis
     return sorted(str(columns_by_name[name]) for name in identifiers if name in columns_by_name)
 
 
-def build_metric_documents(session: Session, context: CatalogContext) -> list[IndexDocument]:
+async def build_metric_documents(
+    session: AsyncSession, context: CatalogContext
+) -> list[IndexDocument]:
     documents: list[IndexDocument] = []
-    domains = DomainAssignment(session, metric_domains, "metric_id").read(
+    domains = await DomainAssignment(session, metric_domains, "metric_id").read(
         [metric.id for metric in context.metrics]
     )
     for metric in context.metrics:
@@ -236,9 +242,11 @@ def _link_text(context: CatalogContext, kind: str, target_id: UUID) -> str | Non
     return f"Metric {label}" if label else None
 
 
-def build_glossary_documents(session: Session, context: CatalogContext) -> list[IndexDocument]:
+async def build_glossary_documents(
+    session: AsyncSession, context: CatalogContext
+) -> list[IndexDocument]:
     documents: list[IndexDocument] = []
-    for term in GlossaryService(session).discovery(context.connection_id):
+    for term in await GlossaryService(session).discovery(context.connection_id):
         links: dict[str, list[str]] = {"table": [], "column": [], "metric": []}
         link_texts: list[str] = []
         for link in term["links"]:
@@ -291,13 +299,17 @@ def condition_text(context: CatalogContext, condition: dict[str, Any]) -> str:
     return f"{column} {operator} {rendered}"
 
 
-def build_expert_rule_documents(session: Session, context: CatalogContext) -> list[IndexDocument]:
-    rules = ExpertRuleService(session).discovery(context.connection_id)
+async def build_expert_rule_documents(
+    session: AsyncSession, context: CatalogContext
+) -> list[IndexDocument]:
+    rules = await ExpertRuleService(session).discovery(context.connection_id)
     term_ids = {term_id for rule in rules for term_id in rule["glossary_term_ids"]}
     term_names = (
         {
             term.id: term.canonical_name
-            for term in session.scalars(select(GlossaryTerm).where(GlossaryTerm.id.in_(term_ids)))
+            for term in await session.scalars(
+                select(GlossaryTerm).where(GlossaryTerm.id.in_(term_ids))
+            )
         }
         if term_ids
         else {}

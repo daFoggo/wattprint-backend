@@ -18,7 +18,7 @@ from sqlalchemy import (
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.common.base_model import TECHNICAL_SCHEMA, BaseModel
+from text2sql_service.base_model import TECHNICAL_SCHEMA, BaseModel
 
 PENDING = "pending"
 RUNNING = "running"

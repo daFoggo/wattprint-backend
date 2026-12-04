@@ -1,4 +1,4 @@
-import threading
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -6,11 +6,10 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from sqlalchemy.orm import Session
 from wattprint_common.exceptions import register_exception_handlers
 from wattprint_common.request_id import RequestIdMiddleware, install_logging
 
-from text2sql_service.database import get_database
+from text2sql_service.database import DbSession
 from text2sql_service.dependencies import check_service_key_configured, require_service_key
 from text2sql_service.modules.business_model.api import router as business_model_router
 from text2sql_service.modules.data_dictionary.api import router as data_dictionary_router
@@ -32,8 +31,9 @@ register_triggers()
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     check_service_key_configured()
-    threading.Thread(target=warm_up_masker, name="pii-warm-up", daemon=True).start()
+    warm_up = asyncio.create_task(asyncio.to_thread(warm_up_masker), name="pii-warm-up")
     yield
+    await warm_up
 
 
 SERVICE_AUTH = [Depends(require_service_key)]
@@ -52,8 +52,8 @@ app.include_router(text2sql_router, dependencies=SERVICE_AUTH)
 
 
 @app.get("/api/v1/health", tags=["system"])
-def health(db: Session = Depends(get_database)) -> dict[str, str]:
-    db.execute(text("SELECT 1"))
+async def health(db: DbSession) -> dict[str, str]:
+    await db.execute(text("SELECT 1"))
     return {"status": "ok"}
 
 

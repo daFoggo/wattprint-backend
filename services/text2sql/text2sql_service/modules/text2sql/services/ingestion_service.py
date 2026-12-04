@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import UUID
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
 from text2sql_service.modules.database_connection.api import (
@@ -31,22 +31,22 @@ class SyncResult:
 
 class IngestionService:
     def __init__(
-        self, session: Session, index: QdrantRepository, embedding: OpenRouterEmbedding
+        self, session: AsyncSession, index: QdrantRepository, embedding: OpenRouterEmbedding
     ) -> None:
         self.session = session
         self.index = index
         self.embedding = embedding
 
-    def sync(self, connection_id: UUID, topics: Sequence[str] = TOPICS) -> SyncResult:
+    async def sync(self, connection_id: UUID, topics: Sequence[str] = TOPICS) -> SyncResult:
         topics = tuple(topics)
-        if self.session.get(DatabaseConnection, connection_id) is None:
+        if await self.session.get(DatabaseConnection, connection_id) is None:
             raise Text2SqlConnectionNotFoundError()
-        context = load_context(self.session, connection_id)
+        context = await load_context(self.session, connection_id)
         documents: list[IndexDocument] = []
         for topic in topics:
-            documents.extend(TOPIC_BUILDERS[topic](self.session, context))
-        self.index.ensure_collection()
-        existing = self.index.existing_points(str(connection_id), topics)
+            documents.extend(await TOPIC_BUILDERS[topic](self.session, context))
+        await self.index.ensure_collection()
+        existing = await self.index.existing_points(str(connection_id), topics)
         changed = [
             document
             for document in documents
@@ -54,8 +54,8 @@ class IngestionService:
         ]
         for start in range(0, len(changed), EMBED_BATCH_SIZE):
             batch = changed[start : start + EMBED_BATCH_SIZE]
-            vectors = self.embedding.embed([document.text for document in batch])
-            self.index.upsert(
+            vectors = await self.embedding.embed([document.text for document in batch])
+            await self.index.upsert(
                 [
                     {"id": document.point_id, "vector": vector, "payload": document.payload}
                     for document, vector in zip(batch, vectors, strict=True)
@@ -63,7 +63,7 @@ class IngestionService:
             )
         stale = sorted(set(existing) - {document.point_id for document in documents})
         for start in range(0, len(stale), DELETE_BATCH_SIZE):
-            self.index.delete(stale[start : start + DELETE_BATCH_SIZE])
+            await self.index.delete(stale[start : start + DELETE_BATCH_SIZE])
         return SyncResult(
             connection_id=connection_id,
             topics=topics,

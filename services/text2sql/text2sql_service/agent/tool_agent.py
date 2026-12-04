@@ -1,7 +1,7 @@
 import json
 import logging
 from collections.abc import Callable, Sequence
-from contextlib import closing
+from contextlib import aclosing
 from dataclasses import dataclass, field
 from typing import Annotated, Any, TypedDict
 
@@ -96,7 +96,7 @@ class ToolAgentResult:
     pause: ToolAgentPause | None = None
 
 
-def _stream_round(
+async def _stream_round(
     runnable: Any,
     messages: list[AnyMessage],
     on_text: TextStream,
@@ -105,8 +105,8 @@ def _stream_round(
 ) -> AIMessage:
     acc: AIMessageChunk | None = None
     pushed = 0
-    with closing(runnable.stream(messages)) as chunks:
-        for chunk in chunks:
+    async with aclosing(runnable.astream(messages)) as chunks:
+        async for chunk in chunks:
             acc = chunk if acc is None else acc + chunk
             if acc.tool_call_chunks:
                 continue
@@ -123,7 +123,7 @@ def _stream_round(
     return message
 
 
-def _model_reply(
+async def _model_reply(
     runnable: Any,
     messages: list[AnyMessage],
     context: ToolAgentContext,
@@ -131,23 +131,25 @@ def _model_reply(
     can_call_tools: bool = True,
 ) -> AIMessage:
     if context.on_text is None:
-        return runnable.invoke(messages)
-    return _stream_round(runnable, messages, context.on_text, round_, can_call_tools)
+        return await runnable.ainvoke(messages)
+    return await _stream_round(runnable, messages, context.on_text, round_, can_call_tools)
 
 
-def _call_model(state: ToolAgentState, runtime: Runtime[ToolAgentContext]) -> dict[str, Any]:
+async def _call_model(state: ToolAgentState, runtime: Runtime[ToolAgentContext]) -> dict[str, Any]:
     context = runtime.context
     model = context.model or get_chat_model()
     round_ = state["rounds"]
     if round_ >= context.max_steps:
         notice = HumanMessage(content=EXHAUSTED_NOTICE)
-        reply = _model_reply(
+        reply = await _model_reply(
             model, [*state["messages"], notice], context, round_, can_call_tools=False
         )
         return {"messages": [notice, reply], "exhausted": True}
     return {
         "messages": [
-            _model_reply(model.bind_tools(list(context.tools)), state["messages"], context, round_)
+            await _model_reply(
+                model.bind_tools(list(context.tools)), state["messages"], context, round_
+            )
         ]
     }
 
@@ -159,7 +161,7 @@ def _validation_message(error: ValidationError) -> str:
     )
 
 
-def _run_tool(
+async def _run_tool(
     tools: dict[str, BaseTool], name: str, arguments: dict[str, Any], failed_calls: set[str]
 ) -> Any:
     key = json.dumps([name, arguments], ensure_ascii=False, sort_keys=True, default=str)
@@ -172,7 +174,7 @@ def _run_tool(
         }
     else:
         try:
-            return tool.invoke(arguments)
+            return await tool.ainvoke(arguments)
         except ToolError as error:
             output = {"error": str(error)}
         except ValidationError as error:
@@ -182,7 +184,7 @@ def _run_tool(
     return output
 
 
-def _call_tools(state: ToolAgentState, runtime: Runtime[ToolAgentContext]) -> dict[str, Any]:
+async def _call_tools(state: ToolAgentState, runtime: Runtime[ToolAgentContext]) -> dict[str, Any]:
     tools = {tool.name: tool for tool in runtime.context.tools}
     last = state["messages"][-1]
     messages = []
@@ -192,7 +194,9 @@ def _call_tools(state: ToolAgentState, runtime: Runtime[ToolAgentContext]) -> di
         if on_tool_start is not None and call["name"] != "ask_user":
             on_tool_start(call["name"], call["args"])
         try:
-            output = _run_tool(tools, call["name"], call["args"], runtime.context.failed_calls)
+            output = await _run_tool(
+                tools, call["name"], call["args"], runtime.context.failed_calls
+            )
         except AgentPauseError as signal:
             if pause is None:
                 pause = {
@@ -241,7 +245,7 @@ def _build_graph() -> Any:
 tool_agent_graph = _build_graph()
 
 
-def run_tool_agent(
+async def run_tool_agent(
     system_prompt: str,
     context: dict[str, Any],
     tools: Sequence[BaseTool],
@@ -263,7 +267,7 @@ def run_tool_agent(
             name=pause.tool,
         )
         messages, rounds = [*pause.messages, reply], pause.rounds
-    state = tool_agent_graph.invoke(
+    state = await tool_agent_graph.ainvoke(
         {"messages": messages, "rounds": rounds, "exhausted": False, "pause": None},
         context=ToolAgentContext(
             tools=tools,

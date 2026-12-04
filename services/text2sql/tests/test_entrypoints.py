@@ -6,7 +6,7 @@ from pathlib import Path
 CHECK = """
 import {module}
 from sqlalchemy.orm import configure_mappers
-from text2sql_service.common.base_model import Base
+from text2sql_service.base_model import Base
 
 configure_mappers()
 tables = [table.name for table in Base.metadata.sorted_tables]

@@ -1,15 +1,12 @@
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 import httpx
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlite_db import SqliteDatabase
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
-from text2sql_service.common.base_model import Base
 from text2sql_service.modules.business_model import models as business_model_models  # noqa: F401
 from text2sql_service.modules.data_dictionary.models import ColumnDictionary, TableDictionary
 from text2sql_service.modules.database_connection.models import (
@@ -36,8 +33,8 @@ from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlRerankUna
 from text2sql_service.settings import settings
 
 
-class EmbeddingTests(unittest.TestCase):
-    def test_openrouter_embedding_reorders_response_by_index(self) -> None:
+class EmbeddingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_openrouter_embedding_reorders_response_by_index(self) -> None:
         requests = []
 
         def respond(request):
@@ -52,33 +49,32 @@ class EmbeddingTests(unittest.TestCase):
                 },
             )
 
-        client = httpx.Client(transport=httpx.MockTransport(respond))
+        client = httpx.AsyncClient(transport=httpx.MockTransport(respond))
         with patch.object(
             settings, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key")
         ):
-            vectors = OpenRouterEmbedding(client).embed(["bảng", "metric"])
+            vectors = await OpenRouterEmbedding(client).embed(["bảng", "metric"])
         self.assertEqual([vector[0] for vector in vectors], [1.0, 2.0])
         self.assertEqual(requests[0].url.path, "/api/v1/embeddings")
         self.assertIn(b"openai/text-embedding-3-small", requests[0].content)
 
 
-class CatalogTests(unittest.TestCase):
-    def test_catalog_builds_table_column_and_metric_topics(self) -> None:
-        engine = create_engine("sqlite://", poolclass=StaticPool)
-        Base.metadata.create_all(engine)
+class CatalogTests(unittest.IsolatedAsyncioTestCase):
+    async def test_catalog_builds_table_column_and_metric_topics(self) -> None:
+        database = SqliteDatabase()
         try:
-            with Session(engine) as session:
+            async with database.sessions() as session:
                 connection = DatabaseConnection(
                     name="Weather", dialect="postgresql", uri_ciphertext="x"
                 )
                 session.add(connection)
-                session.flush()
+                await session.flush()
                 schema = DatabaseSchema(connection_id=connection.id, name="public")
                 session.add(schema)
-                session.flush()
+                await session.flush()
                 table = DatabaseTable(schema_id=schema.id, name="sales", table_type="TABLE")
                 session.add(table)
-                session.flush()
+                await session.flush()
                 column = DatabaseColumn(
                     table_id=table.id,
                     name="amount",
@@ -102,14 +98,14 @@ class CatalogTests(unittest.TestCase):
                         ),
                     ]
                 )
-                session.flush()
+                await session.flush()
                 session.add(ColumnDictionary(column_id=column.id, display_name="Số tiền"))
-                session.flush()
-                context = load_context(session, connection.id)
+                await session.flush()
+                context = await load_context(session, connection.id)
                 documents = [
                     document
                     for topic in ("table", "column", "metric")
-                    for document in TOPIC_BUILDERS[topic](session, context)
+                    for document in await TOPIC_BUILDERS[topic](session, context)
                 ]
             self.assertEqual(
                 {document.topic for document in documents}, {"table", "column", "metric"}
@@ -118,7 +114,7 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(metric_document.payload["column_ids"], [str(column.id)])
             self.assertIn("Doanh thu", metric_document.text)
         finally:
-            engine.dispose()
+            database.dispose()
 
     def test_point_id_stable_and_hash_changes_with_payload(self) -> None:
         entity_id = uuid4()
@@ -143,24 +139,24 @@ class FakeIndex:
         self.upserted = []
         self.deleted = []
 
-    def ensure_collection(self):
+    async def ensure_collection(self):
         pass
 
-    def existing_points(self, connection_id, topics):
+    async def existing_points(self, connection_id, topics):
         return self.existing
 
-    def upsert(self, points):
+    async def upsert(self, points):
         self.upserted.extend(points)
 
-    def delete(self, points):
+    async def delete(self, points):
         self.deleted.extend(points)
 
-    def search(self, question, vector, connection_id, topic, limit):
+    async def search(self, question, vector, connection_id, topic, limit):
         return self.hits.get(topic, [])
 
 
 class FakeEmbedding:
-    def embed(self, texts):
+    async def embed(self, texts):
         return [[0.1] * 1536 for _ in texts]
 
 
@@ -174,10 +170,10 @@ class FakeSession:
         self.metrics = metrics or []
         self.columns = columns or []
 
-    def get(self, model, entity_id):
+    async def get(self, model, entity_id):
         return SimpleNamespace(id=entity_id)
 
-    def scalars(self, statement):
+    async def scalars(self, statement):
         rows = (
             self.columns
             if statement.column_descriptions[0]["entity"] is DatabaseColumn
@@ -186,8 +182,8 @@ class FakeSession:
         return FakeScalarRows(rows)
 
 
-class ServiceTests(unittest.TestCase):
-    def test_sync_skips_unchanged_and_deletes_stale(self) -> None:
+class ServiceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_sync_skips_unchanged_and_deletes_stale(self) -> None:
         connection_id = uuid4()
         first = _document("table", uuid4(), connection_id, uuid4(), "Bảng thời tiết")
         second = _document("metric", uuid4(), connection_id, uuid4(), "Nhiệt độ trung bình")
@@ -198,8 +194,8 @@ class ServiceTests(unittest.TestCase):
             }
         )
         builders = {
-            "table": lambda session, context: [first],
-            "metric": lambda session, context: [second],
+            "table": AsyncMock(return_value=[first]),
+            "metric": AsyncMock(return_value=[second]),
         }
         with (
             patch(
@@ -211,7 +207,7 @@ class ServiceTests(unittest.TestCase):
                 builders,
             ),
         ):
-            result = IngestionService(FakeSession(), index, FakeEmbedding()).sync(
+            result = await IngestionService(FakeSession(), index, FakeEmbedding()).sync(
                 connection_id, ["table", "metric"]
             )
         self.assertEqual(
@@ -220,7 +216,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual([point["id"] for point in index.upserted], [second.point_id])
         self.assertEqual(len(index.deleted), 1)
 
-    def test_retrieval_filters_and_ranks_metric_hits(self) -> None:
+    async def test_retrieval_filters_and_ranks_metric_hits(self) -> None:
         connection_id = uuid4()
         table_id = uuid4()
         matching = SimpleNamespace(
@@ -248,13 +244,13 @@ class ServiceTests(unittest.TestCase):
                 "table": [{"payload": {"table_id": str(table_id)}}],
             }
         )
-        result = RetrievalService(
+        result = await RetrievalService(
             FakeSession([matching, other]), index, FakeEmbedding()
         ).top_metrics(connection_id, "doanh thu", 1)
         self.assertEqual([candidate.metric_id for candidate in result], [matching.id])
         self.assertEqual(result[0].matched_topics, ["metric", "table"])
 
-    def test_column_hit_recalls_metric_without_direct_metric_hit(self) -> None:
+    async def test_column_hit_recalls_metric_without_direct_metric_hit(self) -> None:
         connection_id = uuid4()
         table_id = uuid4()
         column_id = uuid4()
@@ -268,7 +264,7 @@ class ServiceTests(unittest.TestCase):
         )
         column = SimpleNamespace(id=column_id, table_id=table_id, name="amount")
         index = FakeIndex(hits={"column": [{"payload": {"entity_id": str(column_id)}}]})
-        result = RetrievalService(
+        result = await RetrievalService(
             FakeSession([metric], [column]), index, FakeEmbedding()
         ).top_metrics(connection_id, "số tiền", 5)
         self.assertEqual([candidate.metric_id for candidate in result], [metric.id])
@@ -282,7 +278,7 @@ class FakeReranker:
         self.received = []
         self.subjects = []
 
-    def rerank(self, question, passages, subject="metric"):
+    async def rerank(self, question, passages, subject="metric"):
         self.received.append(list(passages))
         self.subjects.append(subject)
         if self.error is not None:
@@ -290,7 +286,7 @@ class FakeReranker:
         return self.scores(passages) if callable(self.scores) else list(self.scores)
 
 
-class RerankRetrievalTests(unittest.TestCase):
+class RerankRetrievalTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         self.connection_id = uuid4()
         table_id = uuid4()
@@ -336,8 +332,8 @@ class RerankRetrievalTests(unittest.TestCase):
     def service(self) -> RetrievalService:
         return RetrievalService(FakeSession(self.metrics), self.index, FakeEmbedding())
 
-    def test_without_reranker_keeps_retrieval_order_and_has_no_rerank_score(self) -> None:
-        outcome = self.service().search(self.connection_id, "doanh thu", 3)
+    async def test_without_reranker_keeps_retrieval_order_and_has_no_rerank_score(self) -> None:
+        outcome = await self.service().search(self.connection_id, "doanh thu", 3)
         self.assertEqual(
             [candidate.name for candidate in outcome.candidates],
             ["order_count", "revenue", "avg_ticket"],
@@ -345,18 +341,18 @@ class RerankRetrievalTests(unittest.TestCase):
         self.assertFalse(outcome.reranked)
         self.assertEqual({candidate.rerank_score for candidate in outcome.candidates}, {None})
 
-    def test_reranker_reorders_candidates_by_its_score(self) -> None:
+    async def test_reranker_reorders_candidates_by_its_score(self) -> None:
         reranker = FakeReranker(
             scores=lambda passages: [1.0 if "Doanh thu" in text else 0.1 for text in passages]
         )
-        outcome = self.service().search(self.connection_id, "doanh thu", 3, reranker)
+        outcome = await self.service().search(self.connection_id, "doanh thu", 3, reranker)
         self.assertTrue(outcome.reranked)
         self.assertEqual(outcome.candidates[0].name, "revenue")
         self.assertEqual(outcome.candidates[0].rerank_score, 1.0)
         self.assertEqual(reranker.received[0][0], "Metric: Số đơn")
 
-    def test_rerank_score_ties_fall_back_to_retrieval_order(self) -> None:
-        outcome = self.service().search(
+    async def test_rerank_score_ties_fall_back_to_retrieval_order(self) -> None:
+        outcome = await self.service().search(
             self.connection_id, "q", 3, FakeReranker(scores=[0.5, 0.5, 0.5])
         )
         self.assertEqual(
@@ -364,24 +360,24 @@ class RerankRetrievalTests(unittest.TestCase):
             ["order_count", "revenue", "avg_ticket"],
         )
 
-    def test_k_applies_after_reranking(self) -> None:
+    async def test_k_applies_after_reranking(self) -> None:
         reranker = FakeReranker(scores=[0.0, 0.2, 0.9])
         names = [
             candidate.name
-            for candidate in self.service().top_metrics(self.connection_id, "q", 1, reranker)
+            for candidate in await self.service().top_metrics(self.connection_id, "q", 1, reranker)
         ]
         self.assertEqual(names, ["avg_ticket"])
 
-    def test_pool_is_capped_by_configuration_but_never_below_k(self) -> None:
+    async def test_pool_is_capped_by_configuration_but_never_below_k(self) -> None:
         reranker = FakeReranker(scores=[0.3, 0.9])
         with patch.object(settings, "text2sql_rerank_pool", 2):
-            outcome = self.service().search(self.connection_id, "q", 1, reranker)
+            outcome = await self.service().search(self.connection_id, "q", 1, reranker)
         self.assertEqual(len(reranker.received[0]), 2)
         self.assertEqual(outcome.candidates[0].name, "revenue")
 
-    def test_reranker_failure_falls_back_to_retrieval_order_with_warning(self) -> None:
+    async def test_reranker_failure_falls_back_to_retrieval_order_with_warning(self) -> None:
         reranker = FakeReranker(error=Text2SqlRerankUnavailableError())
-        outcome = self.service().search(self.connection_id, "q", 2, reranker)
+        outcome = await self.service().search(self.connection_id, "q", 2, reranker)
         self.assertFalse(outcome.reranked)
         self.assertEqual(outcome.rerank_error, "text2sql_rerank_unavailable")
         self.assertEqual(
@@ -389,23 +385,27 @@ class RerankRetrievalTests(unittest.TestCase):
         )
         self.assertEqual({candidate.rerank_score for candidate in outcome.candidates}, {None})
 
-    def test_no_candidates_means_no_rerank_call(self) -> None:
+    async def test_no_candidates_means_no_rerank_call(self) -> None:
         reranker = FakeReranker(scores=[])
         self.index.hits = {}
-        outcome = self.service().search(self.connection_id, "q", 3, reranker)
+        outcome = await self.service().search(self.connection_id, "q", 3, reranker)
         self.assertEqual((outcome.candidates, outcome.reranked, reranker.received), ([], False, []))
 
 
-class IndexTests(unittest.TestCase):
-    def test_hybrid_query_filters_connection_and_topic(self) -> None:
+class IndexTests(unittest.IsolatedAsyncioTestCase):
+    async def test_hybrid_query_filters_connection_and_topic(self) -> None:
         requests = []
 
         def respond(request):
             requests.append(request)
             return httpx.Response(200, json={"result": {"points": []}})
 
-        client = httpx.Client(base_url="http://qdrant:6333", transport=httpx.MockTransport(respond))
-        QdrantRepository(client).search("doanh thu", [0.1] * 1536, "connection-id", "metric", 5)
+        client = httpx.AsyncClient(
+            base_url="http://qdrant:6333", transport=httpx.MockTransport(respond)
+        )
+        await QdrantRepository(client).search(
+            "doanh thu", [0.1] * 1536, "connection-id", "metric", 5
+        )
         body = requests[0].content.decode()
         self.assertIn('"rrf"', body)
         self.assertIn('"connection-id"', body)

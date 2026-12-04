@@ -1,14 +1,15 @@
+import asyncio
 import unittest
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy import event, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlite_db import SqliteDatabase
 
-from text2sql_service.common.base_model import Base, utc_now
+from text2sql_service.base_model import utcnow
 from text2sql_service.modules.business_model import models as business_model_models  # noqa: F401
 from text2sql_service.modules.data_dictionary.models import ColumnDictionary, TableDictionary
 from text2sql_service.modules.database_connection.models import (
@@ -42,58 +43,58 @@ from text2sql_service.modules.text2sql.services.index_documents import TOPIC_BUI
 from text2sql_service.modules.text2sql.services.ingestion_triggers import enqueue_for_changes
 from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlIndexUnavailableError
 from text2sql_service.modules.text2sql.utils.topics import TOPICS, validate_topics
+from text2sql_service.settings import settings
 from text2sql_service.worker import IngestionWorker, parse_topic_intervals
 
 
-def make_engine():
-    engine = create_engine("sqlite://", poolclass=StaticPool)
-    Base.metadata.create_all(engine)
-    return engine
+def make_database(case) -> SqliteDatabase:
+    database = SqliteDatabase()
+    case.addCleanup(database.dispose)
+    return database
 
 
-def seed_catalog(session: Session):
+async def seed_catalog(session: AsyncSession):
     connection = DatabaseConnection(
         name=f"Weather {uuid4()}", dialect="postgresql", uri_ciphertext="x"
     )
     session.add(connection)
-    session.flush()
+    await session.flush()
     schema = DatabaseSchema(connection_id=connection.id, name="public")
     session.add(schema)
-    session.flush()
+    await session.flush()
     table = DatabaseTable(schema_id=schema.id, name="sales", table_type="TABLE")
     session.add(table)
-    session.flush()
+    await session.flush()
     column = DatabaseColumn(
         table_id=table.id, name="region", data_type="TEXT", ordinal_position=1, is_nullable=False
     )
     metric = Metric(table_id=table.id, name="revenue", label="Doanh thu", expression="SUM(amount)")
     session.add_all([column, metric, TableDictionary(table_id=table.id, display_name="Bán hàng")])
-    session.flush()
+    await session.flush()
     session.add(ColumnDictionary(column_id=column.id, display_name="Khu vực"))
-    session.flush()
+    await session.flush()
     return connection, table, column, metric
 
 
-class TopicDocumentTests(unittest.TestCase):
+class TopicDocumentTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
-        self.engine = make_engine()
-        self.addCleanup(self.engine.dispose)
+        self.database = make_database(self)
 
-    def build(self, session: Session, connection_id):
-        context = load_context(session, connection_id)
-        return {topic: TOPIC_BUILDERS[topic](session, context) for topic in TOPICS}
+    async def build(self, session: AsyncSession, connection_id):
+        context = await load_context(session, connection_id)
+        return {topic: await TOPIC_BUILDERS[topic](session, context) for topic in TOPICS}
 
-    def test_registry_orders_topics_and_rejects_unknown(self) -> None:
+    async def test_registry_orders_topics_and_rejects_unknown(self) -> None:
         self.assertEqual(TOPICS, ("table", "column", "metric", "glossary", "expert_rule"))
         self.assertEqual(validate_topics(["metric", "table"]), ("table", "metric"))
         with self.assertRaises(ValueError):
             validate_topics(["metric", "unknown"])
 
-    def test_only_approved_glossary_and_rules_are_indexed(self) -> None:
-        with Session(self.engine) as session:
-            connection, table, column, metric = seed_catalog(session)
+    async def test_only_approved_glossary_and_rules_are_indexed(self) -> None:
+        async with self.database.sessions() as session:
+            connection, table, column, metric = await seed_catalog(session)
             service = GlossaryService(session)
-            approved = service.create_term(
+            approved = await service.create_term(
                 {
                     "connection_id": connection.id,
                     "canonical_name": "Doanh số",
@@ -105,8 +106,8 @@ class TopicDocumentTests(unittest.TestCase):
                     ],
                 }
             )
-            service.approve(approved["id"], 1)
-            service.create_term(
+            await service.approve(approved["id"], 1)
+            await service.create_term(
                 {
                     "connection_id": connection.id,
                     "canonical_name": "Nháp",
@@ -116,7 +117,7 @@ class TopicDocumentTests(unittest.TestCase):
                 }
             )
             rules = ExpertRuleService(session)
-            rule = rules.create_rule(
+            rule = await rules.create_rule(
                 {
                     "connection_id": connection.id,
                     "table_id": table.id,
@@ -136,9 +137,9 @@ class TopicDocumentTests(unittest.TestCase):
                     "metric_ids": [metric.id],
                 }
             )
-            rules.approve(rule["id"], 1)
-            session.flush()
-            documents = self.build(session, connection.id)
+            await rules.approve(rule["id"], 1)
+            await session.flush()
+            documents = await self.build(session, connection.id)
 
         self.assertEqual(
             {topic: len(items) for topic, items in documents.items()},
@@ -164,142 +165,144 @@ class TopicDocumentTests(unittest.TestCase):
         self.assertEqual(expert_rule.table_id, str(table.id))
 
 
-class JobQueueTests(unittest.TestCase):
+class JobQueueTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
-        self.engine = make_engine()
-        self.addCleanup(self.engine.dispose)
-        self.session = Session(self.engine)
-        self.addCleanup(self.session.close)
-        self.connection, *_ = seed_catalog(self.session)
+        self.database = make_database(self)
+
+    async def asyncSetUp(self) -> None:
+        self.session = self.database.sessions()
+        self.addAsyncCleanup(self.session.close)
+        self.connection, *_ = await seed_catalog(self.session)
         self.queue = IngestionJobRepository(self.session)
 
-    def jobs(self, **filters):
-        return list(self.session.scalars(select(IngestionJob).filter_by(**filters)))
+    async def jobs(self, **filters):
+        return list(await self.session.scalars(select(IngestionJob).filter_by(**filters)))
 
-    def test_enqueue_coalesces_pending_jobs(self) -> None:
-        self.session.execute(IngestionJob.__table__.delete())
-        self.queue.enqueue([self.connection.id], ["metric", "glossary"], MANUAL)
-        self.queue.enqueue([self.connection.id], ["metric"], EVENT)
-        self.assertEqual(sorted(job.topic for job in self.jobs()), ["glossary", "metric"])
-        self.assertEqual({job.source for job in self.jobs(topic="metric")}, {MANUAL})
+    async def test_enqueue_coalesces_pending_jobs(self) -> None:
+        await self.session.execute(IngestionJob.__table__.delete())
+        await self.queue.enqueue([self.connection.id], ["metric", "glossary"], MANUAL)
+        await self.queue.enqueue([self.connection.id], ["metric"], EVENT)
+        self.assertEqual(sorted(job.topic for job in (await self.jobs())), ["glossary", "metric"])
+        self.assertEqual({job.source for job in (await self.jobs(topic="metric"))}, {MANUAL})
 
-    def test_claim_runs_one_job_per_key_and_allows_requeue_while_running(self) -> None:
-        self.session.execute(IngestionJob.__table__.delete())
-        self.queue.enqueue([self.connection.id], ["metric"], EVENT)
-        first = self.queue.claim_next()
+    async def test_claim_runs_one_job_per_key_and_allows_requeue_while_running(self) -> None:
+        await self.session.execute(IngestionJob.__table__.delete())
+        await self.queue.enqueue([self.connection.id], ["metric"], EVENT)
+        first = await self.queue.claim_next()
         self.assertEqual((first.status, first.attempts), (RUNNING, 1))
-        self.queue.enqueue([self.connection.id], ["metric"], EVENT)
-        self.assertEqual(len(self.jobs(status=PENDING)), 1)
-        self.assertIsNone(self.queue.claim_next())
-        self.queue.complete(first, {"indexed": 1})
-        second = self.queue.claim_next()
+        await self.queue.enqueue([self.connection.id], ["metric"], EVENT)
+        self.assertEqual(len(await self.jobs(status=PENDING)), 1)
+        self.assertIsNone(await self.queue.claim_next())
+        await self.queue.complete(first, {"indexed": 1})
+        second = await self.queue.claim_next()
         self.assertIsNotNone(second)
         self.assertNotEqual(second.id, first.id)
         self.assertEqual(first.status, SUCCEEDED)
         self.assertEqual(first.result, {"indexed": 1})
 
-    def test_claim_respects_run_after(self) -> None:
-        self.session.execute(IngestionJob.__table__.delete())
-        self.queue.enqueue([self.connection.id], ["metric"], EVENT)
-        job = self.jobs()[0]
-        job.run_after = utc_now() + timedelta(minutes=5)
-        self.session.flush()
-        self.assertIsNone(self.queue.claim_next())
+    async def test_claim_respects_run_after(self) -> None:
+        await self.session.execute(IngestionJob.__table__.delete())
+        await self.queue.enqueue([self.connection.id], ["metric"], EVENT)
+        job = (await self.jobs())[0]
+        job.run_after = utcnow() + timedelta(minutes=5)
+        await self.session.flush()
+        self.assertIsNone(await self.queue.claim_next())
 
-    def test_fail_retries_with_backoff_then_gives_up(self) -> None:
-        self.session.execute(IngestionJob.__table__.delete())
-        self.queue.enqueue([self.connection.id], ["metric"], EVENT)
-        job = self.queue.claim_next()
-        before = utc_now()
-        self.queue.fail(job, "text2sql_index_unavailable: x", max_attempts=2)
+    async def test_fail_retries_with_backoff_then_gives_up(self) -> None:
+        await self.session.execute(IngestionJob.__table__.delete())
+        await self.queue.enqueue([self.connection.id], ["metric"], EVENT)
+        job = await self.queue.claim_next()
+        before = utcnow()
+        await self.queue.fail(job, "text2sql_index_unavailable: x", max_attempts=2)
         self.assertEqual(job.status, PENDING)
         self.assertGreaterEqual(job.run_after.replace(tzinfo=None), before.replace(tzinfo=None))
-        job.run_after = utc_now() - timedelta(seconds=1)
-        self.session.flush()
-        job = self.queue.claim_next()
+        job.run_after = utcnow() - timedelta(seconds=1)
+        await self.session.flush()
+        job = await self.queue.claim_next()
         self.assertEqual(job.attempts, 2)
-        self.queue.fail(job, "again", max_attempts=2)
+        await self.queue.fail(job, "again", max_attempts=2)
         self.assertEqual(job.status, FAILED)
         self.assertIsNotNone(job.finished_at)
         self.assertEqual(job.last_error, "again")
 
-    def test_fail_marks_superseded_when_newer_pending_exists(self) -> None:
-        self.session.execute(IngestionJob.__table__.delete())
-        self.queue.enqueue([self.connection.id], ["metric"], EVENT)
-        job = self.queue.claim_next()
-        self.queue.enqueue([self.connection.id], ["metric"], EVENT)
-        self.queue.fail(job, "boom", max_attempts=3)
+    async def test_fail_marks_superseded_when_newer_pending_exists(self) -> None:
+        await self.session.execute(IngestionJob.__table__.delete())
+        await self.queue.enqueue([self.connection.id], ["metric"], EVENT)
+        job = await self.queue.claim_next()
+        await self.queue.enqueue([self.connection.id], ["metric"], EVENT)
+        await self.queue.fail(job, "boom", max_attempts=3)
         self.assertEqual(job.status, SUPERSEDED)
-        self.assertEqual(len(self.jobs(status=PENDING)), 1)
+        self.assertEqual(len(await self.jobs(status=PENDING)), 1)
 
-    def test_retry_delay_grows_and_is_capped(self) -> None:
+    async def test_retry_delay_grows_and_is_capped(self) -> None:
         self.assertEqual([retry_delay_seconds(attempt) for attempt in (1, 2, 3)], [30, 60, 120])
         self.assertEqual(retry_delay_seconds(50), 900)
 
-    def test_scheduled_enqueue_skips_recently_scheduled_topics(self) -> None:
-        self.session.execute(IngestionJob.__table__.delete())
+    async def test_scheduled_enqueue_skips_recently_scheduled_topics(self) -> None:
+        await self.session.execute(IngestionJob.__table__.delete())
         inactive = DatabaseConnection(
             name=f"Off {uuid4()}", dialect="postgresql", uri_ciphertext="x", is_active=False
         )
         self.session.add(inactive)
-        self.session.flush()
-        self.session.execute(IngestionJob.__table__.delete())
-        self.assertEqual(self.queue.enqueue_scheduled("metric", 300), 1)
-        self.assertEqual({job.connection_id for job in self.jobs()}, {self.connection.id})
-        for job in self.jobs():
+        await self.session.flush()
+        await self.session.execute(IngestionJob.__table__.delete())
+        self.assertEqual(await self.queue.enqueue_scheduled("metric", 300), 1)
+        self.assertEqual({job.connection_id for job in (await self.jobs())}, {self.connection.id})
+        for job in await self.jobs():
             job.status = SUCCEEDED
-        self.session.flush()
-        self.assertEqual(self.queue.enqueue_scheduled("metric", 300), 0)
-        self.assertEqual(self.queue.enqueue_scheduled("glossary", 300), 1)
-        self.assertEqual({job.source for job in self.jobs()}, {SCHEDULE})
+        await self.session.flush()
+        self.assertEqual(await self.queue.enqueue_scheduled("metric", 300), 0)
+        self.assertEqual(await self.queue.enqueue_scheduled("glossary", 300), 1)
+        self.assertEqual({job.source for job in (await self.jobs())}, {SCHEDULE})
 
-    def test_recover_stale_and_purge(self) -> None:
-        self.session.execute(IngestionJob.__table__.delete())
-        self.queue.enqueue([self.connection.id], ["metric"], EVENT)
-        job = self.queue.claim_next()
-        job.started_at = utc_now() - timedelta(hours=1)
-        self.session.flush()
-        self.assertEqual(self.queue.recover_stale(timeout_seconds=900, max_attempts=3), 1)
+    async def test_recover_stale_and_purge(self) -> None:
+        await self.session.execute(IngestionJob.__table__.delete())
+        await self.queue.enqueue([self.connection.id], ["metric"], EVENT)
+        job = await self.queue.claim_next()
+        job.started_at = utcnow() - timedelta(hours=1)
+        await self.session.flush()
+        self.assertEqual(await self.queue.recover_stale(timeout_seconds=900, max_attempts=3), 1)
         self.assertEqual(job.status, PENDING)
         job.status = SUCCEEDED
-        job.finished_at = utc_now() - timedelta(days=10)
-        self.session.flush()
-        self.assertEqual(self.queue.purge_finished(utc_now() - timedelta(days=7)), 1)
-        self.assertEqual(self.jobs(), [])
+        job.finished_at = utcnow() - timedelta(days=10)
+        await self.session.flush()
+        self.assertEqual(await self.queue.purge_finished(utcnow() - timedelta(days=7)), 1)
+        self.assertEqual((await self.jobs()), [])
 
 
-class TriggerTests(unittest.TestCase):
+class TriggerTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
-        self.engine = make_engine()
-        self.addCleanup(self.engine.dispose)
-        self.session = Session(self.engine)
-        from sqlalchemy import event
+        self.database = make_database(self)
 
-        event.listen(self.session, "after_flush", enqueue_for_changes)
-        self.addCleanup(self.session.close)
+    async def asyncSetUp(self) -> None:
+        self.session = self.database.sessions()
+        event.listen(self.session.sync_session, "after_flush", enqueue_for_changes)
+        self.addAsyncCleanup(self.session.close)
 
-    def pending(self):
+    async def pending(self):
         return sorted(
             (str(job.connection_id), job.topic)
-            for job in self.session.scalars(
+            for job in await self.session.scalars(
                 select(IngestionJob).where(IngestionJob.status == PENDING)
             )
         )
 
-    def test_structure_change_queues_every_topic_once(self) -> None:
-        connection, *_ = seed_catalog(self.session)
-        self.session.commit()
-        self.assertEqual(self.pending(), sorted((str(connection.id), topic) for topic in TOPICS))
+    async def test_structure_change_queues_every_topic_once(self) -> None:
+        connection, *_ = await seed_catalog(self.session)
+        await self.session.commit()
         self.assertEqual(
-            {job.source for job in self.session.scalars(select(IngestionJob))}, {EVENT}
+            await self.pending(), sorted((str(connection.id), topic) for topic in TOPICS)
+        )
+        self.assertEqual(
+            {job.source for job in await self.session.scalars(select(IngestionJob))}, {EVENT}
         )
 
-    def test_glossary_change_queues_only_dependent_topics(self) -> None:
-        connection, table, _, metric = seed_catalog(self.session)
-        self.session.commit()
-        self.session.execute(IngestionJob.__table__.update().values(status=SUCCEEDED))
-        self.session.commit()
-        GlossaryService(self.session).create_term(
+    async def test_glossary_change_queues_only_dependent_topics(self) -> None:
+        connection, table, _, metric = await seed_catalog(self.session)
+        await self.session.commit()
+        await self.session.execute(IngestionJob.__table__.update().values(status=SUCCEEDED))
+        await self.session.commit()
+        await GlossaryService(self.session).create_term(
             {
                 "connection_id": connection.id,
                 "canonical_name": "Doanh số",
@@ -308,38 +311,38 @@ class TriggerTests(unittest.TestCase):
                 "links": [],
             }
         )
-        self.session.commit()
+        await self.session.commit()
         self.assertEqual(
-            self.pending(),
+            await self.pending(),
             sorted((str(connection.id), topic) for topic in ("glossary", "expert_rule")),
         )
 
-    def test_unmodified_and_unwatched_objects_do_not_queue(self) -> None:
-        connection, table, _, metric = seed_catalog(self.session)
-        self.session.commit()
-        self.session.execute(IngestionJob.__table__.update().values(status=SUCCEEDED))
-        self.session.commit()
+    async def test_unmodified_and_unwatched_objects_do_not_queue(self) -> None:
+        connection, table, _, metric = await seed_catalog(self.session)
+        await self.session.commit()
+        await self.session.execute(IngestionJob.__table__.update().values(status=SUCCEEDED))
+        await self.session.commit()
         metric.label = metric.label
         connection.name = "Renamed"
-        self.session.commit()
-        self.assertEqual(self.pending(), [])
+        await self.session.commit()
+        self.assertEqual(await self.pending(), [])
 
-    def test_metric_edit_and_delete_queue_metric_topics(self) -> None:
-        connection, table, _, metric = seed_catalog(self.session)
-        self.session.commit()
-        self.session.execute(IngestionJob.__table__.update().values(status=SUCCEEDED))
-        self.session.commit()
+    async def test_metric_edit_and_delete_queue_metric_topics(self) -> None:
+        connection, table, _, metric = await seed_catalog(self.session)
+        await self.session.commit()
+        await self.session.execute(IngestionJob.__table__.update().values(status=SUCCEEDED))
+        await self.session.commit()
         metric.label = "Doanh thu ròng"
-        self.session.commit()
+        await self.session.commit()
         self.assertEqual(
-            self.pending(),
+            await self.pending(),
             sorted((str(connection.id), topic) for topic in ("metric", "glossary", "expert_rule")),
         )
-        self.session.execute(IngestionJob.__table__.update().values(status=SUCCEEDED))
-        self.session.commit()
-        self.session.delete(metric)
-        self.session.commit()
-        self.assertIn((str(connection.id), "metric"), self.pending())
+        await self.session.execute(IngestionJob.__table__.update().values(status=SUCCEEDED))
+        await self.session.commit()
+        await self.session.delete(metric)
+        await self.session.commit()
+        self.assertIn((str(connection.id), "metric"), await self.pending())
 
 
 class FakeSync:
@@ -349,7 +352,7 @@ class FakeSync:
     def __init__(self, session, index, embedding) -> None:
         pass
 
-    def sync(self, connection_id, topics):
+    async def sync(self, connection_id, topics):
         FakeSync.calls.append((connection_id, tuple(topics)))
         if FakeSync.error is not None:
             raise FakeSync.error
@@ -357,20 +360,14 @@ class FakeSync:
 
 
 class FakeClient:
-    def close(self) -> None:
+    async def close(self) -> None:
         pass
 
 
-class WorkerTests(unittest.TestCase):
+class WorkerTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
-        self.engine = make_engine()
-        self.addCleanup(self.engine.dispose)
-        self.factory = sessionmaker(bind=self.engine, expire_on_commit=False)
-        with self.factory() as session:
-            self.connection, *_ = seed_catalog(session)
-            session.execute(IngestionJob.__table__.delete())
-            IngestionJobRepository(session).enqueue([self.connection.id], ["metric"], EVENT)
-            session.commit()
+        self.database = make_database(self)
+        self.factory = self.database.sessions
         FakeSync.calls, FakeSync.error = [], None
         patches = [
             patch("text2sql_service.worker.IngestionService", FakeSync),
@@ -384,43 +381,77 @@ class WorkerTests(unittest.TestCase):
             self.factory, intervals={topic: 300 for topic in TOPICS}, concurrency=2
         )
 
-    def only_job(self) -> IngestionJob:
-        with self.factory() as session:
-            return session.scalars(select(IngestionJob)).one()
+    async def asyncSetUp(self) -> None:
+        async with self.factory() as session:
+            self.connection, *_ = await seed_catalog(session)
+            await session.execute(IngestionJob.__table__.delete())
+            await IngestionJobRepository(session).enqueue([self.connection.id], ["metric"], EVENT)
+            await session.commit()
 
-    def test_claim_execute_and_finish_records_result(self) -> None:
-        claimed = self.worker.claim()
+    async def only_job(self) -> IngestionJob:
+        async with self.factory() as session:
+            return (await session.scalars(select(IngestionJob))).one()
+
+    async def test_claim_execute_and_finish_records_result(self) -> None:
+        claimed = await self.worker.claim()
         self.assertEqual(claimed[1:], (self.connection.id, "metric"))
-        self.assertIsNone(self.worker.claim())
-        self.worker.execute(*claimed)
-        job = self.only_job()
+        self.assertIsNone(await self.worker.claim())
+        await self.worker.execute(*claimed)
+        job = await self.only_job()
         self.assertEqual(job.status, SUCCEEDED)
         self.assertEqual((job.result["indexed"], job.result["unchanged"]), (2, 1))
         self.assertEqual(FakeSync.calls, [(self.connection.id, ("metric",))])
 
-    def test_failed_sync_is_retried_without_leaking_details(self) -> None:
+    async def test_failed_sync_is_retried_without_leaking_details(self) -> None:
         FakeSync.error = Text2SqlIndexUnavailableError()
-        self.worker.execute(*self.worker.claim())
-        job = self.only_job()
+        await self.worker.execute(*await self.worker.claim())
+        job = await self.only_job()
         self.assertEqual((job.status, job.attempts), (PENDING, 1))
         self.assertTrue(job.last_error.startswith("text2sql_index_unavailable"))
         FakeSync.error = RuntimeError("password=secret")
-        with self.factory() as session:
-            session.scalars(select(IngestionJob)).one().run_after = utc_now() - timedelta(seconds=1)
-            session.commit()
-        self.worker.execute(*self.worker.claim())
-        self.assertEqual(self.only_job().last_error, "RuntimeError")
+        async with self.factory() as session:
+            (await session.scalars(select(IngestionJob))).one().run_after = utcnow() - timedelta(
+                seconds=1
+            )
+            await session.commit()
+        await self.worker.execute(*await self.worker.claim())
+        self.assertEqual((await self.only_job()).last_error, "RuntimeError")
 
-    def test_schedule_creates_jobs_for_each_topic_once(self) -> None:
-        self.worker.schedule_due_topics()
-        self.worker.schedule_due_topics()
-        with self.factory() as session:
+    async def test_schedule_creates_jobs_for_each_topic_once(self) -> None:
+        await self.worker.schedule_due_topics()
+        await self.worker.schedule_due_topics()
+        async with self.factory() as session:
             scheduled = [
-                job.topic for job in session.scalars(select(IngestionJob)) if job.source == SCHEDULE
+                job.topic
+                for job in await session.scalars(select(IngestionJob))
+                if job.source == SCHEDULE
             ]
         self.assertEqual(sorted(scheduled), sorted(topic for topic in TOPICS if topic != "metric"))
 
-    def test_topic_interval_parsing(self) -> None:
+    async def test_run_survives_a_failing_tick_and_waits_for_jobs_on_stop(self) -> None:
+        ticks = []
+        real = self.worker.tick
+
+        async def tick() -> None:
+            ticks.append(1)
+            if len(ticks) == 1:
+                raise ConnectionError()
+            await real()
+            self.worker.stop_event.set()
+
+        self.worker.tick = tick
+        with patch.object(settings, "text2sql_worker_poll_seconds", 0.01):
+            await asyncio.wait_for(self.worker.run(), 10)
+        self.assertEqual(len(ticks), 2)
+        async with self.factory() as session:
+            statuses = {
+                (job.topic, job.status)
+                for job in await session.scalars(select(IngestionJob))
+                if job.topic == "metric" and job.source == EVENT
+            }
+        self.assertEqual(statuses, {("metric", SUCCEEDED)})
+
+    async def test_topic_interval_parsing(self) -> None:
         self.assertEqual(parse_topic_intervals("")["metric"], 300)
         self.assertEqual(parse_topic_intervals("metric=60, glossary=45")["glossary"], 45)
         for bad in ("metric", "metric=abc", "unknown=60", "metric=5"):

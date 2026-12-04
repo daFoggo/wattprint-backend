@@ -1,5 +1,5 @@
+import asyncio
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
 from typing import Protocol
 
 import httpx
@@ -10,7 +10,7 @@ from ..utils.exceptions import Text2SqlRerankUnavailableError
 
 
 class Reranker(Protocol):
-    def rerank(
+    async def rerank(
         self, question: str, passages: Sequence[str], subject: str = "metric"
     ) -> list[float]: ...
 
@@ -68,15 +68,15 @@ SUBJECTS: dict[str, tuple[str, list[str]]] = {
 class JevReranker:
     def __init__(
         self,
-        client: httpx.Client | None = None,
+        client: httpx.AsyncClient | None = None,
         model: str | None = None,
         concurrency: int | None = None,
     ) -> None:
-        self.client = client or httpx.Client(timeout=settings.text2sql_rerank_timeout_seconds)
+        self.client = client or httpx.AsyncClient(timeout=settings.text2sql_rerank_timeout_seconds)
         self.model = model or settings.text2sql_rerank_model
         self.concurrency = concurrency or settings.text2sql_rerank_concurrency
 
-    def rerank(
+    async def rerank(
         self, question: str, passages: Sequence[str], subject: str = "metric"
     ) -> list[float]:
         if subject not in SUBJECTS:
@@ -85,12 +85,20 @@ class JevReranker:
             return []
         if settings.openrouter_api_key is None:
             raise Text2SqlRerankUnavailableError("Cần cấu hình OPENROUTER_API_KEY để xếp hạng lại.")
-        with ThreadPoolExecutor(max_workers=min(self.concurrency, len(passages))) as executor:
-            return list(
-                executor.map(lambda passage: self._score(question, passage, subject), passages)
-            )
+        slots = asyncio.Semaphore(self.concurrency)
 
-    def _score(self, question: str, passage: str, subject: str) -> float:
+        async def limited(passage: str) -> float:
+            async with slots:
+                return await self._score(question, passage, subject)
+
+        # Every call finishes before the first error is raised: none is left running.
+        results = await asyncio.gather(*map(limited, passages), return_exceptions=True)
+        for result in results:
+            if isinstance(result, BaseException):
+                raise result
+        return results
+
+    async def _score(self, question: str, passage: str, subject: str) -> float:
         noun, criteria = SUBJECTS[subject]
         body = {
             "model": self.model,
@@ -104,7 +112,7 @@ class JevReranker:
             },
         }
         try:
-            response = self.client.post(
+            response = await self.client.post(
                 f"{settings.openrouter_base_url.rstrip('/')}/systemone",
                 headers={
                     "Authorization": f"Bearer {settings.openrouter_api_key.get_secret_value()}"
@@ -122,5 +130,5 @@ class JevReranker:
             raise Text2SqlRerankUnavailableError() from error
         return min(max(score / (len(criteria) - 1), 0.0), 1.0)
 
-    def close(self) -> None:
-        self.client.close()
+    async def close(self) -> None:
+        await self.client.aclose()

@@ -4,7 +4,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.modules.data_dictionary.api import (
     ColumnDictionaryRepository,
@@ -20,10 +20,8 @@ from text2sql_service.modules.database_connection.api import (
 )
 
 from ..models import (
-    BusinessCanvas,
     BusinessDomain,
     DataLayer,
-    LineageCanvas,
     LineageEdge,
 )
 from ..repositories import (
@@ -64,7 +62,7 @@ def _color(value: str | None) -> str | None:
 
 
 class BusinessModelService:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: AsyncSession) -> None:
         self.session = session
         self.connections = DatabaseConnectionRepository(session)
         self.schemas = DatabaseSchemaRepository(session)
@@ -77,12 +75,12 @@ class BusinessModelService:
         self.lineage_canvases = LineageCanvasRepository(session)
         self.edges = LineageEdgeRepository(session)
 
-    def list_layers(self) -> list[DataLayer]:
-        return self.layers.read_ordered()
+    async def list_layers(self) -> list[DataLayer]:
+        return await self.layers.read_ordered()
 
-    def create_layer(self, values: dict[str, Any]) -> DataLayer:
+    async def create_layer(self, values: dict[str, Any]) -> DataLayer:
         name = _name(values["name"])
-        if self.layers.read_by_name(name):
+        if await self.layers.read_by_name(name):
             raise BusinessModelConflictError()
         layer = DataLayer(
             name=name,
@@ -92,35 +90,35 @@ class BusinessModelService:
             sort_order=values.get("sort_order", 0),
         )
         try:
-            return self.layers.create(layer)
+            self.session.add(layer)
+            await self.session.flush()
+            return layer
         except IntegrityError:
             raise BusinessModelConflictError() from None
 
-    def update_layer(self, layer_id: UUID, values: dict[str, Any]) -> DataLayer:
-        layer = self._layer(layer_id)
+    async def update_layer(self, layer_id: UUID, values: dict[str, Any]) -> DataLayer:
+        layer = await self._layer(layer_id)
         name = _name(values["name"])
-        other = self.layers.read_by_name(name)
+        other = await self.layers.read_by_name(name)
         if other is not None and other.id != layer_id:
             raise BusinessModelConflictError()
         try:
-            return self.layers.update(
+            return await self.layers.update(
                 layer,
-                {
-                    "name": name,
-                    "description": _description(values.get("description")),
-                    "color": _color(values.get("color")),
-                    "level": values.get("level", 0),
-                    "sort_order": values.get("sort_order", 0),
-                },
+                name=name,
+                description=_description(values.get("description")),
+                color=_color(values.get("color")),
+                level=values.get("level", 0),
+                sort_order=values.get("sort_order", 0),
             )
         except IntegrityError:
             raise BusinessModelConflictError() from None
 
-    def delete_layer(self, layer_id: UUID) -> None:
-        self.layers.delete(self._layer(layer_id))
+    async def delete_layer(self, layer_id: UUID) -> None:
+        await self.layers.delete(await self._layer(layer_id))
 
-    def reorder_layers(self, levels: list[list[UUID]]) -> list[DataLayer]:
-        layers = self.layers.read_ordered()
+    async def reorder_layers(self, levels: list[list[UUID]]) -> list[DataLayer]:
+        layers = await self.layers.read_ordered()
         ordered = [layer_id for level in levels for layer_id in level]
         if len(ordered) != len(set(ordered)) or set(ordered) != {layer.id for layer in layers}:
             raise BusinessModelValidationError("Danh sách sắp xếp phải chứa mỗi tầng đúng một lần.")
@@ -130,75 +128,79 @@ class BusinessModelService:
                 layer = by_id[layer_id]
                 layer.level = level_index
                 layer.sort_order = sort_order
-        self.session.flush()
-        return self.layers.read_ordered()
+        await self.session.flush()
+        return await self.layers.read_ordered()
 
-    def list_domains(self) -> list[dict[str, Any]]:
-        memberships = self.domains.memberships()
-        return [self._domain_out(domain, memberships) for domain in self.domains.read_ordered()]
+    async def list_domains(self) -> list[dict[str, Any]]:
+        memberships = await self.domains.memberships()
+        return [
+            self._domain_out(domain, memberships) for domain in await self.domains.read_ordered()
+        ]
 
-    def create_domain(self, values: dict[str, Any]) -> dict[str, Any]:
+    async def create_domain(self, values: dict[str, Any]) -> dict[str, Any]:
         name = _name(values["name"])
-        if self.domains.read_by_name(name):
+        if await self.domains.read_by_name(name):
             raise BusinessModelConflictError()
-        dictionary_ids = self._dictionary_ids(values.get("table_ids", []))
+        dictionary_ids = await self._dictionary_ids(values.get("table_ids", []))
         domain = BusinessDomain(
             name=name,
             description=_description(values.get("description")),
             color=_color(values.get("color")),
         )
         try:
-            self.domains.create(domain)
+            self.session.add(domain)
+            await self.session.flush()
         except IntegrityError:
             raise BusinessModelConflictError() from None
-        self.domains.replace_memberships(domain.id, dictionary_ids)
+        await self.domains.replace_memberships(domain.id, dictionary_ids)
         return self._domain_out(domain, {domain.id: values.get("table_ids", [])})
 
-    def update_domain(self, domain_id: UUID, values: dict[str, Any]) -> dict[str, Any]:
-        domain = self._domain(domain_id)
+    async def update_domain(self, domain_id: UUID, values: dict[str, Any]) -> dict[str, Any]:
+        domain = await self._domain(domain_id)
         name = _name(values["name"])
-        other = self.domains.read_by_name(name)
+        other = await self.domains.read_by_name(name)
         if other is not None and other.id != domain_id:
             raise BusinessModelConflictError()
-        dictionary_ids = self._dictionary_ids(values.get("table_ids", []))
+        dictionary_ids = await self._dictionary_ids(values.get("table_ids", []))
         try:
-            self.domains.update(
+            await self.domains.update(
                 domain,
-                {
-                    "name": name,
-                    "description": _description(values.get("description")),
-                    "color": _color(values.get("color")),
-                },
+                name=name,
+                description=_description(values.get("description")),
+                color=_color(values.get("color")),
             )
         except IntegrityError:
             raise BusinessModelConflictError() from None
-        self.domains.replace_memberships(domain.id, dictionary_ids)
+        await self.domains.replace_memberships(domain.id, dictionary_ids)
         return self._domain_out(domain, {domain.id: values.get("table_ids", [])})
 
-    def delete_domain(self, domain_id: UUID) -> None:
-        self.domains.delete(self._domain(domain_id))
+    async def delete_domain(self, domain_id: UUID) -> None:
+        await self.domains.delete(await self._domain(domain_id))
 
-    def assign_layer(self, table_id: UUID, layer_id: UUID | None) -> dict[str, Any]:
+    async def assign_layer(self, table_id: UUID, layer_id: UUID | None) -> dict[str, Any]:
         if layer_id is not None:
-            self._layer(layer_id)
-        dictionary = self._ensure_dictionary(table_id)
+            await self._layer(layer_id)
+        dictionary = await self._ensure_dictionary(table_id)
         dictionary.layer_id = layer_id
-        self.session.flush()
+        await self.session.flush()
         return {"table_id": table_id, "layer_id": layer_id}
 
-    def get_model(self, connection_id: UUID) -> dict[str, Any]:
-        table_rows = self._connection_tables(connection_id)
+    async def get_model(self, connection_id: UUID) -> dict[str, Any]:
+        table_rows = await self._connection_tables(connection_id)
         table_ids = [table.id for _, table in table_rows]
-        dictionaries = {row.table_id: row for row in self.dictionaries.read_by_table_ids(table_ids)}
-        layers = self.layers.read_ordered()
-        memberships = self.domains.memberships(connection_id)
-        business_canvas = self.business_canvases.read_by_connection_id(connection_id)
-        lineage_canvas = self.lineage_canvases.read_by_connection_id(connection_id)
+        dictionaries = {
+            row.table_id: row for row in await self.dictionaries.read_by_table_ids(table_ids)
+        }
+        layers = await self.layers.read_ordered()
+        memberships = await self.domains.memberships(connection_id)
+        business_canvas = await self.business_canvases.read_by_connection_id(connection_id)
+        lineage_canvas = await self.lineage_canvases.read_by_connection_id(connection_id)
         return {
             "connection_id": connection_id,
             "layers": layers,
             "domains": [
-                self._domain_out(domain, memberships) for domain in self.domains.read_ordered()
+                self._domain_out(domain, memberships)
+                for domain in await self.domains.read_ordered()
             ],
             "tables": [
                 {
@@ -221,11 +223,13 @@ class BusinessModelService:
             ],
             "business_canvas": json.loads(business_canvas.layout) if business_canvas else {},
             "lineage_canvas": json.loads(lineage_canvas.layout) if lineage_canvas else {},
-            "lineage_edges": self._visible_edges(table_ids, dictionaries),
+            "lineage_edges": await self._visible_edges(table_ids, dictionaries),
         }
 
-    def save_canvas(self, connection_id: UUID, view: str, layout: dict[str, Any]) -> dict[str, Any]:
-        self._connection(connection_id)
+    async def save_canvas(
+        self, connection_id: UUID, view: str, layout: dict[str, Any]
+    ) -> dict[str, Any]:
+        await self._connection(connection_id)
         if view not in {"business", "lineage"}:
             raise BusinessModelValidationError("Loại canvas không hợp lệ.")
         try:
@@ -237,16 +241,15 @@ class BusinessModelService:
         if len(serialized.encode("utf-8")) > MAX_LAYOUT_BYTES:
             raise BusinessModelValidationError("Bố cục canvas vượt quá 1 MB.")
         repository = self.business_canvases if view == "business" else self.lineage_canvases
-        canvas = repository.read_by_connection_id(connection_id)
+        canvas = await repository.read_by_connection_id(connection_id)
         if canvas is None:
-            model = BusinessCanvas if view == "business" else LineageCanvas
-            repository.create(model(connection_id=connection_id, layout=serialized))
+            await repository.create(connection_id=connection_id, layout=serialized)
         else:
-            repository.update(canvas, {"layout": serialized})
+            await repository.update(canvas, layout=serialized)
         return {"connection_id": connection_id, "view": view, "layout": layout}
 
-    def save_edge(self, connection_id: UUID, values: dict[str, Any]) -> dict[str, Any]:
-        table_rows = self._connection_tables(connection_id)
+    async def save_edge(self, connection_id: UUID, values: dict[str, Any]) -> dict[str, Any]:
+        table_rows = await self._connection_tables(connection_id)
         valid_table_ids = {table.id for _, table in table_rows}
         source_table_id = values["source_table_id"]
         target_table_id = values["target_table_id"]
@@ -264,9 +267,9 @@ class BusinessModelService:
         label = _description(values.get("label"))
         if label and len(label) > 32:
             raise BusinessModelValidationError("Nhãn cạnh dài tối đa 32 ký tự.")
-        source = self._ensure_dictionary(source_table_id)
-        target = self._ensure_dictionary(target_table_id)
-        edge = self.edges.read_by_key(source.id, target.id, kind)
+        source = await self._ensure_dictionary(source_table_id)
+        target = await self._ensure_dictionary(target_table_id)
+        edge = await self.edges.read_by_key(source.id, target.id, kind)
         fields = {
             "label": label,
             "color": color,
@@ -274,41 +277,39 @@ class BusinessModelService:
             "is_manual": values.get("is_manual", True),
         }
         if edge is None:
-            edge = self.edges.create(
-                LineageEdge(
-                    source_table_dictionary_id=source.id,
-                    target_table_dictionary_id=target.id,
-                    kind=kind,
-                    **fields,
-                )
+            edge = await self.edges.create(
+                source_table_dictionary_id=source.id,
+                target_table_dictionary_id=target.id,
+                kind=kind,
+                **fields,
             )
         else:
-            self.edges.update(edge, fields)
+            await self.edges.update(edge, **fields)
         return self._edge_out(
             edge, source_table_id, target_table_id, "manual" if edge.is_manual else "override"
         )
 
-    def delete_edge(self, connection_id: UUID, edge_id: UUID) -> None:
-        table_ids = {table.id for _, table in self._connection_tables(connection_id)}
-        dictionaries = self.dictionaries.read_by_table_ids(table_ids)
+    async def delete_edge(self, connection_id: UUID, edge_id: UUID) -> None:
+        table_ids = {table.id for _, table in await self._connection_tables(connection_id)}
+        dictionaries = await self.dictionaries.read_by_table_ids(table_ids)
         valid_dictionary_ids = {dictionary.id for dictionary in dictionaries}
-        edge = self.edges.read_by_id(edge_id)
+        edge = await self.edges.read_by_id(edge_id)
         if (
             edge is None
             or edge.source_table_dictionary_id not in valid_dictionary_ids
             or (edge.target_table_dictionary_id not in valid_dictionary_ids)
         ):
             raise BusinessModelNotFoundError("Không tìm thấy cạnh lineage trong kết nối này.")
-        self.edges.delete(edge)
+        await self.edges.delete(edge)
 
-    def _visible_edges(
+    async def _visible_edges(
         self,
         table_ids: list[UUID],
         dictionaries: dict[UUID, TableDictionary],
     ) -> list[dict[str, Any]]:
         by_dictionary = {dictionary.id: dictionary.table_id for dictionary in dictionaries.values()}
         inferred: dict[tuple[UUID, UUID, str], dict[str, Any]] = {}
-        for referencing_id, referenced_id in self.column_dictionaries.read_table_references(
+        for referencing_id, referenced_id in await self.column_dictionaries.read_table_references(
             table_ids
         ):
             source_id, target_id, kind = referencing_id, referenced_id, "relation"
@@ -321,7 +322,7 @@ class BusinessModelService:
                 "label": None,
                 "color": None,
             }
-        for edge in self.edges.read_between(by_dictionary):
+        for edge in await self.edges.read_between(by_dictionary):
             source_id = by_dictionary[edge.source_table_dictionary_id]
             target_id = by_dictionary[edge.target_table_dictionary_id]
             key = (source_id, target_id, edge.kind)
@@ -364,18 +365,18 @@ class BusinessModelService:
             "table_ids": sorted(memberships.get(domain.id, [])),
         }
 
-    def _dictionary_ids(self, table_ids: list[UUID]) -> list[UUID]:
+    async def _dictionary_ids(self, table_ids: list[UUID]) -> list[UUID]:
         if len(table_ids) != len(set(table_ids)):
             raise BusinessModelValidationError("Một bảng không được lặp trong miền nghiệp vụ.")
-        tables = self.tables.read_by_ids(table_ids)
+        tables = await self.tables.read_by_ids(table_ids)
         if len(tables) != len(table_ids):
             raise BusinessModelNotFoundError("Không tìm thấy bảng đã đồng bộ.")
         dictionaries = {
             dictionary.table_id: dictionary
-            for dictionary in self.dictionaries.read_by_table_ids(table_ids)
+            for dictionary in await self.dictionaries.read_by_table_ids(table_ids)
         }
         missing = [
-            TableDictionary(
+            dict(
                 table_id=table.id,
                 display_name=table.name,
                 description=table.description,
@@ -384,35 +385,33 @@ class BusinessModelService:
             for table in tables
             if table.id not in dictionaries
         ]
-        for dictionary in self.dictionaries.create_many(missing):
+        for dictionary in await self.dictionaries.create_many(missing):
             dictionaries[dictionary.table_id] = dictionary
         return [dictionaries[table_id].id for table_id in table_ids]
 
-    def _ensure_dictionary(self, table_id: UUID) -> TableDictionary:
-        table = self.tables.read_by_id(table_id)
+    async def _ensure_dictionary(self, table_id: UUID) -> TableDictionary:
+        table = await self.tables.read_by_id(table_id)
         if table is None:
             raise BusinessModelNotFoundError("Không tìm thấy bảng đã đồng bộ.")
-        dictionary = self.dictionaries.read_by_table_id(table_id)
+        dictionary = await self.dictionaries.read_by_table_id(table_id)
         if dictionary is None:
-            dictionary = self.dictionaries.create(
-                TableDictionary(
-                    table_id=table.id,
-                    display_name=table.name,
-                    description=table.description,
-                    layout="wide",
-                )
+            dictionary = await self.dictionaries.create(
+                table_id=table.id,
+                display_name=table.name,
+                description=table.description,
+                layout="wide",
             )
         return dictionary
 
-    def _connection_tables(self, connection_id: UUID) -> list[tuple[Any, DatabaseTable]]:
-        self._connection(connection_id)
-        scope = MetadataScope(self.connections.read_by_id(connection_id))
+    async def _connection_tables(self, connection_id: UUID) -> list[tuple[Any, DatabaseTable]]:
+        await self._connection(connection_id)
+        scope = MetadataScope(await self.connections.read_by_id(connection_id))
         schemas = [
             schema
-            for schema in self.schemas.read_by_connection_id(connection_id)
+            for schema in await self.schemas.read_by_connection_id(connection_id)
             if scope.schema(schema.name)
         ]
-        tables = self.tables.read_by_schema_ids([schema.id for schema in schemas])
+        tables = await self.tables.read_by_schema_ids([schema.id for schema in schemas])
         schema_by_id = {schema.id: schema for schema in schemas}
         return [
             (schema_by_id[table.schema_id], table)
@@ -420,18 +419,18 @@ class BusinessModelService:
             if scope.table(schema_by_id[table.schema_id].name, table.name)
         ]
 
-    def _connection(self, connection_id: UUID) -> None:
-        if self.connections.read_by_id(connection_id) is None:
+    async def _connection(self, connection_id: UUID) -> None:
+        if await self.connections.read_by_id(connection_id) is None:
             raise BusinessModelNotFoundError("Không tìm thấy kết nối database.")
 
-    def _layer(self, layer_id: UUID) -> DataLayer:
-        layer = self.layers.read_by_id(layer_id)
+    async def _layer(self, layer_id: UUID) -> DataLayer:
+        layer = await self.layers.read_by_id(layer_id)
         if layer is None:
             raise BusinessModelNotFoundError("Không tìm thấy tầng dữ liệu.")
         return layer
 
-    def _domain(self, domain_id: UUID) -> BusinessDomain:
-        domain = self.domains.read_by_id(domain_id)
+    async def _domain(self, domain_id: UUID) -> BusinessDomain:
+        domain = await self.domains.read_by_id(domain_id)
         if domain is None:
             raise BusinessModelNotFoundError("Không tìm thấy miền nghiệp vụ.")
         return domain

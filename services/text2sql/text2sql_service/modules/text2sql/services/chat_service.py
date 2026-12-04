@@ -1,6 +1,6 @@
+import asyncio
 import logging
-from collections.abc import Callable, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -8,13 +8,13 @@ from uuid import UUID, uuid4
 
 from langchain_core.exceptions import OutputParserException
 from openai import OpenAIError
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.agent.get_chat_completion import get_chat_completion
 from text2sql_service.agent.get_chat_text import get_chat_text
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
 from text2sql_service.agent.prompts.prompt_synthesize import synthesize_prompt
-from text2sql_service.common.base_model import utc_now
+from text2sql_service.base_model import utcnow
 from text2sql_service.settings import settings
 
 from ..models import ChatCheckpoint
@@ -55,8 +55,8 @@ KNOWLEDGE_TOPICS = (
     ("expert_rules", EXPERT_RULE),
 )
 
-Completion = Callable[[str, dict[str, Any]], dict[str, Any]]
-TextCompletion = Callable[[str, dict[str, Any], TextCallback | None], str]
+Completion = Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]]
+TextCompletion = Callable[[str, dict[str, Any], TextCallback | None], Awaitable[str]]
 
 
 @dataclass(frozen=True)
@@ -140,7 +140,7 @@ def execution_stages(depends_on: Sequence[Sequence[int]]) -> list[list[int]]:
 class ChatService:
     def __init__(
         self,
-        session: Session,
+        session: AsyncSession,
         index: QdrantRepository,
         embedding: OpenRouterEmbedding,
         completion: Completion = get_chat_completion,
@@ -157,7 +157,7 @@ class ChatService:
         self.retrieval = RetrievalService(session, index, embedding)
         self.topic_search = TopicSearchService(session, index, embedding)
 
-    def chat(
+    async def chat(
         self,
         connection_id: UUID,
         question: str,
@@ -165,9 +165,10 @@ class ChatService:
         user_id: str | None = None,
         resume_id: UUID | None = None,
     ) -> ChatOut:
-        return self.execute(self.prepare(connection_id, question, chat_history, user_id, resume_id))
+        prepared = await self.prepare(connection_id, question, chat_history, user_id, resume_id)
+        return await self.execute(prepared)
 
-    def prepare(
+    async def prepare(
         self,
         connection_id: UUID,
         question: str,
@@ -176,17 +177,19 @@ class ChatService:
         resume_id: UUID | None = None,
     ) -> PreparedChat:
         user = (user_id or "").strip() or None
-        paused = self._claim(resume_id, connection_id, user) if resume_id is not None else None
+        paused = (
+            await self._claim(resume_id, connection_id, user) if resume_id is not None else None
+        )
         history = [] if paused is not None else chat_history
-        agent_run = self.agent.start(connection_id)
+        agent_run = await self.agent.start(connection_id)
         if paused is not None and paused.masked_values:
             # Lượt chạy tiếp dùng lại nhãn của lượt đang chờ để thay đúng nhãn đã có trong snapshot.
             agent_run.masker = PiiMasker(values=paused.masked_values)
         if paused is not None:
-            self.session.commit()
+            await self.session.commit()
         return PreparedChat(connection_id, question, user, history, agent_run, paused)
 
-    def execute(
+    async def execute(
         self,
         prepared: PreparedChat,
         emit: Emit | None = None,
@@ -200,14 +203,14 @@ class ChatService:
         try:
             today = prepared.agent_run.today
 
-            def synthesize(
+            async def synthesize(
                 preprocess: PreprocessOut,
                 answers: list[QuestionAnswerOut],
                 on_text: TextCallback | None = None,
             ) -> str:
-                return self._synthesize(preprocess, answers, on_text, today)
+                return await self._synthesize(preprocess, answers, on_text, today)
 
-            result = run_chat_graph(
+            result = await run_chat_graph(
                 ChatGraphContext(
                     preprocess=lambda: self.preprocess(
                         connection_id, prepared.question, prepared.history, user
@@ -234,13 +237,14 @@ class ChatService:
             history_answer = hidden if hidden != outcome.answer else None
             pause = None
             if result.snapshot is not None:
-                pause = self._save_pause(
+                pause = await self._save_pause(
                     thread_id, connection_id, user, result.snapshot, masker.values
                 )
-                self.session.commit()
-        except Exception:
+                await self.session.commit()
+        except BaseException:
+            # Cancellation too: the claim on the paused question is already committed.
             if paused is not None:
-                self._restore(paused)
+                await self._restore(paused)
             raise
         return ChatOut(
             answer=outcome.answer,
@@ -254,8 +258,8 @@ class ChatService:
             history_answer=history_answer,
         )
 
-    def _claim(self, resume_id: UUID, connection_id: UUID, user_id: str | None) -> PausedRun:
-        row = self.checkpoints.locked(resume_id, utc_now())
+    async def _claim(self, resume_id: UUID, connection_id: UUID, user_id: str | None) -> PausedRun:
+        row = await self.checkpoints.locked(resume_id, utcnow())
         if row is None or (row.connection_id, row.user_id) != (connection_id, user_id):
             raise Text2SqlClarificationNotFoundError()
         paused = PausedRun(
@@ -266,10 +270,10 @@ class ChatService:
             expires_at=row.expires_at,
             masked_values=dict(row.masked_values or {}),
         )
-        self.checkpoints.remove(row)
+        await self.checkpoints.remove(row)
         return paused
 
-    def _save_pause(
+    async def _save_pause(
         self,
         thread_id: UUID,
         connection_id: UUID,
@@ -277,10 +281,10 @@ class ChatService:
         snapshot: bytes,
         masked_values: dict[str, str] | None = None,
     ) -> SavedPause:
-        now = utc_now()
+        now = utcnow()
         expires_at = now + timedelta(minutes=settings.text2sql_clarification_ttl_minutes)
-        self.checkpoints.purge_expired(now)
-        self.checkpoints.add(
+        await self.checkpoints.purge_expired(now)
+        await self.checkpoints.add(
             ChatCheckpoint(
                 id=thread_id,
                 connection_id=connection_id,
@@ -292,10 +296,10 @@ class ChatService:
         )
         return SavedPause(thread_id, expires_at)
 
-    def _restore(self, paused: PausedRun) -> None:
+    async def _restore(self, paused: PausedRun) -> None:
         try:
-            self.session.rollback()
-            self.checkpoints.add(
+            await self.session.rollback()
+            await self.checkpoints.add(
                 ChatCheckpoint(
                     id=paused.id,
                     connection_id=paused.connection_id,
@@ -304,31 +308,39 @@ class ChatService:
                     expires_at=paused.expires_at,
                 )
             )
-            self.session.commit()
+            await self.session.commit()
         except Exception:
             logger.exception("Không khôi phục được câu hỏi lại %s", paused.id)
-            self.session.rollback()
+            await self.session.rollback()
 
-    def preprocess(
+    async def preprocess(
         self,
         connection_id: UUID,
         question: str,
         chat_history: Sequence[ChatHistoryTurnIn],
         user_id: str | None = None,
     ) -> PreprocessOut:
-        rewrite = self._complete(
+        rewrite = await self._complete(
             "rewrite", {"question": question, "chat_history": self._history(chat_history)}
         )
         questions = rewrite["sub_questions"] or [
             {"question": rewrite["rewritten_question"], "depends_on": []}
         ]
         texts = [item["question"] for item in questions]
-        with ThreadPoolExecutor(max_workers=min(len(texts), MAX_PARALLEL_CALLS)) as pool:
-            intent_futures = [
-                pool.submit(self._complete, "intent_classify", {"question": text}) for text in texts
-            ]
-            knowledge = self._retrieve(connection_id, texts)
-            intents = [future.result() for future in intent_futures]
+        slots = asyncio.Semaphore(MAX_PARALLEL_CALLS)
+
+        async def classify(text: str) -> dict[str, Any]:
+            async with slots:
+                return await self._complete("intent_classify", {"question": text})
+
+        # Only _retrieve touches the session. Every call finishes before the first error is raised.
+        results = await asyncio.gather(
+            self._retrieve(connection_id, texts), *map(classify, texts), return_exceptions=True
+        )
+        for result in results:
+            if isinstance(result, BaseException):
+                raise result
+        knowledge, *intents = results
         return PreprocessOut(
             rewritten_question=rewrite["rewritten_question"],
             is_split=bool(rewrite["sub_questions"]),
@@ -349,30 +361,30 @@ class ChatService:
             stages=execution_stages([item["depends_on"] for item in questions]),
         )
 
-    def _retrieve(self, connection_id: UUID, texts: list[str]) -> list[QuestionKnowledgeOut]:
-        vectors = self.embedding.embed(texts)
+    async def _retrieve(self, connection_id: UUID, texts: list[str]) -> list[QuestionKnowledgeOut]:
+        vectors = await self.embedding.embed(texts)
         return [
-            self._knowledge(connection_id, text, vector)
+            await self._knowledge(connection_id, text, vector)
             for text, vector in zip(texts, vectors, strict=True)
         ]
 
-    def _knowledge(
+    async def _knowledge(
         self, connection_id: UUID, text: str, vector: list[float]
     ) -> QuestionKnowledgeOut:
-        metrics = self.retrieval.search(connection_id, text, TOP_K, vector=vector).candidates
+        outcome = await self.retrieval.search(connection_id, text, TOP_K, vector=vector)
         hits = {
-            field: self._hits(connection_id, topic, text, vector)
+            field: await self._hits(connection_id, topic, text, vector)
             for field, topic in KNOWLEDGE_TOPICS
         }
         return QuestionKnowledgeOut(
-            metrics=[CandidateOut.model_validate(candidate.__dict__) for candidate in metrics],
+            metrics=[CandidateOut.model_validate(item.__dict__) for item in outcome.candidates],
             **hits,
         )
 
-    def _hits(
+    async def _hits(
         self, connection_id: UUID, topic: str, text: str, vector: list[float]
     ) -> list[KnowledgeHitOut]:
-        outcome = self.topic_search.search(connection_id, topic, text, TOP_K, vector=vector)
+        outcome = await self.topic_search.search(connection_id, topic, text, TOP_K, vector=vector)
         return [
             KnowledgeHitOut(
                 entity_id=hit.entity_id,
@@ -394,7 +406,7 @@ class ChatService:
             for turn in list(chat_history)[-HISTORY_LIMIT:]
         ]
 
-    def _synthesize(
+    async def _synthesize(
         self,
         preprocess: PreprocessOut,
         answers: list[QuestionAnswerOut],
@@ -416,15 +428,15 @@ class ChatService:
             ],
         }
         try:
-            text = self.text_completion(synthesize_prompt, params, on_text)
+            text = await self.text_completion(synthesize_prompt, params, on_text)
         except OpenAIError as error:
             logger.warning("LLM task 'synthesize' lỗi: %s", type(error).__name__)
             raise Text2SqlAgentUnavailableError() from error
         return text or EMPTY_ANSWER
 
-    def _complete(self, task: str, params: dict[str, Any]) -> dict[str, Any]:
+    async def _complete(self, task: str, params: dict[str, Any]) -> dict[str, Any]:
         try:
-            return self.completion(task, params)
+            return await self.completion(task, params)
         except (OutputParserException, OpenAIError) as error:
             logger.warning("LLM task '%s' lỗi: %s", task, type(error).__name__)
             raise Text2SqlAgentUnavailableError() from error

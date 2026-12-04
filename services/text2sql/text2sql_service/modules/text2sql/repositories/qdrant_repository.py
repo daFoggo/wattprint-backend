@@ -22,27 +22,29 @@ def text_index_is_current(index_info: dict[str, Any]) -> bool:
 
 
 class QdrantRepository:
-    def __init__(self, client: httpx.Client | None = None) -> None:
-        self.client = client or httpx.Client(base_url=settings.qdrant_url.rstrip("/"), timeout=30)
+    def __init__(self, client: httpx.AsyncClient | None = None) -> None:
+        self.client = client or httpx.AsyncClient(
+            base_url=settings.qdrant_url.rstrip("/"), timeout=30
+        )
         self.collection = settings.text2sql_collection
         self.dimensions = settings.text2sql_embedding_dimensions
 
-    def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
+    async def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
         try:
-            response = self.client.request(method, path, **kwargs)
+            response = await self.client.request(method, path, **kwargs)
             response.raise_for_status()
             return response.json()
         except (httpx.HTTPError, ValueError) as error:
             raise Text2SqlIndexUnavailableError() from error
 
-    def ensure_collection(self) -> None:
+    async def ensure_collection(self) -> None:
         path = f"/collections/{self.collection}"
         try:
-            response = self.client.get(path)
+            response = await self.client.get(path)
         except httpx.HTTPError as error:
             raise Text2SqlIndexUnavailableError() from error
         if response.status_code == 404:
-            self._request(
+            await self._request(
                 "PUT", path, json={"vectors": {"size": self.dimensions, "distance": "Cosine"}}
             )
             payload_schema: dict[str, Any] = {}
@@ -73,16 +75,16 @@ class QdrantRepository:
                 and existing is not None
                 and not text_index_is_current(existing)
             ):
-                self._request("DELETE", f"{path}/index/{field_name}?wait=true")
+                await self._request("DELETE", f"{path}/index/{field_name}?wait=true")
                 existing = None
             if existing is None:
-                self._request(
+                await self._request(
                     "PUT",
                     f"{path}/index?wait=true",
                     json={"field_name": field_name, "field_schema": field_schema},
                 )
 
-    def existing_points(
+    async def existing_points(
         self, connection_id: str, topics: Sequence[str]
     ) -> dict[str, dict[str, Any]]:
         points: dict[str, dict[str, Any]] = {}
@@ -101,8 +103,10 @@ class QdrantRepository:
             }
             if offset is not None:
                 body["offset"] = offset
-            result = self._request(
-                "POST", f"/collections/{self.collection}/points/scroll", json=body
+            result = (
+                await self._request(
+                    "POST", f"/collections/{self.collection}/points/scroll", json=body
+                )
             )["result"]
             for point in result["points"]:
                 points[str(point["id"])] = point["payload"]
@@ -110,21 +114,21 @@ class QdrantRepository:
             if offset is None:
                 return points
 
-    def upsert(self, points: list[dict[str, Any]]) -> None:
+    async def upsert(self, points: list[dict[str, Any]]) -> None:
         if points:
-            self._request(
+            await self._request(
                 "PUT", f"/collections/{self.collection}/points?wait=true", json={"points": points}
             )
 
-    def delete(self, point_ids: list[str]) -> None:
+    async def delete(self, point_ids: list[str]) -> None:
         if point_ids:
-            self._request(
+            await self._request(
                 "POST",
                 f"/collections/{self.collection}/points/delete?wait=true",
                 json={"points": point_ids},
             )
 
-    def search(
+    async def search(
         self,
         question: str,
         vector: list[float],
@@ -152,10 +156,10 @@ class QdrantRepository:
             "limit": limit,
             "with_payload": True,
         }
-        result = self._request("POST", f"/collections/{self.collection}/points/query", json=body)[
-            "result"
-        ]
+        result = (
+            await self._request("POST", f"/collections/{self.collection}/points/query", json=body)
+        )["result"]
         return result["points"]
 
-    def close(self) -> None:
-        self.client.close()
+    async def close(self) -> None:
+        await self.client.aclose()

@@ -3,9 +3,10 @@ from datetime import datetime, timedelta
 from uuid import UUID, uuid7
 
 from sqlalchemy import Connection, delete, select, text
-from sqlalchemy.orm import Session, aliased
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
-from text2sql_service.common.base_model import utc_now
+from text2sql_service.base_model import utcnow
 from text2sql_service.modules.database_connection.api import (
     DatabaseConnection,
 )
@@ -46,7 +47,7 @@ def enqueue_jobs(
     source: str,
     run_after: datetime | None = None,
 ) -> None:
-    now = utc_now()
+    now = utcnow()
     rows = [
         {
             "id": uuid7(),
@@ -79,18 +80,19 @@ def retry_delay_seconds(attempts: int) -> int:
 
 
 class IngestionJobRepository:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    def enqueue(
+    async def enqueue(
         self, connection_ids: Sequence[UUID], topics: Sequence[str], source: str = EVENT
     ) -> None:
-        enqueue_jobs(self.session.connection(), connection_ids, topics, source)
+        connection = await self.session.connection()
+        await connection.run_sync(enqueue_jobs, connection_ids, topics, source)
 
-    def enqueue_scheduled(
+    async def enqueue_scheduled(
         self, topic: str, interval_seconds: int, now: datetime | None = None
     ) -> int:
-        now = now or utc_now()
+        now = now or utcnow()
         cutoff = now - timedelta(seconds=interval_seconds * 0.9)
         recent = (
             select(IngestionJob.id)
@@ -103,18 +105,18 @@ class IngestionJobRepository:
             .exists()
         )
         connection_ids = list(
-            self.session.scalars(
+            await self.session.scalars(
                 select(DatabaseConnection.id).where(DatabaseConnection.is_active.is_(True), ~recent)
             )
         )
-        self.enqueue(connection_ids, [topic], SCHEDULE)
+        await self.enqueue(connection_ids, [topic], SCHEDULE)
         return len(connection_ids)
 
-    def get(self, job_id: UUID) -> IngestionJob | None:
-        return self.session.get(IngestionJob, job_id)
+    async def get(self, job_id: UUID) -> IngestionJob | None:
+        return await self.session.get(IngestionJob, job_id)
 
-    def claim_next(self, now: datetime | None = None) -> IngestionJob | None:
-        now = now or utc_now()
+    async def claim_next(self, now: datetime | None = None) -> IngestionJob | None:
+        now = now or utcnow()
         running = aliased(IngestionJob)
         busy = (
             select(running.id)
@@ -125,53 +127,55 @@ class IngestionJobRepository:
             )
             .exists()
         )
-        job = self.session.scalars(
-            select(IngestionJob)
-            .where(IngestionJob.status == PENDING, IngestionJob.run_after <= now, ~busy)
-            .order_by(IngestionJob.run_after, IngestionJob.created_at)
-            .limit(1)
-            .with_for_update(skip_locked=True)
+        job = (
+            await self.session.scalars(
+                select(IngestionJob)
+                .where(IngestionJob.status == PENDING, IngestionJob.run_after <= now, ~busy)
+                .order_by(IngestionJob.run_after, IngestionJob.created_at)
+                .limit(1)
+                .with_for_update(skip_locked=True)
+            )
         ).first()
         if job is None:
             return None
         job.status = RUNNING
         job.started_at = now
         job.attempts += 1
-        self.session.flush()
+        await self.session.flush()
         return job
 
-    def complete(
+    async def complete(
         self, job: IngestionJob, result: dict[str, object], now: datetime | None = None
     ) -> None:
         job.status = SUCCEEDED
-        job.finished_at = now or utc_now()
+        job.finished_at = now or utcnow()
         job.last_error = None
         job.result = result
-        self.session.flush()
+        await self.session.flush()
 
-    def fail(
+    async def fail(
         self, job: IngestionJob, error: str, max_attempts: int, now: datetime | None = None
     ) -> None:
-        now = now or utc_now()
+        now = now or utcnow()
         job.last_error = error[:MAX_ERROR_LENGTH]
         if job.attempts >= max_attempts:
             job.status = FAILED
             job.finished_at = now
-        elif self._has_pending(job):
+        elif await self._has_pending(job):
             job.status = SUPERSEDED
             job.finished_at = now
         else:
             job.status = PENDING
             job.started_at = None
             job.run_after = now + timedelta(seconds=retry_delay_seconds(job.attempts))
-        self.session.flush()
+        await self.session.flush()
 
-    def recover_stale(
+    async def recover_stale(
         self, timeout_seconds: int, max_attempts: int, now: datetime | None = None
     ) -> int:
-        now = now or utc_now()
+        now = now or utcnow()
         stale = list(
-            self.session.scalars(
+            await self.session.scalars(
                 select(IngestionJob)
                 .where(
                     IngestionJob.status == RUNNING,
@@ -181,18 +185,18 @@ class IngestionJobRepository:
             )
         )
         for job in stale:
-            self.fail(job, "Job vượt quá thời gian chạy cho phép.", max_attempts, now)
+            await self.fail(job, "Job vượt quá thời gian chạy cho phép.", max_attempts, now)
         return len(stale)
 
-    def purge_finished(self, older_than: datetime) -> int:
-        result = self.session.execute(
+    async def purge_finished(self, older_than: datetime) -> int:
+        result = await self.session.execute(
             delete(IngestionJob).where(
                 IngestionJob.status.in_(FINISHED_STATUSES), IngestionJob.finished_at < older_than
             )
         )
         return result.rowcount or 0
 
-    def list_recent(
+    async def list_recent(
         self, connection_id: UUID | None = None, status: str | None = None, limit: int = 50
     ) -> list[IngestionJob]:
         statement = select(IngestionJob)
@@ -201,16 +205,16 @@ class IngestionJobRepository:
         if status is not None:
             statement = statement.where(IngestionJob.status == status)
         return list(
-            self.session.scalars(
+            await self.session.scalars(
                 statement.order_by(IngestionJob.created_at.desc(), IngestionJob.id.desc()).limit(
                     limit
                 )
             )
         )
 
-    def _has_pending(self, job: IngestionJob) -> bool:
+    async def _has_pending(self, job: IngestionJob) -> bool:
         return (
-            self.session.scalar(
+            await self.session.scalar(
                 select(IngestionJob.id)
                 .where(
                     IngestionJob.connection_id == job.connection_id,

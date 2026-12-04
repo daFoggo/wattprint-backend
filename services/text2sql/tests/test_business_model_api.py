@@ -2,11 +2,9 @@ import unittest
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlite_db import SqliteDatabase
 
-from text2sql_service.common.base_model import Base
 from text2sql_service.main import app
 from text2sql_service.modules.business_model.dependencies import get_business_model_service
 from text2sql_service.modules.business_model.services import BusinessModelService
@@ -23,15 +21,8 @@ BASE = "/api/v1/business-model"
 
 class BusinessModelApiTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.engine = create_engine(
-            "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
-        )
-
-        @event.listens_for(self.engine, "connect")
-        def enable_foreign_keys(dbapi_connection, _connection_record):
-            dbapi_connection.execute("PRAGMA foreign_keys=ON")
-
-        Base.metadata.create_all(self.engine)
+        self.database = SqliteDatabase()
+        self.engine = self.database.engine
         with Session(self.engine, expire_on_commit=False) as session:
             connection = DatabaseConnection(
                 name="Source", dialect="postgresql", uri_ciphertext="x", is_active=True
@@ -79,8 +70,8 @@ class BusinessModelApiTests(unittest.TestCase):
             )
             session.commit()
 
-        def business_model_dependency():
-            with Session(self.engine, expire_on_commit=False) as session:
+        async def business_model_dependency():
+            async with self.database.sessions() as session:
                 yield BusinessModelService(session)
 
         app.dependency_overrides[get_business_model_service] = business_model_dependency
@@ -89,7 +80,7 @@ class BusinessModelApiTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.client.close()
         app.dependency_overrides.clear()
-        self.engine.dispose()
+        self.database.dispose()
 
     def test_read_is_non_mutating_and_layer_domain_workflow(self) -> None:
         response = self.client.get(f"{BASE}/connections/{self.connection_id}")

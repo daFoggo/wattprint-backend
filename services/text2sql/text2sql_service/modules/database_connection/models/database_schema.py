@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.common.base_model import BaseModel
+from text2sql_service.base_model import BaseModel
 
 
 class DatabaseSchema(BaseModel):

@@ -5,12 +5,12 @@ from typing import Any
 from uuid import UUID
 
 from cryptography.fernet import Fernet
-from sqlalchemy import create_engine
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError, IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from text2sql_service.database import async_url
 from text2sql_service.settings import settings
 
 from ..models import DatabaseConnection
@@ -39,19 +39,19 @@ class ConnectionSummary:
     updated_at: datetime
 
 
-def probe_source_database(url: URL) -> None:
-    engine = create_engine(url, poolclass=NullPool, connect_args={"connect_timeout": 5})
+async def probe_source_database(url: URL) -> None:
+    engine = create_async_engine(async_url(url), poolclass=NullPool, connect_args={"timeout": 5})
     try:
-        with engine.connect():
+        async with engine.connect():
             pass
     finally:
-        engine.dispose()
+        await engine.dispose()
 
 
 class ConnectionService:
     def __init__(
         self,
-        session: Session,
+        session: AsyncSession,
         *,
         encryption_key: str | None = None,
         probe: Callable[[URL], None] = probe_source_database,
@@ -66,12 +66,12 @@ class ConnectionService:
         self.repository = DatabaseConnectionRepository(session)
         self.probe = probe
 
-    def test_connection(self, uri: str) -> tuple[str, str]:
+    async def test_connection(self, uri: str) -> tuple[str, str]:
         url = self._parse_url(uri)
-        self._probe(url)
+        await self._probe(url)
         return "postgresql", "psycopg"
 
-    def register(
+    async def register(
         self,
         *,
         name: str,
@@ -84,11 +84,11 @@ class ConnectionService:
         clean_name = name.strip()
         if not clean_name or len(clean_name) > 255:
             raise InvalidConnectionError()
-        if self.repository.read_by_name(clean_name) is not None:
+        if await self.repository.read_by_name(clean_name) is not None:
             raise ConnectionAlreadyExistsError()
 
         url = self._parse_url(uri)
-        self._probe(url)
+        await self._probe(url)
         ciphertext = self.cipher.encrypt(uri.encode("utf-8")).decode("ascii")
         entity = DatabaseConnection(
             name=clean_name,
@@ -106,24 +106,30 @@ class ConnectionService:
             table_excludes=checked_patterns(table_excludes if table_excludes is not None else []),
         )
         try:
-            self.repository.create(entity)
+            self.session.add(entity)
+            await self.session.flush()
         except IntegrityError:
             raise ConnectionAlreadyExistsError() from None
         return self._summary(entity)
 
-    def list_connections(self, *, offset: int = 0, limit: int = 100) -> list[ConnectionSummary]:
+    async def list_connections(
+        self, *, offset: int = 0, limit: int = 100
+    ) -> list[ConnectionSummary]:
         return [
-            self._summary(entity) for entity in self.repository.read_all(offset=offset, limit=limit)
+            self._summary(entity)
+            for entity in await self.repository.read_many(
+                order_by=[DatabaseConnection.id], offset=offset, limit=limit
+            )
         ]
 
-    def get_connection(self, connection_id: UUID) -> ConnectionSummary:
-        entity = self.repository.read_by_id(connection_id)
+    async def get_connection(self, connection_id: UUID) -> ConnectionSummary:
+        entity = await self.repository.read_by_id(connection_id)
         if entity is None:
             raise ConnectionNotFoundError()
         return self._summary(entity)
 
-    def update(self, connection_id: UUID, changes: dict[str, Any]) -> ConnectionSummary:
-        entity = self.repository.read_by_id(connection_id)
+    async def update(self, connection_id: UUID, changes: dict[str, Any]) -> ConnectionSummary:
+        entity = await self.repository.read_by_id(connection_id)
         if entity is None:
             raise ConnectionNotFoundError()
         values: dict[str, Any] = {}
@@ -132,7 +138,7 @@ class ConnectionService:
             if not isinstance(name, str) or not name.strip() or len(name.strip()) > 255:
                 raise InvalidConnectionError()
             clean_name = name.strip()
-            existing = self.repository.read_by_name(clean_name)
+            existing = await self.repository.read_by_name(clean_name)
             if existing is not None and existing.id != connection_id:
                 raise ConnectionAlreadyExistsError()
             values["name"] = clean_name
@@ -146,7 +152,7 @@ class ConnectionService:
             if not isinstance(uri, str):
                 raise InvalidConnectionError()
             url = self._parse_url(uri)
-            self._probe(url)
+            await self._probe(url)
             values["uri_ciphertext"] = self.cipher.encrypt(uri.encode("utf-8")).decode("ascii")
             values["dialect"] = "postgresql"
             values["driver"] = "psycopg"
@@ -156,13 +162,13 @@ class ConnectionService:
         if not values:
             raise InvalidConnectionError()
         try:
-            self.repository.update(entity, values)
+            await self.repository.update(entity, **values)
         except IntegrityError:
             raise ConnectionAlreadyExistsError() from None
         return self._summary(entity)
 
-    def delete(self, connection_id: UUID) -> None:
-        if not self.repository.delete_by_id(connection_id):
+    async def delete(self, connection_id: UUID) -> None:
+        if not await self.repository.delete_by_id(connection_id):
             raise ConnectionNotFoundError()
 
     def _parse_url(self, uri: str) -> URL:
@@ -182,10 +188,10 @@ class ConnectionService:
             raise InvalidConnectionError()
         return url
 
-    def _probe(self, url: URL) -> None:
+    async def _probe(self, url: URL) -> None:
         try:
-            self.probe(url)
-        except SQLAlchemyError, OSError, TimeoutError:
+            await self.probe(url)
+        except SQLAlchemyError, OSError, TimeoutError, TypeError, ValueError:
             raise SourceDatabaseUnavailableError() from None
 
     @staticmethod
