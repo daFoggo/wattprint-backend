@@ -14,3 +14,7 @@ Base `40fb802`. Snapshot R1: `beda26bd848ee559c37b6b4293cc97d093476dd1`.
 | 6 | Reviewer không chấm | Khôi phục câu hỏi đang chờ làm mất `masked_values` (có từ agent) | Giữ lại; test |
 
 Sau khi sửa: text2sql 313 passed, 18 skipped; contract + copilot + export 179 passed; stack healthy; bảng đối chiếu khớp.
+
+## R2 (chỉ phần sửa, `71cbc98`): ship, must=0 should=0 minor=0
+
+Hệ quả: câu hỏi lại đang chờ được lưu qua claim trước bản sửa không chạy tiếp được nữa; tự hết theo TTL.
