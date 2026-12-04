@@ -12,6 +12,7 @@ from text2sql_service.modules.database_connection.api import (
     DatabaseConnectionRepository,
     MetadataService,
 )
+from text2sql_service.modules.text2sql.api import TOPICS, IngestionJobRepository
 from text2sql_service.settings import settings
 
 NAME = "wattprint"
@@ -51,6 +52,8 @@ async def setup() -> None:
             )
         await session.commit()
         result = await MetadataService(session).sync(summary.id)
+        # The worker would only index a new connection at its next scheduled round.
+        await IngestionJobRepository(session).enqueue([summary.id], TOPICS)
         await session.commit()
     print(
         f"TEXT2SQL_CONNECTION_ID={summary.id} ({result.table_count} bảng, {result.column_count} "
