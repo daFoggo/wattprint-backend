@@ -96,7 +96,7 @@ Mỗi gạch là một vòng: test đỏ hoặc test sẵn có, đổi, test xan
 - [x] Rà thừa: mã không ai gọi, biến không ai đọc, dependency không ai import, file mồ côi.
 - [x] Rà R9.
 - [x] Full pytest một lần; bảng đối chiếu lần cuối; stack healthy sau 10 phút, log không traceback.
-- [ ] Review R1 (Opus); sửa Must và Should.
+- [x] Review R1 (Opus); sửa Must và Should.
 
 ### Task 8: Bỏ git và thư mục agent (chủ repo xác nhận lúc làm)
 
