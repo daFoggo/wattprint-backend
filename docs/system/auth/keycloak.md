@@ -1,6 +1,6 @@
 # Keycloak auth
 
-How WattPrint signs users in and checks who they are: the realm, the four clients, and what each of the backend, the web dashboard, the mobile app and the text2sql agent verifies. Database and home roles are in [design.md](../database/design.md).
+How WattPrint signs users in and checks who they are: the realm, the four clients, and what each of the backend, the web dashboard, the mobile app and the text2sql service verifies. Database and home roles are in [design.md](../database/design.md).
 
 ## Containers and clients
 
@@ -36,14 +36,14 @@ Realm settings that matter:
 | Side | Checks | Source |
 |---|---|---|
 | Envoy | RS256 signature by JWKS, `iss`, `aud`, `exp` (`jwt_authn`) | `envoy/envoy.yaml` |
-| FastAPI | `typ` = `Bearer`, `azp` in `KEYCLOAK_CLIENT_IDS` in `/internal/authz`; without the gateway (`TRUST_GATEWAY_HEADERS` off) the full check, signature included | `app/modules/auth/routes/internal.py`, `app/modules/auth/services/token.py` |
+| FastAPI | `typ` = `Bearer`, `azp` in `KEYCLOAK_CLIENT_IDS` in `/internal/authz`; without the gateway (`TRUST_GATEWAY_HEADERS` off) the full check, signature included | `services/account/account_service/routes/internal.py`, `services/token.py` |
 | Web | `iss`, `exp`, `sub`, `typ`, `azp` = `KEYCLOAK_CLIENT_ID`. It does not check `aud` | `wattprint-nextjs/packages/auth/src/keycloak/jwks.ts` |
 | Mobile | does not verify tokens. It stores the refresh token in SecureStore and sends the access token to the API | `wattprint-expo/src/lib/auth-client.ts`, `auth-service.ts` |
-| text2sql agent | no JWT. FastAPI sends `X-Service-Key` (`TEXT2SQL_SERVICE_KEY`). The agent requires it only when its own `TEXT2SQL_SERVICE_KEY` is set | `services/copilot/copilot_service/services/tools.py`, agent `router_chat.py:20-28` |
+| text2sql | no JWT. Every route but health needs `X-Service-Key` (`TEXT2SQL_SERVICE_KEY`); an empty key stops the service from starting. Chat also checks the signed claim | `services/text2sql/text2sql_service/dependencies.py`, `modules/text2sql/services/claim_scope.py` |
 
 FastAPI on the first valid request makes the `tb_users` row with a local UUIDv7 `id` and stores `sub` in `keycloak_sub` (`provision_user`). Errors: behind Envoy a bad token or a JWKS that cannot be fetched gives 401 `invalid_credentials` from the gateway (a dead `/internal/authz` gives 503 `gateway_unavailable`); a bare api answers 503 for an unreachable JWKS and 401 for a bad token; an inactive user gives 403 `inactive_user`, an email that belongs to another `sub` gives 409 `email_taken`.
 
-Roles come from `realm_access.roles`. The backend reads only `admin` (`GET /users`, 403 `admin_required`). Access inside a home is not a Keycloak role. It is the `tb_home_member` row: `owner`, `member` or `viewer`, and `detail` `full` or `daily` (`app/modules/home/dependencies.py`). The web maps any role it does not know to `customer` and uses only `account:view`.
+Roles come from `realm_access.roles`. The backend reads only `admin` (`GET /users`, 403 `admin_required`). Access inside a home is not a Keycloak role. It is the `tb_home_member` row: `owner`, `member` or `viewer`, and `detail` `full` or `daily` (`services/core/app/modules/home/dependencies.py`). The web maps any role it does not know to `customer` and uses only `account:view`.
 
 ## Clients
 
@@ -64,7 +64,7 @@ The web verifies the access token locally. It never calls Keycloak to learn who 
 
 A viewer gets 403 `home_read_only` on every write to the home. No alert or weekly mail goes to a viewer.
 
-Guest flow, from `app/modules/auth/routes/demo.py` and `services/demo.py`:
+Guest flow, from `services/account/account_service/routes/demo.py` and `services/demo.py`:
 
 1. The dashboard sends `X-Demo-Secret` (the `wattprint-web` client secret). A wrong value gives 403 `demo_forbidden`. It also sends `X-Demo-Visitor`, the visitor address.
 2. FastAPI logs in as `wattprint-demo-admin` and creates the user `guest-<hex>@guest.wattprint.local` with a random password that is never stored.
@@ -74,14 +74,15 @@ Guest flow, from `app/modules/auth/routes/demo.py` and `services/demo.py`:
 
 ## Account deletion
 
-`DELETE /api/v1/users/me` returns 204 (`app/modules/auth/services/account.py`). The notification service erases the account's preferences, messages and outbound log first (`POST /internal/users/{id}/erase`, idempotent; temporary until the M3.3 saga calls erase on every service). Local data goes next and the Keycloak user last, through the same service account. A refusal leaves an empty account that can ask again. The same erase runs for each guest the purge deletes; a guest it cannot erase stays until the next purge.
+`DELETE /api/v1/users/me` runs a saga (`services/account/account_service/services/account.py`): the account stops working, then energy, copilot and notification erase their data in that order, then the Keycloak user is deleted and the account row last. It returns 204 when done, or 202 with `saga_id` when it is still running; a sweeper finishes it. Expired guests are purged through the same saga.
 
 | Case | Result |
 |---|---|
 | `DEMO_ADMIN_CLIENT_SECRET` unset | 503 `account_delete_unavailable`, checked before anything is erased |
-| Notification service down | 503 `account_delete_unavailable`, nothing erased; the call can be repeated |
 | Owner while others belong to the home | 409 `home_has_members`, nothing erased. Viewers count as others |
-| Only member of the home | the home, its readings and aggregates, and the AI dimension rows are erased. The meter is unlinked |
+| A delete is already running | 409 `account_deleting` |
+| Energy refuses | 503 `account_delete_unavailable`, the account works again |
+| A service or Keycloak is down | 202; retried until it succeeds |
 
 ## Decisions
 
@@ -106,4 +107,3 @@ To re-import the realm, remove the `keycloak` and `keycloak-db` containers and t
 - `default-roles-wattprint` keeps `offline_access`. Drop it if no client needs offline tokens.
 - `sslRequired` is `external`. Production needs a domain, HTTPS and `sslRequired=all`.
 - An access token stays valid until `exp` after sign-out. There is no revocation check.
-- The agent's other routers (connections, metadata, conversations, knowledge) have no authentication. Only the text2sql chat router checks `X-Service-Key` (`wattprint-agent/backend/main.py:62-72`).

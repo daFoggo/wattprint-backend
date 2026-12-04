@@ -29,7 +29,7 @@ Trạng thái (2026-12-03): **M0-M6 đã làm**; M7 đang làm (còn newman tron
 | **energy** | nhà, thiết bị, số đo, hóa đơn, dự báo, NILM, cảnh báo, theo dõi, kế hoạch tiết kiệm, thời tiết | 30: home 5, energy 7, billing 4, expect 1, insight 13 | energy-api, insight, nilm, replay | từ home (hồ sơ), energy, billing, expect, ops, nilm, insight |
 | **copilot** | hội thoại Wappi, tin nhắn, công cụ, giọng nói, tài liệu (pgvector), gợi ý | 9 | copilot-api | công cụ dữ liệu gọi energy qua HTTP |
 | **notification** | tùy chọn thông báo, hàng gửi, nhật ký gửi ra ngoài, SMTP, Telegram, (sau này push) | 4: GET/PATCH `/users/me/preferences`, GET `/notifications`, POST `/notifications/test` | notification (consumer + vòng gửi trong lifespan) | **chỉ service này nói chuyện với SMTP và Telegram** |
-| **text2sql** | agent sinh và chạy SQL, bản đọc số liệu, từ điển, vector | giữ nguyên API của agent | backend, ingestion-worker | repo wattprint-agent; dữ liệu kéo từ energy |
+| **text2sql** | agent sinh và chạy SQL, bản đọc số liệu, từ điển, vector | giữ nguyên API của agent | backend, ingestion-worker | `services/text2sql`; dữ liệu kéo từ energy |
 
 Phân công gợi ý cho nhóm 3 người (để mỗi người trả lời vấn đáp phần của mình): một người giữ account và notification (danh tính, saga, RabbitMQ), một người giữ energy (nặng nhất, nhưng phần lớn là mã sẵn có), một người giữ copilot và text2sql. Chỉ là gợi ý.
 
@@ -47,7 +47,7 @@ Route công khai hiện có là 56 (57 trừ `/health`): 15 + 2 + 30 + 9 = 56, c
 | energy-db (TimescaleDB) | energy | tb_home, tb_meter, tb_device, tb_series, tb_reading, tb_device_estimate, aggregate liên tục, hóa đơn, expect, nilm, ops, tb_alert, tb_alert_feedback, tb_watch, tb_savings_plan, tb_cohort_stat, thời tiết, cat_*, etl.*, tb_suggestion, tb_suggestion_feedback, tb_savings_measure (tham chiếu tb_suggestion, alert và device; view copilot_ro và `energy/services/erase.py:21` đã đọc/xóa chúng), tb_outbound_log (của energy); view nội bộ copilot_ro và tb_scope_token cho theo dõi tùy chỉnh (watches.py:96-130); mới: tb_outbox, tb_processed_message, tb_idempotency, tb_erased_home |
 | copilot-db (PostgreSQL + pgvector) | copilot | ai_conversation, ai_message, ai_speech, ai_tool_call, tb_document, tb_chunk, tb_outbound_log; mới: tb_outbox, tb_processed_message, tb_idempotency |
 | notification-db (PostgreSQL) | notification | tb_preference (từ tb_user_preference), tb_notification (từ tb_notification_log, thêm trạng thái), tb_outbound_log; mới: tb_processed_message, tb_idempotency |
-| text2sql-db (PostgreSQL 17 + Qdrant) | text2sql | bảng sẵn có của agent; mới: schema analytics (bản đọc) |
+| text2sql-db (PostgreSQL 18 + Qdrant) | text2sql | bảng sẵn có của agent; mới: schema analytics (bản đọc) |
 
 **Mười hai khóa ngoại chéo database phải thành cột id thường** (kèm đường dọn khi xóa, vì mất xóa dây chuyền):
 

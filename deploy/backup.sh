@@ -13,7 +13,8 @@ dir=$final.partial
 mkdir -p "$dir"
 # service user database
 for t in "db ${POSTGRES_USER:?} ${POSTGRES_DB:?}" "account-db account account" "copilot-db copilot copilot" \
-         "notification-db notification notification" "keycloak-db keycloak keycloak"; do
+         "notification-db notification notification" "text2sql-db text2sql text2sql" \
+         "keycloak-db keycloak keycloak"; do
   set -- $t
   docker compose exec -T "$1" pg_dump -U "$2" -d "$3" -Fc > "$dir/$3.dump"
   echo "ok: $dir/$3.dump ($(wc -c < "$dir/$3.dump") bytes)"

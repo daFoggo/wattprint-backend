@@ -1,8 +1,8 @@
 # Kiến trúc WattPrint
 
-Kiến trúc đang chạy của backend WattPrint, đối chiếu với `docker-compose.yml`, `envoy/envoy.yaml` và mã ngày 03/12/2026.
+Kiến trúc đang chạy của backend WattPrint, đối chiếu với `docker-compose.yml`, `envoy/envoy.yaml` và mã ngày 04/12/2026.
 
-Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `replay`), copilot, notification, và text2sql ở repo `wattprint-agent`. Envoy là cổng vào duy nhất, RabbitMQ chở sự kiện, mỗi service một database. Lý do chia và lộ trình: [target.md](target.md). Gateway, sự kiện, saga: [chương 7](../../course/soa/report/07-gateway-envoy.md), [chương 8](../../course/soa/report/08-kien-truc-muc-tieu.md).
+Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `replay`), copilot, notification, và text2sql (`services/text2sql`: `text2sql`, `text2sql-worker`, `text2sql-db`, `qdrant`). Envoy là cổng vào duy nhất, RabbitMQ chở sự kiện, mỗi service một database. Lý do chia và lộ trình: [target.md](target.md). Gateway, sự kiện, saga: [chương 7](../../course/soa/report/07-gateway-envoy.md), [chương 8](../../course/soa/report/08-kien-truc-muc-tieu.md).
 
 ## Sơ đồ
 
@@ -23,7 +23,7 @@ Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `repla
 | `db` | TimescaleDB của energy | `docker-compose.yml` |
 | `rabbitmq` | Exchange `wattprint.events` | `libs/wattprint_common/wattprint_common/events.py` |
 | Keycloak | Realm `wattprint`, Postgres riêng. Chi tiết: [keycloak.md](../auth/keycloak.md) | `keycloak/realm/` |
-| `wattprint-agent` | Text2sql, compose riêng; worker của nó kéo số liệu qua `/internal/export` | agent `compose.wattprint.yaml` |
+| `text2sql` | Hỏi đáp SQL trên bản đọc riêng; `text2sql-worker` kéo số liệu qua `/internal/export` và index vào `qdrant`. `text2sql-db`. Chi tiết: [README](../../../services/text2sql/README.md) | `services/text2sql` |
 
 ## Tác vụ nền
 
@@ -46,7 +46,7 @@ Nguồn: `services/core/app/modules/insight/worker.py`, `services/jobs.py` cùng
 
 ## Wappi
 
-Copilot nhận `/copilot/chat` (SSE), gọi tối đa 4 lượt công cụ rồi trả lời. Công cụ, chế độ an toàn và đồng ý: xem [README](../../README.md#trợ-lý-wappi). Giọng nói tạm dừng: `/copilot/voice/transcribe` và `/copilot/messages/{id}/speech` trả 503 `voice_unavailable`.
+Copilot nhận `/copilot/chat` (SSE), gọi tối đa 4 lượt công cụ rồi trả lời. Công cụ, chế độ an toàn và đồng ý: xem [README](../../../README.md#trợ-lý-wappi). Giọng nói tạm dừng: `/copilot/voice/transcribe` và `/copilot/messages/{id}/speech` trả 503 `voice_unavailable`.
 
 ## Giới hạn đã biết
 
