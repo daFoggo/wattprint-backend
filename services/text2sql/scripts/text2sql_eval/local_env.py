@@ -9,15 +9,15 @@ if str(ROOT) not in sys.path:
 from pydantic import SecretStr
 from sqlalchemy.engine import URL, make_url
 
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 
 def override_app_db(address: str) -> None:
     if not address:
         return
     host, _, port = address.partition(":")
-    url = make_url(config.require_database_url()).set(host=host, port=int(port) if port else None)
-    config.database_url = SecretStr(url.render_as_string(hide_password=False))
+    url = make_url(settings.require_database_url()).set(host=host, port=int(port) if port else None)
+    settings.database_url = SecretStr(url.render_as_string(hide_password=False))
 
 
 def host_mapper(entries: list[str]) -> Any:

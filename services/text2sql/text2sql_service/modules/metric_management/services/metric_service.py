@@ -4,8 +4,12 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from text2sql_service.common.base_model import utc_now
-from text2sql_service.modules.business_model.services import DomainAssignment
-from text2sql_service.modules.database_connection.models import DatabaseTable
+from text2sql_service.modules.business_model.api import (
+    DomainAssignment,
+)
+from text2sql_service.modules.database_connection.api import (
+    DatabaseTable,
+)
 
 from ..models import Metric, metric_domains
 from ..repositories import MetricRepository

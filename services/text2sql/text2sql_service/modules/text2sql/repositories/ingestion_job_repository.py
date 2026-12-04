@@ -6,7 +6,9 @@ from sqlalchemy import Connection, delete, select, text
 from sqlalchemy.orm import Session, aliased
 
 from text2sql_service.common.base_model import utc_now
-from text2sql_service.modules.database_connection.models import DatabaseConnection
+from text2sql_service.modules.database_connection.api import (
+    DatabaseConnection,
+)
 
 from ..models.ingestion_job import (
     EVENT,

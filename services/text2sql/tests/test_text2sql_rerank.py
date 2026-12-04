@@ -5,13 +5,13 @@ from unittest.mock import patch
 
 import httpx
 
-from text2sql_service.core.setting import config
 from text2sql_service.modules.text2sql.services.reranker import (
     SUBJECTS,
     JevReranker,
 )
 from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlRerankUnavailable
 from text2sql_service.modules.text2sql.utils.topics import TOPICS
+from text2sql_service.settings import settings
 
 SCORES = {"a": 2.0, "b": 1.0, "c": 0.0}
 
@@ -36,7 +36,7 @@ def score_by_passage(request: httpx.Request) -> httpx.Response:
 
 class JevRerankerTests(unittest.TestCase):
     def setUp(self) -> None:
-        patcher = patch.object(config, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key"))
+        patcher = patch.object(settings, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key"))
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -110,7 +110,7 @@ class JevRerankerTests(unittest.TestCase):
 
     def test_missing_api_key_raises_without_calling_openrouter(self) -> None:
         reranker, requests = reranker_with(score_by_passage)
-        with patch.object(config, "openrouter_api_key", None):
+        with patch.object(settings, "openrouter_api_key", None):
             with self.assertRaises(Text2SqlRerankUnavailable):
                 reranker.rerank("q", ["a"])
         self.assertEqual(requests, [])

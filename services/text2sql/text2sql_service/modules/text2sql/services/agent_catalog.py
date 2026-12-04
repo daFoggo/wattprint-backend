@@ -7,7 +7,9 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from text2sql_service.agent.tool_agent import ToolError
-from text2sql_service.modules.expert_rule_management.services import ExpertRuleService
+from text2sql_service.modules.expert_rule_management.api import (
+    ExpertRuleService,
+)
 
 from .catalog_context import load_context
 

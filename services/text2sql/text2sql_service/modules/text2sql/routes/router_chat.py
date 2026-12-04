@@ -4,8 +4,10 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from text2sql_service.core.database import get_database
-from text2sql_service.modules.database_connection.models import DatabaseConnection
+from text2sql_service.database import get_database
+from text2sql_service.modules.database_connection.api import (
+    DatabaseConnection,
+)
 
 from ..dependencies import get_chat_service, get_chat_service_factory
 from ..repositories.source_query_repository import SCOPE_TOKEN

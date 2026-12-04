@@ -5,7 +5,9 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
-from text2sql_service.modules.database_connection.models import DatabaseConnection
+from text2sql_service.modules.database_connection.api import (
+    DatabaseConnection,
+)
 
 from ..repositories.qdrant_repository import QdrantRepository
 from ..utils.exceptions import Text2SqlConnectionNotFound

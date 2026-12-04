@@ -54,7 +54,7 @@ def test_verify_rejects_a_validly_signed_claim_that_breaks_the_rules():
             claims.verify(_signed(payload), KEY, now=NOW)
 
 
-# wattprint-agent verifies this token too (tests/test_text2sql_claims.py): change both.
+# Copilot signs and text2sql verifies: a change here changes what both accept.
 SHARED_TOKEN = (
     "eyJob21lX2lkIjogIjExMTExMTExLTIyMjItNDMzMy04NDQ0LTU1NTU1NTU1"
     "NTU1NSIsICJkZXRhaWwiOiAiaG91cmx5IiwgImV4cCI6IDEwMDAzMDB9.JtS"
@@ -63,5 +63,5 @@ SHARED_TOKEN = (
 SHARED_HOME = uuid.UUID("11111111-2222-4333-8444-555555555555")
 
 
-def test_the_token_text2sql_also_checks_is_unchanged():
+def test_the_token_format_is_unchanged():
     assert claims.sign(SHARED_HOME, "hourly", KEY, now=NOW) == SHARED_TOKEN

@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from typing import Any, ClassVar
 
-from text2sql_service.common.charts import (
+from text2sql_service.charts import (
     CATALOG,
     CHART_TYPES,
     ChartField,
@@ -16,8 +16,8 @@ from text2sql_service.common.charts import (
     suggest_chart,
     validate_chart,
 )
-from text2sql_service.common.charts.profile import profile
-from text2sql_service.common.charts.suggest import BUILDERS
+from text2sql_service.charts.profile import profile
+from text2sql_service.charts.suggest import BUILDERS
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

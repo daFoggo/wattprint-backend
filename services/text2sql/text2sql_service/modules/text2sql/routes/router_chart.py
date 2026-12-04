@@ -2,8 +2,8 @@ from typing import Any
 
 from fastapi import APIRouter
 
-from text2sql_service.common.charts import ChartField, ChartSpecError, chart_catalog, compatible_types, validate_chart
-from text2sql_service.core.setting import config
+from text2sql_service.charts import ChartField, ChartSpecError, chart_catalog, compatible_types, validate_chart
+from text2sql_service.settings import settings
 
 from ..schemas import ChartValidateIn, ChartValidateOut
 from ..utils.exceptions import Text2SqlChartInvalid
@@ -13,13 +13,13 @@ router = APIRouter()
 
 @router.get("/chart-types")
 def chart_types() -> dict[str, Any]:
-    return chart_catalog(config.text2sql_chart_types)
+    return chart_catalog(settings.text2sql_chart_types)
 
 
 @router.post("/charts/validate", response_model=ChartValidateOut)
 def validate(body: ChartValidateIn) -> dict[str, Any]:
     fields = [ChartField.model_validate(item.model_dump()) for item in body.fields]
-    enabled = config.text2sql_chart_types
+    enabled = settings.text2sql_chart_types
     try:
         checked = validate_chart(body.chart, fields, body.rows, rows_complete=body.rows_complete, enabled=enabled)
     except ChartSpecError as error:

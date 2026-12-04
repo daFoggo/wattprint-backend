@@ -6,18 +6,18 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from text2sql_service.modules.data_dictionary.models import TableDictionary
-from text2sql_service.modules.data_dictionary.repositories import (
+from text2sql_service.modules.data_dictionary.api import (
     ColumnDictionaryRepository,
+    TableDictionary,
     TableDictionaryRepository,
 )
-from text2sql_service.modules.database_connection.models import DatabaseTable
-from text2sql_service.modules.database_connection.repositories import (
+from text2sql_service.modules.database_connection.api import (
     DatabaseConnectionRepository,
     DatabaseSchemaRepository,
+    DatabaseTable,
     DatabaseTableRepository,
+    MetadataScope,
 )
-from text2sql_service.modules.database_connection.services.metadata_scope import MetadataScope
 
 from ..models import (
     BusinessCanvas,

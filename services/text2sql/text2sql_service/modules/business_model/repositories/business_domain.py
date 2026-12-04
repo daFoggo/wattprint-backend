@@ -5,8 +5,13 @@ from sqlalchemy import delete, func, insert, select
 from sqlalchemy.orm import Session
 
 from text2sql_service.common.base_repository import BaseRepository
-from text2sql_service.modules.data_dictionary.models import TableDictionary
-from text2sql_service.modules.database_connection.models import DatabaseSchema, DatabaseTable
+from text2sql_service.modules.data_dictionary.api import (
+    TableDictionary,
+)
+from text2sql_service.modules.database_connection.api import (
+    DatabaseSchema,
+    DatabaseTable,
+)
 
 from ..models import BusinessDomain, business_domain_tables
 

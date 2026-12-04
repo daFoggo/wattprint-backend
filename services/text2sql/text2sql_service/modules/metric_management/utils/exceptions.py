@@ -1,7 +1,7 @@
-from text2sql_service.common.base_exceptions import (
+from wattprint_common.exceptions import (
+    BadRequestError,
     ConflictError,
     NotFoundError,
-    ValidationError,
 )
 
 
@@ -10,7 +10,7 @@ class MetricNotFoundError(NotFoundError):
     message = "Không tìm thấy metric."
 
 
-class InvalidMetricError(ValidationError):
+class InvalidMetricError(BadRequestError, ValueError):
     code = "invalid_metric"
     message = "Metric không hợp lệ."
 

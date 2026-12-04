@@ -1,12 +1,14 @@
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
-from text2sql_service.core.database import get_session_factory
-from text2sql_service.core.setting import config
-from text2sql_service.modules.database_connection.repositories import DatabaseConnectionRepository
-from text2sql_service.modules.database_connection.services.connection_service import ConnectionService
-from text2sql_service.modules.database_connection.services.metadata_service import MetadataService
-from text2sql_service.modules.model_registry import register_all_models
+from text2sql_service.database import get_session_factory
+from text2sql_service.model_registry import register_all_models
+from text2sql_service.modules.database_connection.api import (
+    ConnectionService,
+    DatabaseConnectionRepository,
+    MetadataService,
+)
+from text2sql_service.settings import settings
 
 NAME = "wattprint"
 ROLE = "analytics_ro"
@@ -15,10 +17,10 @@ ROLE = "analytics_ro"
 # Đặt mật khẩu role đọc, trỏ connection "wattprint" (giữ nguyên id nếu đã có) vào bản đọc và đồng bộ metadata.
 def main() -> None:
     register_all_models()
-    if not config.analytics_ro_password:
+    if not settings.analytics_ro_password:
         raise SystemExit("Đặt ANALYTICS_RO_PASSWORD trước.")
-    password = config.analytics_ro_password.get_secret_value()
-    url = make_url(config.require_database_url()).set(username=ROLE, password=password)
+    password = settings.analytics_ro_password.get_secret_value()
+    url = make_url(settings.require_database_url()).set(username=ROLE, password=password)
     uri = url.render_as_string(hide_password=False)
     with get_session_factory()() as session:
         statement = session.execute(

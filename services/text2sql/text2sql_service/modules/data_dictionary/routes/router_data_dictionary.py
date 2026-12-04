@@ -7,8 +7,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
-
-from text2sql_service.common.base_exceptions import AppError
+from wattprint_common.exceptions import (
+    AppError,
+)
 
 from ..dependencies import (
     get_data_dictionary_autofill_service,

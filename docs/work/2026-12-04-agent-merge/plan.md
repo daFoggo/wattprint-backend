@@ -61,11 +61,11 @@
 
 ### Task 3: Cấu trúc và mã chung
 
-- [ ] `settings.py`, `database.py`, `dependencies.py`; `charts/`.
-- [ ] `check_boundaries.py` quét text2sql (đỏ trước); thêm `api.py` từng module cho tới khi xanh.
-- [ ] `claims` (test trước: chữ ký sai, hết hạn, `detail` lạ, hạn quá 300 giây, `home_id` không phải UUID), `exceptions`, `request_id`, `ServiceClient`, `analytics_contract.json`.
-- [ ] Bỏ CORS.
-- [ ] Verify: test, `openapi.json` theo R1, bảng đối chiếu.
+- [x] `settings.py`, `database.py`, `dependencies.py`; `charts/`.
+- [x] `check_boundaries.py` quét text2sql (đỏ trước); thêm `api.py` từng module cho tới khi xanh.
+- [x] `claims` (test trước: chữ ký sai, hết hạn, `detail` lạ, hạn quá 300 giây, `home_id` không phải UUID), `exceptions`, `request_id`, `analytics_contract.json`. `ServiceClient` chuyển sang Task 5.
+- [x] Bỏ CORS.
+- [x] Verify: test, `openapi.json` theo R1, bảng đối chiếu.
 
 ### Task 4: Lint và test theo chuẩn chung
 
@@ -77,6 +77,7 @@
 
 Mỗi gạch là một vòng: test đỏ hoặc test sẵn có, đổi, test xanh, bảng đối chiếu.
 
+- [ ] `ServiceClient` (chỉ có bản async) cho `/internal/export`, cùng lúc với đổi async.
 - [ ] Engine và session async (`asyncpg`); đổi từng module từ `database_connection` ra ngoài, rồi `text2sql` (graph, agent tool, truy vấn bản đọc, worker).
 - [ ] `Base`, `BaseRepository` của `wattprint_common`.
 - [ ] Bảng `tb_`, `uuidv7()`; sửa SQL tay, view bản đọc, `sql_guard` (test chặn ghi và chặn bảng ngoài phạm vi phải đỏ khi cố ý nới).
@@ -112,7 +113,8 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 
 - Task 0, 1 xong. Dọn đã commit ở repo agent (`f1359dd`): 347 test, bỏ qua 18; bảng đối chiếu khớp sau khi dựng lại.
 - Task 2 xong: stack chạy `services/text2sql` (348 test, bỏ qua 18; contract + copilot + export/watch/outbound 202 passed); bảng đối chiếu khớp. Connection `wattprint` mới, id đã ghi vào `.env`. Stack agent cũ đã dừng (chưa xóa).
-- Tiếp: Task 3.
+- Task 3 xong: 347 test text2sql (bỏ qua 18), contract + copilot + export 178 passed, bảng đối chiếu khớp.
+- Tiếp: Task 4.
 - Câu Wappi (dòng 11) dao động theo LLM: một lần trả "không có dữ liệu", hai lần chạy lại trùng số mốc.
 
 ## Phán quyết
@@ -124,3 +126,7 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - `services/text2sql/ruff.toml` giữ luật cũ của agent cho tới Task 4; `check_conventions.py` không chép, luật import của `agent/` vào `check_boundaries.py` ở Task 3/4.
 - `TEXT2SQL_APP_PASSWORD` và role chỉ ghi dòng đến cùng baseline ở Task 5.
 - Giữ `scripts/text2sql_eval` (spec không liệt kê bỏ); `questions.json` vẫn hỏi về kho thời tiết đã gỡ.
+- Database mất kết nối trả 503 `database_unavailable` như service khác (trước là 500).
+- `check_ownership.py` cho text2sql đọc `reading_1h`, `reading_1d` của bản đọc riêng (`OWN_COPIES`).
+- `model_registry.py` đặt ở gốc package.
+- Bỏ hai test khóa/token chung trong text2sql: cùng một thư viện, `tests/contract/test_claims.py` giữ định dạng.

@@ -154,12 +154,12 @@ class DatabaseConnectionApiTests(unittest.TestCase):
         self.assertEqual(self.client.get(f"{BASE}/database-connections/{connection_id}").status_code, 404)
         self.assertEqual(self.client.get(f"{BASE}/schemas/{schemas[0]['id']}/tables").status_code, 404)
 
-    def test_errors_and_cors_use_expected_shape(self) -> None:
+    def test_errors_use_the_shared_shape_without_cors(self) -> None:
         invalid = self.client.post(f"{BASE}/database-connections", json={
             "name": "Invalid", "dialect": "postgresql", "uri": "sqlite:///tmp/source.db",
         })
         self.assertEqual(invalid.status_code, 422)
-        self.assertEqual(set(invalid.json()), {"detail"})
+        self.assertEqual(set(invalid.json()), {"detail", "code"})
 
         self.client.post(f"{BASE}/database-connections", json={
             "name": "Duplicate", "dialect": "postgresql", "uri": URI,
@@ -168,16 +168,15 @@ class DatabaseConnectionApiTests(unittest.TestCase):
             "name": "Duplicate", "dialect": "postgresql", "uri": URI,
         })
         self.assertEqual(duplicate.status_code, 409)
-        self.assertEqual(set(duplicate.json()), {"detail"})
+        self.assertEqual(set(duplicate.json()), {"detail", "code"})
 
         invalid_id = self.client.get(f"{BASE}/database-connections/not-a-uuid")
         self.assertEqual(invalid_id.status_code, 422)
-        self.assertEqual(set(invalid_id.json()), {"detail"})
+        self.assertEqual(set(invalid_id.json()), {"detail", "code"})
         preflight = self.client.options(f"{BASE}/database-connections", headers={
             "Origin": "http://localhost:3000", "Access-Control-Request-Method": "POST",
         })
-        self.assertEqual(preflight.status_code, 200)
-        self.assertEqual(preflight.headers["access-control-allow-origin"], "http://localhost:3000")
+        self.assertNotIn("access-control-allow-origin", preflight.headers)
 
     def test_scope_filters_metadata_without_deleting_existing_dictionary(self) -> None:
         from text2sql_service.modules.business_model.services import BusinessModelService

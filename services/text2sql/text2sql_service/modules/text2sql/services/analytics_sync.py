@@ -8,7 +8,7 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 logger = logging.getLogger("text2sql.analytics")
 
@@ -101,8 +101,8 @@ def sync(session: Session, fetch: Fetch) -> dict[str, int]:
 
 
 def pull(session_factory: Callable[[], Session]) -> dict[str, int]:
-    key = config.text2sql_export_key.get_secret_value() if config.text2sql_export_key else ""
-    base = f"{config.energy_export_url.rstrip('/')}/api/v1/internal/export/"
+    key = settings.text2sql_export_key.get_secret_value() if settings.text2sql_export_key else ""
+    base = f"{settings.energy_export_url.rstrip('/')}/api/v1/internal/export/"
     with httpx.Client(base_url=base, headers={"X-Service-Key": key}, timeout=TIMEOUT) as client:
 
         def fetch(dataset: str, params: dict[str, Any]) -> list[dict[str, Any]]:

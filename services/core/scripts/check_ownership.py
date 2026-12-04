@@ -6,8 +6,8 @@ Targets are the services of the final architecture. Three counters, each a set o
   sql     a table name of another service inside a string of a file (raw SQL, text(...))
   import  `app.modules.<m>` imported by a file of another service
 
-Covers services/core/app, services/account/account_service (all account's) and
-services/copilot/copilot_service (all copilot's).
+Covers services/core/app, services/account/account_service (all account's),
+services/copilot/copilot_service and services/text2sql/text2sql_service.
 
 Usage: python scripts/check_ownership.py [--write-baseline] [root]
 Fails when a counter is above scripts/ownership_baseline.json; the goal is 0 at M5.
@@ -65,6 +65,8 @@ SHARED_FILE_SERVICE = {
 
 FK = re.compile(r"ForeignKey\(\s*[\"'](?:public\.)?(\w+)")
 IMPORT = re.compile(r"^\s*(?:from|import)\s+app\.modules\.(\w+)", re.M)
+# Table names a service owns a copy of in its own database (text2sql's read copy of the export).
+OWN_COPIES = {"text2sql": {"reading_1d", "reading_1h"}}
 NAME = re.compile(r"\b(" + "|".join(sorted(TABLE_OWNER, key=len, reverse=True)) + r")\b")
 
 
@@ -87,7 +89,7 @@ def measure(root: Path, service: str | None = None) -> dict[str, list[str]]:
         text = path.read_text(encoding="utf-8")
         fks = {t for t in FK.findall(text) if TABLE_OWNER.get(t, svc) != svc}
         found["fk"] += [f"{rel} -> {t}" for t in sorted(fks)]
-        own = {t for t in NAME.findall(text) if TABLE_OWNER[t] != svc}
+        own = {t for t in NAME.findall(text) if TABLE_OWNER[t] != svc} - OWN_COPIES.get(svc, set())
         found["sql"] += [f"{rel} -> {t}" for t in sorted(own - fks)]
         for mod in sorted(set(IMPORT.findall(text))):
             if MODULE_SERVICE.get(mod, svc) != svc:
@@ -105,6 +107,7 @@ if __name__ == "__main__":
             (here / "app", None),
             (here.parent / "account" / "account_service", "account"),
             (here.parent / "copilot" / "copilot_service", "copilot"),
+            (here.parent / "text2sql" / "text2sql_service", "text2sql"),
         ]
     )
     for root, _ in roots:

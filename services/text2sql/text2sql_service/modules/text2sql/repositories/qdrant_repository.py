@@ -3,7 +3,7 @@ from typing import Any
 
 import httpx
 
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 from ..utils.exceptions import Text2SqlIndexUnavailable
 
@@ -19,9 +19,9 @@ def text_index_is_current(index_info: dict[str, Any]) -> bool:
 
 class QdrantRepository:
     def __init__(self, client: httpx.Client | None = None) -> None:
-        self.client = client or httpx.Client(base_url=config.qdrant_url.rstrip("/"), timeout=30)
-        self.collection = config.text2sql_collection
-        self.dimensions = config.text2sql_embedding_dimensions
+        self.client = client or httpx.Client(base_url=settings.qdrant_url.rstrip("/"), timeout=30)
+        self.collection = settings.text2sql_collection
+        self.dimensions = settings.text2sql_embedding_dimensions
 
     def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
         try:

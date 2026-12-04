@@ -5,7 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, aliased
 
 from text2sql_service.common.base_repository import BaseRepository
-from text2sql_service.modules.database_connection.models import DatabaseColumn
+from text2sql_service.modules.database_connection.api import (
+    DatabaseColumn,
+)
 
 from ..models import ColumnDictionary
 

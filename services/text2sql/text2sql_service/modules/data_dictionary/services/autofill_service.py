@@ -6,7 +6,9 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from text2sql_service.modules.database_connection.models import DatabaseColumn
+from text2sql_service.modules.database_connection.api import (
+    DatabaseColumn,
+)
 
 from ..models import ColumnDictionary, TableColumnRole, TableDictionary
 from ..utils.exceptions import (

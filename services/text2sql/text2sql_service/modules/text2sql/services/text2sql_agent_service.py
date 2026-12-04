@@ -19,7 +19,7 @@ from text2sql_service.agent.tool_agent import (
     ToolStartCallback,
     run_tool_agent,
 )
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 from ..repositories.source_query_repository import QueryRows, run_read_only, source_url
 from ..schemas import (
@@ -176,7 +176,7 @@ class AgentRun:
         self, preprocess: PreprocessOut, item: PreprocessedQuestionOut, prior: Sequence[QuestionAnswerOut],
         pending: PendingQuestion | None = None, reply: str | None = None, emit: Emit | None = None,
     ) -> QuestionAnswerOut | PendingQuestion:
-        max_rows = config.text2sql_agent_max_rows_to_llm
+        max_rows = settings.text2sql_agent_max_rows_to_llm
         toolkit = Text2SqlToolkit(
             self.catalog, self.cache, max_rows, replied_steps(pending, reply), position=item.position,
             today=self.today, question_type=item.question_type, masker=self.masker,
@@ -199,7 +199,7 @@ class AgentRun:
             }
         try:
             result = run_tool_agent(
-                text2sql_agent_prompt, context, toolkit.tools(), config.text2sql_agent_max_steps, self.model,
+                text2sql_agent_prompt, context, toolkit.tools(), settings.text2sql_agent_max_steps, self.model,
                 resume=ToolAgentResume(pending.pause, reply) if pending is not None else None, **streams,
             )
         except OpenAIError as error:
@@ -227,10 +227,10 @@ class Text2SqlAgentService:
 
     def start(self, connection_id: UUID) -> AgentRun:
         url = source_url(self.session, connection_id)
-        timeout = config.text2sql_query_timeout_seconds
+        timeout = settings.text2sql_query_timeout_seconds
         cache = QueryCache(
             runner=lambda sql, max_rows: self.runner(url, sql, max_rows, timeout),
-            max_rows=config.text2sql_query_max_rows,
+            max_rows=settings.text2sql_query_max_rows,
         )
-        today = datetime.now(ZoneInfo(config.text2sql_timezone)).date()
+        today = datetime.now(ZoneInfo(settings.text2sql_timezone)).date()
         return AgentRun(load_catalog(self.session, connection_id), cache, today, self.model)

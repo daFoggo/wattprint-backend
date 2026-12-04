@@ -7,19 +7,23 @@ from datetime import timedelta
 from uuid import UUID
 
 from sqlalchemy.orm import Session, sessionmaker
+from wattprint_common.exceptions import (
+    AppError,
+)
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
-from text2sql_service.common.base_exceptions import AppError
 from text2sql_service.common.base_model import utc_now
-from text2sql_service.core.database import get_session_factory
-from text2sql_service.core.setting import config
-from text2sql_service.modules.model_registry import register_all_models
-
-from .repositories.ingestion_job_repository import IngestionJobRepository
-from .repositories.qdrant_repository import QdrantRepository
-from .services import analytics_sync
-from .services.ingestion_service import IngestionService
-from .utils.topics import DEFAULT_INTERVAL_SECONDS, TOPICS
+from text2sql_service.database import get_session_factory
+from text2sql_service.model_registry import register_all_models
+from text2sql_service.modules.text2sql.api import (
+    DEFAULT_INTERVAL_SECONDS,
+    TOPICS,
+    IngestionJobRepository,
+    IngestionService,
+    QdrantRepository,
+    analytics_sync,
+)
+from text2sql_service.settings import settings
 
 register_all_models()
 
@@ -51,8 +55,8 @@ class IngestionWorker:
         concurrency: int | None = None,
     ) -> None:
         self.session_factory = session_factory
-        self.intervals = intervals or parse_topic_intervals(config.text2sql_topic_intervals)
-        self.concurrency = concurrency or config.text2sql_worker_concurrency
+        self.intervals = intervals or parse_topic_intervals(settings.text2sql_topic_intervals)
+        self.concurrency = concurrency or settings.text2sql_worker_concurrency
         self.stop_event = threading.Event()
         self._next_schedule = {topic: 0.0 for topic in TOPICS}
         self._next_purge = 0.0
@@ -69,7 +73,7 @@ class IngestionWorker:
                     self.tick(executor)
                 except Exception:
                     logger.exception("Vòng xử lý hàng đợi ingestion gặp lỗi.")
-                self.stop_event.wait(config.text2sql_worker_poll_seconds)
+                self.stop_event.wait(settings.text2sql_worker_poll_seconds)
             logger.info("Đang dừng, chờ %d job đang chạy.", len(self._running))
 
     def tick(self, executor: ThreadPoolExecutor) -> None:
@@ -95,11 +99,11 @@ class IngestionWorker:
             session.commit()
 
     def pull_analytics(self, executor: ThreadPoolExecutor) -> None:
-        if not config.energy_export_url or time.monotonic() < self._next_pull:
+        if not settings.energy_export_url or time.monotonic() < self._next_pull:
             return
         if self._pull is not None and not self._pull.done():
             return
-        self._next_pull = time.monotonic() + config.analytics_pull_seconds
+        self._next_pull = time.monotonic() + settings.analytics_pull_seconds
         self._pull = executor.submit(self.run_pull)
 
     def run_pull(self) -> None:
@@ -112,12 +116,12 @@ class IngestionWorker:
     def maintain(self) -> None:
         with self.session_factory() as session:
             queue = IngestionJobRepository(session)
-            recovered = queue.recover_stale(config.text2sql_job_timeout_seconds, config.text2sql_job_max_attempts)
+            recovered = queue.recover_stale(settings.text2sql_job_timeout_seconds, settings.text2sql_job_max_attempts)
             if recovered:
                 logger.warning("Đã đưa %d job quá hạn về hàng đợi.", recovered)
             now = time.monotonic()
             if now >= self._next_purge:
-                queue.purge_finished(utc_now() - timedelta(days=config.text2sql_job_retention_days))
+                queue.purge_finished(utc_now() - timedelta(days=settings.text2sql_job_retention_days))
                 self._next_purge = now + PURGE_INTERVAL_SECONDS
             session.commit()
 
@@ -163,7 +167,7 @@ class IngestionWorker:
             if outcome is not None:
                 queue.complete(job, outcome)
             else:
-                queue.fail(job, error or "Lỗi không xác định.", config.text2sql_job_max_attempts)
+                queue.fail(job, error or "Lỗi không xác định.", settings.text2sql_job_max_attempts)
             session.commit()
 
 
