@@ -2,9 +2,8 @@ from collections.abc import Collection
 from uuid import UUID
 
 from sqlalchemy import delete, func, insert, select
-from sqlalchemy.orm import Session
+from wattprint_common.base_repository import BaseRepository
 
-from text2sql_service.common.base_repository import BaseRepository
 from text2sql_service.modules.data_dictionary.api import (
     TableDictionary,
 )
@@ -17,18 +16,19 @@ from ..models import BusinessDomain, business_domain_tables
 
 
 class BusinessDomainRepository(BaseRepository[BusinessDomain]):
-    def __init__(self, session: Session) -> None:
-        super().__init__(session, BusinessDomain)
+    model = BusinessDomain
 
-    def read_ordered(self) -> list[BusinessDomain]:
-        return list(self.session.scalars(select(self.model).order_by(self.model.name)).all())
+    async def read_ordered(self) -> list[BusinessDomain]:
+        return list(
+            (await self.session.scalars(select(self.model).order_by(self.model.name))).all()
+        )
 
-    def read_by_name(self, name: str) -> BusinessDomain | None:
-        return self.session.scalar(
+    async def read_by_name(self, name: str) -> BusinessDomain | None:
+        return await self.session.scalar(
             select(self.model).where(func.lower(self.model.name) == name.lower())
         )
 
-    def memberships(self, connection_id: UUID | None = None) -> dict[UUID, list[UUID]]:
+    async def memberships(self, connection_id: UUID | None = None) -> dict[UUID, list[UUID]]:
         statement = select(business_domain_tables.c.domain_id, TableDictionary.table_id).join(
             TableDictionary, business_domain_tables.c.table_dictionary_id == TableDictionary.id
         )
@@ -39,16 +39,16 @@ class BusinessDomainRepository(BaseRepository[BusinessDomain]):
                 .where(DatabaseSchema.connection_id == connection_id)
             )
         result: dict[UUID, list[UUID]] = {}
-        for domain_id, table_id in self.session.execute(statement):
+        for domain_id, table_id in await self.session.execute(statement):
             result.setdefault(domain_id, []).append(table_id)
         return result
 
-    def replace_memberships(self, domain_id: UUID, dictionary_ids: Collection[UUID]) -> None:
-        self.session.execute(
+    async def replace_memberships(self, domain_id: UUID, dictionary_ids: Collection[UUID]) -> None:
+        await self.session.execute(
             delete(business_domain_tables).where(business_domain_tables.c.domain_id == domain_id)
         )
         if dictionary_ids:
-            self.session.execute(
+            await self.session.execute(
                 insert(business_domain_tables),
                 [
                     {"domain_id": domain_id, "table_dictionary_id": dictionary_id}

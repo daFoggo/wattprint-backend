@@ -3,7 +3,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
 from text2sql_service.modules.database_connection.api import (
@@ -58,13 +58,13 @@ def _hit(point: dict[str, Any]) -> TopicHit:
 
 class TopicSearchService:
     def __init__(
-        self, session: Session, index: QdrantRepository, embedding: OpenRouterEmbedding
+        self, session: AsyncSession, index: QdrantRepository, embedding: OpenRouterEmbedding
     ) -> None:
         self.session = session
         self.index = index
         self.embedding = embedding
 
-    def search(
+    async def search(
         self,
         connection_id: UUID,
         topic: str,
@@ -75,16 +75,16 @@ class TopicSearchService:
     ) -> TopicSearchOutcome:
         if topic not in TOPICS:
             raise Text2SqlInvalidRequestError(f"Topic không hợp lệ: {topic}.")
-        if self.session.get(DatabaseConnection, connection_id) is None:
+        if await self.session.get(DatabaseConnection, connection_id) is None:
             raise Text2SqlConnectionNotFoundError()
-        vector = vector or self.embedding.embed([question])[0]
+        vector = vector or (await self.embedding.embed([question]))[0]
         pool = max(k, settings.text2sql_rerank_pool) if reranker is not None else k
-        points = self.index.search(question, vector, str(connection_id), topic, pool)
+        points = await self.index.search(question, vector, str(connection_id), topic, pool)
         hits = [_hit(point) for point in points]
         if reranker is None or not hits:
             return TopicSearchOutcome(hits=hits[:k])
         try:
-            scores = reranker.rerank(question, [hit.text for hit in hits], topic)
+            scores = await reranker.rerank(question, [hit.text for hit in hits], topic)
         except Text2SqlRerankUnavailableError as error:
             logger.warning("Rerank %s lỗi, dùng thứ tự gốc: %s", topic, error.code)
             return TopicSearchOutcome(hits=hits[:k], rerank_error=error.code)

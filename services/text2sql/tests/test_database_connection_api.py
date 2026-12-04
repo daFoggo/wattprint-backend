@@ -1,13 +1,12 @@
+import asyncio
 import unittest
 from uuid import UUID
 
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlite_db import SqliteDatabase
 
-from text2sql_service.common.base_model import Base
 from text2sql_service.main import app
 from text2sql_service.modules.database_connection.dependencies import (
     get_connection_service,
@@ -26,15 +25,8 @@ URI = "postgresql+psycopg://reader:secret@db.example.test:5432/source"
 
 class DatabaseConnectionApiTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.engine = create_engine(
-            "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
-        )
-
-        @event.listens_for(self.engine, "connect")
-        def enable_foreign_keys(dbapi_connection, _connection_record):
-            dbapi_connection.execute("PRAGMA foreign_keys=ON")
-
-        Base.metadata.create_all(self.engine)
+        self.database = SqliteDatabase()
+        self.engine = self.database.engine
         self.key = Fernet.generate_key().decode()
         self.snapshot = [
             SourceSchema(
@@ -50,15 +42,19 @@ class DatabaseConnectionApiTests(unittest.TestCase):
             )
         ]
 
-        def connection_dependency():
-            with Session(self.engine) as session:
-                yield ConnectionService(session, encryption_key=self.key, probe=lambda _url: None)
+        async def probe(_url):
+            return None
 
-        def metadata_dependency():
-            with Session(self.engine) as session:
-                yield MetadataService(
-                    session, encryption_key=self.key, scanner=lambda _url: self.snapshot
-                )
+        async def scanner(_url):
+            return self.snapshot
+
+        async def connection_dependency():
+            async with self.database.sessions() as session:
+                yield ConnectionService(session, encryption_key=self.key, probe=probe)
+
+        async def metadata_dependency():
+            async with self.database.sessions() as session:
+                yield MetadataService(session, encryption_key=self.key, scanner=scanner)
 
         app.dependency_overrides[get_connection_service] = connection_dependency
         app.dependency_overrides[get_metadata_service] = metadata_dependency
@@ -67,7 +63,7 @@ class DatabaseConnectionApiTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.client.close()
         app.dependency_overrides.clear()
-        self.engine.dispose()
+        self.database.dispose()
 
     def test_connection_lifecycle_and_metadata_routes(self) -> None:
         self.assertEqual(self.client.get(f"{BASE}/database-connections").json(), [])
@@ -389,11 +385,19 @@ class DatabaseConnectionApiTests(unittest.TestCase):
             self.assertIsNotNone(session.get(DatabaseTable, tmp_id))
             kept = session.query(TableDictionary).filter_by(table_id=tmp_id).one()
             self.assertEqual(kept.display_name, "Bảng tạm cần giữ")
-            summary = DataDictionaryService(session).get_connection_summary(UUID(connection_id))
-            self.assertEqual(summary["table_count"], 1)
-            self.assertEqual(
-                len(BusinessModelService(session).get_model(UUID(connection_id))["tables"]), 1
-            )
+
+        async def read_scoped():
+            async with self.database.sessions() as session:
+                return (
+                    await DataDictionaryService(session).get_connection_summary(
+                        UUID(connection_id)
+                    ),
+                    await BusinessModelService(session).get_model(UUID(connection_id)),
+                )
+
+        summary, model = asyncio.run(read_scoped())
+        self.assertEqual(summary["table_count"], 1)
+        self.assertEqual(len(model["tables"]), 1)
 
         self.client.patch(
             f"{BASE}/database-connections/{connection_id}",

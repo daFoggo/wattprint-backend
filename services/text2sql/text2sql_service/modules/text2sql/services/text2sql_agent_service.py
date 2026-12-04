@@ -1,5 +1,5 @@
 import logging
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from langchain_core.language_models import BaseChatModel
 from openai import OpenAIError
 from sqlalchemy.engine import URL
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.agent.prompts.prompt_text2sql_agent import text2sql_agent_prompt
 from text2sql_service.agent.tool_agent import (
@@ -64,7 +64,7 @@ SUBJECT_KEYS = {
     "get_column_values": "column",
 }
 
-SourceRunner = Callable[[URL, str, int, int], QueryRows]
+SourceRunner = Callable[[URL, str, int, int], Awaitable[QueryRows]]
 
 
 __all__ = [
@@ -200,7 +200,7 @@ class AgentRun:
     # Dùng chung cho mọi câu của lượt để một giá trị luôn có cùng nhãn thay thế.
     masker: PiiMasker = field(default_factory=PiiMasker)
 
-    def answer(
+    async def answer(
         self,
         preprocess: PreprocessOut,
         item: PreprocessedQuestionOut,
@@ -238,7 +238,7 @@ class AgentRun:
                 "on_tool_start": tool_starter(item.position, self.catalog, emit),
             }
         try:
-            result = run_tool_agent(
+            result = await run_tool_agent(
                 text2sql_agent_prompt,
                 context,
                 toolkit.tools(),
@@ -271,7 +271,7 @@ class AgentRun:
 class Text2SqlAgentService:
     def __init__(
         self,
-        session: Session,
+        session: AsyncSession,
         model: BaseChatModel | None = None,
         runner: SourceRunner = run_read_only,
     ) -> None:
@@ -279,12 +279,13 @@ class Text2SqlAgentService:
         self.model = model
         self.runner = runner
 
-    def start(self, connection_id: UUID) -> AgentRun:
-        url = source_url(self.session, connection_id)
+    async def start(self, connection_id: UUID) -> AgentRun:
+        url = await source_url(self.session, connection_id)
         timeout = settings.text2sql_query_timeout_seconds
         cache = QueryCache(
             runner=lambda sql, max_rows: self.runner(url, sql, max_rows, timeout),
             max_rows=settings.text2sql_query_max_rows,
         )
         today = datetime.now(ZoneInfo(settings.text2sql_timezone)).date()
-        return AgentRun(load_catalog(self.session, connection_id), cache, today, self.model)
+        catalog = await load_catalog(self.session, connection_id)
+        return AgentRun(catalog, cache, today, self.model)

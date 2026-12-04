@@ -2,33 +2,33 @@ from collections.abc import Collection
 from uuid import UUID
 
 from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
-
-from text2sql_service.common.base_repository import BaseRepository
+from wattprint_common.base_repository import BaseRepository
 
 from ..models import DatabaseSchema
+from .repo_by_ids import ReadByIds
 
 
-class DatabaseSchemaRepository(BaseRepository[DatabaseSchema]):
-    def __init__(self, session: Session) -> None:
-        super().__init__(session, DatabaseSchema)
+class DatabaseSchemaRepository(ReadByIds, BaseRepository[DatabaseSchema]):
+    model = DatabaseSchema
 
-    def read_by_connection_id(self, connection_id: UUID) -> list[DatabaseSchema]:
+    async def read_by_connection_id(self, connection_id: UUID) -> list[DatabaseSchema]:
         statement = (
             select(self.model)
             .where(self.model.connection_id == connection_id)
             .order_by(self.model.name)
         )
-        return list(self.session.scalars(statement).all())
+        return list((await self.session.scalars(statement)).all())
 
-    def read_by_connection_and_name(self, connection_id: UUID, name: str) -> DatabaseSchema | None:
+    async def read_by_connection_and_name(
+        self, connection_id: UUID, name: str
+    ) -> DatabaseSchema | None:
         statement = select(self.model).where(
             self.model.connection_id == connection_id, self.model.name == name
         )
-        return self.session.scalar(statement)
+        return await self.session.scalar(statement)
 
-    def delete_missing(self, connection_id: UUID, names: Collection[str]) -> None:
+    async def delete_missing(self, connection_id: UUID, names: Collection[str]) -> None:
         statement = delete(self.model).where(
             self.model.connection_id == connection_id, self.model.name.not_in(names)
         )
-        self.session.execute(statement, execution_options={"synchronize_session": False})
+        await self.session.execute(statement, execution_options={"synchronize_session": False})

@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy import JSON, DateTime, ForeignKey, LargeBinary, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.common.base_model import TECHNICAL_SCHEMA, BaseModel
+from text2sql_service.base_model import TECHNICAL_SCHEMA, BaseModel
 
 
 class ChatCheckpoint(BaseModel):

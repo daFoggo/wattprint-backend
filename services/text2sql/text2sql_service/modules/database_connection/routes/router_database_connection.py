@@ -19,31 +19,35 @@ ConnectionServiceDep = Annotated[ConnectionService, Depends(get_connection_servi
 
 
 @router.get("/database-connections", response_model=list[ConnectionOut])
-def list_connections(
+async def list_connections(
     service: ConnectionServiceDep,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 100,
 ) -> list[ConnectionOut]:
     return [
         ConnectionOut.model_validate(item)
-        for item in service.list_connections(offset=offset, limit=limit)
+        for item in await service.list_connections(offset=offset, limit=limit)
     ]
 
 
 @router.get("/database-connections/dialects", response_model=list[DialectOut])
-def list_dialects() -> list[DialectOut]:
+async def list_dialects() -> list[DialectOut]:
     return [DialectOut(dialect="postgresql", driver="psycopg", label="PostgreSQL")]
 
 
 @router.post("/database-connections/test", response_model=ConnectionTestOut)
-def test_connection(body: ConnectionTestIn, service: ConnectionServiceDep) -> ConnectionTestOut:
-    service.test_connection(body.uri)
+async def test_connection(
+    body: ConnectionTestIn, service: ConnectionServiceDep
+) -> ConnectionTestOut:
+    await service.test_connection(body.uri)
     return ConnectionTestOut(ok=True, message="Kết nối thành công.")
 
 
 @router.post("/database-connections", response_model=ConnectionOut, status_code=201)
-def create_connection(body: ConnectionCreateIn, service: ConnectionServiceDep) -> ConnectionOut:
-    result = service.register(
+async def create_connection(
+    body: ConnectionCreateIn, service: ConnectionServiceDep
+) -> ConnectionOut:
+    result = await service.register(
         name=body.name,
         uri=body.uri,
         schema_includes=body.schema_includes,
@@ -52,27 +56,27 @@ def create_connection(body: ConnectionCreateIn, service: ConnectionServiceDep) -
         table_excludes=body.table_excludes,
     )
     response = ConnectionOut.model_validate(result)
-    service.session.commit()
+    await service.session.commit()
     return response
 
 
 @router.get("/database-connections/{connection_id}", response_model=ConnectionOut)
-def get_connection(connection_id: UUID, service: ConnectionServiceDep) -> ConnectionOut:
-    return ConnectionOut.model_validate(service.get_connection(connection_id))
+async def get_connection(connection_id: UUID, service: ConnectionServiceDep) -> ConnectionOut:
+    return ConnectionOut.model_validate(await service.get_connection(connection_id))
 
 
 @router.patch("/database-connections/{connection_id}", response_model=ConnectionOut)
-def update_connection(
+async def update_connection(
     connection_id: UUID, body: ConnectionPatchIn, service: ConnectionServiceDep
 ) -> ConnectionOut:
-    result = service.update(connection_id, body.model_dump(exclude_unset=True))
+    result = await service.update(connection_id, body.model_dump(exclude_unset=True))
     response = ConnectionOut.model_validate(result)
-    service.session.commit()
+    await service.session.commit()
     return response
 
 
 @router.delete("/database-connections/{connection_id}", status_code=204)
-def delete_connection(connection_id: UUID, service: ConnectionServiceDep) -> Response:
-    service.delete(connection_id)
-    service.session.commit()
+async def delete_connection(connection_id: UUID, service: ConnectionServiceDep) -> Response:
+    await service.delete(connection_id)
+    await service.session.commit()
     return Response(status_code=204)

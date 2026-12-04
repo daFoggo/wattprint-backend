@@ -1,7 +1,7 @@
 from sqlalchemy import Column, ForeignKey, String, Table, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.common.base_model import AuditedModel, Base
+from text2sql_service.base_model import AuditedModel, Base
 
 business_domain_tables = Table(
     "business_domain_tables",

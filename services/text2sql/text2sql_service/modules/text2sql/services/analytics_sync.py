@@ -1,19 +1,18 @@
 import json
 import logging
-from collections.abc import Callable
-from datetime import timedelta
+from collections.abc import Awaitable, Callable
+from datetime import datetime, timedelta
 from typing import Any
 
-import httpx
 from sqlalchemy import text
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common.http import ServiceClient
 
 from text2sql_service.settings import settings
 
 logger = logging.getLogger("text2sql.analytics")
 
 PAGE = 5000
-TIMEOUT = httpx.Timeout(30.0, connect=1.0)
 WHOLE = (
     "home",
     "device",
@@ -33,12 +32,12 @@ LOOKBACK = {
 }
 FULL_EVERY = timedelta(hours=24)
 
-Fetch = Callable[[str, dict[str, Any]], list[dict[str, Any]]]
+Fetch = Callable[[str, dict[str, Any]], Awaitable[list[dict[str, Any]]]]
 
 
-def _insert(session: Session, table: str, rows: list[dict[str, Any]]) -> None:
+async def _insert(session: AsyncSession, table: str, rows: list[dict[str, Any]]) -> None:
     if rows:
-        session.execute(
+        await session.execute(
             text(
                 f"INSERT INTO analytics.{table} "
                 f"SELECT * FROM jsonb_populate_recordset(NULL::analytics.{table}, CAST(:rows AS "
@@ -48,11 +47,11 @@ def _insert(session: Session, table: str, rows: list[dict[str, Any]]) -> None:
         )
 
 
-def _apply_erased(session: Session, marks: list[dict[str, Any]]) -> None:
+async def _apply_erased(session: AsyncSession, marks: list[dict[str, Any]]) -> None:
     for mark in marks:
         if mark["before"] is None:
             for table in (*WHOLE, *LOOKBACK):
-                session.execute(
+                await session.execute(
                     text(f"DELETE FROM analytics.{table} WHERE home_id = :h"),
                     {"h": mark["home_id"]},
                 )
@@ -60,39 +59,46 @@ def _apply_erased(session: Session, marks: list[dict[str, Any]]) -> None:
             for table in LOOKBACK:
                 # Chỉ ô kết thúc trước mốc: ô chứa mốc còn số đo mới, energy tính lại và trả về nó.
                 width = "1 hour" if table.endswith("_1h") else "1 day"
-                session.execute(
+                await session.execute(
                     text(
                         f"DELETE FROM analytics.{table} WHERE home_id = :h AND bucket + interval "
                         f"'{width}' <= :b"
                     ),
-                    {"h": mark["home_id"], "b": mark["before"]},
+                    {"h": mark["home_id"], "b": datetime.fromisoformat(mark["before"])},
                 )
 
 
-def _replace_series(session: Session, fetch: Fetch, table: str) -> int:
-    full = not session.execute(
-        text("SELECT 1 FROM analytics.sync_state WHERE dataset = :d AND full_at > now() - :age"),
+async def _replace_series(session: AsyncSession, fetch: Fetch, table: str) -> int:
+    fresh = await session.execute(
+        text(
+            "SELECT 1 FROM analytics.sync_state WHERE dataset = :d "
+            "AND full_at > now() - CAST(:age AS interval)"
+        ),
         {"d": table, "age": FULL_EVERY},
-    ).scalar()
+    )
+    full = not fresh.scalar()
     since = None
     if not full:
-        newest = session.execute(text(f"SELECT max(bucket) FROM analytics.{table}")).scalar()
+        result = await session.execute(text(f"SELECT max(bucket) FROM analytics.{table}"))
+        newest = result.scalar()
         since = newest - LOOKBACK[table] if newest else None
     if since is None:
-        session.execute(text(f"DELETE FROM analytics.{table}"))
+        await session.execute(text(f"DELETE FROM analytics.{table}"))
     else:
-        session.execute(text(f"DELETE FROM analytics.{table} WHERE bucket >= :s"), {"s": since})
+        await session.execute(
+            text(f"DELETE FROM analytics.{table} WHERE bucket >= :s"), {"s": since}
+        )
     params: dict[str, Any] = {"limit": PAGE} | ({"since": since.isoformat()} if since else {})
     total = 0
     while True:
-        rows = fetch(table, params)
-        _insert(session, table, rows)
+        rows = await fetch(table, params)
+        await _insert(session, table, rows)
         total += len(rows)
         if len(rows) < PAGE:
             break
         params |= {"after_bucket": rows[-1]["bucket"], "after_series": rows[-1]["series_id"]}
     if full:
-        session.execute(
+        await session.execute(
             text(
                 "INSERT INTO analytics.sync_state (dataset, full_at) VALUES (:d, now()) "
                 "ON CONFLICT (dataset) DO UPDATE SET full_at = excluded.full_at"
@@ -103,32 +109,38 @@ def _replace_series(session: Session, fetch: Fetch, table: str) -> int:
 
 
 # shortcut: chỉ một worker kéo; nhiều worker thì cần advisory lock quanh lượt này.
-def sync(session: Session, fetch: Fetch) -> dict[str, int]:
+async def sync(session: AsyncSession, fetch: Fetch) -> dict[str, int]:
     # Không commit: caller commit cả lượt, lỗi giữa chừng thì bản cũ còn nguyên.
-    _apply_erased(session, fetch("erased", {}))
+    await _apply_erased(session, await fetch("erased", {}))
     counts = {}
     for table in WHOLE:
-        rows = fetch(table, {})
-        session.execute(text(f"DELETE FROM analytics.{table}"))
-        _insert(session, table, rows)
+        rows = await fetch(table, {})
+        await session.execute(text(f"DELETE FROM analytics.{table}"))
+        await _insert(session, table, rows)
         counts[table] = len(rows)
     for table in LOOKBACK:
-        counts[table] = _replace_series(session, fetch, table)
-    session.execute(text("DELETE FROM analytics.scope_token WHERE expires_at < now()"))
+        counts[table] = await _replace_series(session, fetch, table)
+    await session.execute(text("DELETE FROM analytics.scope_token WHERE expires_at < now()"))
     return counts
 
 
-def pull(session_factory: Callable[[], Session]) -> dict[str, int]:
+async def pull(session_factory: Callable[[], AsyncSession]) -> dict[str, int]:
     key = settings.text2sql_export_key.get_secret_value() if settings.text2sql_export_key else ""
     base = f"{settings.energy_export_url.rstrip('/')}/api/v1/internal/export/"
-    with httpx.Client(base_url=base, headers={"X-Service-Key": key}, timeout=TIMEOUT) as client:
+    # No retries: a failed pull is dropped whole and the worker pulls again next interval.
+    client = ServiceClient(
+        "energy", base, headers={"X-Service-Key": key}, connect_s=1.0, total_s=30.0, retries=0
+    )
+    try:
 
-        def fetch(dataset: str, params: dict[str, Any]) -> list[dict[str, Any]]:
-            response = client.get(dataset, params=params)
+        async def fetch(dataset: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+            response = await client.request("GET", dataset, params=params)
             response.raise_for_status()
             return response.json()
 
-        with session_factory() as session:
-            counts = sync(session, fetch)
-            session.commit()
+        async with session_factory() as session:
+            counts = await sync(session, fetch)
+            await session.commit()
+    finally:
+        await client.aclose()
     return counts

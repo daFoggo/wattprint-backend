@@ -1,12 +1,13 @@
+import asyncio
 import math
-import threading
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Annotated, Any
 from uuid import UUID
 
+from asyncpg import Range
 from langchain_core.tools import BaseTool, StructuredTool
 from pydantic import BaseModel, Field
 from sqlglot import exp
@@ -33,7 +34,7 @@ from .pii_masker import MaskColumn, PiiMasker, PiiReport
 from .sql_builder import FilterArg, QueryMetricArgs, build_metric_query, type_category
 from .sql_guard import DIALECT, validate_select
 
-QueryRunner = Callable[[str, int], QueryRows]
+QueryRunner = Callable[[str, int], Awaitable[QueryRows]]
 
 MAX_VALUE_SAMPLES = 50
 MAX_KNOWN_VALUES = 500
@@ -63,6 +64,11 @@ def json_cell(value: Any) -> Any:
         return str(value)
     if isinstance(value, (bytes, bytearray, memoryview)):
         return "<binary>"
+    if isinstance(value, Range):  # asyncpg's str() is a repr; keep PostgreSQL's notation
+        if value.isempty:
+            return "empty"
+        left, right = "[" if value.lower_inc else "(", "]" if value.upper_inc else ")"
+        return f"{left}{value.lower}, {value.upper}{right}"
     if isinstance(value, (list, tuple)):
         return [json_cell(item) for item in value]
     if value is None or isinstance(value, (str, int, float, bool, dict)):
@@ -124,16 +130,13 @@ class QueryCache:
     runner: QueryRunner
     max_rows: int
     results: dict[str, QueryRows] = field(default_factory=dict)
-    lock: threading.Lock = field(default_factory=threading.Lock)
 
-    def run(self, sql: str) -> QueryRows:
-        with self.lock:
-            cached = self.results.get(sql)
+    async def run(self, sql: str) -> QueryRows:
+        cached = self.results.get(sql)
         if cached is not None:
             return cached
-        result = self.runner(sql, self.max_rows)
-        with self.lock:
-            self.results[sql] = result
+        result = await self.runner(sql, self.max_rows)
+        self.results[sql] = result
         return result
 
 
@@ -278,7 +281,7 @@ class Text2SqlToolkit:
                 description="Xem đầy đủ một quy tắc chuyên gia: điều kiện, ngoại lệ, ví dụ.",
             ),
             StructuredTool.from_function(
-                self.get_column_values,
+                coroutine=self.get_column_values,
                 name="get_column_values",
                 args_schema=ColumnValuesArgs,
                 description=(
@@ -286,7 +289,7 @@ class Text2SqlToolkit:
                 ),
             ),
             StructuredTool.from_function(
-                self.query_metric,
+                coroutine=self.query_metric,
                 name="query_metric",
                 args_schema=QueryMetricArgs,
                 description=(
@@ -302,7 +305,7 @@ class Text2SqlToolkit:
                 ),
             ),
             StructuredTool.from_function(
-                self.run_sql,
+                coroutine=self.run_sql,
                 name="run_sql",
                 args_schema=RunSqlArgs,
                 description=(
@@ -366,7 +369,7 @@ class Text2SqlToolkit:
         found = self.catalog.rule(rule)
         return found.describe(self.catalog.tables.get(found.table_id))
 
-    def get_column_values(
+    async def get_column_values(
         self, table: str, column: str, search: str | None = None, limit: int = 20
     ) -> dict[str, Any]:
         found = self.catalog.table(table)
@@ -393,23 +396,23 @@ class Text2SqlToolkit:
                     expression=exp.Literal.string(f"%{pattern}%"),
                 )
             )
-            output = self._execute(
+            output = await self._execute(
                 "get_column_values", arguments, query.limit(limit).sql(dialect=DIALECT), []
             )
             if output["row_count"]:
                 return output
-            return self._accent_insensitive_values(found, target, search, limit, arguments)
-        return self._execute(
+            return await self._accent_insensitive_values(found, target, search, limit, arguments)
+        return await self._execute(
             "get_column_values", arguments, query.limit(limit).sql(dialect=DIALECT), []
         )
 
-    def query_metric(self, **arguments: Any) -> dict[str, Any]:
+    async def query_metric(self, **arguments: Any) -> dict[str, Any]:
         args = QueryMetricArgs.model_validate(arguments)
         requested = args
         try:
-            args, value_notes, matches = self._resolve_filter_values(args)
+            args, value_notes, matches = await self._resolve_filter_values(args)
             built = build_metric_query(self.catalog, args)
-            time_notes, data_range = self._time_scope_notes(args)
+            time_notes, data_range = await self._time_scope_notes(args)
             entity_notes, aggregated = self._entity_scope_notes(args)
             value_notes.extend([*time_notes, *entity_notes, *self._related_dimension_notes(args)])
         except ToolError as error:
@@ -433,7 +436,7 @@ class Text2SqlToolkit:
             )
             return fields, explanations, []
 
-        return self._execute(
+        return await self._execute(
             "query_metric",
             args.model_dump(mode="json"),
             built.sql,
@@ -505,7 +508,7 @@ class Text2SqlToolkit:
             output["warnings"] = validated.warnings
         return output
 
-    def _time_scope_notes(self, args: QueryMetricArgs) -> tuple[list[str], DataRange | None]:
+    async def _time_scope_notes(self, args: QueryMetricArgs) -> tuple[list[str], DataRange | None]:
         table = self.catalog.tables[self.catalog.metric(args.metric).table_id]
         temporal = [
             column
@@ -524,7 +527,7 @@ class Text2SqlToolkit:
         query = exp.select(exp.func("MIN", column_sql), exp.func("MAX", column_sql.copy())).from_(
             exp.table_(table.name, db=table.schema, quoted=True)
         )
-        rows = self.cache.run(query.sql(dialect=DIALECT)).rows
+        rows = (await self.cache.run(query.sql(dialect=DIALECT))).rows
         if not rows or len(rows[0]) < 2 or rows[0][0] is None:
             return [], None
         start, end = json_cell(rows[0][0]), json_cell(rows[0][1])
@@ -580,7 +583,7 @@ class Text2SqlToolkit:
         )
         return [note], True
 
-    def run_sql(
+    async def run_sql(
         self,
         sql: str,
         purpose: str,
@@ -619,13 +622,13 @@ class Text2SqlToolkit:
             )
             return fields, explanations, notes
 
-        return self._execute("run_sql", arguments, checked, [], describe, chart)
+        return await self._execute("run_sql", arguments, checked, [], describe, chart)
 
     def _next_result_id(self) -> str:
         done = sum(1 for step in self.steps if step.tool in RESULT_TOOLS and step.error is None)
         return f"{self.position}-{done + 1}"
 
-    def _execute(
+    async def _execute(
         self,
         tool: str,
         arguments: dict[str, Any],
@@ -635,14 +638,14 @@ class Text2SqlToolkit:
         chart: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         try:
-            result = self.cache.run(sql)
+            result = await self.cache.run(sql)
         except ToolError as error:
             self._record(tool, arguments, sql=sql, notes=notes, error=str(error))
             raise
         rows = [[json_cell(value) for value in row] for row in result.rows]
         if describe is None:
-            rows, report = self.masker.mask(
-                [MaskColumn(name, name) for name in result.columns], rows
+            rows, report = await asyncio.to_thread(
+                self.masker.mask, [MaskColumn(name, name) for name in result.columns], rows
             )
             notes = [*notes, masked] if (masked := pii_note(report)) else notes
             self._record(
@@ -666,7 +669,10 @@ class Text2SqlToolkit:
             if notes:
                 output["notes"] = llm_notes(notes, report)
             return output
-        return self._data_result(tool, arguments, sql, notes, result, describe, chart, rows)
+        # Presidio masking is CPU work (and loads on first use): keep it off the event loop.
+        return await asyncio.to_thread(
+            self._data_result, tool, arguments, sql, notes, result, describe, chart, rows
+        )
 
     def _data_result(
         self,
@@ -757,13 +763,13 @@ class Text2SqlToolkit:
             exp.Not(this=exp.Is(this=column_sql.copy(), expression=exp.Null()))
         ).order_by(column_sql.copy())
 
-    def _known_values(self, table: TableInfo, column: ColumnInfo) -> tuple[list[str], bool]:
+    async def _known_values(self, table: TableInfo, column: ColumnInfo) -> tuple[list[str], bool]:
         sql = self._distinct_query(table, column).limit(MAX_KNOWN_VALUES).sql(dialect=DIALECT)
-        result = self.cache.run(sql)
+        result = await self.cache.run(sql)
         values = [str(row[0]) for row in result.rows]
         return values, result.truncated or len(values) >= MAX_KNOWN_VALUES
 
-    def _accent_insensitive_values(
+    async def _accent_insensitive_values(
         self,
         table: TableInfo,
         column: ColumnInfo,
@@ -772,12 +778,14 @@ class Text2SqlToolkit:
         arguments: dict[str, Any],
     ) -> dict[str, Any]:
         wanted = normalized(search)
-        values, _ = self._known_values(table, column)
+        values, _ = await self._known_values(table, column)
         matches = [value for value in values if wanted in normalized(value)][:limit]
         note = f"Không có giá trị chứa đúng '{search.strip()}'; đã so khớp không phân biệt dấu."
         sql = self._distinct_query(table, column).limit(MAX_KNOWN_VALUES).sql(dialect=DIALECT)
-        rows, report = self.masker.mask(
-            [MaskColumn(column.label, column.name)], [[value] for value in matches]
+        rows, report = await asyncio.to_thread(
+            self.masker.mask,
+            [MaskColumn(column.label, column.name)],
+            [[value] for value in matches],
         )
         notes = [note, masked] if (masked := pii_note(report)) else [note]
         self._record(
@@ -797,7 +805,7 @@ class Text2SqlToolkit:
             "notes": llm_notes(notes, report),
         }
 
-    def _resolve_filter_values(
+    async def _resolve_filter_values(
         self,
         args: QueryMetricArgs,
     ) -> tuple[QueryMetricArgs, list[str], list[ValueMatch]]:
@@ -815,8 +823,12 @@ class Text2SqlToolkit:
             ):
                 filters.append(item)
                 continue
-            values, partial = self._known_values(table, column)
-            filters.append(self._resolved_filter(item, column, values, partial, notes, matches))
+            values, partial = await self._known_values(table, column)
+            filters.append(
+                await asyncio.to_thread(
+                    self._resolved_filter, item, column, values, partial, notes, matches
+                )
+            )
         return args.model_copy(update={"filters": filters}), notes, matches
 
     def _resolved_filter(

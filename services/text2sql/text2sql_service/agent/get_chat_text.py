@@ -2,7 +2,7 @@ import json
 import logging
 import time
 from collections.abc import Callable
-from contextlib import closing
+from contextlib import aclosing
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 TextCallback = Callable[[str], None]
 
 
-def get_chat_text(
+async def get_chat_text(
     system_prompt: str,
     params: dict[str, Any],
     on_text: TextCallback | None = None,
@@ -31,11 +31,11 @@ def get_chat_text(
     chat_model = model or get_chat_model()
     start = time.perf_counter()
     if on_text is None:
-        text = chat_model.invoke(messages).text
+        text = (await chat_model.ainvoke(messages)).text
     else:
         parts: list[str] = []
-        with closing(chat_model.stream(messages)) as chunks:
-            for chunk in chunks:
+        async with aclosing(chat_model.astream(messages)) as chunks:
+            async for chunk in chunks:
                 piece = chunk.text
                 if piece:
                     parts.append(piece)

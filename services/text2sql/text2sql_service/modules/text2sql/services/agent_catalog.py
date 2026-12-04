@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.agent.tool_agent import ToolError
 from text2sql_service.modules.expert_rule_management.api import (
@@ -205,8 +205,8 @@ def _find[Entry](
     raise ToolError(f"Không tìm thấy {kind} '{reference}'.{hint}")
 
 
-def load_catalog(session: Session, connection_id: UUID) -> AgentCatalog:
-    context = load_context(session, connection_id)
+async def load_catalog(session: AsyncSession, connection_id: UUID) -> AgentCatalog:
+    context = await load_context(session, connection_id)
     columns_by_table: dict[UUID, list[ColumnInfo]] = {}
     column_names: dict[UUID, str] = {}
     for entry in context.columns:
@@ -271,6 +271,6 @@ def load_catalog(session: Session, connection_id: UUID) -> AgentCatalog:
             examples=tuple(rule["examples"] or ()),
             metric_ids=frozenset(UUID(str(item)) for item in rule["metric_ids"]),
         )
-        for rule in ExpertRuleService(session).discovery(connection_id)
+        for rule in await ExpertRuleService(session).discovery(connection_id)
     ]
     return AgentCatalog(tables=tables, metrics=metrics, rules=rules)

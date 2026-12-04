@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
 from text2sql_service.modules.database_connection.api import (
@@ -57,18 +57,18 @@ def _normalized(value: str) -> str:
 
 class RetrievalService:
     def __init__(
-        self, session: Session, index: QdrantRepository, embedding: OpenRouterEmbedding
+        self, session: AsyncSession, index: QdrantRepository, embedding: OpenRouterEmbedding
     ) -> None:
         self.session = session
         self.index = index
         self.embedding = embedding
 
-    def top_metrics(
+    async def top_metrics(
         self, connection_id: UUID, question: str, k: int = 5, reranker: Reranker | None = None
     ) -> list[MetricCandidate]:
-        return self.search(connection_id, question, k, reranker).candidates
+        return (await self.search(connection_id, question, k, reranker)).candidates
 
-    def search(
+    async def search(
         self,
         connection_id: UUID,
         question: str,
@@ -76,13 +76,13 @@ class RetrievalService:
         reranker: Reranker | None = None,
         vector: list[float] | None = None,
     ) -> RetrievalOutcome:
-        ranked = self._ranked_candidates(connection_id, question, k, vector)
+        ranked = await self._ranked_candidates(connection_id, question, k, vector)
         pool = ranked[: max(k, settings.text2sql_rerank_pool)]
         if reranker is None or not pool:
             return RetrievalOutcome(candidates=ranked[:k])
         try:
-            passages = self._passages(connection_id, pool)
-            scores = reranker.rerank(question, passages, "metric")
+            passages = await self._passages(connection_id, pool)
+            scores = await reranker.rerank(question, passages, "metric")
         except Text2SqlRerankUnavailableError as error:
             logger.warning("Rerank lỗi, dùng thứ tự gốc: %s", error.code)
             return RetrievalOutcome(candidates=ranked[:k], rerank_error=error.code)
@@ -100,26 +100,25 @@ class RetrievalService:
         )
         return RetrievalOutcome(candidates=rescored[:k], reranked=True)
 
-    def _passages(self, connection_id: UUID, candidates: list[MetricCandidate]) -> list[str]:
+    async def _passages(self, connection_id: UUID, candidates: list[MetricCandidate]) -> list[str]:
+        context = await load_context(self.session, connection_id)
         documents = {
             document.entity_id: document.text
-            for document in build_metric_documents(
-                self.session, load_context(self.session, connection_id)
-            )
+            for document in await build_metric_documents(self.session, context)
         }
         return [
             documents.get(str(candidate.metric_id), f"Metric: {candidate.label or candidate.name}")
             for candidate in candidates
         ]
 
-    def _ranked_candidates(
+    async def _ranked_candidates(
         self, connection_id: UUID, question: str, k: int, vector: list[float] | None = None
     ) -> list[MetricCandidate]:
-        if self.session.get(DatabaseConnection, connection_id) is None:
+        if await self.session.get(DatabaseConnection, connection_id) is None:
             raise Text2SqlConnectionNotFoundError()
-        vector = vector or self.embedding.embed([question])[0]
+        vector = vector or (await self.embedding.embed([question]))[0]
         hits = {
-            topic: self.index.search(question, vector, str(connection_id), topic, limit)
+            topic: await self.index.search(question, vector, str(connection_id), topic, limit)
             for topic, limit in (("metric", max(30, k * 6)), ("table", 15), ("column", 30))
         }
         metric_ranks = {
@@ -131,7 +130,7 @@ class RetrievalService:
         column_ranks = {
             point["payload"]["entity_id"]: rank for rank, point in enumerate(hits["column"])
         }
-        metrics = self.session.scalars(
+        result = await self.session.scalars(
             select(Metric)
             .join(DatabaseTable, Metric.table_id == DatabaseTable.id)
             .join(DatabaseSchema, DatabaseTable.schema_id == DatabaseSchema.id)
@@ -139,11 +138,12 @@ class RetrievalService:
                 DatabaseSchema.connection_id == connection_id,
                 Metric.is_active.is_(True),
             )
-        ).all()
+        )
+        metrics = result.all()
         table_ids = {metric.table_id for metric in metrics if metric.table_id is not None}
         columns_by_table: dict[UUID, dict[str, UUID]] = {}
         if table_ids and column_ranks:
-            for column in self.session.scalars(
+            for column in await self.session.scalars(
                 select(DatabaseColumn).where(DatabaseColumn.table_id.in_(table_ids))
             ):
                 columns_by_table.setdefault(column.table_id, {})[column.name.lower()] = column.id

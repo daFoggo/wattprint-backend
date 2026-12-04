@@ -1,11 +1,9 @@
 import unittest
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlite_db import SqliteDatabase
 
-from text2sql_service.common.base_model import Base
 from text2sql_service.main import app
 from text2sql_service.modules.data_dictionary import models as data_dictionary_models  # noqa: F401
 from text2sql_service.modules.data_dictionary.dependencies import get_data_dictionary_service
@@ -22,15 +20,8 @@ BASE = "/api/v1"
 
 class DataDictionaryApiTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.engine = create_engine(
-            "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
-        )
-
-        @event.listens_for(self.engine, "connect")
-        def enable_foreign_keys(dbapi_connection, _connection_record):
-            dbapi_connection.execute("PRAGMA foreign_keys=ON")
-
-        Base.metadata.create_all(self.engine)
+        self.database = SqliteDatabase()
+        self.engine = self.database.engine
         with Session(self.engine, expire_on_commit=False) as session:
             connection = DatabaseConnection(
                 name="Source", dialect="postgresql", uri_ciphertext="x", is_active=True
@@ -107,8 +98,8 @@ class DataDictionaryApiTests(unittest.TestCase):
             )
             session.commit()
 
-        def dictionary_dependency():
-            with Session(self.engine) as session:
+        async def dictionary_dependency():
+            async with self.database.sessions() as session:
                 yield DataDictionaryService(session)
 
         app.dependency_overrides[get_data_dictionary_service] = dictionary_dependency
@@ -117,7 +108,7 @@ class DataDictionaryApiTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.client.close()
         app.dependency_overrides.clear()
-        self.engine.dispose()
+        self.database.dispose()
 
     def put_table(self, table, **body):
         return self.client.put(

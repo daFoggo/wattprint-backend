@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.modules.data_dictionary.api import (
     ColumnDictionary,
@@ -76,23 +76,26 @@ class CatalogContext:
         return (metric.label or metric.name) if metric else None
 
 
-def load_context(session: Session, connection_id: UUID) -> CatalogContext:
-    table_rows = session.execute(
+async def load_context(session: AsyncSession, connection_id: UUID) -> CatalogContext:
+    table_rows = await session.execute(
         select(DatabaseTable, DatabaseSchema, TableDictionary)
         .join(DatabaseSchema, DatabaseTable.schema_id == DatabaseSchema.id)
         .outerjoin(TableDictionary, TableDictionary.table_id == DatabaseTable.id)
         .where(DatabaseSchema.connection_id == connection_id)
         .order_by(DatabaseSchema.name, DatabaseTable.name)
-    ).all()
+    )
     tables = {
-        table.id: TableEntry(table, schema, dictionary) for table, schema, dictionary in table_rows
+        table.id: TableEntry(table, schema, dictionary)
+        for table, schema, dictionary in table_rows.all()
     }
     column_rows = (
-        session.execute(
-            select(DatabaseColumn, ColumnDictionary)
-            .outerjoin(ColumnDictionary, ColumnDictionary.column_id == DatabaseColumn.id)
-            .where(DatabaseColumn.table_id.in_(tables))
-            .order_by(DatabaseColumn.table_id, DatabaseColumn.ordinal_position)
+        (
+            await session.execute(
+                select(DatabaseColumn, ColumnDictionary)
+                .outerjoin(ColumnDictionary, ColumnDictionary.column_id == DatabaseColumn.id)
+                .where(DatabaseColumn.table_id.in_(tables))
+                .order_by(DatabaseColumn.table_id, DatabaseColumn.ordinal_position)
+            )
         ).all()
         if tables
         else []
@@ -100,7 +103,7 @@ def load_context(session: Session, connection_id: UUID) -> CatalogContext:
     dictionary_ids = [dictionary.id for _, dictionary in column_rows if dictionary is not None]
     synonyms: dict[UUID, list[str]] = {}
     if dictionary_ids:
-        for row in session.scalars(
+        for row in await session.scalars(
             select(ColumnSynonym).where(ColumnSynonym.column_dictionary_id.in_(dictionary_ids))
         ):
             synonyms.setdefault(row.column_dictionary_id, []).append(row.synonym)
@@ -112,9 +115,9 @@ def load_context(session: Session, connection_id: UUID) -> CatalogContext:
     ]
     metrics = (
         list(
-            session.scalars(
+            await session.scalars(
                 select(Metric).where(Metric.table_id.in_(tables), Metric.is_active.is_(True))
-            ).all()
+            )
         )
         if tables
         else []

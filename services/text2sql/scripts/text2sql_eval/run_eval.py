@@ -1,12 +1,14 @@
 import argparse
+import asyncio
 import json
 import re
 import threading
 import time
 import unicodedata
 from collections import Counter
+from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager, nullcontext
+from contextlib import asynccontextmanager, contextmanager, nullcontext
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -17,6 +19,8 @@ from zoneinfo import ZoneInfo
 
 import httpx
 from local_env import add_local_arguments, host_mapper, override_app_db
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.pool import NullPool
 
 from text2sql_service.settings import settings
 
@@ -102,10 +106,22 @@ def local_today() -> date:
     return datetime.now(ZoneInfo(settings.text2sql_timezone)).date()
 
 
-def gold_rows(
+@asynccontextmanager
+async def app_session() -> AsyncIterator[AsyncSession]:
+    from text2sql_service.database import async_url
+
+    # Its own unpooled engine: every asyncio.run below has a new event loop.
+    engine = create_async_engine(async_url(settings.require_database_url()), poolclass=NullPool)
+    try:
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            yield session
+    finally:
+        await engine.dispose()
+
+
+async def gold_rows(
     remap: Any, connection_id: UUID, sqls: list[str], today: date
 ) -> list[dict[str, Any]]:
-    from text2sql_service.database import get_session_factory
     from text2sql_service.modules.text2sql.repositories.source_query_repository import (
         run_read_only,
         source_url,
@@ -113,15 +129,12 @@ def gold_rows(
 
     if not sqls:
         return []
-    session = get_session_factory()()
-    try:
-        url = remap(source_url(session, connection_id))
-    finally:
-        session.close()
+    async with app_session() as session:
+        url = remap(await source_url(session, connection_id))
     results = []
     for sql in sqls:
         rendered = sql.replace("{today}", f"DATE '{today.isoformat()}'")
-        rows = run_read_only(url, rendered, 500, 60)
+        rows = await run_read_only(url, rendered, 500, 60)
         rendered_rows = [[cell(v) for v in row] for row in rows.rows]
         results.append({"sql": rendered, "columns": rows.columns, "rows": rendered_rows})
     return results
@@ -131,11 +144,9 @@ def gold_rows(
 def paused_connection() -> Any:
     from cryptography.fernet import Fernet
 
-    from text2sql_service.database import get_session_factory
     from text2sql_service.modules.database_connection.models import DatabaseConnection
 
     key = settings.require_connection_encryption_key()
-    session = get_session_factory()()
     connection = DatabaseConnection(
         name=f"text2sql-eval paused {uuid4().hex[:8]}",
         dialect="postgresql",
@@ -143,14 +154,21 @@ def paused_connection() -> Any:
         uri_ciphertext=Fernet(key.encode()).encrypt(PAUSED_URI.encode()).decode("ascii"),
         is_active=False,
     )
-    session.add(connection)
-    session.commit()
+
+    async def save(delete: bool) -> UUID:
+        async with app_session() as session:
+            if delete:
+                await session.delete(await session.get(DatabaseConnection, connection.id))
+            else:
+                session.add(connection)
+            await session.commit()
+            return connection.id
+
+    connection_id = asyncio.run(save(False))
     try:
-        yield connection.id
+        yield connection_id
     finally:
-        session.delete(connection)
-        session.commit()
-        session.close()
+        asyncio.run(save(True))
 
 
 def answer_numbers(text: str) -> list[float]:
@@ -562,7 +580,7 @@ def main() -> None:
             history = [*history, {"question": turn["question"], "answer": answer}]
             day = date.fromisoformat(record["today"])
             golds = (
-                gold_rows(remap, connection_id, turn.get("gold", []), day)
+                asyncio.run(gold_rows(remap, connection_id, turn.get("gold", []), day))
                 if turn.get("gold")
                 else []
             )

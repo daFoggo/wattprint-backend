@@ -1,4 +1,4 @@
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Annotated, Any, Protocol, TypedDict
 
@@ -43,13 +43,13 @@ AnswerQuestion = Callable[
         str | None,
         Emit | None,
     ],
-    QuestionAnswerOut | PendingQuestion,
+    Awaitable[QuestionAnswerOut | PendingQuestion],
 ]
 TextCallback = Callable[[str], None]
 
 
 class Synthesize(Protocol):
-    def __call__(
+    async def __call__(
         self,
         preprocess: PreprocessOut,
         answers: list[QuestionAnswerOut],
@@ -108,7 +108,7 @@ def never() -> bool:
 
 @dataclass(frozen=True)
 class ChatGraphContext:
-    preprocess: Callable[[], PreprocessOut]
+    preprocess: Callable[[], Awaitable[PreprocessOut]]
     answer_question: AnswerQuestion
     synthesize: Synthesize
     should_stop: Callable[[], bool] = never
@@ -146,8 +146,8 @@ def clarification_request(pending: dict[int, PendingQuestion]) -> dict[str, Any]
     }
 
 
-def _preprocess(state: ChatState, runtime: Runtime[ChatGraphContext]) -> dict[str, Any]:
-    return {"preprocess": runtime.context.preprocess()}
+async def _preprocess(state: ChatState, runtime: Runtime[ChatGraphContext]) -> dict[str, Any]:
+    return {"preprocess": await runtime.context.preprocess()}
 
 
 def _dispatch(state: ChatState) -> dict[str, Any]:
@@ -197,7 +197,9 @@ def _emitter(runtime: Runtime[ChatGraphContext]) -> Emit:
     return emit
 
 
-def _answer_question(task: QuestionTask, runtime: Runtime[ChatGraphContext]) -> dict[str, Any]:
+async def _answer_question(
+    task: QuestionTask, runtime: Runtime[ChatGraphContext]
+) -> dict[str, Any]:
     item = task["item"]
     pending = task.get("pending")
     emit = _emitter(runtime) if runtime.context.streaming else None
@@ -206,7 +208,7 @@ def _answer_question(task: QuestionTask, runtime: Runtime[ChatGraphContext]) -> 
             QUESTION_STARTED,
             {"position": item.position, "question": item.question, "resumed": pending is not None},
         )
-    result = runtime.context.answer_question(
+    result = await runtime.context.answer_question(
         task["preprocess"],
         item,
         task["prior"],
@@ -226,17 +228,17 @@ def _clarify(state: ChatState) -> dict[str, Any]:
     return {"replies": {position: str(reply) for position in pending}}
 
 
-def _synthesize(state: ChatState, runtime: Runtime[ChatGraphContext]) -> dict[str, Any]:
+async def _synthesize(state: ChatState, runtime: Runtime[ChatGraphContext]) -> dict[str, Any]:
     answers = [state["answers"][position] for position in sorted(state.get("answers", {}))]
     if len(answers) == 1 and not state["preprocess"].is_split:
         return {"answer": answers[0].answer}
     context = runtime.context
     if not context.streaming:
-        return {"answer": context.synthesize(state["preprocess"], answers)}
+        return {"answer": await context.synthesize(state["preprocess"], answers)}
     emit = _emitter(runtime)
     emit(SYNTHESIZE_STARTED, {})
     stream = SynthesizeStream(emit)
-    answer = context.synthesize(state["preprocess"], answers, on_text=stream.delta)
+    answer = await context.synthesize(state["preprocess"], answers, on_text=stream.delta)
     stream.close()
     return {"answer": answer}
 
@@ -307,7 +309,7 @@ class SnapshotSaver(InMemorySaver):
             self.blobs[(thread_id, namespace, channel, version)] = tuple(value)
 
 
-def run_chat_graph(
+async def run_chat_graph(
     context: ChatGraphContext,
     thread_id: str,
     reply: str | None = None,
@@ -320,7 +322,7 @@ def run_chat_graph(
     graph = chat_graph_builder.compile(checkpointer=saver)
     config = {"configurable": {"thread_id": thread_id}, "recursion_limit": RECURSION_LIMIT}
     start: Any = Command(resume=reply) if snapshot is not None else {"answers": {}}
-    for mode, chunk in graph.stream(
+    async for mode, chunk in graph.astream(
         start, config, context=context, stream_mode=STREAM_MODES, durability="exit"
     ):
         if on_event is None:
@@ -332,7 +334,7 @@ def run_chat_graph(
         )
         for event, data in events:
             on_event(event, data)
-    snapshot_state = graph.get_state(config)
+    snapshot_state = await graph.aget_state(config)
     state: ChatState = snapshot_state.values
     if not snapshot_state.interrupts:
         return ChatRun(state=state)

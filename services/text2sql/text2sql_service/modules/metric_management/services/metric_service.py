@@ -1,9 +1,9 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from text2sql_service.common.base_model import utc_now
+from text2sql_service.base_model import utcnow
 from text2sql_service.modules.business_model.api import (
     DomainAssignment,
 )
@@ -21,47 +21,47 @@ from ..utils.exceptions import (
 
 
 class MetricService:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: AsyncSession) -> None:
         self.session = session
         self.repository = MetricRepository(session)
         self.domains = DomainAssignment(session, metric_domains, "metric_id")
 
-    def list_metrics(self, connection_id: UUID | None = None) -> list[dict[str, Any]]:
-        rows = self.repository.list(connection_id)
-        domains = self.domains.read([row.id for row in rows])
+    async def list_metrics(self, connection_id: UUID | None = None) -> list[dict[str, Any]]:
+        rows = await self.repository.list(connection_id)
+        domains = await self.domains.read([row.id for row in rows])
         return [self._metric(row, domains.get(row.id, [])) for row in rows]
 
-    def get_metric(self, metric_id: UUID) -> dict[str, Any]:
-        row = self.repository.get(metric_id)
+    async def get_metric(self, metric_id: UUID) -> dict[str, Any]:
+        row = await self.repository.get(metric_id)
         if row is None:
             raise MetricNotFoundError()
-        return self._metric(row, self.domains.read_one(row.id))
+        return self._metric(row, await self.domains.read_one(row.id))
 
-    def create_metric(self, values: dict[str, Any]) -> dict[str, Any]:
+    async def create_metric(self, values: dict[str, Any]) -> dict[str, Any]:
         table_id = values["table_id"]
-        self._require_table(table_id)
+        await self._require_table(table_id)
         name = values["name"].strip()
         expression = values["expression"].strip()
         self._validate(name, expression)
-        if self.repository.find_by_name(table_id, name):
+        if await self.repository.find_by_name(table_id, name):
             raise MetricAlreadyExistsError()
-        domain_ids = self._domain_ids(values.get("business_domain_ids") or [])
+        domain_ids = await self._domain_ids(values.get("business_domain_ids") or [])
         row = Metric(table_id=table_id, name=name, expression=expression)
         self._apply_editable(row, values)
         self.session.add(row)
-        self.session.flush()
-        self.domains.replace(row.id, domain_ids)
-        return self._metric(row, self.domains.read_one(row.id))
+        await self.session.flush()
+        await self.domains.replace(row.id, domain_ids)
+        return self._metric(row, await self.domains.read_one(row.id))
 
-    def update_metric(self, metric_id: UUID, values: dict[str, Any]) -> dict[str, Any]:
-        row = self.repository.get(metric_id)
+    async def update_metric(self, metric_id: UUID, values: dict[str, Any]) -> dict[str, Any]:
+        row = await self.repository.get(metric_id)
         if row is None:
             raise MetricNotFoundError()
         domain_ids = values.get("business_domain_ids")
         if domain_ids is not None:
-            domain_ids = self._domain_ids(domain_ids)
+            domain_ids = await self._domain_ids(domain_ids)
         table_id = values.get("table_id", row.table_id)
-        self._require_table(table_id)
+        await self._require_table(table_id)
         name_value = values.get("name", row.name)
         expression_value = values.get("expression", row.expression)
         if not isinstance(name_value, str) or not isinstance(expression_value, str):
@@ -69,40 +69,40 @@ class MetricService:
         name = name_value.strip()
         expression = expression_value.strip()
         self._validate(name, expression)
-        existing = self.repository.find_by_name(table_id, name)
+        existing = await self.repository.find_by_name(table_id, name)
         if existing is not None and existing.id != row.id:
             raise MetricAlreadyExistsError()
         row.table_id = table_id
         row.name = name
         row.expression = expression
         self._apply_editable(row, values)
-        self._replace_domains(row, domain_ids)
-        self.session.flush()
-        return self._metric(row, self.domains.read_one(row.id))
+        await self._replace_domains(row, domain_ids)
+        await self.session.flush()
+        return self._metric(row, await self.domains.read_one(row.id))
 
-    def delete_metric(self, metric_id: UUID) -> None:
-        row = self.repository.get(metric_id)
+    async def delete_metric(self, metric_id: UUID) -> None:
+        row = await self.repository.get(metric_id)
         if row is None:
             raise MetricNotFoundError()
-        self.session.delete(row)
-        self.session.flush()
+        await self.session.delete(row)
+        await self.session.flush()
 
-    def _require_table(self, table_id: UUID | None) -> None:
-        if table_id is None or self.session.get(DatabaseTable, table_id) is None:
+    async def _require_table(self, table_id: UUID | None) -> None:
+        if table_id is None or await self.session.get(DatabaseTable, table_id) is None:
             raise InvalidMetricError("Bảng của metric không tồn tại trong metadata standalone.")
 
-    def _domain_ids(self, domain_ids: list[UUID]) -> list[UUID]:
-        if self.domains.unknown(domain_ids):
+    async def _domain_ids(self, domain_ids: list[UUID]) -> list[UUID]:
+        if await self.domains.unknown(domain_ids):
             raise InvalidMetricError("Miền nghiệp vụ không tồn tại.")
         return list(dict.fromkeys(domain_ids))
 
-    def _replace_domains(self, row: Metric, domain_ids: list[UUID] | None) -> None:
-        if domain_ids is None or self.domains.ids(row.id) == set(domain_ids):
+    async def _replace_domains(self, row: Metric, domain_ids: list[UUID] | None) -> None:
+        if domain_ids is None or await self.domains.ids(row.id) == set(domain_ids):
             return
-        self.domains.replace(row.id, domain_ids)
+        await self.domains.replace(row.id, domain_ids)
         # The join table is not an ORM entity; touching the row lets the ingestion trigger see the
         # change.
-        row.updated_at = utc_now()
+        row.updated_at = utcnow()
 
     @staticmethod
     def _validate(name: str, expression: str) -> None:

@@ -1,30 +1,34 @@
-from collections.abc import Generator, Iterator
-from contextlib import ExitStack, contextmanager
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
-from text2sql_service.database import get_database, get_session_factory
+from text2sql_service.database import DbSession, get_async_session_factory
 
 from .repositories import QdrantRepository
 from .services import ChatService
 from .services.chat_stream import ChatServiceFactory
 
-IndexServices = tuple[QdrantRepository, OpenRouterEmbedding, Session]
+IndexServices = tuple[QdrantRepository, OpenRouterEmbedding, AsyncSession]
 
 
-def get_index_services(
-    session: Annotated[Session, Depends(get_database)],
-) -> Generator[IndexServices]:
+@asynccontextmanager
+async def _clients() -> AsyncIterator[tuple[QdrantRepository, OpenRouterEmbedding]]:
     index = QdrantRepository()
     embedding = OpenRouterEmbedding()
     try:
-        yield index, embedding, session
+        yield index, embedding
     finally:
-        index.close()
-        embedding.close()
+        await index.close()
+        await embedding.close()
+
+
+async def get_index_services(session: DbSession) -> AsyncIterator[IndexServices]:
+    async with _clients() as (index, embedding):
+        yield index, embedding, session
 
 
 def get_chat_service(
@@ -34,20 +38,10 @@ def get_chat_service(
     return ChatService(session, index, embedding)
 
 
-@contextmanager
-def open_chat_service() -> Iterator[ChatService]:
-    with ExitStack() as stack:
-        session = get_session_factory()()
-        stack.callback(session.close)
-        index = QdrantRepository()
-        stack.callback(index.close)
-        embedding = OpenRouterEmbedding()
-        stack.callback(embedding.close)
-        try:
-            yield ChatService(session, index, embedding)
-        except Exception:
-            session.rollback()
-            raise
+@asynccontextmanager
+async def open_chat_service() -> AsyncIterator[ChatService]:
+    async with get_async_session_factory()() as session, _clients() as (index, embedding):
+        yield ChatService(session, index, embedding)
 
 
 def get_chat_service_factory() -> ChatServiceFactory:

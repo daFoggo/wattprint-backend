@@ -218,8 +218,9 @@ class PiiMasker:
 
     @property
     def values(self) -> dict[str, str]:
-        with self.lock:
-            return dict(self.placeholders.values)
+        # No lock: read on the event loop, which must not wait for a mask() running in a thread.
+        # dict.copy() is atomic under the GIL.
+        return self.placeholders.values.copy()
 
     def unmask(self, text: str) -> str:
         values = self.values

@@ -17,21 +17,21 @@ class EmbeddingUnavailableError(ServiceUnavailableError):
 class OpenRouterEmbedding:
     def __init__(
         self,
-        client: httpx.Client | None = None,
+        client: httpx.AsyncClient | None = None,
         model: str | None = None,
         dimensions: int | None = None,
     ) -> None:
-        self.client = client or httpx.Client(timeout=60)
+        self.client = client or httpx.AsyncClient(timeout=60)
         self.model = model or settings.text2sql_embedding_model
         self.dimensions = dimensions or settings.text2sql_embedding_dimensions
 
-    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
         if not texts:
             return []
         if settings.openrouter_api_key is None:
             raise EmbeddingUnavailableError("Cần cấu hình OPENROUTER_API_KEY để tạo embedding.")
         try:
-            response = self.client.post(
+            response = await self.client.post(
                 f"{settings.openrouter_base_url.rstrip('/')}/embeddings",
                 headers={
                     "Authorization": f"Bearer {settings.openrouter_api_key.get_secret_value()}"
@@ -59,5 +59,5 @@ class OpenRouterEmbedding:
         except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
             raise EmbeddingUnavailableError() from error
 
-    def close(self) -> None:
-        self.client.close()
+    async def close(self) -> None:
+        await self.client.aclose()

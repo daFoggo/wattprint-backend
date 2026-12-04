@@ -2,11 +2,9 @@ import json
 import unittest
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlite_db import SqliteDatabase
 
-from text2sql_service.common.base_model import Base
 from text2sql_service.main import app
 from text2sql_service.modules.data_dictionary import models as data_dictionary_models  # noqa: F401
 from text2sql_service.modules.data_dictionary.dependencies import (
@@ -51,7 +49,7 @@ class FakeSuggester:
         if not self.ready:
             raise RuntimeError("missing key")
 
-    def suggest_column_batches(self, contexts):
+    async def suggest_column_batches(self, contexts):
         for index, context in enumerate(contexts):
             if self.column_error:
                 yield index, self.column_error
@@ -69,7 +67,7 @@ class FakeSuggester:
                 ),
             )
 
-    def suggest_table(self, context):
+    async def suggest_table(self, context):
         self.table_context = context
         return self.table
 
@@ -84,15 +82,8 @@ def parse_events(text):
 
 class DataDictionaryAutofillTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.engine = create_engine(
-            "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
-        )
-
-        @event.listens_for(self.engine, "connect")
-        def enable_foreign_keys(dbapi_connection, _connection_record):
-            dbapi_connection.execute("PRAGMA foreign_keys=ON")
-
-        Base.metadata.create_all(self.engine)
+        self.database = SqliteDatabase()
+        self.engine = self.database.engine
         with Session(self.engine, expire_on_commit=False) as session:
             connection = DatabaseConnection(
                 name="Source", dialect="postgresql", uri_ciphertext="x", is_active=True
@@ -147,12 +138,12 @@ class DataDictionaryAutofillTests(unittest.TestCase):
             ),
         )
 
-        def dictionary_dependency():
-            with Session(self.engine) as session:
+        async def dictionary_dependency():
+            async with self.database.sessions() as session:
                 yield DataDictionaryService(session)
 
-        def autofill_dependency():
-            with Session(self.engine) as session:
+        async def autofill_dependency():
+            async with self.database.sessions() as session:
                 yield DataDictionaryAutofillService(session, self.suggester)
 
         app.dependency_overrides[get_data_dictionary_service] = dictionary_dependency
@@ -163,7 +154,7 @@ class DataDictionaryAutofillTests(unittest.TestCase):
         self.client.close()
         app.dependency_overrides.clear()
         autofill_service._running.clear()
-        self.engine.dispose()
+        self.database.dispose()
 
     def autofill(self, table=None):
         return self.client.post(f"{BASE}/tables/{(table or self.orders).id}/dictionary/autofill")

@@ -2,9 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
 
-from text2sql_service.database import get_database
+from text2sql_service.database import DbSession
 from text2sql_service.modules.database_connection.api import (
     DatabaseConnection,
 )
@@ -21,18 +20,17 @@ router = APIRouter()
 
 SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
-SessionDep = Annotated[Session, Depends(get_database)]
 ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]
 ChatServiceFactoryDep = Annotated[ChatServiceFactory, Depends(get_chat_service_factory)]
 
 
 @router.post("/chat", response_model=ChatOut)
-def chat(body: ChatIn, session: SessionDep, chat_service: ChatServiceDep) -> ChatOut:
-    if session.get(DatabaseConnection, body.connection_id) is None:
+async def chat(body: ChatIn, session: DbSession, chat_service: ChatServiceDep) -> ChatOut:
+    if await session.get(DatabaseConnection, body.connection_id) is None:
         raise Text2SqlConnectionNotFoundError()
-    # Sync route: runs in a worker thread with its own copy of the context, so nothing leaks.
-    SCOPE_TOKEN.set(open_scope(session, body.claim))
-    return chat_service.chat(
+    # Each request is its own task with its own copy of the context, so nothing leaks.
+    SCOPE_TOKEN.set(await open_scope(session, body.claim))
+    return await chat_service.chat(
         body.connection_id, body.question, body.chat_history, body.user_id, body.resume_id
     )
 

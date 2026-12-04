@@ -5,7 +5,7 @@ import json
 import time
 import unittest
 import uuid
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from pydantic import SecretStr
 from wattprint_common import claims
@@ -28,8 +28,8 @@ def sign(key: str = KEY, **changes) -> str:
     return f"{body}.{encode(hmac.new(key.encode(), body.encode(), hashlib.sha256).digest())}"
 
 
-class ClaimTests(unittest.TestCase):
-    def test_a_refused_claim_opens_no_scope(self) -> None:
+class ClaimTests(unittest.IsolatedAsyncioTestCase):
+    async def test_a_refused_claim_opens_no_scope(self) -> None:
         now = int(time.time())
         bad = {
             "other key": sign("x" * 40),
@@ -45,19 +45,20 @@ class ClaimTests(unittest.TestCase):
         with patch.object(settings, "text2sql_service_key", SecretStr(KEY)):
             for name, token in bad.items():
                 with self.subTest(name), self.assertRaises(Text2SqlClaimRejectedError):
-                    open_scope(None, token)
+                    await open_scope(None, token)
 
-    def test_a_signed_claim_opens_a_scope_for_that_home_and_level(self) -> None:
-        session = Mock()
-        session.execute.return_value.scalar_one.return_value = "token-1"
+    async def test_a_signed_claim_opens_a_scope_for_that_home_and_level(self) -> None:
+        result = Mock()
+        result.scalar_one.return_value = "token-1"
+        session = Mock(execute=AsyncMock(return_value=result), commit=AsyncMock())
         with patch.object(settings, "text2sql_service_key", SecretStr(KEY)):
-            token = open_scope(session, claims.sign(HOME, "daily", KEY))
+            token = await open_scope(session, claims.sign(HOME, "daily", KEY))
         self.assertEqual(token, "token-1")
-        self.assertEqual(session.execute.call_args.args[1], {"h": HOME, "d": "daily"})
-        session.commit.assert_called_once_with()
+        self.assertEqual(session.execute.await_args.args[1], {"h": HOME, "d": "daily"})
+        session.commit.assert_awaited_once_with()
 
-    def test_no_claim_opens_no_scope(self) -> None:
-        self.assertIsNone(open_scope(None, None))
+    async def test_no_claim_opens_no_scope(self) -> None:
+        self.assertIsNone(await open_scope(None, None))
 
 
 if __name__ == "__main__":

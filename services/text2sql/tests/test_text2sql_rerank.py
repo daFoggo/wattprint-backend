@@ -23,7 +23,7 @@ def reranker_with(responder, concurrency: int = 3) -> tuple[JevReranker, list[ht
         requests.append(request)
         return responder(request)
 
-    client = httpx.Client(transport=httpx.MockTransport(respond))
+    client = httpx.AsyncClient(transport=httpx.MockTransport(respond))
     return JevReranker(client, model="typesafe/jev-1.14", concurrency=concurrency), requests
 
 
@@ -43,7 +43,7 @@ def score_by_passage(request: httpx.Request) -> httpx.Response:
     )
 
 
-class JevRerankerTests(unittest.TestCase):
+class JevRerankerTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         patcher = patch.object(
             settings, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key")
@@ -51,9 +51,9 @@ class JevRerankerTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def test_sends_one_score_question_per_passage_to_systemone(self) -> None:
+    async def test_sends_one_score_question_per_passage_to_systemone(self) -> None:
         reranker, requests = reranker_with(score_by_passage)
-        reranker.rerank("doanh thu?", ["a", "b"])
+        await reranker.rerank("doanh thu?", ["a", "b"])
         self.assertEqual(len(requests), 2)
         request = requests[0]
         self.assertEqual(request.url.path, "/api/v1/systemone")
@@ -66,31 +66,31 @@ class JevRerankerTests(unittest.TestCase):
         self.assertEqual(question["type"], "score")
         self.assertEqual(question["criteria"], SUBJECTS["metric"][1])
 
-    def test_every_indexed_topic_has_its_own_wording(self) -> None:
+    async def test_every_indexed_topic_has_its_own_wording(self) -> None:
         self.assertEqual(set(SUBJECTS), set(TOPICS))
         self.assertEqual(len({noun for noun, _ in SUBJECTS.values()}), len(TOPICS))
         for _noun, criteria in SUBJECTS.values():
             self.assertEqual(len(criteria), 3)
 
-    def test_subject_selects_the_question_wording(self) -> None:
+    async def test_subject_selects_the_question_wording(self) -> None:
         reranker, requests = reranker_with(score_by_passage)
-        reranker.rerank("q", ["a"], "glossary")
+        await reranker.rerank("q", ["a"], "glossary")
         body = json.loads(requests[0].content)
         self.assertEqual(body["state"]["loai"], SUBJECTS["glossary"][0])
         self.assertEqual(body["questions"]["relevance"]["criteria"], SUBJECTS["glossary"][1])
         self.assertIn(SUBJECTS["glossary"][0], body["questions"]["relevance"]["instructions"])
 
-    def test_unknown_subject_is_a_programming_error_not_a_service_failure(self) -> None:
+    async def test_unknown_subject_is_a_programming_error_not_a_service_failure(self) -> None:
         reranker, requests = reranker_with(score_by_passage)
         with self.assertRaises(ValueError):
-            reranker.rerank("q", ["a"], "bogus")
+            await reranker.rerank("q", ["a"], "bogus")
         self.assertEqual(requests, [])
 
-    def test_scores_are_normalized_and_keep_passage_order(self) -> None:
+    async def test_scores_are_normalized_and_keep_passage_order(self) -> None:
         reranker, _ = reranker_with(score_by_passage)
-        self.assertEqual(reranker.rerank("q", ["c", "a", "b"]), [0.0, 1.0, 0.5])
+        self.assertEqual(await reranker.rerank("q", ["c", "a", "b"]), [0.0, 1.0, 0.5])
 
-    def test_scores_are_clamped_to_unit_interval(self) -> None:
+    async def test_scores_are_clamped_to_unit_interval(self) -> None:
         def respond(request: httpx.Request) -> httpx.Response:
             value = 3.5 if json.loads(request.content)["state"]["noi_dung"] == "hi" else -1.0
             return httpx.Response(
@@ -98,14 +98,14 @@ class JevRerankerTests(unittest.TestCase):
             )
 
         reranker, _ = reranker_with(respond)
-        self.assertEqual(reranker.rerank("q", ["hi", "lo"]), [1.0, 0.0])
+        self.assertEqual(await reranker.rerank("q", ["hi", "lo"]), [1.0, 0.0])
 
-    def test_empty_passages_make_no_request(self) -> None:
+    async def test_empty_passages_make_no_request(self) -> None:
         reranker, requests = reranker_with(score_by_passage)
-        self.assertEqual(reranker.rerank("q", []), [])
+        self.assertEqual(await reranker.rerank("q", []), [])
         self.assertEqual(requests, [])
 
-    def test_any_failure_raises_rerank_unavailable(self) -> None:
+    async def test_any_failure_raises_rerank_unavailable(self) -> None:
         failures = {
             "http error": lambda request: httpx.Response(500, json={"error": {"message": "boom"}}),
             "refusal": lambda request: httpx.Response(
@@ -121,13 +121,13 @@ class JevRerankerTests(unittest.TestCase):
             with self.subTest(name):
                 reranker, _ = reranker_with(responder)
                 with self.assertRaises(Text2SqlRerankUnavailableError):
-                    reranker.rerank("q", ["a", "b"])
+                    await reranker.rerank("q", ["a", "b"])
 
-    def test_missing_api_key_raises_without_calling_openrouter(self) -> None:
+    async def test_missing_api_key_raises_without_calling_openrouter(self) -> None:
         reranker, requests = reranker_with(score_by_passage)
         with patch.object(settings, "openrouter_api_key", None):
             with self.assertRaises(Text2SqlRerankUnavailableError):
-                reranker.rerank("q", ["a"])
+                await reranker.rerank("q", ["a"])
         self.assertEqual(requests, [])
 
 

@@ -14,7 +14,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.common.base_model import AuditedModel, Base, BaseModel
+from text2sql_service.base_model import AuditedModel, Base, BaseModel
 
 
 class GlossaryTerm(AuditedModel):

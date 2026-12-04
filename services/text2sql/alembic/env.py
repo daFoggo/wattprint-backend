@@ -1,15 +1,24 @@
 """Alembic migration environment for the application metadata database."""
 
-from sqlalchemy import create_engine, pool
+import asyncio
+
+from sqlalchemy import pool
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
-from text2sql_service.common.base_model import Base
-from text2sql_service.common.migration import alembic_options
+from text2sql_service.base_model import TECHNICAL_SCHEMA, Base
+from text2sql_service.database import async_url
 from text2sql_service.model_registry import register_all_models
 from text2sql_service.settings import Settings
 
 register_all_models()
 target_metadata = Base.metadata
+
+
+def include_name(name: str | None, type_: str, parent_names: dict[str, str | None]) -> bool:
+    if type_ == "schema":
+        return name in (None, TECHNICAL_SCHEMA)
+    return True
 
 
 def database_url() -> str:
@@ -23,29 +32,35 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
-        **alembic_options(),
+        include_schemas=True,
+        include_name=include_name,
     )
     with context.begin_transaction():
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
-    engine = create_engine(database_url(), poolclass=pool.NullPool)
+def _run(connection) -> None:
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        compare_type=True,
+        include_schemas=True,
+        include_name=include_name,
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+async def run_migrations_online() -> None:
+    engine = create_async_engine(async_url(database_url()), poolclass=pool.NullPool)
     try:
-        with engine.connect() as connection:
-            context.configure(
-                connection=connection,
-                target_metadata=target_metadata,
-                compare_type=True,
-                **alembic_options(),
-            )
-            with context.begin_transaction():
-                context.run_migrations()
+        async with engine.connect() as connection:
+            await connection.run_sync(_run)
     finally:
-        engine.dispose()
+        await engine.dispose()
 
 
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    run_migrations_online()
+    asyncio.run(run_migrations_online())

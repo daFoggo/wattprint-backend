@@ -1,11 +1,9 @@
 import unittest
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlite_db import SqliteDatabase
 
-from text2sql_service.common.base_model import Base
 from text2sql_service.main import app
 from text2sql_service.modules.business_model.models import BusinessDomain
 from text2sql_service.modules.database_connection.models import (
@@ -21,15 +19,8 @@ BASE = "/api/v1/metrics"
 
 class MetricManagementApiTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.engine = create_engine(
-            "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
-        )
-
-        @event.listens_for(self.engine, "connect")
-        def enable_foreign_keys(dbapi_connection, _connection_record):
-            dbapi_connection.execute("PRAGMA foreign_keys=ON")
-
-        Base.metadata.create_all(self.engine)
+        self.database = SqliteDatabase()
+        self.engine = self.database.engine
         with Session(self.engine, expire_on_commit=False) as session:
             connection = DatabaseConnection(
                 name="Warehouse", dialect="postgresql", uri_ciphertext="x"
@@ -46,8 +37,8 @@ class MetricManagementApiTests(unittest.TestCase):
             self.connection_id, self.table_id = connection.id, table.id
             self.weather_id, self.rain_id = weather.id, rain.id
 
-        def service_dependency():
-            with Session(self.engine, expire_on_commit=False) as session:
+        async def service_dependency():
+            async with self.database.sessions() as session:
                 yield MetricService(session)
 
         app.dependency_overrides[get_metric_service] = service_dependency
@@ -56,7 +47,7 @@ class MetricManagementApiTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.client.close()
         app.dependency_overrides.clear()
-        self.engine.dispose()
+        self.database.dispose()
 
     def test_manual_crud_and_duplicate_name(self) -> None:
         body = {

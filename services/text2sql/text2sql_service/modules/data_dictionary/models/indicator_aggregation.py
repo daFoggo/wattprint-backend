@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy import ForeignKey, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.common.base_model import AuditedModel
+from text2sql_service.base_model import AuditedModel
 
 
 class IndicatorAggregation(AuditedModel):

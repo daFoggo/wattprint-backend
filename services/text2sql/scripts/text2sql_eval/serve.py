@@ -1,7 +1,6 @@
 import argparse
 import json
 import logging
-import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -56,21 +55,22 @@ def install_probes(remap: Any, trace_file: str) -> None:
     from text2sql_service.modules.text2sql.services import text2sql_agent_service as agent_module
 
     original_url = agent_module.source_url
-    agent_module.source_url = lambda session, connection_id: remap(
-        original_url(session, connection_id)
-    )
+
+    async def remapped_url(session: Any, connection_id: Any) -> Any:
+        return remap(await original_url(session, connection_id))
+
+    agent_module.source_url = remapped_url
     if not trace_file:
         return
     path = Path(trace_file)
     path.parent.mkdir(parents=True, exist_ok=True)
-    lock = threading.Lock()
     original_agent = agent_module.run_tool_agent
 
-    def traced_run_tool_agent(
+    async def traced_run_tool_agent(
         system_prompt: str, context: dict[str, Any], *args: Any, **kwargs: Any
     ) -> Any:
         started = time.perf_counter()
-        result = original_agent(system_prompt, context, *args, **kwargs)
+        result = await original_agent(system_prompt, context, *args, **kwargs)
         record = {
             "question": context.get("question"),
             "seconds": round(time.perf_counter() - started, 2),
@@ -79,7 +79,7 @@ def install_probes(remap: Any, trace_file: str) -> None:
             "paused": result.pause is not None,
             "messages": message_trace(result.messages),
         }
-        with lock, path.open("a", encoding="utf-8") as handle:
+        with path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
         return result
 

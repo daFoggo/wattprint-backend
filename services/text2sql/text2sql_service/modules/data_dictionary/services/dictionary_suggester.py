@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import AsyncIterator
 from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
@@ -46,31 +46,31 @@ class DictionarySuggester(Protocol):
     def suggest_column_batches(
         self,
         contexts: list[dict[str, Any]],
-    ) -> Iterator[tuple[int, ColumnSuggestions | Exception | None]]: ...
+    ) -> AsyncIterator[tuple[int, ColumnSuggestions | Exception | None]]: ...
 
-    def suggest_table(self, context: dict[str, Any]) -> TableSuggestion | None: ...
+    async def suggest_table(self, context: dict[str, Any]) -> TableSuggestion | None: ...
 
 
 class LlmDictionarySuggester:
     def ensure_ready(self) -> None:
         get_chat_model()
 
-    def suggest_column_batches(
+    async def suggest_column_batches(
         self,
         contexts: list[dict[str, Any]],
-    ) -> Iterator[tuple[int, ColumnSuggestions | Exception | None]]:
+    ) -> AsyncIterator[tuple[int, ColumnSuggestions | Exception | None]]:
         model = structured_model(ColumnSuggestions)
         inputs = [build_messages(column_dictionary_prompt, context) for context in contexts]
-        results = model.batch_as_completed(
+        results = model.abatch_as_completed(
             inputs, config={"max_concurrency": MAX_CONCURRENCY}, return_exceptions=True
         )
-        for index, result in results:
+        async for index, result in results:
             if isinstance(result, Exception) or result is None:
                 yield index, result
             else:
                 yield index, ColumnSuggestions.model_validate(result)
 
-    def suggest_table(self, context: dict[str, Any]) -> TableSuggestion | None:
+    async def suggest_table(self, context: dict[str, Any]) -> TableSuggestion | None:
         model = structured_model(TableSuggestion)
-        result = model.invoke(build_messages(table_dictionary_prompt, context))
+        result = await model.ainvoke(build_messages(table_dictionary_prompt, context))
         return None if result is None else TableSuggestion.model_validate(result)

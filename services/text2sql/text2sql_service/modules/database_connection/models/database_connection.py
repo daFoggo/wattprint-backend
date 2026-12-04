@@ -1,7 +1,7 @@
 from sqlalchemy import JSON, Boolean, String, Text, true
 from sqlalchemy.orm import Mapped, mapped_column
 
-from text2sql_service.common.base_model import BaseModel
+from text2sql_service.base_model import BaseModel
 
 
 class DatabaseConnection(BaseModel):
