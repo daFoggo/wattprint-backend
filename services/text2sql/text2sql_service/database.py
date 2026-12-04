@@ -4,12 +4,12 @@ from functools import lru_cache
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from .setting import config
+from text2sql_service.settings import settings
 
 
 @lru_cache(maxsize=1)
 def get_engine() -> Engine:
-    return create_engine(config.require_database_url(), pool_pre_ping=True)
+    return create_engine(settings.require_database_url(), pool_pre_ping=True)
 
 
 @lru_cache(maxsize=1)

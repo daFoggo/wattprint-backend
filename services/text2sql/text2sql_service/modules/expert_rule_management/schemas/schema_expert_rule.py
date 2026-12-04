@@ -5,7 +5,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
 
-from text2sql_service.modules.business_model.schemas.schema_business_model import DomainRef
+from text2sql_service.modules.business_model.api import (
+    DomainRef,
+)
 
 Operator = Literal[
     "equals", "not_equals", "contains", "not_contains", "greater_than", "greater_than_or_equal",

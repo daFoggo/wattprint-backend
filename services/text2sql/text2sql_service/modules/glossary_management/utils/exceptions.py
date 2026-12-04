@@ -1,4 +1,8 @@
-from text2sql_service.common.base_exceptions import ConflictError, NotFoundError, ValidationError
+from wattprint_common.exceptions import (
+    BadRequestError,
+    ConflictError,
+    NotFoundError,
+)
 
 
 class GlossaryNotFoundError(NotFoundError):
@@ -6,7 +10,7 @@ class GlossaryNotFoundError(NotFoundError):
     message = "Không tìm thấy thuật ngữ."
 
 
-class GlossaryValidationError(ValidationError):
+class GlossaryValidationError(BadRequestError, ValueError):
     code = "glossary_invalid"
     message = "Thuật ngữ không hợp lệ."
 

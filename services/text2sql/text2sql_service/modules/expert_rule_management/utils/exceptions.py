@@ -1,4 +1,8 @@
-from text2sql_service.common.base_exceptions import ConflictError, NotFoundError, ValidationError
+from wattprint_common.exceptions import (
+    BadRequestError,
+    ConflictError,
+    NotFoundError,
+)
 
 
 class ExpertRuleNotFoundError(NotFoundError):
@@ -6,7 +10,7 @@ class ExpertRuleNotFoundError(NotFoundError):
     message = "Không tìm thấy expert rule."
 
 
-class ExpertRuleValidationError(ValidationError):
+class ExpertRuleValidationError(BadRequestError, ValueError):
     code = "expert_rule_invalid"
     message = "Expert rule không hợp lệ."
 

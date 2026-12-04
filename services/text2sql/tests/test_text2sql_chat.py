@@ -17,7 +17,7 @@ from openai import APIConnectionError
 
 from text2sql_service.agent.tool_agent import ToolAgentPause
 from text2sql_service.common.base_model import utc_now
-from text2sql_service.core.database import get_database
+from text2sql_service.database import get_database
 from text2sql_service.main import app
 from text2sql_service.modules.text2sql.dependencies import (
     get_chat_service,
@@ -728,9 +728,9 @@ class ScopeAgent(FakeAgent):
 
 class ServiceCallTests(unittest.TestCase):
     def setUp(self) -> None:
-        from text2sql_service.core.setting import config
+        from text2sql_service.settings import settings
 
-        self.config = config
+        self.config = settings
         session = SimpleNamespace(get=lambda model, key: object() if key == CONNECTION_ID else None)
         app.dependency_overrides[get_database] = lambda: session
         self.addCleanup(app.dependency_overrides.clear)

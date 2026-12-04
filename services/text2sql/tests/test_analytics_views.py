@@ -8,7 +8,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import ProgrammingError
 
 URL = os.environ.get("ANALYTICS_TEST_DATABASE_URL")
-CONTRACT = json.loads((Path(__file__).parent / "fixtures" / "analytics_contract.json").read_text("utf-8"))
+CONTRACT = json.loads((Path(__file__).parents[3] / "tests" / "contract" / "analytics_contract.json").read_text("utf-8"))
 
 
 @unittest.skipUnless(URL, "Đặt ANALYTICS_TEST_DATABASE_URL trỏ tới database tạm đã chạy alembic upgrade head.")

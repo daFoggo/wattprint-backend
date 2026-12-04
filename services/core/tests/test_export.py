@@ -13,7 +13,8 @@ from app.config import settings
 from app.database import SessionLocal
 from app.modules.tools.routes.export import TABLES, _series_sql
 
-CONTRACT = json.loads(Path(__file__).with_name("analytics_contract.json").read_text("utf-8"))
+CONTRACT_FILE = Path(__file__).parents[3] / "tests" / "contract" / "analytics_contract.json"
+CONTRACT = json.loads(CONTRACT_FILE.read_text("utf-8"))
 KEY = {"x-service-key": "t2s-key"}
 URL = "/api/v1/internal/export/{}"
 

@@ -5,28 +5,30 @@ from uuid import UUID
 from sqlalchemy import Connection, Select, event, select
 from sqlalchemy.orm import Session
 
-from text2sql_service.modules.data_dictionary.models import (
+from text2sql_service.modules.data_dictionary.api import (
     ColumnDictionary,
     ColumnSynonym,
     TableDictionary,
 )
-from text2sql_service.modules.database_connection.models import (
+from text2sql_service.modules.database_connection.api import (
     DatabaseColumn,
     DatabaseSchema,
     DatabaseTable,
 )
-from text2sql_service.modules.expert_rule_management.models import (
+from text2sql_service.modules.expert_rule_management.api import (
     ExpertRule,
     ExpertRuleGlossaryLink,
     ExpertRuleMetricLink,
     ExpertRuleRevision,
 )
-from text2sql_service.modules.glossary_management.models import (
+from text2sql_service.modules.glossary_management.api import (
     GlossaryLink,
     GlossaryRevision,
     GlossaryTerm,
 )
-from text2sql_service.modules.metric_management.models import Metric
+from text2sql_service.modules.metric_management.api import (
+    Metric,
+)
 
 from ..models.ingestion_job import EVENT
 from ..repositories.ingestion_job_repository import enqueue_jobs

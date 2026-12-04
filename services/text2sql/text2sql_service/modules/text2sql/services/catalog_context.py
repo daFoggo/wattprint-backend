@@ -4,17 +4,19 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from text2sql_service.modules.data_dictionary.models import (
+from text2sql_service.modules.data_dictionary.api import (
     ColumnDictionary,
     ColumnSynonym,
     TableDictionary,
 )
-from text2sql_service.modules.database_connection.models import (
+from text2sql_service.modules.database_connection.api import (
     DatabaseColumn,
     DatabaseSchema,
     DatabaseTable,
 )
-from text2sql_service.modules.metric_management.models import Metric
+from text2sql_service.modules.metric_management.api import (
+    Metric,
+)
 
 
 @dataclass(frozen=True)

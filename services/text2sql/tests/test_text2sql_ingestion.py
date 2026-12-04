@@ -42,7 +42,7 @@ from text2sql_service.modules.text2sql.services.index_documents import TOPIC_BUI
 from text2sql_service.modules.text2sql.services.ingestion_triggers import enqueue_for_changes
 from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlIndexUnavailable
 from text2sql_service.modules.text2sql.utils.topics import TOPICS, validate_topics
-from text2sql_service.modules.text2sql.worker import IngestionWorker, parse_topic_intervals
+from text2sql_service.worker import IngestionWorker, parse_topic_intervals
 
 
 def make_engine():
@@ -332,9 +332,9 @@ class WorkerTests(unittest.TestCase):
             session.commit()
         FakeSync.calls, FakeSync.error = [], None
         patches = [
-            patch("text2sql_service.modules.text2sql.worker.IngestionService", FakeSync),
-            patch("text2sql_service.modules.text2sql.worker.QdrantRepository", FakeClient),
-            patch("text2sql_service.modules.text2sql.worker.OpenRouterEmbedding", FakeClient),
+            patch("text2sql_service.worker.IngestionService", FakeSync),
+            patch("text2sql_service.worker.QdrantRepository", FakeClient),
+            patch("text2sql_service.worker.OpenRouterEmbedding", FakeClient),
         ]
         for item in patches:
             item.start()

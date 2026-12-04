@@ -5,8 +5,13 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import AbstractContextManager
 from typing import Any
 
-from text2sql_service.common.base_exceptions import AppError
-from text2sql_service.modules.database_connection.models import DatabaseConnection
+from wattprint_common.exceptions import (
+    AppError,
+)
+
+from text2sql_service.modules.database_connection.api import (
+    DatabaseConnection,
+)
 
 from ..repositories.source_query_repository import SCOPE_TOKEN
 from ..schemas import ChatIn

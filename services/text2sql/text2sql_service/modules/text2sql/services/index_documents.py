@@ -10,12 +10,20 @@ from sqlalchemy.orm import Session
 from sqlglot import exp, parse_one
 from sqlglot.errors import SqlglotError
 
-from text2sql_service.core.setting import config
-from text2sql_service.modules.business_model.services import DomainAssignment
-from text2sql_service.modules.expert_rule_management.services import ExpertRuleService
-from text2sql_service.modules.glossary_management.models import GlossaryTerm
-from text2sql_service.modules.glossary_management.services import GlossaryService
-from text2sql_service.modules.metric_management.models import metric_domains
+from text2sql_service.modules.business_model.api import (
+    DomainAssignment,
+)
+from text2sql_service.modules.expert_rule_management.api import (
+    ExpertRuleService,
+)
+from text2sql_service.modules.glossary_management.api import (
+    GlossaryService,
+    GlossaryTerm,
+)
+from text2sql_service.modules.metric_management.api import (
+    metric_domains,
+)
+from text2sql_service.settings import settings
 
 from ..utils.topics import COLUMN, EXPERT_RULE, GLOSSARY, METRIC, TABLE
 from .catalog_context import CatalogContext
@@ -54,8 +62,8 @@ def build_document(
         "connection_id": str(connection_id),
         "table_id": str(table_id) if table_id is not None else None,
         "text": clean_text,
-        "model_version": config.text2sql_embedding_model,
-        "embedding_dimensions": config.text2sql_embedding_dimensions,
+        "model_version": settings.text2sql_embedding_model,
+        "embedding_dimensions": settings.text2sql_embedding_dimensions,
         **fields,
     }
     content_hash = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()

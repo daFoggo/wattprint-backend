@@ -6,7 +6,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
-from text2sql_service.core.database import get_database, get_session_factory
+from text2sql_service.database import get_database, get_session_factory
 
 from .repositories import QdrantRepository
 from .services import ChatService

@@ -6,7 +6,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel
 
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 Output = TypeVar("Output", bound=BaseModel)
 
@@ -14,13 +14,13 @@ Output = TypeVar("Output", bound=BaseModel)
 @lru_cache(maxsize=1)
 def get_chat_model() -> ChatOpenAI:
     return ChatOpenAI(
-        model=config.openrouter_model,
+        model=settings.openrouter_model,
         temperature=0.0,
         max_tokens=4096,
         timeout=60,
         max_retries=2,
-        api_key=config.require_openrouter_api_key(),
-        base_url=config.openrouter_base_url,
+        api_key=settings.require_openrouter_api_key(),
+        base_url=settings.openrouter_base_url,
     )
 
 

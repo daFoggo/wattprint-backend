@@ -5,14 +5,15 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from text2sql_service.modules.database_connection.models import DatabaseColumn, DatabaseTable
-from text2sql_service.modules.database_connection.repositories import (
+from text2sql_service.modules.database_connection.api import (
+    DatabaseColumn,
     DatabaseColumnRepository,
     DatabaseConnectionRepository,
     DatabaseSchemaRepository,
+    DatabaseTable,
     DatabaseTableRepository,
+    MetadataScope,
 )
-from text2sql_service.modules.database_connection.services.metadata_scope import MetadataScope
 
 from ..models import (
     ColumnAggregation,

@@ -10,7 +10,6 @@ from sqlalchemy.pool import StaticPool
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
 from text2sql_service.common.base_model import Base
-from text2sql_service.core.setting import config
 from text2sql_service.modules.business_model import models as business_model_models  # noqa: F401
 from text2sql_service.modules.data_dictionary.models import ColumnDictionary, TableDictionary
 from text2sql_service.modules.database_connection.models import (
@@ -34,6 +33,7 @@ from text2sql_service.modules.text2sql.services.index_documents import (
 from text2sql_service.modules.text2sql.services.ingestion_service import IngestionService
 from text2sql_service.modules.text2sql.services.retrieval_service import RetrievalService
 from text2sql_service.modules.text2sql.utils.exceptions import Text2SqlRerankUnavailable
+from text2sql_service.settings import settings
 
 
 class EmbeddingTests(unittest.TestCase):
@@ -48,7 +48,7 @@ class EmbeddingTests(unittest.TestCase):
             ]})
 
         client = httpx.Client(transport=httpx.MockTransport(respond))
-        with patch.object(config, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key")):
+        with patch.object(settings, "openrouter_api_key", SimpleNamespace(get_secret_value=lambda: "test-key")):
             vectors = OpenRouterEmbedding(client).embed(["bảng", "metric"])
         self.assertEqual([vector[0] for vector in vectors], [1.0, 2.0])
         self.assertEqual(requests[0].url.path, "/api/v1/embeddings")
@@ -282,7 +282,7 @@ class RerankRetrievalTests(unittest.TestCase):
 
     def test_pool_is_capped_by_configuration_but_never_below_k(self) -> None:
         reranker = FakeReranker(scores=[0.3, 0.9])
-        with patch.object(config, "text2sql_rerank_pool", 2):
+        with patch.object(settings, "text2sql_rerank_pool", 2):
             outcome = self.service().search(self.connection_id, "q", 1, reranker)
         self.assertEqual(len(reranker.received[0]), 2)
         self.assertEqual(outcome.candidates[0].name, "revenue")

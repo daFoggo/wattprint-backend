@@ -3,8 +3,8 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from text2sql_service.core.setting import config
 from text2sql_service.main import app
+from text2sql_service.settings import settings
 
 BASE = "/api/v1/text2sql"
 FIELDS = [
@@ -34,7 +34,7 @@ class ChartApiTests(unittest.TestCase):
         self.assertIn("series-1", body["palette"])
 
     def test_chart_types_respects_enabled_setting(self) -> None:
-        with patch.object(type(config), "text2sql_chart_types", frozenset({"bar", "table"})):
+        with patch.object(type(settings), "text2sql_chart_types", frozenset({"bar", "table"})):
             body = self.client.get(f"{BASE}/chart-types").json()
         self.assertEqual(sorted(body["enabled"]), ["bar", "table"])
 

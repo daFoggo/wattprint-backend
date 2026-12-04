@@ -1,7 +1,7 @@
 """Signed claim naming the one home (and level) a text2sql request may read (target.md 7.5).
 
 token = base64url(JSON {home_id, detail, exp}) + "." + base64url(HMAC-SHA256 of the first part).
-text2sql keeps its own copy of verify() (backend/modules/text2sql/utils/claims.py).
+Copilot signs, text2sql verifies; both use this module.
 """
 
 import base64

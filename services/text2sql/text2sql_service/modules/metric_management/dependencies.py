@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
-from text2sql_service.core.database import get_database
+from text2sql_service.database import get_database
 
 from .services import MetricService
 

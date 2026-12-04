@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 import httpx
 from local_env import add_local_arguments, host_mapper, override_app_db
 
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 HERE = Path(__file__).resolve().parent
 NUMBER = re.compile(r"(?<![\w.,])(-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:[.,]\d+)?)")
@@ -74,11 +74,11 @@ def cell(value: Any) -> Any:
 
 
 def local_today() -> date:
-    return datetime.now(ZoneInfo(config.text2sql_timezone)).date()
+    return datetime.now(ZoneInfo(settings.text2sql_timezone)).date()
 
 
 def gold_rows(remap: Any, connection_id: UUID, sqls: list[str], today: date) -> list[dict[str, Any]]:
-    from text2sql_service.core.database import get_session_factory
+    from text2sql_service.database import get_session_factory
     from text2sql_service.modules.text2sql.repositories.source_query_repository import (
         run_read_only,
         source_url,
@@ -104,10 +104,10 @@ def gold_rows(remap: Any, connection_id: UUID, sqls: list[str], today: date) -> 
 def paused_connection() -> Any:
     from cryptography.fernet import Fernet
 
-    from text2sql_service.core.database import get_session_factory
+    from text2sql_service.database import get_session_factory
     from text2sql_service.modules.database_connection.models import DatabaseConnection
 
-    key = config.require_connection_encryption_key()
+    key = settings.require_connection_encryption_key()
     session = get_session_factory()()
     connection = DatabaseConnection(
         name=f"text2sql-eval paused {uuid4().hex[:8]}", dialect="postgresql", driver="psycopg",
@@ -506,7 +506,7 @@ def main() -> None:
     out = Path(args.out) if args.out else HERE / "results" / f"{datetime.now():%Y%m%d-%H%M%S}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({
-        "today": local_today().isoformat(), "model": config.openrouter_model, "endpoint": args.endpoint,
+        "today": local_today().isoformat(), "model": settings.openrouter_model, "endpoint": args.endpoint,
         "summary": summary, "passed": passed, "total": len(records), "events": dict(events),
         "style": dict(styles), "acceptance": {"current": current, "baseline": before}, "records": records,
     }, ensure_ascii=False, indent=2, default=str), encoding="utf-8")

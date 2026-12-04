@@ -11,7 +11,7 @@ from sqlalchemy.exc import ArgumentError, IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 from ..models import DatabaseConnection
 from ..repositories import DatabaseConnectionRepository
@@ -56,7 +56,7 @@ class ConnectionService:
         encryption_key: str | None = None,
         probe: Callable[[URL], None] = probe_source_database,
     ) -> None:
-        key = encryption_key if encryption_key is not None else config.require_connection_encryption_key()
+        key = encryption_key if encryption_key is not None else settings.require_connection_encryption_key()
         self.cipher = Fernet(key.encode())
         self.session = session
         self.repository = DatabaseConnectionRepository(session)

@@ -3,7 +3,10 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from text2sql_service.modules.database_connection.models import DatabaseSchema, DatabaseTable
+from text2sql_service.modules.database_connection.api import (
+    DatabaseSchema,
+    DatabaseTable,
+)
 
 from ..models import Metric
 

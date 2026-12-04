@@ -4,7 +4,7 @@ from typing import Protocol
 
 import httpx
 
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 from ..utils.exceptions import Text2SqlRerankUnavailable
 
@@ -51,16 +51,16 @@ class JevReranker:
     def __init__(
         self, client: httpx.Client | None = None, model: str | None = None, concurrency: int | None = None
     ) -> None:
-        self.client = client or httpx.Client(timeout=config.text2sql_rerank_timeout_seconds)
-        self.model = model or config.text2sql_rerank_model
-        self.concurrency = concurrency or config.text2sql_rerank_concurrency
+        self.client = client or httpx.Client(timeout=settings.text2sql_rerank_timeout_seconds)
+        self.model = model or settings.text2sql_rerank_model
+        self.concurrency = concurrency or settings.text2sql_rerank_concurrency
 
     def rerank(self, question: str, passages: Sequence[str], subject: str = "metric") -> list[float]:
         if subject not in SUBJECTS:
             raise ValueError(f"Loại đối tượng không hợp lệ: {subject}")
         if not passages:
             return []
-        if config.openrouter_api_key is None:
+        if settings.openrouter_api_key is None:
             raise Text2SqlRerankUnavailable("Cần cấu hình OPENROUTER_API_KEY để xếp hạng lại.")
         with ThreadPoolExecutor(max_workers=min(self.concurrency, len(passages))) as executor:
             return list(executor.map(lambda passage: self._score(question, passage, subject), passages))
@@ -76,8 +76,8 @@ class JevReranker:
         }
         try:
             response = self.client.post(
-                f"{config.openrouter_base_url.rstrip('/')}/systemone",
-                headers={"Authorization": f"Bearer {config.openrouter_api_key.get_secret_value()}"},
+                f"{settings.openrouter_base_url.rstrip('/')}/systemone",
+                headers={"Authorization": f"Bearer {settings.openrouter_api_key.get_secret_value()}"},
                 json=body,
             )
             response.raise_for_status()

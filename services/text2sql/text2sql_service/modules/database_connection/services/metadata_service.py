@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
 from text2sql_service.common.base_model import utc_now
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 from ..models import DatabaseColumn, DatabaseSchema, DatabaseTable
 from ..repositories import (
@@ -129,7 +129,7 @@ class MetadataService:
         encryption_key: str | None = None,
         scanner: Callable[[URL], list[SourceSchema]] = scan_source_database,
     ) -> None:
-        key = encryption_key if encryption_key is not None else config.require_connection_encryption_key()
+        key = encryption_key if encryption_key is not None else settings.require_connection_encryption_key()
         self.cipher = Fernet(key.encode())
         self.connections = DatabaseConnectionRepository(session)
         self.schemas = DatabaseSchemaRepository(session)

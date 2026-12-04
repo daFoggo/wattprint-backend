@@ -4,8 +4,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from text2sql_service.core.database import get_database
-from text2sql_service.modules.database_connection.models import DatabaseConnection
+from text2sql_service.database import get_database
+from text2sql_service.modules.database_connection.api import (
+    DatabaseConnection,
+)
 
 from ..dependencies import IndexServices, get_index_services
 from ..models.ingestion_job import MANUAL

@@ -9,14 +9,16 @@ from uuid import UUID, uuid4
 from langchain_core.exceptions import OutputParserException
 from openai import OpenAIError
 from sqlalchemy.orm import Session
+from wattprint_common.exceptions import (
+    AppError,
+)
 
 from text2sql_service.agent.get_chat_completion import get_chat_completion
 from text2sql_service.agent.get_chat_text import get_chat_text
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
 from text2sql_service.agent.prompts.prompt_synthesize import synthesize_prompt
-from text2sql_service.common.base_exceptions import AppError
 from text2sql_service.common.base_model import utc_now
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 from ..models import ChatCheckpoint
 from ..repositories import ChatCheckpointRepository, QdrantRepository
@@ -233,7 +235,7 @@ class ChatService:
         masked_values: dict[str, str] | None = None,
     ) -> SavedPause:
         now = utc_now()
-        expires_at = now + timedelta(minutes=config.text2sql_clarification_ttl_minutes)
+        expires_at = now + timedelta(minutes=settings.text2sql_clarification_ttl_minutes)
         self.checkpoints.purge_expired(now)
         self.checkpoints.add(ChatCheckpoint(
             id=thread_id, connection_id=connection_id, user_id=user_id, snapshot=snapshot, expires_at=expires_at,

@@ -33,7 +33,7 @@ from text2sql_service.agent.tool_agent import (
     ToolAgentResume,
     run_tool_agent,
 )
-from text2sql_service.core.database import get_database
+from text2sql_service.database import get_database
 from text2sql_service.main import app
 from text2sql_service.modules.text2sql.dependencies import (
     get_chat_service,

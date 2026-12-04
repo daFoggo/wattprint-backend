@@ -4,7 +4,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from text2sql_service.modules.business_model.schemas.schema_business_model import DomainRef
+from text2sql_service.modules.business_model.api import (
+    DomainRef,
+)
 
 
 class GlossaryLink(BaseModel):

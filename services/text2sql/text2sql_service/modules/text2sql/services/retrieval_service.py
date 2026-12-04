@@ -7,14 +7,16 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
-from text2sql_service.core.setting import config
-from text2sql_service.modules.database_connection.models import (
+from text2sql_service.modules.database_connection.api import (
     DatabaseColumn,
     DatabaseConnection,
     DatabaseSchema,
     DatabaseTable,
 )
-from text2sql_service.modules.metric_management.models import Metric
+from text2sql_service.modules.metric_management.api import (
+    Metric,
+)
+from text2sql_service.settings import settings
 
 from ..repositories.qdrant_repository import QdrantRepository
 from ..utils.exceptions import Text2SqlConnectionNotFound, Text2SqlRerankUnavailable
@@ -65,7 +67,7 @@ class RetrievalService:
         vector: list[float] | None = None,
     ) -> RetrievalOutcome:
         ranked = self._ranked_candidates(connection_id, question, k, vector)
-        pool = ranked[:max(k, config.text2sql_rerank_pool)]
+        pool = ranked[:max(k, settings.text2sql_rerank_pool)]
         if reranker is None or not pool:
             return RetrievalOutcome(candidates=ranked[:k])
         try:

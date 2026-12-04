@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from text2sql_service.core.database import get_database
+from text2sql_service.database import get_database
 from text2sql_service.main import app
 
 

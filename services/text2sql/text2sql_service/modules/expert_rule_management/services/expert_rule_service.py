@@ -7,16 +7,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from text2sql_service.common.base_model import utc_now
-from text2sql_service.modules.business_model.services import DomainAssignment
-from text2sql_service.modules.database_connection.models import (
+from text2sql_service.modules.business_model.api import (
+    DomainAssignment,
+)
+from text2sql_service.modules.database_connection.api import (
     DatabaseColumn,
     DatabaseConnection,
     DatabaseSchema,
     DatabaseTable,
 )
-from text2sql_service.modules.glossary_management.models import GlossaryTerm
-from text2sql_service.modules.glossary_management.services import GlossaryService
-from text2sql_service.modules.metric_management.models import Metric
+from text2sql_service.modules.glossary_management.api import (
+    GlossaryService,
+    GlossaryTerm,
+)
+from text2sql_service.modules.metric_management.api import (
+    Metric,
+)
 
 from ..models import ExpertRule, ExpertRuleGlossaryLink, ExpertRuleMetricLink, ExpertRuleRevision, expert_rule_domains
 from ..repositories import ExpertRuleRepository

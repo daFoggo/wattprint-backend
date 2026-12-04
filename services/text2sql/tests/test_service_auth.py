@@ -6,10 +6,10 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from pydantic import SecretStr, ValidationError
 
-from text2sql_service.core.security import check_service_key_configured
-from text2sql_service.core.setting import config
+from text2sql_service.dependencies import check_service_key_configured
 from text2sql_service.main import app
 from text2sql_service.modules.text2sql.schemas import ChatIn
+from text2sql_service.settings import settings
 
 KEY = "k" * 40
 CONNECTION_ID = uuid4()
@@ -28,7 +28,7 @@ def guarded_routes() -> list[tuple[str, str]]:
 class ServiceKeyTests(unittest.TestCase):
     def setUp(self) -> None:
         for name, value in (("text2sql_service_key", SecretStr(KEY)), ("allow_insecure_dev", False)):
-            patcher = patch.object(config, name, value)
+            patcher = patch.object(settings, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
         self.client = TestClient(app)
@@ -57,18 +57,18 @@ class ServiceKeyTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)  # past auth, rejected by validation
 
     def test_unset_key_refuses_requests_outside_the_dev_flag(self) -> None:
-        with patch.object(config, "text2sql_service_key", SecretStr("")):
+        with patch.object(settings, "text2sql_service_key", SecretStr("")):
             self.assertEqual(self.client.get("/api/v1/text2sql/chart-types").status_code, 503)
             self.assertEqual(self.client.post("/api/v1/text2sql/chat", json={}).status_code, 503)
-            with patch.object(config, "allow_insecure_dev", True):
+            with patch.object(settings, "allow_insecure_dev", True):
                 self.assertEqual(self.client.post("/api/v1/text2sql/chat", json={}).status_code, 422)
 
     def test_startup_refuses_an_empty_key_outside_the_dev_flag(self) -> None:
         check_service_key_configured()
-        with patch.object(config, "text2sql_service_key", SecretStr("")):
+        with patch.object(settings, "text2sql_service_key", SecretStr("")):
             with self.assertRaises(RuntimeError):
                 check_service_key_configured()
-            with patch.object(config, "allow_insecure_dev", True):
+            with patch.object(settings, "allow_insecure_dev", True):
                 check_service_key_configured()
 
 

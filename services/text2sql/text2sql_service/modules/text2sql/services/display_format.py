@@ -10,7 +10,7 @@ from sqlglot import exp, parse_one
 from sqlglot.errors import SqlglotError
 
 from text2sql_service.agent.tool_agent import ToolError
-from text2sql_service.common.charts import humanize, is_non_finite, is_plain_name
+from text2sql_service.charts import humanize, is_non_finite, is_plain_name
 
 from ..schemas import FieldOut
 from .agent_catalog import AgentCatalog, ColumnInfo, MetricInfo, TableInfo

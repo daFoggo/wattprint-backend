@@ -2,40 +2,29 @@ import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from wattprint_common.exceptions import register_exception_handlers
+from wattprint_common.request_id import RequestIdMiddleware, install_logging
 
-from text2sql_service.common.base_exceptions import AppError
-from text2sql_service.core.database import get_database
-from text2sql_service.core.security import check_service_key_configured, require_service_key
-from text2sql_service.core.setting import config
-from text2sql_service.modules.business_model.routes.router_business_model import (
-    router as business_model_router,
+from text2sql_service.database import get_database
+from text2sql_service.dependencies import check_service_key_configured, require_service_key
+from text2sql_service.modules.business_model.api import router as business_model_router
+from text2sql_service.modules.data_dictionary.api import router as data_dictionary_router
+from text2sql_service.modules.database_connection.api import (
+    connection_router as database_connection_router,
 )
-from text2sql_service.modules.data_dictionary.routes.router_data_dictionary import (
-    router as data_dictionary_router,
+from text2sql_service.modules.database_connection.api import (
+    metadata_router as database_metadata_router,
 )
-from text2sql_service.modules.database_connection.routes.router_database_connection import (
-    router as database_connection_router,
-)
-from text2sql_service.modules.database_connection.routes.router_database_metadata import (
-    router as database_metadata_router,
-)
-from text2sql_service.modules.expert_rule_management.routes.router_expert_rule import (
-    router as expert_rule_router,
-)
-from text2sql_service.modules.glossary_management.routes.router_glossary import (
-    router as glossary_router,
-)
-from text2sql_service.modules.metric_management.routes.router_metric import (
-    router as metric_router,
-)
-from text2sql_service.modules.text2sql.routes import router as text2sql_router
-from text2sql_service.modules.text2sql.services import register_triggers, warm_up_masker
+from text2sql_service.modules.expert_rule_management.api import router as expert_rule_router
+from text2sql_service.modules.glossary_management.api import router as glossary_router
+from text2sql_service.modules.metric_management.api import router as metric_router
+from text2sql_service.modules.text2sql.api import register_triggers, warm_up_masker
+from text2sql_service.modules.text2sql.api import router as text2sql_router
 
 register_triggers()
 
@@ -48,14 +37,10 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 SERVICE_AUTH = [Depends(require_service_key)]
-app = FastAPI(title="AI Agent Superset Standalone API", version="0.1.0", lifespan=lifespan)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=config.frontend_origins,
-    allow_credentials=False,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Content-Type"],
-)
+app = FastAPI(title="WattPrint text2sql service", lifespan=lifespan)
+register_exception_handlers(app)
+app.add_middleware(RequestIdMiddleware)
+install_logging()
 app.include_router(database_connection_router, dependencies=SERVICE_AUTH)
 app.include_router(database_metadata_router, dependencies=SERVICE_AUTH)
 app.include_router(data_dictionary_router, dependencies=SERVICE_AUTH)
@@ -72,22 +57,13 @@ def health(db: Session = Depends(get_database)) -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.exception_handler(AppError)
-def handle_app_error(_request: Request, error: AppError) -> JSONResponse:
-    return JSONResponse(status_code=error.status, content={"detail": str(error)})
-
-
 @app.exception_handler(RequestValidationError)
 def handle_validation_error(_request: Request, _error: RequestValidationError) -> JSONResponse:
-    return JSONResponse(status_code=422, content={"detail": "Dữ liệu yêu cầu không hợp lệ."})
-
-
-@app.exception_handler(HTTPException)
-def handle_http_error(_request: Request, error: HTTPException) -> JSONResponse:
-    detail = error.detail if isinstance(error.detail, str) else "Yêu cầu không hợp lệ."
-    return JSONResponse(status_code=error.status_code, content={"detail": detail})
+    body = {"detail": "Dữ liệu yêu cầu không hợp lệ.", "code": "validation_error"}
+    return JSONResponse(status_code=422, content=body)
 
 
 @app.exception_handler(Exception)
 def handle_unexpected_error(_request: Request, _error: Exception) -> JSONResponse:
-    return JSONResponse(status_code=500, content={"detail": "Đã xảy ra lỗi hệ thống."})
+    body = {"detail": "Đã xảy ra lỗi hệ thống.", "code": "internal_error"}
+    return JSONResponse(status_code=500, content=body)

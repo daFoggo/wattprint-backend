@@ -150,7 +150,7 @@ class DataDictionaryApiTests(unittest.TestCase):
             with self.subTest(body=body):
                 response = self.put_table(self.orders, **body)
                 self.assertEqual(response.status_code, 422, response.text)
-                self.assertEqual(set(response.json()), {"detail"})
+                self.assertEqual(set(response.json()), {"detail", "code"})
         mixed = self.put_table(
             self.orders,
             column_roles=[{"role": "row_kind", "column_id": str(self.order_status.id)}],

@@ -136,7 +136,7 @@ class PullKeyTests(unittest.TestCase):
 
         real = httpx.Client
         transport = httpx.MockTransport(handler)
-        config = analytics_sync.config
+        config = analytics_sync.settings
         with (
             patch.object(config, "energy_export_url", "http://energy.test"),
             patch.object(config, "text2sql_export_key", SecretStr("export-key")),

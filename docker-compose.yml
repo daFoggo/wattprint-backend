@@ -481,7 +481,7 @@ services:
     depends_on:
       text2sql:
         condition: service_healthy # runs the migrations
-    command: python -m text2sql_service.modules.text2sql.worker
+    command: python -m text2sql_service.worker
 
   envoy:
     # The only published port: JWT check, home permissions (ext_authz to the API), timeouts, breaker.

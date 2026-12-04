@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from sqlglot import exp
 
 from text2sql_service.agent.tool_agent import AgentPause, ToolError
-from text2sql_service.common.charts import (
+from text2sql_service.charts import (
     ChartField,
     ChartSpecError,
     chart_display,
@@ -22,7 +22,7 @@ from text2sql_service.common.charts import (
     type_names,
     validate_chart,
 )
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 from ..repositories.source_query_repository import QueryRows
 from ..schemas import AgentStepOut, ExplanationOut, FieldOut
@@ -208,7 +208,7 @@ class Text2SqlToolkit:
         self.position = position
         self.today = today or date.today()
         self.question_type = question_type
-        self.enabled = enabled if enabled is not None else config.text2sql_chart_types
+        self.enabled = enabled if enabled is not None else settings.text2sql_chart_types
 
     def tools(self) -> list[BaseTool]:
         return [

@@ -13,8 +13,10 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
 from text2sql_service.agent.tool_agent import ToolError
-from text2sql_service.core.setting import config
-from text2sql_service.modules.database_connection.models import DatabaseConnection
+from text2sql_service.modules.database_connection.api import (
+    DatabaseConnection,
+)
+from text2sql_service.settings import settings
 
 from ..utils.exceptions import (
     Text2SqlConnectionNotFound,
@@ -48,7 +50,7 @@ def source_url(session: Session, connection_id: UUID) -> URL:
     if not connection.is_active:
         raise Text2SqlInvalidRequest("Connection đang tạm dừng nên chưa thể truy vấn.")
     try:
-        key = config.require_connection_encryption_key()
+        key = settings.require_connection_encryption_key()
         return make_url(Fernet(key.encode()).decrypt(connection.uri_ciphertext.encode()).decode("utf-8"))
     except (InvalidToken, UnicodeError, ValueError, ArgumentError, RuntimeError) as error:
         logger.warning("Không giải mã được URI của connection: %s", type(error).__name__)
@@ -66,7 +68,7 @@ def run_read_only(url: URL, sql: str, max_rows: int, timeout_seconds: int) -> Qu
     timeout_ms = timeout_seconds * 1000
     options = (
         f"-c default_transaction_read_only=on -c statement_timeout={timeout_ms} -c lock_timeout={LOCK_TIMEOUT_MS} "
-        f"-c idle_in_transaction_session_timeout={timeout_ms} -c TimeZone={config.text2sql_timezone}"
+        f"-c idle_in_transaction_session_timeout={timeout_ms} -c TimeZone={settings.text2sql_timezone}"
     )
     engine = create_engine(
         url, poolclass=NullPool,

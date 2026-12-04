@@ -3,8 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
-from text2sql_service.core.setting import config
-from text2sql_service.modules.model_registry import register_all_models
+from text2sql_service.model_registry import register_all_models
 from text2sql_service.modules.text2sql.services.topic_search_service import (
     TopicSearchService,
 )
@@ -13,6 +12,7 @@ from text2sql_service.modules.text2sql.utils.exceptions import (
     Text2SqlInvalidRequest,
     Text2SqlRerankUnavailable,
 )
+from text2sql_service.settings import settings
 
 register_all_models()
 
@@ -97,7 +97,7 @@ class TopicSearchTests(unittest.TestCase):
     def test_rerank_pool_is_wider_than_k_but_ties_keep_search_order(self) -> None:
         ids = [uuid4() for _ in range(3)]
         index = RecordingIndex([point(entity, "x") for entity in ids])
-        with patch.object(config, "text2sql_rerank_pool", 12):
+        with patch.object(settings, "text2sql_rerank_pool", 12):
             outcome = self.service(index).search(uuid4(), "column", "q", 2, StaticReranker(scores=[0.5] * 3))
         self.assertEqual(index.calls[0]["limit"], 12)
         self.assertEqual([hit.entity_id for hit in outcome.hits], ids[:2])

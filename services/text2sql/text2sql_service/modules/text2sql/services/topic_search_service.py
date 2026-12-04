@@ -6,8 +6,10 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from text2sql_service.agent.get_embedding_models import OpenRouterEmbedding
-from text2sql_service.core.setting import config
-from text2sql_service.modules.database_connection.models import DatabaseConnection
+from text2sql_service.modules.database_connection.api import (
+    DatabaseConnection,
+)
+from text2sql_service.settings import settings
 
 from ..repositories.qdrant_repository import QdrantRepository
 from ..utils.exceptions import (
@@ -65,7 +67,7 @@ class TopicSearchService:
         if self.session.get(DatabaseConnection, connection_id) is None:
             raise Text2SqlConnectionNotFound()
         vector = vector or self.embedding.embed([question])[0]
-        pool = max(k, config.text2sql_rerank_pool) if reranker is not None else k
+        pool = max(k, settings.text2sql_rerank_pool) if reranker is not None else k
         points = self.index.search(question, vector, str(connection_id), topic, pool)
         hits = [_hit(point) for point in points]
         if reranker is None or not hits:

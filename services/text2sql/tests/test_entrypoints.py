@@ -21,7 +21,7 @@ class EntrypointModelTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr[-800:])
 
     def test_worker_registers_every_model_on_its_own(self) -> None:
-        self.check_in_clean_process("text2sql_service.modules.text2sql.worker")
+        self.check_in_clean_process("text2sql_service.worker")
 
 
 if __name__ == "__main__":

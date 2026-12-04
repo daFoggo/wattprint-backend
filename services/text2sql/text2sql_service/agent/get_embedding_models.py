@@ -1,9 +1,11 @@
 from collections.abc import Sequence
 
 import httpx
+from wattprint_common.exceptions import (
+    ServiceUnavailableError,
+)
 
-from text2sql_service.common.base_exceptions import ServiceUnavailableError
-from text2sql_service.core.setting import config
+from text2sql_service.settings import settings
 
 
 class EmbeddingUnavailable(ServiceUnavailableError):
@@ -17,18 +19,18 @@ class OpenRouterEmbedding:
         self, client: httpx.Client | None = None, model: str | None = None, dimensions: int | None = None
     ) -> None:
         self.client = client or httpx.Client(timeout=60)
-        self.model = model or config.text2sql_embedding_model
-        self.dimensions = dimensions or config.text2sql_embedding_dimensions
+        self.model = model or settings.text2sql_embedding_model
+        self.dimensions = dimensions or settings.text2sql_embedding_dimensions
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         if not texts:
             return []
-        if config.openrouter_api_key is None:
+        if settings.openrouter_api_key is None:
             raise EmbeddingUnavailable("Cần cấu hình OPENROUTER_API_KEY để tạo embedding.")
         try:
             response = self.client.post(
-                f"{config.openrouter_base_url.rstrip('/')}/embeddings",
-                headers={"Authorization": f"Bearer {config.openrouter_api_key.get_secret_value()}"},
+                f"{settings.openrouter_base_url.rstrip('/')}/embeddings",
+                headers={"Authorization": f"Bearer {settings.openrouter_api_key.get_secret_value()}"},
                 json={"model": self.model, "input": list(texts), "dimensions": self.dimensions},
             )
             response.raise_for_status()
