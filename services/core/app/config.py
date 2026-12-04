@@ -88,8 +88,9 @@ class Settings(BaseSettings):
     # Wappi, voice and alert mail need the user's consent (R3.3). On in production (.env); off by
     # default so a deployment whose dashboard cannot ask is not cut off.
     consent_enforced: bool = False
-    # Behind the gateway (docs/architecture/target.md, section 6): trust the X-Account-Id/X-Home-*
-    # headers, but only on a request that carries gateway_key; else the JWT is read here as before.
+    # Behind the gateway (docs/system/architecture/target.md, section 6): trust the
+    # X-Account-Id/X-Home-* headers, but only on a request that carries gateway_key; else the JWT is
+    # read here as before.
     trust_gateway_headers: bool = False
     gateway_key: str = ""  # Envoy adds it to every upstream request; clients cannot set it
     internal_service_key: str = ""  # X-Service-Key of /internal/*; empty = those routes refuse
@@ -104,7 +105,7 @@ class Settings(BaseSettings):
     rabbitmq_url: str = ""
     # The notification service's own database (services/notification); empty = not configured.
     notification_database_url: str = ""
-    # Where services call each other (docs/architecture/target.md, section 4); in compose all
+    # Where services call each other (docs/system/architecture/target.md, section 4); in compose all
     # three still resolve to the one api container until their services are split out.
     account_url: str = "http://account:11093/api/v1"
     energy_url: str = "http://api:11093/api/v1"

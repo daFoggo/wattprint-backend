@@ -1,4 +1,5 @@
-"""The deletion saga (docs/architecture/target.md, section 7.2): states, retries, compensation."""
+"""The deletion saga (docs/system/architecture/target.md, section 7.2): states, retries,
+compensation."""
 
 import base64
 import json

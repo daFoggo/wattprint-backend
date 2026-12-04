@@ -87,7 +87,7 @@ wattprint-fastapi	wattprint-fastapi/alembic/versions/updates/README.md	555	11	20
 wattprint-fastapi	wattprint-fastapi/app/modules/README.md	3142	30	2026-11-26	86	-	Mô-đun của backend	2cea99b80b3bd9a4ac41e4830bae6b6e
 wattprint-fastapi	wattprint-fastapi/docs/PROJECT_CONTEXT.md	10203	65	2026-11-30	4	-	WattPrint — Tóm tắt context dự án	3a9d8c48c9b7e3479e9068928351601e
 wattprint-fastapi	wattprint-fastapi/docs/WattPrint Pitch Deck.md	25850	148	2026-11-02	2	STALE	Slide 1 - Giới thiệu	ef7472a4de66584c8ece77676587309e
-wattprint-fastapi	wattprint-fastapi/docs/architecture/README.md	6913	54	2026-11-30	85	-	Kiến trúc WattPrint hiện tại	bab6aaa8364221efcc769ce7734c4043
+wattprint-fastapi	wattprint-fastapi/docs/system/architecture/README.md	6913	54	2026-11-30	85	-	Kiến trúc WattPrint hiện tại	bab6aaa8364221efcc769ce7734c4043
 wattprint-fastapi	wattprint-fastapi/docs/baocao-chang1/BaoCao_Chang1_WattPrint.pdf	6653155	-	2026-11-27	0	ORPHAN	BaoCao_Chang1_WattPrint	32eaed5fd32d145c51a86cf4fa103dd1
 wattprint-fastapi	wattprint-fastapi/docs/baocao-chang1/VAN_PHONG.md	5669	58	2026-11-27	0	ORPHAN	Ghi chú văn phong cho báo cáo Chặng 1	78fd864919722c548449a6b3f4fd9158
 wattprint-fastapi	wattprint-fastapi/docs/chatbot-eval.md	10936	136	2026-11-26	7	STALE	Đo chatbot Wappi	c6b8f333f75b10eed3177d7f44e6efd7

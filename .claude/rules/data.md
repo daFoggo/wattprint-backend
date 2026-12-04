@@ -6,7 +6,7 @@ paths:
 
 # Data and modules: rules an agent must not miss
 
-Source of truth: docs/database/design.md "Quy tắc vận hành", README "Cấu trúc thư mục".
+Source of truth: docs/system/database/design.md "Quy tắc vận hành", README "Cấu trúc thư mục".
 
 - Another module is imported only through its `api.py` (`services/core/scripts/check_boundaries.py` checks it).
 - Screens read continuous aggregates, never raw `tb_reading`. Exception: `energy/services/meter.py` reads raw rows for the latest value and for `/energy/stream` (`meter.py:253`, `:272`). Every write goes through `ingest_readings` (chunks of 50k-500k rows, the function flushes, the caller commits).

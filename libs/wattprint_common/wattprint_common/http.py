@@ -1,4 +1,4 @@
-"""The one way a service calls another (docs/architecture/target.md, section 4).
+"""The one way a service calls another (docs/system/architecture/target.md, section 4).
 
 Timeouts, bounded retries, 503/504 for a callee that is down or slow, 4xx passed on as the callee
 sent it, a breaker and a bulkhead per callee, X-Request-Id and Idempotency-Key forwarded.

@@ -21,7 +21,7 @@ House 5 only. The combination `all` was not run: no component helps alone. **Kep
 overcounted fridge kWh in House 2 is not fixed by these changes. Not tried: a per-device fridge detector.
 
 ## 2. Datasets
-See `docs/nilm/datasets.md`. Plegma (Greece, 13 homes, 10 s, ACs and a boiler) and ENERTALK (Korea, 22 homes, 15 Hz, rice
+See `docs/eval/nilm/datasets.md`. Plegma (Greece, 13 homes, 10 s, ACs and a boiler) and ENERTALK (Korea, 22 homes, 15 Hz, rice
 cooker) suit NILM; PRECON does not (mixed circuit channels, rate unknown); iAWE could not be fetched. Converters:
 `scripts/plegma_to_refit.py` (split ACs summed into one `AC`) and `enertalk_to_refit.py`.
 

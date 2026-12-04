@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     internal_service_key: str = ""  # X-Service-Key of /internal/* and of calls to other services
     # Wording of wattprint_common.outbound.consented_sql: consent gates mail only when on.
     consent_enforced: bool = False
-    # Where services call each other (docs/architecture/target.md, section 4).
+    # Where services call each other (docs/system/architecture/target.md, section 4).
     energy_url: str = "http://api:11093/api/v1"
     notification_url: str = "http://notification:11093/api/v1"
     copilot_url: str = "http://copilot:11093/api/v1"

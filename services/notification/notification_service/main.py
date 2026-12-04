@@ -1,4 +1,4 @@
-"""Entry of the notification service (docs/architecture/target.md, section 2)."""
+"""Entry of the notification service (docs/system/architecture/target.md, section 2)."""
 
 from contextlib import asynccontextmanager
 

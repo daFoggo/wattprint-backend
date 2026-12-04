@@ -9,7 +9,7 @@ Năm service, mỗi service một DB; Envoy; RabbitMQ quorum + outbox + inbox; s
 - Files: docs/work/2026-12-02-soa-final/research.md
 - Test that proves it: mỗi dòng có file:line; các phát hiện quan trọng tự đọc lại mã
 ### 2. Tài liệu chốt
-- Files: docs/architecture/target.md (viết lại), docs/architecture/README.md (liên kết)
+- Files: docs/system/architecture/target.md (viết lại), docs/system/architecture/README.md (liên kết)
 - Test that proves it: không mâu thuẫn số route (15+2+30+9=56 công khai, +2 mới), số FK (15), tên bảng; liên kết kiểm bằng script liên kết của repo
 ### 3. Ba sơ đồ
 - Files: docs/diagrams/target-architecture.*, target-data.*, target-alert-flow.*

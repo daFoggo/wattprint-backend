@@ -1,5 +1,5 @@
-"""Who is asking, as the gateway named them (docs/architecture/target.md, section 6). Copilot reads
-no account or home table: a request without the gateway's headers is refused."""
+"""Who is asking, as the gateway named them (docs/system/architecture/target.md, section 6). Copilot
+reads no account or home table: a request without the gateway's headers is refused."""
 
 import uuid
 from dataclasses import dataclass

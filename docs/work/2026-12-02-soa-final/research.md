@@ -23,7 +23,7 @@ Sáu lượt đọc mã (backend, agent, web, expo), chỉ ghi điều có file:
 - Claim trước khi gửi: commit lỗi sau khi SMTP xong thì lượt sau gửi lại (mail.py:247-259). tb_notification_log không có cột trạng thái.
 - Telegram chỉ cho phản hồi thumbs-down và NILM lag (notify.py:15-40; copilot.py:109-128; jobs.py:166-174): một lần, không thử lại, không kiểm đồng ý.
 - Thư đọc thô bảng của account và energy (mail.py:175,224,265,312). Cấu hình mail người dùng: tb_user_preference có ba cột notify_anomaly, notify_tier, weekly_summary [đã tự kiểm]; web: home-settings.tsx:62, auto-alerts.tsx.
-- Không có push điện thoại, không có locale (nội dung tiếng Việt viết cứng, mail.py:60-165). Thư xác minh/đặt lại mật khẩu do Keycloak gửi (docs/auth/keycloak.md:20).
+- Không có push điện thoại, không có locale (nội dung tiếng Việt viết cứng, mail.py:60-165). Thư xác minh/đặt lại mật khẩu do Keycloak gửi (docs/system/auth/keycloak.md:20).
 
 ## 4. Copilot, Wappi, text2sql
 - 17 công cụ (tools.py:1140-1290). Đọc energy/billing/expect/insight qua api.py; ghi: create_watch (tools.py:1015-1071) và cancel_watch (:1111-1119). **WRITES = {"create_watch"}**: người xem demo (read_only) vẫn hủy được theo dõi [đã tự kiểm tools.py:1295].

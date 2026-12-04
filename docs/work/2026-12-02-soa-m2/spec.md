@@ -1,6 +1,6 @@
 # Spec M2: thông báo và RabbitMQ
 
-Lane L (alembic, auth). Nguồn quyết định: [target.md](../../architecture/target.md) mục 5, 7.1, 10 (M2); user giao quyền quyết. Base: d33a8a2.
+Lane L (alembic, auth). Nguồn quyết định: [target.md](../../system/architecture/target.md) mục 5, 7.1, 10 (M2); user giao quyền quyết. Base: d33a8a2.
 
 ## Yêu cầu
 1. `app/common/events.py`: outbox cùng giao dịch, vòng phát với publisher confirm và `SKIP LOCKED`, inbox `tb_processed_message`, queue quorum + DLQ, `replay_dlq`.

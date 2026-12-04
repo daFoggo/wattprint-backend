@@ -11,7 +11,7 @@ Chuyển từ `wattprint-nextjs/docs/debt.md` ngày 2026-12-03; đường dẫn 
 
 ### Quyền riêng tư: phần còn hoãn (2026-11-28)
 
-Chi tiết: wattprint-backend `docs/legal/privacy.md` mục "Chưa làm", `docs/legal/privacy/attacks.md` "Còn mở".
+Chi tiết: wattprint-backend `docs/eval/legal/privacy.md` mục "Chưa làm", `docs/eval/legal/privacy/attacks.md` "Còn mở".
 
 - **Người "theo ngày": số hôm nay của từng thiết bị và tiền điện hôm nay vẫn chạy liên tục** (`/energy/devices`,
   `/billing/current`, cảnh báo `bill_*`): đọc ô ngày của `*_1d` nên chưa cắt theo mốc 6 giờ như tổng hôm nay
@@ -21,7 +21,7 @@ Chi tiết: wattprint-backend `docs/legal/privacy.md` mục "Chưa làm", `docs/
 
 | # | Việc | Ưu tiên | Khó | Hiện trạng (đã kiểm chứng trong code) |
 |---|------|---------|-----|----------------------------------------|
-| 13 | RAG: kho tài liệu còn thiếu | P3 | Khó | Toàn văn Thông tư 60/2025 (trang trả phí) và Nghị định 30/2026 (PDF ảnh, cần OCR) mới có phần trích; Nghị định 174/2025 (hướng dẫn VAT, mục 4) chỉ có bản quét, chưa nạp; lịch kiểm tra văn bản mới; đo lại ngưỡng khoảng cách khi kho lớn (xem `docs/wappi/rag.md`) |
+| 13 | RAG: kho tài liệu còn thiếu | P3 | Khó | Toàn văn Thông tư 60/2025 (trang trả phí) và Nghị định 30/2026 (PDF ảnh, cần OCR) mới có phần trích; Nghị định 174/2025 (hướng dẫn VAT, mục 4) chỉ có bản quét, chưa nạp; lịch kiểm tra văn bản mới; đo lại ngưỡng khoảng cách khi kho lớn (xem `docs/eval/wappi/rag.md`) |
 | 14 | Nhận diện tên, địa chỉ trong PII (NER) | P3 | Khó | Hiện: regex và Luhn, báo trước khi gửi ở trình duyệt, thay bằng nhãn ở backend; không nhận ra tên, địa chỉ (`shortcut:` trong `privacy.py`) |
 | 16 | Mô hình dự báo thua ở House 2, khoảng P10-P90 phủ thiếu | P3 | Khó | Người khác đang làm module forecast; xem mục 2026-11-22 |
 | 17 | NILM: chỉ 5/18 mô hình thiết bị thắng trung bình; run vỡ vụn; mặt nạ giờ đo | P3 | Khó | Xem các mục 2026-11-23, 2026-11-24 |

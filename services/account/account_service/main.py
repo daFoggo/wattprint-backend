@@ -1,4 +1,4 @@
-"""Entry of the account service (docs/architecture/target.md, section 2)."""
+"""Entry of the account service (docs/system/architecture/target.md, section 2)."""
 
 import asyncio
 from contextlib import asynccontextmanager

@@ -26,7 +26,7 @@ Ngoài năm service: Envoy 1.34, RabbitMQ 4, Keycloak 26.2 cùng `keycloak-db`, 
 
 ## 2.3 Vì sao chia như vậy
 
-Nhóm chia theo ranh giới dữ liệu và nhịp lỗi, không chia theo mô-đun cho đẹp. Căn cứ đầy đủ ở `docs/architecture/target.md` mục 1 và 3.
+Nhóm chia theo ranh giới dữ liệu và nhịp lỗi, không chia theo mô-đun cho đẹp. Căn cứ đầy đủ ở `docs/system/architecture/target.md` mục 1 và 3.
 
 | Quyết định | Lý do | Cái giá |
 |---|---|---|
@@ -115,4 +115,4 @@ Worker `insight` kiểm mỗi 60 giây tác vụ nào đến hạn; mỗi tác v
 | `upkeep`, `cleanup` | 1 giờ, 24 giờ | Dọn token, nhật ký quá hạn; xóa theo bậc thời hạn nếu `RETENTION_TIERS=true` |
 | `nilm_lag` | 24 giờ | Phát `energy.nilm.lagging` khi NILM chậm hơn công tơ 20 ngày |
 
-Hai process còn lại không có API. `replay` phát CSV REFIT của nhà demo vào `tb_reading` mỗi 5 giây. `nilm` chạy mô hình trên công tơ chính và ghi `tb_device_estimate`; nhà lỗi lùi 60 giây, gấp đôi, tối đa 600 giây. Nguồn: `docs/architecture/README.md`, `services/core/app/modules/insight/worker.py`.
+Hai process còn lại không có API. `replay` phát CSV REFIT của nhà demo vào `tb_reading` mỗi 5 giây. `nilm` chạy mô hình trên công tơ chính và ghi `tb_device_estimate`; nhà lỗi lùi 60 giây, gấp đôi, tối đa 600 giây. Nguồn: `docs/system/architecture/README.md`, `services/core/app/modules/insight/worker.py`.

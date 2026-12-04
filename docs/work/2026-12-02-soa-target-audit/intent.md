@@ -8,7 +8,7 @@ Bản kiến trúc đích chọn saga, RabbitMQ và gateway chủ yếu vì đ�
 Mỗi yêu cầu đề (gateway, saga/PENDING, RabbitMQ, timeout/retry, JWT, breaker) gắn với một ca có thật trong mã, có bằng chứng file:line; chỗ nào mã đã có cơ chế đúng hơn thì không dùng thừa. Vẫn đạt đủ yêu cầu đề. Giữ 4 database.
 
 ## Affected users and systems
-docs/architecture/target.md, hai sơ đồ đích. Chưa đổi mã.
+docs/system/architecture/target.md, hai sơ đồ đích. Chưa đổi mã.
 
 ## Constraints
 Không giảm yêu cầu đề; không chắp vá; Text2SQL là service chính thức.

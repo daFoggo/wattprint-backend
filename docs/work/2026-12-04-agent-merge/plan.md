@@ -1,0 +1,115 @@
+# Agent Merge Implementation Plan
+
+> **For agentic workers:** build inline theo `.claude/sdlc.json`. Chỉ commit khi chủ repo bảo; xin commit sau mỗi task.
+
+**Goal:** `wattprint-agent` thành `services/text2sql/` trong `wattprint-fastapi`, chạy y như trước, đồng bộ với các service.
+
+**Architecture:** dọn, chuyển nguyên trạng, nghiệm thu, rồi mới đổi cho đồng bộ, từng lớp một.
+
+**Tech Stack:** Python 3.14, FastAPI, SQLAlchemy async, LangGraph, PostgreSQL 18, Qdrant 1.20, uv, Docker Compose.
+
+**Spec:** [spec.md](spec.md)
+
+## Global Constraints
+
+- Không đổi route, prompt, model (ngoài các khác biệt R1 cho phép).
+- Không chép `.env`, `.venv`, `.git`, `__pycache__` của agent sang.
+- Không khôi phục hay tạo lại tài liệu đã xóa.
+- Mỗi task kết thúc với test xanh. Số test chỉ giảm đúng bằng test của phần đã bỏ (trước dọn: 402 test, 19 skip).
+- Không sang task kế khi bảng đối chiếu hành vi còn dòng lệch.
+
+## Review Focus
+
+- `TEXT2SQL_SERVICE_KEY` rỗng: service không khởi động.
+- Sai `CONNECTION_ENCRYPTION_KEY`: báo lỗi rõ, không 500 trống.
+- Worker kéo bản đọc khi `api` chưa sẵn sàng: thử lại, không chết.
+- Hai worker hoặc hai yêu cầu chat song song sau khi đổi async: không dùng chung session, không chặn event loop.
+- `uv sync` mặc định (CI, image khác): xanh mà không cần gói của text2sql.
+
+---
+
+### Task 0: Mốc
+
+**Files:** Create `docs/work/2026-12-04-agent-merge/baseline.md`
+
+- [ ] Chủ repo xem lại phần "Đồng bộ với các service" của spec.
+- [ ] Chạy `scripts/verify.sh` ở agent và full pytest ở fastapi; ghi số pass, skip, thời gian.
+- [ ] Chạy test đang skip với `QDRANT_TEST_URL`, `ANALYTICS_TEST_DATABASE_URL` trỏ container tạm.
+- [ ] Lưu `openapi.json` của agent.
+- [ ] Dựng cả hai stack; ghi bảng đối chiếu hành vi: Wappi trả lời dữ liệu tự do (bảng, biểu đồ, stream); câu cần làm rõ rồi chạy tiếp; watch tùy chỉnh; worker kéo đủ 12 view (số dòng mỗi view); ingestion xong; thiếu khóa trả 401; mức `daily` bị giới hạn; nhà A không đọc được nhà B; số điện thoại bị che; `DELETE` bị chặn; restart stack tự phục hồi.
+
+### Task 1: Dọn ở repo agent
+
+**Files:** theo bảng "Dọn" của spec. Test xanh sau mỗi gạch.
+
+- [ ] `simulation/`, hai service compose và biến của chúng, `python-dotenv`.
+- [ ] `data_lineage`: router, module, model, test, handbook.
+- [ ] Đồng bộ Superset: client, route, hai model, biến.
+- [ ] `own_knowledge`: test trước (ingestion không có tri thức riêng vẫn xong), gỡ khỏi text2sql, bỏ module, topic, biến.
+- [ ] `conversation`: test trước (chat có `claim` trả như cũ; body có `conversation_id` trả 422), gỡ khỏi text2sql, bỏ module.
+- [ ] Verify: tìm tên module đã bỏ không còn trong code; bảng thừa còn trong database cho tới baseline ở Task 5.
+
+### Task 2: Chuyển nguyên trạng và nối vào compose
+
+**Files:** Create `services/text2sql/**` (`backend/`→`text2sql_service/`, `agent_package`→`agent/`, `migrations`→`alembic/`, `tests`, `scripts`, `alembic.ini`, `Dockerfile`); Modify `pyproject.toml`, `uv.lock`, `docker-compose.yml`, `.env.example`, `services/copilot/copilot_service/settings.py`, `services/core/app/config.py`
+
+- [ ] Chép; đổi import `backend.` → `text2sql_service.`, gồm chuỗi module trong `chat_graph.py`, `model_registry.py`, `alembic.ini`, `mock.patch`.
+- [ ] Dependency group `text2sql`; `uv lock`; ghi gói của service khác bị đổi phiên bản.
+- [ ] Test trước: `tests/contract/test_text2sql_wiring.py` (URL `http://text2sql:11093`, không còn `host.docker.internal`); `test_health.py` (`/api/v1/health` 200 không cần khóa).
+- [ ] Compose theo R3 đến R6; Dockerfile theo `services/copilot/Dockerfile`.
+- [ ] Verify: `docker compose up -d --build` healthy; bảng đối chiếu khớp. **Đây là mốc "chạy y như trước" để so cho Task 3 đến 5.**
+
+### Task 3: Cấu trúc và mã chung
+
+- [ ] `settings.py`, `database.py`, `dependencies.py`; `charts/`.
+- [ ] `check_boundaries.py` quét text2sql (đỏ trước); thêm `api.py` từng module cho tới khi xanh.
+- [ ] `claims` (test trước: chữ ký sai, hết hạn, `detail` lạ, hạn quá 300 giây, `home_id` không phải UUID), `exceptions`, `request_id`, `ServiceClient`, `analytics_contract.json`.
+- [ ] Bỏ CORS.
+- [ ] Verify: test, `openapi.json` theo R1, bảng đối chiếu.
+
+### Task 4: Lint và test theo chuẩn chung
+
+- [ ] Ruff chung (100 ký tự, `B`, `UP`, `N`), commit riêng; bỏ `check_conventions.py`, chuyển luật import của `agent/` sang `check_boundaries.py`.
+- [ ] `unittest` chạy bằng `pytest`; thêm vào `testpaths`; số test không đổi.
+- [ ] Verify: verify chung xanh.
+
+### Task 5: Async, mã nền chung, baseline database
+
+Mỗi gạch là một vòng: test đỏ hoặc test sẵn có, đổi, test xanh, bảng đối chiếu.
+
+- [ ] Engine và session async (`asyncpg`); đổi từng module từ `database_connection` ra ngoài, rồi `text2sql` (graph, agent tool, truy vấn bản đọc, worker).
+- [ ] `Base`, `BaseRepository` của `wattprint_common`.
+- [ ] Bảng `tb_`, `uuidv7()`; sửa SQL tay, view bản đọc, `sql_guard` (test chặn ghi và chặn bảng ngoài phạm vi phải đỏ khi cố ý nới).
+- [ ] Một revision baseline; role `text2sql_app`; xóa revision cũ. Verify: database trống upgrade, downgrade, upgrade; `alembic check` sạch.
+
+### Task 6: CI, quy tắc, tài liệu
+
+- [ ] CI: PostgreSQL 18 và Qdrant cho test text2sql, không còn skip vì thiếu hạ tầng.
+- [ ] Gộp `riskyPaths` (`sql_guard.py`, `pii_masker.py`, `agent_tools.py`, migrations), `approve`; thêm `.claude/rules/text2sql.md`.
+- [ ] Handbook còn đúng vào `services/text2sql/docs/`; sơ đồ kiến trúc, README, `deploy.md` (sao lưu `text2sql-db`), `debt.md`.
+- [ ] Verify: CI xanh; checker link sạch.
+
+### Task 7: Rà cả năm service và nghiệm thu
+
+- [ ] Rà từng service: cấu trúc, settings, database, lỗi, health, Dockerfile, compose, test giống nhau; ghi chỗ lệch và sửa. Chỗ lệch của service khác cần sửa lớn thì hỏi chủ repo trước.
+- [ ] Rà thừa: mã không ai gọi, biến không ai đọc, dependency không ai import, file mồ côi.
+- [ ] Rà R9.
+- [ ] Full pytest một lần; bảng đối chiếu lần cuối; stack healthy sau 10 phút, log không traceback.
+- [ ] Review R1 (Opus); sửa Must và Should.
+
+### Task 8: Bỏ git và thư mục agent (chủ repo xác nhận lúc làm)
+
+- [ ] Sao lưu `.env` của agent ra ngoài.
+- [ ] Xóa thư mục `wattprint-agent` (gồm `.git`).
+- [ ] Sửa chỗ còn nhắc repo cũ ở web và fastapi.
+- [ ] Nhắc chủ repo xóa repo GitHub.
+
+## Quay lại khi hỏng
+
+Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http://host.docker.internal:11101` và chạy lại stack cũ.
+
+## Trạng thái bàn giao (04/12/2026)
+
+- Chưa bắt đầu task nào. Bắt đầu từ Task 0.
+- Đợt sắp xếp docs và xóa `frontend/` đã review R1, sửa và commit ở fastapi, nextjs, agent, video (chưa push).
+- Kiểm sau đợt đó: fastapi `1276 passed, 7 skipped, 26 deselected` (10 phút 36 giây); agent `verify.sh` 402 test, 19 skip.

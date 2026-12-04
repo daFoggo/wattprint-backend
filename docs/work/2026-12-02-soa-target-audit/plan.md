@@ -6,7 +6,7 @@ Mỗi service một database; bốn service; sơ đồ theo diagram-design.
 
 ## Tasks
 ### 1. Sửa target.md theo audit
-- Files: docs/architecture/target.md
+- Files: docs/system/architecture/target.md
 - Test that proves it: mỗi tham chiếu file:line mới đối chiếu với mã; không còn câu mâu thuẫn (grep RabbitMQ, text2sql, 125, ext_authz)
 - Standards: technical-writing
 ### 2. Sơ đồ

@@ -14,7 +14,7 @@ Ngày 2026-12-02. Nguồn: [báo cáo](reports/NILM%20tự%20học%20hộ%20mớ
 
 ## Sửa so với báo cáo
 
-Báo cáo khóa 17 hộ làm kiểm định. Dự án đã dùng ENERTALK H0 và H5 ([nilm-datasets](../../nilm-datasets.md)), nên hai hộ này không còn là hộ chưa xem. Tập khóa còn **15 hộ**. Các ngưỡng tính trên 17 hộ và 43 cặp (G0, G5) phải tính lại trước khi mở tập khóa.
+Báo cáo khóa 17 hộ làm kiểm định. Dự án đã dùng ENERTALK H0 và H5 (nilm-datasets), nên hai hộ này không còn là hộ chưa xem. Tập khóa còn **15 hộ**. Các ngưỡng tính trên 17 hộ và 43 cặp (G0, G5) phải tính lại trước khi mở tập khóa.
 
 ## Chưa được tuyên bố
 

@@ -1,5 +1,5 @@
 # Attacks on the privacy controls (checklist D9-1, D9-4, D9-5), kept as evidence:
-# docs/legal/privacy/attacks.md lists each one with its outcome. No call leaves the test.
+# docs/eval/legal/privacy/attacks.md lists each one with its outcome. No call leaves the test.
 
 import ast
 import uuid

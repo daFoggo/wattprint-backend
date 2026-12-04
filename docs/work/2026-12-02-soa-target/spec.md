@@ -9,7 +9,7 @@ Intent: intent.md. Status: approved (quyền quyết được người dùng gia
 5. Kế hoạch theo mốc, mỗi mốc kết thúc bằng hệ thống chạy được và nêu yêu cầu đề nào đạt thêm.
 
 ## Design
-Thân thiết kế là `docs/architecture/target.md` (nguồn duy nhất; không chép lại ở đây). Tóm tắt: giữ Python/FastAPI và Keycloak; Envoy; RabbitMQ; bốn service account, energy, copilot, text2sql; mỗi service một database; text2sql nhận số liệu từ energy qua sự kiện vào read model riêng; saga xóa tài khoản do account điều phối.
+Thân thiết kế là `docs/system/architecture/target.md` (nguồn duy nhất; không chép lại ở đây). Tóm tắt: giữ Python/FastAPI và Keycloak; Envoy; RabbitMQ; bốn service account, energy, copilot, text2sql; mỗi service một database; text2sql nhận số liệu từ energy qua sự kiện vào read model riêng; saga xóa tài khoản do account điều phối.
 
 ## Approaches considered
 - **DB:** một instance nhiều schema (rẻ, nhưng vẫn dùng chung DB: bị loại); mỗi service một database (chọn).

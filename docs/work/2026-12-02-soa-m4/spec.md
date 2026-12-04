@@ -1,6 +1,6 @@
 # M4 Copilot: spec (lane L)
 
-Record: docs/architecture/target.md section 10 M4, sections 4, 7.4, 7.5. The user delegated all calls ("làm đến hết, không chờ duyệt"); this spec is its own approval.
+Record: docs/system/architecture/target.md section 10 M4, sections 4, 7.4, 7.5. The user delegated all calls ("làm đến hết, không chờ duyệt"); this spec is its own approval.
 
 ## Goal
 Copilot becomes the third service with its own code. It keeps the LLM loop, privacy and guard, conversations, documents, voice. Every number comes from energy over HTTP.

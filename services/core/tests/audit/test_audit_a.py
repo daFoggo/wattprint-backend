@@ -106,10 +106,9 @@ async def test_energy_gate_one_percent(energy_numbers):
     """The 1% gate on days with coverage >= 95%, measured against the RESTATED reference of spec
     section 9 (flagged samples dropped before integrating, gap cap 120 s). The original reference
     (cap 5 x median, flagged = missing) is only a recorded diagnostic (energy_vs_exact_*). The gate
-    fails today (docs/database/audit.md, "Verdicts"): passes if no day exceeds 1%, is an xfail
-    carrying the measured numbers while the result is no worse than the recorded baseline, and
-    FAILS if days over the gate, the maximum or the p95 got worse.
-    """
+    fails today (docs/system/database/audit.md, "Verdicts"): passes if no day exceeds 1%, is an
+    xfail carrying the measured numbers while the result is no worse than the recorded baseline, and
+    FAILS if days over the gate, the maximum or the p95 got worse."""
     base = results.load().get("energy_gate_baseline", {})
     measured, original = {}, {}
     for house, (_sid, _cad, exact, view, variants) in energy_numbers.items():
@@ -141,7 +140,7 @@ async def test_energy_gate_one_percent(energy_numbers):
     assert not worse, f"gate result got WORSE than the recorded baseline: {worse}"
     pytest.xfail(
         f"1% gate fails against the restated reference ({GATE_REFERENCE}), as recorded "
-        f"(docs/database/audit.md, Verdicts): {measured}; original reference (diagnostic): "
+        f"(docs/system/database/audit.md, Verdicts): {measured}; original reference (diagnostic): "
         f"{original}"
     )
 

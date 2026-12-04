@@ -10,7 +10,7 @@ Intent: intent.md. Status: approved (quyền quyết được giao). Record: non
 6. Đối chiếu từng yêu cầu bắt buộc và điểm cộng của đề với phần tử của thiết kế.
 
 ## Design
-Thân là docs/architecture/target.md (nguồn duy nhất). Bằng chứng: research.md.
+Thân là docs/system/architecture/target.md (nguồn duy nhất). Bằng chứng: research.md.
 
 ## Approaches considered
 - Thông báo ở lại insight (bảo thủ) vs tách service riêng: chọn tách vì SMTP chạy trong giao dịch có khóa dòng (mail.py:217-250), claim trước khi gửi, Telegram không kiểm đồng ý, mail đọc thô bảng của account và energy.

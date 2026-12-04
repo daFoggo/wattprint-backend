@@ -1,4 +1,5 @@
-"""Count what still crosses a service boundary (docs/architecture/target.md, section 3, M0.2).
+"""Count what still crosses a service boundary (docs/system/architecture/target.md, section 3,
+M0.2).
 
 Targets are the services of the final architecture. Three counters, each a set of pairs:
   fk      ForeignKey("<table>...") in a model whose service does not own the table

@@ -27,7 +27,7 @@ Làn M. Base: fastapi `5270e87`, agent `4a44817`, nextjs `4410d19`.
 - Agent `scripts/verify.sh`: 401 test, conventions 393 file, 82 test `test:charts`. `alembic check` đạt trên database tạm sau hai revision mới.
 - Nextjs `pnpm check`: 17/17.
 - Trình duyệt (dev server dashboard, built-in browser): trang đăng nhập, danh sách nhà demo, tạo khách và vào nhà REFIT House 2 qua Envoy, các trang thiết bị, cảnh báo, cài đặt; hộp đồng ý của Wappi hiện (không bấm Đồng ý: đó là chấp nhận điều khoản). Log account, copilot, notification, envoy: không có 4xx/5xx lạ, không `permission denied`. Dựng lại account, copilot, notification với role `*_app`, psql xác nhận role không tạo được bảng.
-- Khôi phục bản dump energy vào database trống theo `docs/deploy.md`: 8,9 triệu dòng `tb_reading` trở lại.
+- Khôi phục bản dump energy vào database trống theo `docs/system/deploy.md`: 8,9 triệu dòng `tb_reading` trở lại.
 - Dựng lại agent (`up --build backend ingestion-worker`) bắt được một lỗi của R1 sửa sai (`ALLOW_INSECURE_DEV: ""` không phải bool); đổi thành `"0"`. Đồng bộ lại metadata: 12/12 view và 63/114 cột có mô tả.
 
 ## Review

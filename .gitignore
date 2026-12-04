@@ -44,7 +44,7 @@ dataset/refit_smart_home/
 dataset/external/
 
 # 115 MB screen recording, over the GitHub 100 MB file limit; keep local only
-docs/course/deliverables/sense-reference/*.mp4
+docs/references/sense/*.mp4
 
 # third-party papers (publisher or preprint copies): read locally, do not redistribute
 docs/work/*/papers/*.pdf

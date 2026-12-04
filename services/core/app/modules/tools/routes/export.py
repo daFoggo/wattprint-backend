@@ -1,5 +1,5 @@
-"""What text2sql copies into its own database (docs/architecture/target.md 7.5): the rows behind
-the copilot_ro views, each with the home_id its views filter on. Columns are pinned by
+"""What text2sql copies into its own database (docs/system/architecture/target.md 7.5): the rows
+behind the copilot_ro views, each with the home_id its views filter on. Columns are pinned by
 tests/analytics_contract.json on both sides."""
 
 import hmac

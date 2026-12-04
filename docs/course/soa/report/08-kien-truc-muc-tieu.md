@@ -1,6 +1,6 @@
 # Chương 8. Liên lạc giữa các service
 
-Chương này mô tả cách bốn service backend và text2sql nói chuyện với nhau: lời gọi đồng bộ, sự kiện qua RabbitMQ và saga xóa tài khoản. Sơ đồ tổng thể và bảng sở hữu dữ liệu nằm ở chương 2 (Hình 2.1, Hình 2.3); thiết kế và lộ trình ở [target.md](../../../architecture/target.md).
+Chương này mô tả cách bốn service backend và text2sql nói chuyện với nhau: lời gọi đồng bộ, sự kiện qua RabbitMQ và saga xóa tài khoản. Sơ đồ tổng thể và bảng sở hữu dữ liệu nằm ở chương 2 (Hình 2.1, Hình 2.3); thiết kế và lộ trình ở [target.md](../../../system/architecture/target.md).
 
 ## 8.1 Gọi đồng bộ
 
