@@ -306,6 +306,7 @@ class ChatService:
                     user_id=paused.user_id,
                     snapshot=paused.snapshot,
                     expires_at=paused.expires_at,
+                    masked_values=paused.masked_values or None,
                 )
             )
             await self.session.commit()

@@ -3724,7 +3724,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "aiosqlite" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "ruff" },
@@ -3740,6 +3739,7 @@ nilm = [
     { name = "xformers" },
 ]
 text2sql = [
+    { name = "aiosqlite" },
     { name = "cryptography" },
     { name = "langchain-core" },
     { name = "langchain-openai" },
@@ -3769,7 +3769,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aiosqlite", specifier = ">=0.20" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-asyncio", specifier = ">=0.24" },
     { name = "ruff", specifier = ">=0.6" },
@@ -3785,6 +3784,7 @@ nilm = [
     { name = "xformers", specifier = ">=0.0.35" },
 ]
 text2sql = [
+    { name = "aiosqlite", specifier = ">=0.20" },
     { name = "cryptography", specifier = ">=50.0.2" },
     { name = "langchain-core", specifier = ">=1.8.0" },
     { name = "langchain-openai", specifier = ">=1.0" },

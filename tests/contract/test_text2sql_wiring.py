@@ -18,3 +18,8 @@ def test_compose_runs_text2sql_itself():
     assert "host.docker.internal" not in compose
     for service in ("text2sql-db", "qdrant", "text2sql", "text2sql-worker"):
         assert f"\n  {service}:\n" in compose
+
+
+def test_compose_refuses_an_empty_text2sql_service_key():
+    # The service will not start without it; say so up front instead of restarting forever.
+    assert "${TEXT2SQL_SERVICE_KEY:?" in COMPOSE.read_text(encoding="utf-8")

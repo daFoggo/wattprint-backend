@@ -29,9 +29,10 @@ async def chat(body: ChatIn, session: DbSession, chat_service: ChatServiceDep) -
     if await session.get(DatabaseConnection, body.connection_id) is None:
         raise Text2SqlConnectionNotFoundError()
     # Each request is its own task with its own copy of the context, so nothing leaks.
-    SCOPE_TOKEN.set(await open_scope(session, body.claim))
+    token, owner = await open_scope(session, body.claim)
+    SCOPE_TOKEN.set(token)
     return await chat_service.chat(
-        body.connection_id, body.question, body.chat_history, body.user_id, body.resume_id
+        body.connection_id, body.question, body.chat_history, owner or body.user_id, body.resume_id
     )
 
 

@@ -79,12 +79,13 @@ class ChatStream:
                 if await service.session.get(DatabaseConnection, body.connection_id) is None:
                     raise Text2SqlConnectionNotFoundError()
                 # The task has its own copy of the context, so the token does not leak.
-                SCOPE_TOKEN.set(await open_scope(service.session, body.claim))
+                token, owner = await open_scope(service.session, body.claim)
+                SCOPE_TOKEN.set(token)
                 prepared = await service.prepare(
                     body.connection_id,
                     body.question,
                     body.chat_history,
-                    body.user_id,
+                    owner or body.user_id,
                     body.resume_id,
                 )
                 ready = True

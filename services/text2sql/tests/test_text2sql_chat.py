@@ -512,6 +512,15 @@ class ChatClarificationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(paused.resume_id, checkpoints.rows)
         self.assertEqual(session.events[-2:], ["rollback", "commit"])
 
+    async def test_restored_checkpoint_keeps_its_masked_values(self) -> None:
+        service, _, checkpoints = clarifying_service(ClarifyingAgent(fail_on_reply=True))
+        paused = await service.chat(CONNECTION_ID, "câu hỏi", [])
+        checkpoints.rows[paused.resume_id].masked_values = {"<PHONE_1>": "0912345678"}
+        with self.assertRaises(Text2SqlAgentUnavailableError):
+            await service.chat(CONNECTION_ID, "Huế", [], resume_id=paused.resume_id)
+        restored = checkpoints.rows[paused.resume_id]
+        self.assertEqual(restored.masked_values, {"<PHONE_1>": "0912345678"})
+
 
 class ChatRouteTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -964,7 +973,11 @@ class ServiceCallTests(unittest.TestCase):
     def open_scope(self, module: str) -> None:
         opened = patch(
             f"{TEXT2SQL}.{module}.open_scope",
-            AsyncMock(side_effect=lambda session, claim: claim and "t-" + claim),
+            AsyncMock(
+                side_effect=lambda session, claim: (
+                    ("t-" + claim, "home:h") if claim else (None, None)
+                )
+            ),
         )
         opened.start()
         self.addCleanup(opened.stop)
@@ -986,6 +999,13 @@ class ServiceCallTests(unittest.TestCase):
         app.dependency_overrides[get_chat_service_factory] = lambda: lambda: nullcontext(service)
         self.assertEqual(self.post("/chat/stream", claim="c").status_code, 200)
         self.assertEqual(agent.tokens, ["t-c", "t-c"])
+
+    def test_a_paused_question_belongs_to_the_claims_home(self) -> None:
+        self.open_scope("routes.router_chat")
+        service, _, checkpoints = clarifying_service(ClarifyingAgent())
+        app.dependency_overrides[get_chat_service] = lambda: service
+        self.assertEqual(self.post(claim="c").status_code, 200)
+        self.assertEqual([row.user_id for row in checkpoints.rows.values()], ["home:h"])
 
     def test_a_bad_claim_is_refused_before_any_answer(self) -> None:
         agent = ScopeAgent()

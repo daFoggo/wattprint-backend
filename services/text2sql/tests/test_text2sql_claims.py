@@ -52,13 +52,13 @@ class ClaimTests(unittest.IsolatedAsyncioTestCase):
         result.scalar_one.return_value = "token-1"
         session = Mock(execute=AsyncMock(return_value=result), commit=AsyncMock())
         with patch.object(settings, "text2sql_service_key", SecretStr(KEY)):
-            token = await open_scope(session, claims.sign(HOME, "daily", KEY))
-        self.assertEqual(token, "token-1")
+            token, owner = await open_scope(session, claims.sign(HOME, "daily", KEY))
+        self.assertEqual((token, owner), ("token-1", f"home:{HOME}"))
         self.assertEqual(session.execute.await_args.args[1], {"h": HOME, "d": "daily"})
         session.commit.assert_awaited_once_with()
 
     async def test_no_claim_opens_no_scope(self) -> None:
-        self.assertIsNone(await open_scope(None, None))
+        self.assertEqual(await open_scope(None, None), (None, None))
 
 
 if __name__ == "__main__":
