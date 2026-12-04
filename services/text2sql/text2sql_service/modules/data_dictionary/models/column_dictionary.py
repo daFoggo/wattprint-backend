@@ -7,11 +7,11 @@ from text2sql_service.base_model import AuditedModel
 
 
 class ColumnDictionary(AuditedModel):
-    __tablename__ = "column_dictionaries"
+    __tablename__ = "tb_column_dictionaries"
 
     column_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_columns.id", ondelete="CASCADE"),
+        ForeignKey("tb_database_columns.id", ondelete="CASCADE"),
         nullable=False,
         unique=True,
     )
@@ -27,7 +27,7 @@ class ColumnDictionary(AuditedModel):
         Boolean, nullable=False, default=False, server_default=false()
     )
     referenced_column_id: Mapped[UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("database_columns.id", ondelete="SET NULL"), index=True
+        Uuid(as_uuid=True), ForeignKey("tb_database_columns.id", ondelete="SET NULL"), index=True
     )
     contains_pii: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=false()

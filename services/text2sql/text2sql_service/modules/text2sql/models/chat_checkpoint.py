@@ -8,12 +8,12 @@ from text2sql_service.base_model import TECHNICAL_SCHEMA, BaseModel
 
 
 class ChatCheckpoint(BaseModel):
-    __tablename__ = "text2sql_chat_checkpoints"
+    __tablename__ = "tb_text2sql_chat_checkpoints"
     __table_args__ = ({"schema": TECHNICAL_SCHEMA},)
 
     connection_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_connections.id", ondelete="CASCADE"),
+        ForeignKey("tb_database_connections.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )

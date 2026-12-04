@@ -8,12 +8,12 @@ from text2sql_service.base_model import BaseModel
 
 
 class DatabaseSchema(BaseModel):
-    __tablename__ = "database_schemas"
+    __tablename__ = "tb_database_schemas"
     __table_args__ = (UniqueConstraint("connection_id", "name"),)
 
     connection_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_connections.id", ondelete="CASCADE"),
+        ForeignKey("tb_database_connections.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )

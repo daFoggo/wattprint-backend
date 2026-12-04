@@ -5,7 +5,7 @@ from text2sql_service.base_model import BaseModel
 
 
 class DatabaseConnection(BaseModel):
-    __tablename__ = "database_connections"
+    __tablename__ = "tb_database_connections"
 
     name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     dialect: Mapped[str] = mapped_column(String(64), nullable=False)

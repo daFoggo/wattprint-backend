@@ -71,8 +71,6 @@ select = ["E", "F", "I", "B", "UP", "N"]
 ignore = ["B008"]
 
 [tool.ruff.lint.per-file-ignores]
-# replaced by one baseline revision in Task 5 of docs/work/2026-12-04-agent-merge, then this line goes
-"services/text2sql/alembic/versions/**" = ["E501", "B905"]
 # research model code keeps its original naming (GRUDetector.py, B/L tensor-shape args) and line length
 "services/core/app/ml/**" = ["N999", "N803", "N812", "E501"]
 

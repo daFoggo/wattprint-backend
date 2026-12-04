@@ -16,7 +16,7 @@ from text2sql_service.base_model import AuditedModel, Base
 
 
 class Metric(AuditedModel):
-    __tablename__ = "metrics"
+    __tablename__ = "tb_metrics"
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     label: Mapped[str | None] = mapped_column(String(255))
     expression: Mapped[str] = mapped_column(Text, nullable=False)
@@ -28,24 +28,24 @@ class Metric(AuditedModel):
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=true())
     table_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_tables.id", ondelete="SET NULL"),
+        ForeignKey("tb_database_tables.id", ondelete="SET NULL"),
         index=True,
     )
 
 
 metric_domains = Table(
-    "metric_domains",
+    "tb_metric_domains",
     Base.metadata,
     Column(
         "metric_id",
         Uuid(as_uuid=True),
-        ForeignKey("metrics.id", ondelete="CASCADE"),
+        ForeignKey("tb_metrics.id", ondelete="CASCADE"),
         primary_key=True,
     ),
     Column(
         "domain_id",
         Uuid(as_uuid=True),
-        ForeignKey("business_domains.id", ondelete="CASCADE"),
+        ForeignKey("tb_business_domains.id", ondelete="CASCADE"),
         primary_key=True,
         index=True,
     ),

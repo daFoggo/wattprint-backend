@@ -18,14 +18,14 @@ from text2sql_service.base_model import AuditedModel, Base, BaseModel
 
 
 class GlossaryTerm(AuditedModel):
-    __tablename__ = "glossary_terms"
+    __tablename__ = "tb_glossary_terms"
     __table_args__ = (
         UniqueConstraint("connection_id", "normalized_name", name="uq_glossary_term_name"),
     )
 
     connection_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_connections.id", ondelete="CASCADE"),
+        ForeignKey("tb_database_connections.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -34,18 +34,18 @@ class GlossaryTerm(AuditedModel):
 
 
 glossary_term_domains = Table(
-    "glossary_term_domains",
+    "tb_glossary_term_domains",
     Base.metadata,
     Column(
         "term_id",
         Uuid(as_uuid=True),
-        ForeignKey("glossary_terms.id", ondelete="CASCADE"),
+        ForeignKey("tb_glossary_terms.id", ondelete="CASCADE"),
         primary_key=True,
     ),
     Column(
         "domain_id",
         Uuid(as_uuid=True),
-        ForeignKey("business_domains.id", ondelete="CASCADE"),
+        ForeignKey("tb_business_domains.id", ondelete="CASCADE"),
         primary_key=True,
         index=True,
     ),
@@ -53,7 +53,7 @@ glossary_term_domains = Table(
 
 
 class GlossaryRevision(BaseModel):
-    __tablename__ = "glossary_revisions"
+    __tablename__ = "tb_glossary_revisions"
     __table_args__ = (
         UniqueConstraint("term_id", "number", name="uq_glossary_revision_number"),
         CheckConstraint("status IN ('draft', 'approved', 'revoked')", name="status_valid"),
@@ -61,7 +61,7 @@ class GlossaryRevision(BaseModel):
 
     term_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("glossary_terms.id", ondelete="CASCADE"),
+        ForeignKey("tb_glossary_terms.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -74,7 +74,7 @@ class GlossaryRevision(BaseModel):
 
 
 class GlossaryLink(BaseModel):
-    __tablename__ = "glossary_links"
+    __tablename__ = "tb_glossary_links"
     __table_args__ = (
         CheckConstraint("kind IN ('table', 'column', 'metric')", name="kind_valid"),
         CheckConstraint(
@@ -93,17 +93,17 @@ class GlossaryLink(BaseModel):
 
     revision_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("glossary_revisions.id", ondelete="CASCADE"),
+        ForeignKey("tb_glossary_revisions.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     kind: Mapped[str] = mapped_column(String(16), nullable=False)
     table_id: Mapped[UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("database_tables.id", ondelete="CASCADE"), index=True
+        Uuid(as_uuid=True), ForeignKey("tb_database_tables.id", ondelete="CASCADE"), index=True
     )
     column_id: Mapped[UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("database_columns.id", ondelete="CASCADE"), index=True
+        Uuid(as_uuid=True), ForeignKey("tb_database_columns.id", ondelete="CASCADE"), index=True
     )
     metric_id: Mapped[UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("metrics.id", ondelete="CASCADE"), index=True
+        Uuid(as_uuid=True), ForeignKey("tb_metrics.id", ondelete="CASCADE"), index=True
     )

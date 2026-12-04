@@ -10,7 +10,7 @@ from text2sql_service.base_model import Base
 
 configure_mappers()
 tables = [table.name for table in Base.metadata.sorted_tables]
-assert "data_layers" in tables and "text2sql_ingestion_jobs" in tables, tables
+assert "tb_data_layers" in tables and "tb_text2sql_ingestion_jobs" in tables, tables
 """
 
 

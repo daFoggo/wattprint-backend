@@ -90,7 +90,7 @@ class AnalyticsSyncTests(unittest.IsolatedAsyncioTestCase):
     async def test_a_day_old_copy_is_replaced_whole(self) -> None:
         await self.run_sync()
         await self.session.execute(
-            text("UPDATE analytics.sync_state SET full_at = now() - interval '25 hours'")
+            text("UPDATE analytics.tb_sync_state SET full_at = now() - interval '25 hours'")
         )
         self.energy.data["reading_1d"] = [self.reading(0, 5.0)]
         await self.run_sync()

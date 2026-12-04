@@ -7,12 +7,12 @@ from text2sql_service.base_model import AuditedModel
 
 
 class IndicatorAggregation(AuditedModel):
-    __tablename__ = "indicator_aggregations"
+    __tablename__ = "tb_indicator_aggregations"
     __table_args__ = (UniqueConstraint("table_dictionary_id", "source_code"),)
 
     table_dictionary_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("table_dictionaries.id", ondelete="CASCADE"),
+        ForeignKey("tb_table_dictionaries.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )

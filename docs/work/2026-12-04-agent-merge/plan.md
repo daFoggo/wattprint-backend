@@ -80,8 +80,8 @@ Mỗi gạch là một vòng: test đỏ hoặc test sẵn có, đổi, test xan
 - [x] `ServiceClient` (chỉ có bản async) cho `/internal/export`, cùng lúc với đổi async.
 - [x] Engine và session async (`asyncpg`); đổi từng module từ `database_connection` ra ngoài, rồi `text2sql` (graph, agent tool, truy vấn bản đọc, worker).
 - [x] `Base`, `BaseRepository` của `wattprint_common`.
-- [ ] Bảng `tb_`, `uuidv7()`; sửa SQL tay, view bản đọc, `sql_guard` (test chặn ghi và chặn bảng ngoài phạm vi phải đỏ khi cố ý nới).
-- [ ] Một revision baseline; role `text2sql_app`; xóa revision cũ. Verify: database trống upgrade, downgrade, upgrade; `alembic check` sạch.
+- [x] Bảng `tb_`, `uuidv7()`; sửa SQL tay, view bản đọc, `sql_guard` (test chặn ghi và chặn bảng ngoài phạm vi phải đỏ khi cố ý nới).
+- [x] Một revision baseline; role `text2sql_app`; xóa revision cũ. Verify: database trống upgrade, downgrade, upgrade; `alembic check` sạch.
 
 ### Task 6: CI, quy tắc, tài liệu
 
@@ -116,7 +116,8 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - Task 3 xong: 347 test text2sql (bỏ qua 18), contract + copilot + export 178 passed, bảng đối chiếu khớp.
 - Task 4 xong: ruff chung, `uv run --group text2sql pytest services/text2sql/tests` (329 passed, 18 skipped).
 - Task 5, phần async và mã nền chung: xong (332 passed, 18 skipped; chạy đủ hạ tầng thì không skip; bảng đối chiếu khớp, worker tự kéo lại sau restart).
-- Tiếp: Task 5, bảng `tb_`, baseline, role.
+- Task 5 xong: text2sql 329 passed, 18 skipped (bỏ 3 test của revision cũ); chạy đủ hạ tầng không skip; DB trống upgrade/downgrade/upgrade, `alembic check` sạch; volume `text2sql-db` tạo lại.
+- Tiếp: Task 6.
 - Build compose phải chạy từ đường dẫn `D:\` (PowerShell); từ `d:` thì bake từ chối.
 - Câu Wappi (dòng 11) dao động theo LLM: một lần trả "không có dữ liệu", hai lần chạy lại trùng số mốc.
 
@@ -136,3 +137,6 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - Test text2sql bị bỏ qua khi không cài nhóm `text2sql` (image khác không có gói đó).
 - Bỏ hai test khóa/token chung trong text2sql: cùng một thư viện, `tests/contract/test_claims.py` giữ định dạng.
 - Khác biệt do asyncpg: PostgreSQL tự từ chối nhiều lệnh (`42601`); `:từ` trong SQL không còn là tham số; checkpoint tạm dừng được khôi phục cả khi hủy; 5xx/timeout khi kéo bản đọc ghi log tên lỗi của `ServiceClient`, 30 giây là hạn cho cả lần gọi.
+- Baseline không còn bảng, cột của các phần đã gỡ (Task 1); DB text2sql cũ phải tạo lại volume.
+- `reading_1h/1d`, `device_estimate_1h/1d` của bản đọc giữ tên, như ở energy.
+- Test BM25 đổi câu hỏi thứ hai thành `số đơn`: câu cũ khớp hai tài liệu, thứ tự hòa của dense làm test chập chờn.

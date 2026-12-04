@@ -41,7 +41,7 @@ def attach_technical_schema_to_sqlite(dbapi_connection: object, connection_recor
 
 
 class IngestionJob(BaseModel):
-    __tablename__ = "text2sql_ingestion_jobs"
+    __tablename__ = "tb_text2sql_ingestion_jobs"
     __table_args__ = (
         Index(
             "uq_text2sql_ingestion_jobs_pending",
@@ -62,7 +62,7 @@ class IngestionJob(BaseModel):
 
     connection_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_connections.id", ondelete="CASCADE"),
+        ForeignKey("tb_database_connections.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )

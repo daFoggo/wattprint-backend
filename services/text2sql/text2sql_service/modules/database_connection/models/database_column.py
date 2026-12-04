@@ -7,12 +7,12 @@ from text2sql_service.base_model import BaseModel
 
 
 class DatabaseColumn(BaseModel):
-    __tablename__ = "database_columns"
+    __tablename__ = "tb_database_columns"
     __table_args__ = (UniqueConstraint("table_id", "name"),)
 
     table_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("database_tables.id", ondelete="CASCADE"),
+        ForeignKey("tb_database_tables.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )

@@ -5,7 +5,7 @@ from text2sql_service.base_model import AuditedModel
 
 
 class DataLayer(AuditedModel):
-    __tablename__ = "data_layers"
+    __tablename__ = "tb_data_layers"
 
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     description: Mapped[str | None] = mapped_column(Text)

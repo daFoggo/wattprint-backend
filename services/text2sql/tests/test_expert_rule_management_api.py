@@ -1,16 +1,10 @@
 import unittest
 from uuid import uuid4
 
-from alembic.autogenerate import compare_metadata
-from alembic.migration import MigrationContext
-from alembic.operations import Operations
 from fastapi.testclient import TestClient
-from migration_loader import load_migration
-from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 from sqlite_db import SqliteDatabase
 
-from text2sql_service.base_model import TECHNICAL_SCHEMA, Base
 from text2sql_service.main import app
 from text2sql_service.modules.business_model.models import BusinessDomain
 from text2sql_service.modules.database_connection.models import (
@@ -336,40 +330,6 @@ class ExpertRuleManagementApiTests(unittest.TestCase):
             ),
             1,
         )
-
-    def test_migration_upgrade_and_downgrade(self) -> None:
-        migration = load_migration(
-            "init_expert_rule_management_module/b9f4d7a2c183_create_expert_rule_management"
-        )
-        domains = load_migration(
-            "init_expert_rule_management_module/9b3e6f2a8c51_expert_rule_business_domains"
-        )
-        tables = (
-            "expert_rule_metric_links",
-            "expert_rule_glossary_links",
-            "expert_rule_revisions",
-            "expert_rules",
-        )
-        with self.engine.begin() as connection:
-            for table in ("expert_rule_domains", *tables):
-                connection.exec_driver_sql(f"DROP TABLE IF EXISTS {table}")
-            context = MigrationContext.configure(
-                connection,
-                opts={
-                    "include_object": lambda obj, name, type_, reflected, compare_to: (
-                        getattr(obj, "schema", None) != TECHNICAL_SCHEMA
-                    )
-                },
-            )
-            with Operations.context(context):
-                migration.upgrade()
-                domains.upgrade()
-            self.assertTrue(set(tables) <= set(inspect(connection).get_table_names()))
-            self.assertEqual(compare_metadata(context, Base.metadata), [])
-            with Operations.context(context):
-                domains.downgrade()
-                migration.downgrade()
-            self.assertFalse(set(tables) & set(inspect(connection).get_table_names()))
 
 
 if __name__ == "__main__":

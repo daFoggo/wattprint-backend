@@ -7,12 +7,12 @@ from text2sql_service.base_model import AuditedModel
 
 
 class ColumnSynonym(AuditedModel):
-    __tablename__ = "column_synonyms"
+    __tablename__ = "tb_column_synonyms"
     __table_args__ = (UniqueConstraint("column_dictionary_id", "synonym"),)
 
     column_dictionary_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("column_dictionaries.id", ondelete="CASCADE"),
+        ForeignKey("tb_column_dictionaries.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
