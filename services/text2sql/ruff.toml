@@ -1,0 +1,11 @@
+# The agent's own rules while the code is moved as it was; Task 4 of docs/work/2026-12-04-agent-merge removes this file.
+line-length = 120
+src = ["."]
+force-exclude = true
+extend-exclude = ["alembic/versions"]
+
+[lint]
+select = ["E501", "I"]
+
+[format]
+exclude = ["**/*.py"]

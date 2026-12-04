@@ -53,11 +53,11 @@
 
 **Files:** Create `services/text2sql/**` (`backend/`→`text2sql_service/`, `agent_package`→`agent/`, `migrations`→`alembic/`, `tests`, `scripts`, `alembic.ini`, `Dockerfile`); Modify `pyproject.toml`, `uv.lock`, `docker-compose.yml`, `.env.example`, `services/copilot/copilot_service/settings.py`, `services/core/app/config.py`
 
-- [ ] Chép; đổi import `backend.` → `text2sql_service.`, gồm chuỗi module trong `chat_graph.py`, `model_registry.py`, `alembic.ini`, `mock.patch`.
-- [ ] Dependency group `text2sql`; `uv lock`; ghi gói của service khác bị đổi phiên bản.
-- [ ] Test trước: `tests/contract/test_text2sql_wiring.py` (URL `http://text2sql:11093`, không còn `host.docker.internal`); `test_health.py` (`/api/v1/health` 200 không cần khóa).
-- [ ] Compose theo R3 đến R6; Dockerfile theo `services/copilot/Dockerfile`.
-- [ ] Verify: `docker compose up -d --build` healthy; bảng đối chiếu khớp. **Đây là mốc "chạy y như trước" để so cho Task 3 đến 5.**
+- [x] Chép; đổi import `backend.` → `text2sql_service.`, gồm chuỗi module trong `chat_graph.py`, `model_registry.py`, `alembic.ini`, `mock.patch`.
+- [x] Dependency group `text2sql`; `uv lock`; ghi gói của service khác bị đổi phiên bản.
+- [x] Test trước: `tests/contract/test_text2sql_wiring.py` (URL `http://text2sql:11093`, không còn `host.docker.internal`); `test_health.py` (`/api/v1/health` 200 không cần khóa).
+- [x] Compose theo R3 đến R6; Dockerfile theo `services/copilot/Dockerfile`.
+- [x] Verify: `docker compose up -d --build` healthy; bảng đối chiếu khớp. **Đây là mốc "chạy y như trước" để so cho Task 3 đến 5.**
 
 ### Task 3: Cấu trúc và mã chung
 
@@ -111,7 +111,8 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 ## Trạng thái bàn giao (04/12/2026)
 
 - Task 0, 1 xong. Dọn đã commit ở repo agent (`f1359dd`): 347 test, bỏ qua 18; bảng đối chiếu khớp sau khi dựng lại.
-- Tiếp: Task 2.
+- Task 2 xong: stack chạy `services/text2sql` (348 test, bỏ qua 18; contract + copilot + export/watch/outbound 202 passed); bảng đối chiếu khớp. Connection `wattprint` mới, id đã ghi vào `.env`. Stack agent cũ đã dừng (chưa xóa).
+- Tiếp: Task 3.
 - Câu Wappi (dòng 11) dao động theo LLM: một lần trả "không có dữ liệu", hai lần chạy lại trùng số mốc.
 
 ## Phán quyết
@@ -119,4 +120,7 @@ Trước Task 8, thư mục agent còn nguyên: đổi `TEXT2SQL_URL` về `http
 - Bỏ trường nguồn Superset của metric (`origin`, `source_*`) cùng phần đồng bộ, dù chạm response ngoài R1. Sai thì: client cũ thiếu trường; không có client nào.
 - Prompt agent và kết quả preprocess bỏ phần `own_knowledge` vì là một phần của module bị gỡ.
 - `ChatIn` cấm trường lạ (`extra="forbid"`); copilot và core chỉ gửi `connection_id`, `question`, `claim`. Response bỏ `conversation_id`, `turn_id`, stream bỏ event `turn`.
+- Nhóm `nilm` và `text2sql` khai `conflicts` trong uv (presidio cần numpy < 2.5); chỉ image text2sql dùng numpy 2.4.
+- `services/text2sql/ruff.toml` giữ luật cũ của agent cho tới Task 4; `check_conventions.py` không chép, luật import của `agent/` vào `check_boundaries.py` ở Task 3/4.
+- `TEXT2SQL_APP_PASSWORD` và role chỉ ghi dòng đến cùng baseline ở Task 5.
 - Giữ `scripts/text2sql_eval` (spec không liệt kê bỏ); `questions.json` vẫn hỏi về kho thời tiết đã gỡ.
