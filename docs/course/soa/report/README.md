@@ -3,6 +3,8 @@
 Nguồn: các chương `00-front.md` đến `99-phu-luc.md` và `figures/*.svg`. Kết quả:
 `docs/course/soa/BaoCao-SOA-WattPrint.docx` và `docs/course/soa/BaoCao-SOA-WattPrint.pdf`.
 
+`build_report.py` đọc mẫu `docs/course/soa/template/ref_style.docx`. Mẫu này không còn trong repo, nên muốn dựng phải trỏ `TEMPLATE` tới một file mẫu khác.
+
 Cần: Python 3 (chỉ thư viện chuẩn), Chrome hoặc Edge (vẽ SVG thành PNG), Microsoft Word (cập nhật mục lục, xuất PDF).
 Đóng Word trước khi chạy. Chạy **từng lệnh một, từng tiến trình riêng** từ thư mục `docs/course/soa/report/build`:
 

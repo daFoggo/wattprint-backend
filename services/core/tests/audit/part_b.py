@@ -1,5 +1,5 @@
 """Audit part B stages: latency, refresh cost, cagg compression, policy drill, extrapolation,
-harness check.  Registered in tests/audit/run.py; numbers go to docs/database/audit-results.json.
+harness check.  Registered in tests/audit/run.py; numbers go to docs/system/database/audit-results.json.
 """
 
 # ruff: noqa: E501 - dense audit scripts with long SQL strings

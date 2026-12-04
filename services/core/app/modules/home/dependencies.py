@@ -16,7 +16,7 @@ from .utils import (
 
 async def get_identity(request: Request) -> GatewayIdentity:
     """Who the gateway named. No fallback to the database or the JWT: the account tables belong to
-    the account service (docs/architecture/target.md, section 6)."""
+    the account service (docs/system/architecture/target.md, section 6)."""
     if (who := gateway_identity(request)) is None:
         raise NotAuthenticatedError
     return who

@@ -7,7 +7,7 @@ paths:
 
 # Migrations: rules an agent must not miss
 
-Source of truth: docs/database/design.md "Quy tắc vận hành". This card is the short version; open the doc when a case is not here.
+Source of truth: docs/system/database/design.md "Quy tắc vận hành". This card is the short version; open the doc when a case is not here.
 
 - Every change is a new hand-written revision (versions/{public,ai,updates}); never edit or reformat an applied one. The DB must build from an empty volume with no manual step.
 - Continuous aggregates are created `WITH NO DATA`; refresh only in `autocommit_block()`, never in the migration transaction or a SQL function.

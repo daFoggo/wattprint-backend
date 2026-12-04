@@ -3,7 +3,7 @@
 Calls the real models (Wappi, then each judge per answer) and leaves no conversation or alert.
 
     docker compose exec -T api python -m scripts.wappi_eval "REFIT House 2" --split tune \
-        --out docs/wappi/results/baseline.json
+        --out docs/eval/wappi/results/baseline.json
 """
 
 import argparse

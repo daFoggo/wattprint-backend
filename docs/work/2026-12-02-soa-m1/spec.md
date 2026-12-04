@@ -1,6 +1,6 @@
 # Spec M1: cổng vào
 
-Lane L (auth, riskyPaths). Intent và quyết định: [target.md](../../architecture/target.md) mục 6, mục 10 M1; user giao quyền quyết (kickoff.md). Base: d10bdd6.
+Lane L (auth, riskyPaths). Intent và quyết định: [target.md](../../system/architecture/target.md) mục 6, mục 10 M1; user giao quyền quyết (kickoff.md). Base: d10bdd6.
 
 ## Yêu cầu
 1. `GET/POST... /api/v1/internal/authz/{path}`: chỉ với `X-Service-Key`; đọc bearer token (đã được Envoy kiểm chữ ký, iss, aud, exp), kiểm `typ` và `azp`, tạo hồ sơ lần đầu, 403 khi `is_active` false, trả `X-Account-Id, X-Home-Id, X-Home-Role, X-Home-Detail, X-Home-Demo, X-Home-Owner, X-Consents, X-User-Roles` (`none` khi rỗng).

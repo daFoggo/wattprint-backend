@@ -6,15 +6,15 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 
 ## Tác nhân và luồng
 
-![Khách vãng lai xem landing, đăng nhập hoặc xem nhà demo; người dùng đã đăng nhập chuyển sang nhà demo qua backend](../../diagrams/ba-flows-access.svg)
+![Khách vãng lai xem landing, đăng nhập hoặc xem nhà demo; người dùng đã đăng nhập chuyển sang nhà demo qua backend](diagrams/ba-flows-access.svg)
 
 *Hình 1. Truy cập: khách và người dùng.*
 
-![Bốn màn hình của thành viên gọi bốn luồng backend: bảng điều khiển, hóa đơn, cảnh báo và chat Wappi](../../diagrams/ba-flows-member-views.svg)
+![Bốn màn hình của thành viên gọi bốn luồng backend: bảng điều khiển, hóa đơn, cảnh báo và chat Wappi](diagrams/ba-flows-member-views.svg)
 
 *Hình 2. Thành viên và người xem.*
 
-![Chủ nhà chia sẻ nhà, người dùng xóa tài khoản, job hệ thống nạp số đo, chạy NILM và cảnh báo, người vận hành quản trị agent](../../diagrams/ba-flows-owner-system.svg)
+![Chủ nhà chia sẻ nhà, người dùng xóa tài khoản, job hệ thống nạp số đo, chạy NILM và cảnh báo, người vận hành quản trị agent](diagrams/ba-flows-owner-system.svg)
 
 *Hình 3. Chủ nhà, xóa tài khoản và việc nền.*
 
@@ -72,7 +72,7 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 
 ### B13: chat Wappi
 
-![Một lượt chat Wappi: API kiểm tra đồng ý và lưu câu hỏi, gọi LLM song song với bộ lọc, lặp tối đa 4 vòng gọi công cụ rồi stream câu trả lời](../../diagrams/ba-b13-wappi-chat.svg)
+![Một lượt chat Wappi: API kiểm tra đồng ý và lưu câu hỏi, gọi LLM song song với bộ lọc, lặp tối đa 4 vòng gọi công cụ rồi stream câu trả lời](diagrams/ba-b13-wappi-chat.svg)
 
 *Hình 4. B13, một lượt chat Wappi.*
 
@@ -80,7 +80,7 @@ Nguồn: `app/modules/copilot/routes/copilot.py:53-67`, `app/modules/copilot/ser
 
 ### B18: chia sẻ nhà
 
-![Chia sẻ nhà: chủ nhà tạo mã, thành viên nhập mã và vào nhà, bị từ chối nếu quá 10 lần mỗi 15 phút, mã sai hoặc đã có nhà](../../diagrams/ba-b18-home-share.svg)
+![Chia sẻ nhà: chủ nhà tạo mã, thành viên nhập mã và vào nhà, bị từ chối nếu quá 10 lần mỗi 15 phút, mã sai hoặc đã có nhà](diagrams/ba-b18-home-share.svg)
 
 *Hình 5. B18, chia sẻ nhà bằng mã mời.*
 
@@ -88,7 +88,7 @@ Nguồn: `app/modules/home/services/members.py:31-95,129`.
 
 ### B20: xóa tài khoản
 
-![Xóa tài khoản: bị từ chối nếu thiếu khóa Keycloak hoặc chủ nhà còn thành viên, ngược lại xóa dữ liệu cục bộ rồi Keycloak, trả 204 hoặc 503 nếu Keycloak lỗi](../../diagrams/ba-b20-account-delete.svg)
+![Xóa tài khoản: bị từ chối nếu thiếu khóa Keycloak hoặc chủ nhà còn thành viên, ngược lại xóa dữ liệu cục bộ rồi Keycloak, trả 204 hoặc 503 nếu Keycloak lỗi](diagrams/ba-b20-account-delete.svg)
 
 *Hình 6. B20, xóa tài khoản.*
 

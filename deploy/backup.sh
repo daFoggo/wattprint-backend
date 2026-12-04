@@ -2,7 +2,7 @@
 # Dumps every WattPrint database to ./backups/<UTC timestamp>/ and keeps the newest KEEP (default 14) sets.
 # Run from the repo root on the host that runs compose, e.g. nightly from cron:
 #   17 2 * * *  cd /srv/wattprint-fastapi && ./deploy/backup.sh
-# Restore: docs/deploy.md, section "Khôi phục". A set is complete only when its folder has no .partial suffix.
+# Restore: docs/system/deploy.md, section "Khôi phục". A set is complete only when its folder has no .partial suffix.
 set -euo pipefail
 umask 077  # the dumps hold personal data and Keycloak password hashes
 cd "$(dirname "$0")/.."

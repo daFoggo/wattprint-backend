@@ -21,7 +21,7 @@ Duyệt: user giao quyền, 2026-12-02. Lane L. Chuẩn viết: memory `document
 | fastapi | `README.md` | sửa | `docker-compose.yml`, `app/main.py`, `app/config.py`, `.env.example`, `keycloak/realm/*.json` |
 | fastapi | `AGENTS.md`, `.claude/rules/{data,copilot}.md`, `app/modules/README.md`, `scripts/README.md` | sửa | `.claude/sdlc.json`, `scripts/check_boundaries.py`, import trong `app/modules/*`, `insight/worker.py`, `scripts/` |
 | fastapi | `docs/README.md` | mới: mục lục | bảng này |
-| fastapi | `docs/architecture/README.md` | viết lại (C4 container mermaid, bảng job) | `docker-compose.yml`, `app/main.py`, `*/worker.py`, `copilot/services/tools.py`, agent `compose.yaml` |
+| fastapi | `docs/system/architecture/README.md` | viết lại (C4 container mermaid, bảng job) | `docker-compose.yml`, `app/main.py`, `*/worker.py`, `copilot/services/tools.py`, agent `compose.yaml` |
 | fastapi | `docs/database-design.md` | gộp `database-design-guide.md` vào, có ER rút gọn | `app/modules/*/models`, `alembic/versions/**`, `billing/services/bill.py` |
 | fastapi | `docs/keycloak-auth.md` | viết lại: backend, web, mobile, khóa agent | `auth/dependencies.py`, `home/dependencies.py`, realm json, `packages/auth/src/keycloak/*`, expo `src/lib/auth-*.ts`, agent `router_chat.py` |
 | fastapi | `docs/nilm.md` | mới, ngắn | `nilm/worker.py`, `nilm/services/runner.py`, `work/2026-12-02-nilm-self-discovery/decision.md`, `work/2026-12-02-nilm-e0/results.json` |

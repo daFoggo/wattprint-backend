@@ -7,7 +7,7 @@ Profile wattprint (green accent, Geist titles, paper #ffffff). One accent per di
 | File | Type | Size | Forced out by the budget |
 |---|---|---|---|
 | architecture-containers | Architecture (overview) | doc-inline 960x600 | mailpit (dev only), Keycloak own Postgres, the three workers fold into one node (detail in architecture-workers), landing/dashboard split of the web |
-| architecture-workers | Architecture (detail) | doc-inline 960x600 | the 11 insight jobs (table in docs/architecture/README.md), CSV source of replay, Keycloak and Text2SQL |
+| architecture-workers | Architecture (detail) | doc-inline 960x600 | the 11 insight jobs (table in docs/system/architecture/README.md), CSV source of replay, Keycloak and Text2SQL |
 | db-write-read-path | Architecture (data flow) | doc-wide 1280x720 | source nodes become sublabels of the ingest functions, 1m/1h/1d cascade shown as one node per table, billing/energy module names |
 | nilm-pipeline | Steps (7 stages, focal = bundle) | doc-wide 1280x720 | model file layout, held-out score JSON, run table columns, retry timing moves to the italic note |
 | envoy-gateway | Architecture (proposed design, not deployed) | doc-inline 960x600 | per-route timeout/retry values (not in sources), health check, breaker, RabbitMQ and Postgres of the old plan |
@@ -31,7 +31,7 @@ Skill: diagram-design, profile wattprint (green accent, Geist titles), light ski
 | db-er-billing | ER | doc-wide 1280x720 | 7 entities, tb_bill focal. Forced out: tb_bill.computed_at/vat_amount/coverage columns |
 | db-er-alerts-wappi | ER | doc-wide 1280x720 | 7 entities, tb_alert and ai_conversation focal. tb_suggestion removed (not written since 2026-11-24) and tb_alert_feedback added. Forced out: ai_speech, tb_scope_token, tb_alert.device_id link |
 | privacy-data-flow | Architecture | doc-wide 1280x720 | 9 nodes, 9 arrows, 2 zones (inside / outside); gate node focal. AstralX removed (gone 2026-12-02). Forced out: reader roles, forecast and bill retention, tb_device_cycle 90 d, audio 30 d (voice suspended) |
-| granularity-risk (docs/legal/privacy) | Heatmap | doc-wide 1280x720 | 3 panels x 3 rows x 4 houses from granularity-risk.csv, one focal cell (away, daily, house 5). Script no longer writes the SVG |
+| granularity-risk (docs/eval/legal/privacy) | Heatmap | doc-wide 1280x720 | 3 panels x 3 rows x 4 houses from granularity-risk.csv, one focal cell (away, daily, house 5). Script no longer writes the SVG |
 
 Split decision for the 6 BA files: kept. Three actor overviews cannot merge (15+ nodes > 9) and each detail flow needs its own grammar (sequence, swimlane, flowchart). ba-flows-member-views is the thinnest figure (four straight arrows); kept because Hình 2 in business-flows.md cites it and it now carries the role rules (daily, viewer) a table row cannot show next to the screen.
 

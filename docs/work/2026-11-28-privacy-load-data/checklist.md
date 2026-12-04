@@ -97,7 +97,7 @@ Kế hoạch chi tiết: [plan-d0.md](plan-d0.md).
 Ghi chú Đ2 (2026-11-28): kế hoạch [plan-d2.md](plan-d2.md). Đã áp lên dev (`5f7ab6bb083c`, `5a085853fca0`), 4 nhà
 demo đặt `hourly`. ZDR thử thật với 4 model, không cần AstralX. R3.7 vốn đã che trước khi lưu, chỉ thêm test. Review
 một vòng: sửa 2 Must (giờ trong cảnh báo `odd_hour`, nhắc tùy chỉnh trên số theo giờ ở nhà `daily`) và 3 Minor.
-Eval hai mức: [docs/eval/d2-ai-detail-2026-11-28.md](../../eval/d2-ai-detail-2026-11-28.md): điểm gần như bằng nhau, chỉ hai câu về điện chờ khác ở mức `daily`.
+Eval hai mức: docs/eval/d2-ai-detail-2026-11-28.md: điểm gần như bằng nhau, chỉ hai câu về điện chờ khác ở mức `daily`.
 
 ## Đ3. Đồng ý, cửa ra chung, nhật ký (P1)
 

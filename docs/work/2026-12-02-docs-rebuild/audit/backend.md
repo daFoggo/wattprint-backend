@@ -164,7 +164,7 @@ Gap found: no endpoint creates a home, claims a meter, or accepts real meter rea
 | Doc file:line | Claim | Reality | Fix |
 |---|---|---|---|
 | AGENTS.md:13 | 512 passed, 1 skipped | 794 test functions (static); pytest not run | rerun and update |
-| README.md:13-14 | docs/architecture and docs/soa describe a target architecture not in code | both now describe as-built (architecture/README.md:1-3, soa/README.md:3) | update |
+| README.md:13-14 | docs/system/architecture and docs/soa describe a target architecture not in code | both now describe as-built (architecture/README.md:1-3, soa/README.md:3) | update |
 | README.md:7 | text2sql repo is wattprint-text2sql-mcp | repo is wattprint-agent (architecture/README.md:14) | rename |
 | README.md:59,47,90 | schema ai holds voice; voice answers 503 | voice removal in progress | update after removal |
 | README.md:62,146,218-220 | migrations live in versions/{public,ai,updates} | 3 more revisions in alembic/versions root | update |
@@ -187,7 +187,7 @@ Gap found: no endpoint creates a home, claims a meter, or accepts real meter rea
 | docs/rag-research.md:16-17,50; docs/chatbot-eval.md:48-52,69 | AstralX fallback and judges | removed; chatbot-eval is a dated measurement | add historical note |
 | docs/WattPrint Pitch Deck.md:29,30,54,87,105 | 6-tier tariff | 5 tiers since 2026-11-01 (tariff_doc_code.py:18) | note as historical |
 | Obsolete as a whole | docs/database-audit.md (1340 lines, PG17 build log, energy/ops schemas), docs/database-design.md sections 1-6 (duplicates the guide), docs/nilm-eval.md (2026-11-17 snapshot of houses 2 and 5), docs/PROJECT_CONTEXT.md | candidates to archive or delete | - |
-| Checked fine | docs/soa/*, docs/architecture/README.md, legal-basis.md, keycloak-auth.md decisions | - | - |
+| Checked fine | docs/soa/*, docs/system/architecture/README.md, legal-basis.md, keycloak-auth.md decisions | - | - |
 
 ### 4.2 wattprint-agent
 | Claim | Where | Contradiction |

@@ -36,7 +36,7 @@
     },
     {
       "glob": "services/core/alembic/versions/**",
-      "reason": "migrations: a new hand-written revision only, never edit an applied one; the repo owner approves (docs/database/design.md, section Quy tắc vận hành)"
+      "reason": "migrations: a new hand-written revision only, never edit an applied one; the repo owner approves (docs/system/database/design.md, section Quy tắc vận hành)"
     },
     {
       "pattern": "\\balembic\\s+(downgrade|stamp)\\b",

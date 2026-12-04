@@ -1,6 +1,6 @@
 # M0 baseline (2026-12-02)
 
-Spec: [target.md](../../architecture/target.md) section 10, M0. Lane M. Base commit 46cb3ae.
+Spec: [target.md](../../system/architecture/target.md) section 10, M0. Lane M. Base commit 46cb3ae.
 
 ## M0.1 Full suite
 

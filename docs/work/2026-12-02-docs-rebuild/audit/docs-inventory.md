@@ -110,7 +110,7 @@ Limits: refs = other files containing the basename (rg -w, ignores .gitignored f
 | wattprint-fastapi/app/modules/README.md | 30 | 2026-11-26 | 86 | - | Mô-đun của backend |
 | wattprint-fastapi/docs/PROJECT_CONTEXT.md | 65 | 2026-11-30 | 4 | - | WattPrint — Tóm tắt context dự án |
 | wattprint-fastapi/docs/WattPrint Pitch Deck.md | 148 | 2026-11-02 | 2 | STALE | Slide 1 - Giới thiệu |
-| wattprint-fastapi/docs/architecture/README.md | 54 | 2026-11-30 | 85 | - | Kiến trúc WattPrint hiện tại |
+| wattprint-fastapi/docs/system/architecture/README.md | 54 | 2026-11-30 | 85 | - | Kiến trúc WattPrint hiện tại |
 | wattprint-fastapi/docs/baocao-chang1/BaoCao_Chang1_WattPrint.pdf | - | 2026-11-27 | 0 | ORPHAN | BaoCao_Chang1_WattPrint |
 | wattprint-fastapi/docs/baocao-chang1/VAN_PHONG.md | 58 | 2026-11-27 | 0 | ORPHAN | Ghi chú văn phong cho báo cáo Chặng 1 |
 | wattprint-fastapi/docs/chatbot-eval.md | 136 | 2026-11-26 | 7 | STALE | Đo chatbot Wappi |

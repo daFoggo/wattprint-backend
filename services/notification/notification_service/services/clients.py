@@ -1,4 +1,5 @@
-"""The two services this one calls: account and energy (docs/architecture/target.md, section 4)."""
+"""The two services this one calls: account and energy (docs/system/architecture/target.md,
+section 4)."""
 
 import uuid
 

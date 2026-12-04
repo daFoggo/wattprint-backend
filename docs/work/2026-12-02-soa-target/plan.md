@@ -8,7 +8,7 @@ Spec: spec.md. Approved by: Nguyễn Trường Giang (giao quyền quyết), 202
 
 ## Tasks
 ### 1. Tài liệu kiến trúc đích và kế hoạch mốc
-- Files: docs/architecture/target.md
+- Files: docs/system/architecture/target.md
 - Interfaces: produces mốc A, B1-B5, C, D (D1 RabbitMQ, D2 read model text2sql), E dùng làm kế hoạch triển khai sau này
 - Test that proves it: mọi tham chiếu mã (đường dẫn, dòng, số đếm) kiểm lại bằng grep/đọc mã; liên kết tài liệu qua scripts/check_links
 - Standards: docs rules của repo, technical-writing

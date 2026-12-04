@@ -1,4 +1,5 @@
-"""Guest demo accounts between account and Keycloak (docs/architecture/target.md, section 7.3)."""
+"""Guest demo accounts between account and Keycloak (docs/system/architecture/target.md, section
+7.3)."""
 
 import json
 import uuid

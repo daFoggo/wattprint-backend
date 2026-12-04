@@ -3,7 +3,8 @@
 Sender: emit() writes tb_outbox in the caller's transaction; run_outbox() publishes the rows.
 Receiver: consume() hands each message to handle_message(), which records (consumer, event_id)
 in tb_processed_message in the same transaction as the handler's effect.
-Delivery is at least once; the inbox makes the effect happen once (docs/architecture/target.md, 5).
+Delivery is at least once; the inbox makes the effect happen once
+(docs/system/architecture/target.md, 5).
 """
 
 import asyncio

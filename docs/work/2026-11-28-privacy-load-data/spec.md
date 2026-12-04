@@ -123,7 +123,7 @@ R5.3 Mỗi thao tác xóa có hộp xác nhận nói rõ cái gì mất và khô
 
 ### Phần 6. Minh chứng và tài liệu
 
-R6.1 Sơ đồ luồng dữ liệu riêng tư `docs/diagrams/privacy-data-flow.svg`: nguồn → các tầng lưu kèm thời hạn → ai đọc
+R6.1 Sơ đồ luồng dữ liệu riêng tư `docs/eval/legal/diagrams/privacy-data-flow.svg`: nguồn → các tầng lưu kèm thời hạn → ai đọc
      được → ranh giới ra ngoài (cái gì qua, mức chi tiết nào).
 R6.2 Ảnh chụp trang Quyền riêng tư (chủ nhà, thành viên theo ngày), lời báo trong chat, hộp đồng ý giọng nói.
 R6.3 Bảng thử quyền in từ lần chạy thật (R4.6), hai bản: trước khi sửa (các ô sai để nguyên) và sau khi sửa.

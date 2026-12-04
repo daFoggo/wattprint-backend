@@ -10,7 +10,7 @@ Intent: intent.md. Status: approved (quyền quyết giao cho người làm). Re
 6. Vẫn đạt: ≥3 service, OpenAPI+4xx, gateway, timeout/retry/4xx-503-504, health, luồng hoàn tác, Docker một lệnh, Postman, RabbitMQ+DLQ, JWT, breaker/bulkhead, CI.
 
 ## Design
-`docs/architecture/target.md` §2-§7 (nguồn duy nhất); bằng chứng ở audit.md.
+`docs/system/architecture/target.md` §2-§7 (nguồn duy nhất); bằng chứng ở audit.md.
 
 ## Approaches considered
 - Event-per-row qua RabbitMQ cho text2sql (loại: khối lượng, agent đã có worker) vs kéo theo watermark (chọn).

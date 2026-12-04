@@ -1,4 +1,4 @@
-# Gateway: the only door of the stack (docs/architecture/target.md, section 6). The __NAME__ tokens are
+# Gateway: the only door of the stack (docs/system/architecture/target.md, section 6). The __NAME__ tokens are
 # filled from the environment by the compose command (sed), the only template step there is.
 admin:
   address: { socket_address: { address: 127.0.0.1, port_value: 9901 } }

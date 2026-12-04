@@ -1,6 +1,6 @@
 # M5: tách database (lane L)
 
-Record: docs/architecture/target.md M5. Duyệt: chủ repo ủy quyền quyết định (2026-12-03).
+Record: docs/system/architecture/target.md M5. Duyệt: chủ repo ủy quyền quyết định (2026-12-03).
 
 ## Mục tiêu
 account và copilot có database riêng; energy giữ DB `db`; notification đã tách. Không service nào cầm đăng nhập DB của service khác (ngoại lệ đến M6: text2sql đọc `copilot_ro`). Dữ liệu cũ được chép, không xóa.

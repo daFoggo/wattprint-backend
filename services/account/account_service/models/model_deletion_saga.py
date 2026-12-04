@@ -19,7 +19,8 @@ TERMINAL = ("DONE", "COMPENSATED")
 
 
 class DeletionSaga(IdMixin, Base):
-    """One account deletion (docs/architecture/target.md, section 7.2); its id is the saga_id."""
+    """One account deletion (docs/system/architecture/target.md, section 7.2); its id is the
+    saga_id."""
 
     __tablename__ = "tb_deletion_saga"
     __table_args__ = (

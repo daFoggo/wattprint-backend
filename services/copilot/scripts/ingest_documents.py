@@ -6,7 +6,7 @@ the folder). Runs in the copilot container, whose COPILOT_SERVICE_DATABASE_URL i
 database; without that variable it stops (any other database is one copilot never reads).
 
     docker compose exec -T copilot rm -rf /tmp/sources  # or cp nests the folder
-    docker compose cp docs/legal/sources copilot:/tmp/sources
+    docker compose cp docs/eval/legal/sources copilot:/tmp/sources
     docker compose exec -T copilot python -m scripts.ingest_documents /tmp/sources
 """
 

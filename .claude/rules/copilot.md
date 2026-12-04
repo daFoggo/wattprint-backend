@@ -5,7 +5,7 @@ paths:
 
 # Copilot (Wappi): rules an agent must not miss
 
-Source of truth: README "Trợ lý Wappi", docs/database/design.md "Quyền và cô lập Wappi". This card is the short version.
+Source of truth: README "Trợ lý Wappi", docs/system/database/design.md "Quyền và cô lập Wappi". This card is the short version.
 
 - Tools first: every number comes from a deterministic tool; the model only plans and explains, and each tool call stores its SQL and units.
 - Tools read only the asking home, whatever the model is told. text2sql gets a claim signed with `TEXT2SQL_SERVICE_KEY` (`wattprint_common.claims`: `home_id`, `detail`, `exp` <= 300 s); it never reads energy's database: it answers from its own read copy, filled from `GET /internal/export/{dataset}` (own key check, `modules/tools/routes/export.py`). A change to a `copilot_ro` view changes `tests/analytics_contract.json`, the export and the agent's view together. `tb_scope_token` stays in energy for the SQL of custom watches only.

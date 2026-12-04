@@ -1,5 +1,6 @@
-"""Phase 2 of the two-phase send (docs/architecture/target.md, 7.1): turn a per-home row into one
-row per recipient, then deliver rows (mail and Telegram) outside any transaction that holds a lock.
+"""Phase 2 of the two-phase send (docs/system/architecture/target.md, 7.1): turn a per-home row into
+one row per recipient, then deliver rows (mail and Telegram) outside any transaction that holds a
+lock.
 
 Time is a parameter (run_once(now)) so tests can move it.
 """

@@ -9,7 +9,8 @@ STATES = ("PROVISIONING", "ACTIVE", "ORPHAN", "EXPIRING")
 
 
 class GuestProvision(IdMixin, Base):
-    """One guest demo account between account and Keycloak (docs/architecture/target.md, 7.3).
+    """One guest demo account between account and Keycloak (docs/system/architecture/target.md,
+    7.3).
     The username (the guest e-mail) is written before Keycloak is called; the sub comes after."""
 
     __tablename__ = "tb_guest_provision"

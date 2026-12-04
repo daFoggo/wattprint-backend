@@ -1,7 +1,8 @@
 """How much routine the main meter alone gives away, per data resolution (REFIT files, no database).
 
 Usage: uv run python scripts/privacy_risk_by_granularity.py   (writes granularity-risk.csv)
-The figure is drawn from that csv (docs/diagrams/granularity-risk.html): redraw it on new counts.
+The figure is drawn from that csv (docs/eval/legal/diagrams/granularity-risk.html): redraw it on
+new counts.
 The reference is a rule on the raw ~8 s samples, not ground truth: nobody recorded the routine.
 """
 
@@ -11,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / "docs/legal/privacy"
+OUT = ROOT / "docs/eval/legal/privacy"
 HOUSES = (2, 3, 5, 6)
 
 # Times are minutes since 04:00, so a bed time after midnight stays on the day it ends.

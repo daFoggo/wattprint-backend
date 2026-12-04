@@ -1,4 +1,4 @@
-"""Audit numbers: merged stage by stage into docs/database/audit-results.json (committed)."""
+"""Audit numbers: merged stage by stage into docs/system/database/audit-results.json (committed)."""
 
 import json
 import os
@@ -6,7 +6,9 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-DEFAULT_PATH = Path(__file__).resolve().parents[4] / "docs" / "database" / "audit-results.json"
+DEFAULT_PATH = (
+    Path(__file__).resolve().parents[4] / "docs" / "system" / "database" / "audit-results.json"
+)
 
 
 def _path(path: Path | None) -> Path:

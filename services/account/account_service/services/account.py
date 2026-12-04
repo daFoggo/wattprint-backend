@@ -1,4 +1,4 @@
-"""Account deletion as a saga (docs/architecture/target.md, section 7.2).
+"""Account deletion as a saga (docs/system/architecture/target.md, section 7.2).
 
 The state lives in tb_deletion_saga and every change commits before the next call, so a crashed or
 slow run is picked up by `sweep`. Each step is safe to repeat: the erase calls carry

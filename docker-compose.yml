@@ -175,7 +175,7 @@ services:
       - "${MAILPIT_BIND:-127.0.0.1}:${MAILPIT_PORT:-11099}:8025"
 
   rabbitmq:
-    # Event broker (docs/architecture/target.md section 5). AMQP stays inside the compose network.
+    # Event broker (docs/system/architecture/target.md section 5). AMQP stays inside the compose network.
     image: rabbitmq:4-management
     container_name: wattprint-rabbitmq
     restart: unless-stopped

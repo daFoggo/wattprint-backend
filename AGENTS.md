@@ -30,9 +30,9 @@ Not in verify: the NILM test that needs torch (skipped in the api image; run it 
 | Topic | Doc |
 |---|---|
 | Services, run, layout, copilot setup | `README.md` |
-| Index of all docs, architecture (containers, jobs) | `docs/README.md`, `docs/architecture/README.md` |
-| Database design and operating rules | `docs/database/design.md` |
-| Auth | `docs/auth/keycloak.md` |
+| Index of all docs, architecture (containers, jobs) | `docs/README.md`, `docs/system/architecture/README.md` |
+| Database design and operating rules | `docs/system/database/design.md` |
+| Auth | `docs/system/auth/keycloak.md` |
 | Plans, specs and results of each change | `docs/work/<date>-<slug>/` (lane L) |
 | Project handoff and debt | [Workspace handoff](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/handoff.md), backend debt in `docs/debt.md` ([web debt](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/debt.md) is separate), and `shortcut:` comments in code |
 

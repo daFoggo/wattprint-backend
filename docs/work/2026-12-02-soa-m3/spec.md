@@ -1,6 +1,6 @@
 # Spec M3: account tách service, erase, saga xóa tài khoản
 
-Lane L (auth, xóa dữ liệu, migration). Nguồn: [target.md](../../architecture/target.md) mục 3, 4, 7.2, 7.3, 10 (M3); user giao quyền quyết. Base: `git rev-parse` đầu M3 (ghi ở review.md).
+Lane L (auth, xóa dữ liệu, migration). Nguồn: [target.md](../../system/architecture/target.md) mục 3, 4, 7.2, 7.3, 10 (M3); user giao quyền quyết. Base: `git rev-parse` đầu M3 (ghi ở review.md).
 
 ## Yêu cầu
 1. **Service account** `services/account/account_service` là tiến trình riêng (settings riêng, `/health`, Dockerfile, compose, cụm Envoy). Sở hữu mã và ORM của `tb_users`, `tb_consent`, `tb_home_member`, `tb_home_invite` và mọi route: `/users/*`, `/demo/*`, `/homes/invites/accept`, `/homes/current/{invites,members,membership}`, `/internal/authz`, `recipients`, `recipient`. Envoy: ext_authz và các route này đi tới account; phần còn lại vẫn tới `api` (core). Cho đến M5 account và core dùng chung một database vật lý; ORM của account không có FK sang `tb_home` (cột id thường), cây alembic vẫn ở core (đến M5.1).
