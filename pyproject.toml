@@ -31,9 +31,10 @@ nilm = [
     "xformers>=0.0.35",
     "tqdm>=4.66",
 ]
-dev = ["aiosqlite>=0.20", "pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6"]
 # text2sql only; the other images do not install it
 text2sql = [
+    "aiosqlite>=0.20",
     "cryptography>=50.0.2",
     "langchain-core>=1.8.0",
     "langchain-openai>=1.0",

@@ -101,6 +101,7 @@ cp .env.example .env
 | `NOTIFICATION_DB_PASSWORD`, `ACCOUNT_DB_PASSWORD`, `COPILOT_SERVICE_DB_PASSWORD` | Mật khẩu ba cơ sở dữ liệu của notification, account, copilot |
 | `NOTIFICATION_APP_PASSWORD`, `ACCOUNT_APP_PASSWORD`, `COPILOT_APP_PASSWORD`, `TEXT2SQL_APP_PASSWORD` | Mật khẩu role `*_app` mà bốn service chạy bằng (chỉ đọc ghi dòng, không đổi schema); migration lúc khởi động chạy bằng role chủ sở hữu và tạo role này |
 | `TEXT2SQL_DB_PASSWORD`, `ANALYTICS_RO_PASSWORD`, `CONNECTION_ENCRYPTION_KEY` | Mật khẩu database text2sql, role đọc bản sao, và khóa Fernet mã hóa URI nguồn (cách tạo: `.env.example`) |
+| `TEXT2SQL_SERVICE_KEY` | Bắt buộc; ký claim và qua kiểm API của text2sql (`openssl rand -hex 32`) |
 | `GATEWAY_KEY`, `INTERNAL_SERVICE_KEY` | Khóa gateway và khóa gọi nội bộ giữa service |
 | `OPENROUTER_API_KEY`, `OPENWEATHER_API_KEY` | Tùy chọn. Không có khóa thì chat Wappi và thời tiết trả 503, các phần khác vẫn chạy. Giọng nói (`/copilot/voice/transcribe`, `/copilot/messages/{id}/speech`) tạm ngưng, trả 503 `voice_unavailable` cho tới khi có nhà cung cấp mới; bản đọc đã lưu vẫn phát |
 
@@ -138,7 +139,7 @@ Dọn hằng đêm cho bảng thường (cảnh báo, kết quả công cụ...)
 
 ### Wappi
 
-Điền khóa vào `.env` rồi `docker compose up -d api insight copilot`. Câu hỏi dữ liệu tự do cần `TEXT2SQL_SERVICE_KEY` (ký claim và qua kiểm API), `TEXT2SQL_EXPORT_KEY` (giá trị khác, mở `/internal/export` cho text2sql kéo bản đọc) và thiết lập một lần:
+Điền khóa vào `.env` rồi `docker compose up -d api insight copilot`. Câu hỏi dữ liệu tự do cần `TEXT2SQL_EXPORT_KEY` (khác `TEXT2SQL_SERVICE_KEY`, mở `/internal/export` cho text2sql kéo bản đọc) và thiết lập một lần:
 
 ```bash
 docker compose exec text2sql python -m text2sql_service.analytics_setup   # in TEXT2SQL_CONNECTION_ID, ghi vào .env

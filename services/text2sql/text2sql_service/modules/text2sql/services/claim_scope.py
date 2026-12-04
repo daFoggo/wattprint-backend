@@ -10,9 +10,10 @@ from ..utils.exceptions import Text2SqlClaimRejectedError
 
 
 # Claim đúng đổi thành một token mờ: SQL do LLM sinh không tự nâng được quyền bằng set_config.
-async def open_scope(session: AsyncSession, claim: str | None) -> str | None:
+# Trả (token, chủ câu hỏi): câu hỏi lại đang chờ chỉ nhà đó chạy tiếp được.
+async def open_scope(session: AsyncSession, claim: str | None) -> tuple[str | None, str | None]:
     if claim is None:
-        return None
+        return None, None
     key = settings.text2sql_service_key.get_secret_value() if settings.text2sql_service_key else ""
     try:
         verified = claims.verify(claim, key)
@@ -27,4 +28,4 @@ async def open_scope(session: AsyncSession, claim: str | None) -> str | None:
     )
     token = result.scalar_one()
     await session.commit()  # truy vấn nguồn đọc token qua kết nối khác
-    return str(token)
+    return str(token), f"home:{home_id}"
