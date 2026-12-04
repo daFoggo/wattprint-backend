@@ -48,6 +48,35 @@ async def test_first_request_provisions_user_from_token(client, make_token):
         )
 
 
+async def test_a_new_name_in_the_token_reaches_the_profile(client, make_token):
+    sub = str(uuid.uuid4())
+    email = f"rename-{uuid.uuid4().hex[:8]}@example.com"
+
+    async def me(**claims):
+        token = make_token(sub=sub, email=email, **claims)
+        return (await client.get("/api/v1/users/me", headers=bearer(token))).json()["full_name"]
+
+    assert await me() == "Test User"
+    assert await me(name="Tran Binh") == "Tran Binh"
+    assert await me(name=None) == "Tran Binh"  # a token without a name erases nothing
+
+
+@pytest.mark.parametrize("existing", [False, True])
+async def test_a_name_longer_than_the_column_is_cut_not_a_500(client, make_token, existing):
+    sub = str(uuid.uuid4())
+    email = f"long-{uuid.uuid4().hex[:8]}@example.com"
+
+    async def me(**claims):
+        token = make_token(sub=sub, email=email, **claims)
+        return await client.get("/api/v1/users/me", headers=bearer(token))
+
+    if existing:
+        await me()
+    r = await me(name="a" * 300)  # Keycloak allows 255 each for first and last name
+    assert r.status_code == 200
+    assert r.json()["full_name"] == "a" * 255
+
+
 async def test_concurrent_first_requests_create_one_user(client, make_token):
     token = make_token()
     results = await asyncio.gather(
