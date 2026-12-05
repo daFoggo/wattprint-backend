@@ -1,3 +1,4 @@
+# Reference sample: the live server does not use this file (TLS ends at the ript.vn nginx). See README.md here.
 # Keycloak (realm wattprint) at 127.0.0.1:21095; compose sets KC_PROXY_HEADERS=xforwarded. Installed by ./apply.sh.
 server {
     listen 80;

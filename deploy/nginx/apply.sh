@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
+# Reference sample: not used on the live server (see README.md here).
 # Installs the wattprint nginx sites with Let's Encrypt certificates. Run with sudo once DNS points at this host:
 #   sudo ./apply.sh [domain ...]     (default: every site in this folder)
 set -euo pipefail
 cd "$(dirname "$0")"
-domains=("$@"); [ ${#domains[@]} -gt 0 ] || domains=(wattprint.ptitai.org auth.wattprint.ptitai.org api.wattprint.ptitai.org)
+domains=("$@"); [ ${#domains[@]} -gt 0 ] || domains=(auth-wattprint.ript.vn api-wattprint.ript.vn)
 avail=/etc/nginx/sites-available enabled=/etc/nginx/sites-enabled
 
 for d in "${domains[@]}"; do

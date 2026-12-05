@@ -8,7 +8,7 @@ Keycloak 26.2 runs in `docker-compose.yml` (`keycloak` and `keycloak-db`) with `
 
 | Client | Type | Used by | Notes |
 |---|---|---|---|
-| `wattprint-web` | confidential, PKCE S256 | dashboard (`wattprint-nextjs`) | redirect `/auth/callback` on 11092, 11091 and `wattprint.ptitai.org`. The only client with Direct Access Grants on, for demo guests |
+| `wattprint-web` | confidential, PKCE S256 | dashboard (`wattprint-nextjs`) | redirect `/auth/callback` on 11092, 11091 and `wattprint-web.vercel.app`. The only client with Direct Access Grants on, for demo guests |
 | `wattprint-mobile` | public, PKCE S256 | Expo app | redirect `wattprint://auth`, `wattprint-dev://auth`, `wattprint-preview://auth` |
 | `wattprint-api` | bearer-only | FastAPI | its name is the token audience (`KEYCLOAK_AUDIENCE`) |
 | `wattprint-demo-admin` | service account | FastAPI | roles `manage-users` and `view-users` of `realm-management`. Secret is `DEMO_ADMIN_CLIENT_SECRET` |
