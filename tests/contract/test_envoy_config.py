@@ -30,7 +30,8 @@ def test_only_the_named_routes_skip_the_token_check():
         "/api/v1/health",
         "/api/v1/homes/provinces",
         "/api/v1/demo/homes",
-        "^/api/v1/demo/homes/[^/]+/guest$",
+        "^/api/v1/demo/homes/[^/]+/guest(/mobile)?$",
+        "^/api/v1/demo/guest/(refresh|logout)$",
         "/openapi.json",
         "/",  # OPTIONS preflight only (checked below)
         "^/(docs|redoc)(/oauth2-redirect)?$",
@@ -38,6 +39,34 @@ def test_only_the_named_routes_skip_the_token_check():
     ]
     options = next(m for m in open_routes if m.get("prefix") == "/")
     assert options["headers"][0]["string_match"]["exact"] == "OPTIONS"
+
+
+def test_the_demo_guest_routes_are_post_only_and_never_retried():
+    import re
+
+    guest = [r for r in _routes() if _open(r) and "guest" in str(r["match"])]
+    for path in ("homes/2/guest", "homes/2/guest/mobile", "guest/refresh", "guest/logout"):
+        [route] = [
+            r for r in guest if re.match(r["match"]["safe_regex"]["regex"], f"/api/v1/demo/{path}")
+        ]
+        assert route["match"]["headers"][0]["string_match"]["exact"] == "POST"
+        assert route["route"]["cluster"] == "account"
+        assert "retry_policy" not in route["route"]  # a refresh rotates the token
+        assert "x-account-id" in route["request_headers_to_remove"]
+
+
+def test_the_client_ip_comes_from_envoy_with_a_per_environment_hop_count():
+    cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    hcm = cfg["static_resources"]["listeners"][0]["filter_chains"][0]["filters"][0]["typed_config"]
+    assert hcm["use_remote_address"] is True
+    assert hcm["xff_num_trusted_hops"] == "__XFF_TRUSTED_HOPS__"
+    added = hcm["route_config"]["virtual_hosts"][0]["request_headers_to_add"]
+    ip = next(h for h in added if h["header"]["key"] == "x-client-ip")
+    assert ip["header"]["value"] == "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+    assert ip["append_action"] == "OVERWRITE_IF_EXISTS_OR_ADD"  # a client's own value is dropped
+    compose = (CONFIG.parents[1] / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "XFF_TRUSTED_HOPS: ${XFF_TRUSTED_HOPS:-0}" in compose  # no proxy in front by default
+    assert "s|__XFF_TRUSTED_HOPS__|$$XFF_TRUSTED_HOPS|" in compose
 
 
 def test_internal_routes_never_leave_the_gateway():

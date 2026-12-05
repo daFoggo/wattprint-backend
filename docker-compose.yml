@@ -500,6 +500,8 @@ services:
       KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:21095/realms/wattprint}
       KEYCLOAK_AUDIENCE: wattprint-api
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
+      # Proxies in front of Envoy (envoy.yaml, xff_num_trusted_hops): 1 behind the host nginx.
+      XFF_TRUSTED_HOPS: ${XFF_TRUSTED_HOPS:-0}
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
     volumes:
@@ -507,7 +509,7 @@ services:
     entrypoint: ["sh", "-c"]
     command:
       - >-
-        sed -e "s|__KEYCLOAK_ISSUER__|$$KEYCLOAK_ISSUER|;s|__KEYCLOAK_AUDIENCE__|$$KEYCLOAK_AUDIENCE|;s|__KEYCLOAK_JWKS_URL__|$$KEYCLOAK_JWKS_URL|;s|__INTERNAL_SERVICE_KEY__|$$INTERNAL_SERVICE_KEY|;s|__GATEWAY_KEY__|$$GATEWAY_KEY|"
+        sed -e "s|__KEYCLOAK_ISSUER__|$$KEYCLOAK_ISSUER|;s|__KEYCLOAK_AUDIENCE__|$$KEYCLOAK_AUDIENCE|;s|__KEYCLOAK_JWKS_URL__|$$KEYCLOAK_JWKS_URL|;s|__INTERNAL_SERVICE_KEY__|$$INTERNAL_SERVICE_KEY|;s|__GATEWAY_KEY__|$$GATEWAY_KEY|;s|__XFF_TRUSTED_HOPS__|$$XFF_TRUSTED_HOPS|"
         /etc/envoy/envoy.yaml > /tmp/envoy.yaml && exec envoy -c /tmp/envoy.yaml
     depends_on:
       api:

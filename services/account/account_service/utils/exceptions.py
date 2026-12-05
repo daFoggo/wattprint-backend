@@ -1,5 +1,6 @@
 from wattprint_common.exceptions import (
     AppError,
+    BadRequestError,
     ConflictError,
     ForbiddenError,
     NotFoundError,
@@ -64,6 +65,16 @@ class DemoHomeNotFoundError(NotFoundError):
 class DemoNotForMembersError(ConflictError):
     code = "demo_not_for_members"
     message = "This account belongs to a home; demo homes are for accounts without one"
+
+
+class DemoInvalidGrantError(BadRequestError):
+    """Keycloak's own refusal (`error`), so the app treats it as it does a real session's."""
+
+    code = "invalid_grant"
+    message = "This demo session has ended"
+
+    def __init__(self) -> None:
+        super().__init__(extra={"error": self.code})
 
 
 class DemoForbiddenError(ForbiddenError):

@@ -191,11 +191,15 @@ async def test_verified_email_claims_a_profile_created_before_first_login(client
     assert (await client.get("/api/v1/users/me", headers=bearer(other))).status_code == 409
 
 
-# Answer without a token. A demo guest is made only for the dashboard (its client secret): 403.
+# Answer without a token. The dashboard's guest route needs its client secret (403); the mobile one
+# takes none (404: no such home); refresh and logout take a live guest's token only (400).
 PUBLIC = {
     ("GET", "/api/v1/health"): 200,
     ("GET", "/api/v1/demo/homes"): 200,
     ("POST", "/api/v1/demo/homes/{key}/guest"): 403,
+    ("POST", "/api/v1/demo/homes/{key}/guest/mobile"): 404,
+    ("POST", "/api/v1/demo/guest/refresh"): 400,
+    ("POST", "/api/v1/demo/guest/logout"): 400,
 }
 
 

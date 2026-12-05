@@ -31,6 +31,9 @@ static_resources:
                         json_format: { code: gateway_busy, detail: "Too many requests" }
                         content_type: application/json
                 use_remote_address: true
+                # Proxies in front that append X-Forwarded-For (0: none; 1: the host nginx). The client address
+                # is then the one the outermost of them saw; too high a number lets a caller name any address.
+                xff_num_trusted_hops: __XFF_TRUSTED_HOPS__
                 access_log:
                   - name: envoy.access_loggers.stdout
                     typed_config:
@@ -108,6 +111,9 @@ static_resources:
                       request_headers_to_add:
                         - header: { key: x-gateway-key, value: "__GATEWAY_KEY__" }
                           append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                        # The caller's address for per-address limits (mobile demo guests).
+                        - header: { key: x-client-ip, value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%" }
+                          append_action: OVERWRITE_IF_EXISTS_OR_ADD
                       routes:
                         # Public routes: no token, no ext_authz. Forged identity headers are dropped.
                         - match: { path: /api/v1/health }
@@ -128,8 +134,13 @@ static_resources:
                           route: { cluster: account, timeout: 5s }
                           typed_per_filter_config: *public
                           request_headers_to_remove: *forged
-                        - match: { safe_regex: { regex: "^/api/v1/demo/homes/[^/]+/guest$" }, headers: [{ name: ":method", string_match: { exact: POST } }] }
+                        - match: { safe_regex: { regex: "^/api/v1/demo/homes/[^/]+/guest(/mobile)?$" }, headers: [{ name: ":method", string_match: { exact: POST } }] }
                           route: { cluster: account, timeout: 20s }
+                          typed_per_filter_config: *public
+                          request_headers_to_remove: *forged
+                        # The app's guest session (no access token needed; account checks the refresh token).
+                        - match: { safe_regex: { regex: "^/api/v1/demo/guest/(refresh|logout)$" }, headers: [{ name: ":method", string_match: { exact: POST } }] }
+                          route: { cluster: account, timeout: 15s }
                           typed_per_filter_config: *public
                           request_headers_to_remove: *forged
                         - match: { path: /openapi.json }
