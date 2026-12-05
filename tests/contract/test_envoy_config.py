@@ -173,3 +173,30 @@ def test_gateway_refusals_use_the_api_error_shape():
     assert len(mappers) == 3
     for m in mappers:
         assert set(m["body_format_override"]["json_format"]) == {"code", "detail"}
+
+
+def test_slow_calls_get_more_than_the_default_timeout():
+    """Voice streams and a history erase outlast the 15s/30s defaults (first match wins)."""
+    import re
+
+    routes = _routes()
+
+    def first(method, path):
+        for r in routes:
+            m = r["match"]
+            wanted = [h["string_match"]["exact"] for h in m.get("headers", [])]
+            if wanted and method not in wanted:
+                continue
+            if m.get("path") == path or (
+                "safe_regex" in m and re.match(m["safe_regex"]["regex"], path)
+            ):
+                return r["route"]
+            if "prefix" in m and path.startswith(m["prefix"]):
+                return r["route"]
+
+    speech = first("GET", "/api/v1/copilot/messages/x/speech")
+    assert speech["cluster"] == "copilot" and speech["timeout"] == "0s" and speech["idle_timeout"]
+    heard = first("POST", "/api/v1/copilot/voice/transcribe")
+    assert heard["cluster"] == "copilot" and heard["timeout"] == "90s"
+    erase = first("DELETE", "/api/v1/homes/current/history")
+    assert erase["cluster"] == "api" and erase["timeout"] == "120s" and "retry_policy" not in erase

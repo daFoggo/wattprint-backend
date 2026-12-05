@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 import uuid
@@ -56,9 +57,11 @@ async def _detail(member: HomeMember | None, path: str) -> str:
     if not path.startswith("api/v1/copilot"):
         return member.detail
     try:
-        home = await homes.read_home(member.home_id, member.role, member.detail)
+        async with asyncio.timeout(1):  # inside ext_authz's 2s (envoy.yaml), or the caller gets 503
+            # The first try times out inside the client, so its breaker counts it.
+            home = await homes.read_home(member.home_id, member.role, member.detail, total_s=0.8)
         return home.ai_detail_effective
-    except clients.UNAVAILABLE:
+    except (*clients.UNAVAILABLE, TimeoutError):
         return "daily"
 
 
