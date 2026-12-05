@@ -55,12 +55,25 @@ Mỗi service tự chạy `alembic upgrade head` khi khởi động. Lần đầ
 
 Sửa mã của `account`, `copilot`, `notification`, `text2sql` thì dựng lại image của đúng service: `docker compose up -d --build <tên>`.
 
+## Cập nhật server
+
+1. Ghi lại `git rev-parse HEAD`, `git status` (phải sạch) và `docker compose ps`.
+2. `./deploy/backup.sh`, rồi kiểm cả sáu `backups/<giờ>/*.dump` đều khác rỗng và không còn thư mục `.partial`. Ổ đĩa cần trống chỗ cho một bản nữa; `backup.sh` đọc `.env` như tệp shell, nên giá trị có `$` hay dấu cách phải đặt trong ngoặc kép.
+3. `git pull --ff-only`. Chỉ so các khóa cần (`grep -E '^(KEYCLOAK_PUBLIC_URL|KEYCLOAK_ISSUER|DASHBOARD_URL|WATTPRINT_LANDING_URL|CORS_ORIGINS|XFF_TRUSTED_HOPS|API_BIND|KEYCLOAK_BIND)=' .env`) với `.env.prod.example`, không in cả tệp.
+4. `docker compose config -q && docker compose up -d --build && docker compose up -d --force-recreate envoy`. Envoy phải tạo lại vì chỉ đọc `envoy.yaml` lúc khởi động. Đổi jar theme thì thêm `docker compose up -d --force-recreate keycloak`.
+5. Chờ healthy: `keycloak`, `qdrant` không có healthcheck, kiểm Keycloak bằng `curl http://127.0.0.1:21095/realms/wattprint`. Migration: `select version_num from alembic_version` trong `account-db`, `copilot-db`, `notification-db` (database trùng tên role) và `docker compose exec -T api alembic -c services/core/alembic.ini current`.
+6. Kiểm: `/api/v1/health` và `/api/v1/demo/homes` qua miền trả 200; `/docs`, `/redoc`, `/openapi.json`, `//docs` trả 404; `/api/v1/homes` không token trả 401; issuer của `.well-known/openid-configuration` đúng miền; trang đăng nhập (kèm `code_challenge_method=S256`, thiếu thì Keycloak trả trang lỗi mặc định) tải `login/wattprint/dist`.
+7. Realm đã import thì không tự cập nhật. Đọc client đầy đủ (không dùng `--fields`, nó cắt thuộc tính): `docker compose exec -T keycloak sh -c '/opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:11095 --realm master --user admin --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" && /opt/keycloak/bin/kcadm.sh get clients -r wattprint -q clientId=wattprint-web'`; `redirectUris` phải có `<web>/auth/callback`, `post.logout.redirect.uris` có `<web>/sign-in` và `<web>/en/sign-in`.
+8. IP khách: gửi `X-Forwarded-For: 9.9.9.9` tới miền auth rồi xem `ipAddress` trong log Keycloak; nếu thấy `9.9.9.9` thì proxy chưa ghi đè header (mẫu `deploy/nginx/` dùng `proxy_set_header X-Forwarded-For $remote_addr`).
+
+Quay lại: `git checkout --detach <commit cũ>` rồi bước 4. Migration đã chạy không tự lùi (các bản gần đây chỉ thêm cột nên mã cũ vẫn chạy); chỉ khi dữ liệu hỏng mới khôi phục từ `backups/` theo mục dưới.
+
 ## Sao lưu
 
 `deploy/backup.sh` dump cả sáu database (energy, account, copilot, notification, text2sql, keycloak) vào `backups/<giờ UTC>/` và giữ 14 bản mới nhất (`KEEP`). Chạy hằng đêm bằng cron:
 
 ```
-17 2 * * *  cd /srv/wattprint-fastapi && ./deploy/backup.sh
+17 2 * * *  cd /srv/wattprint-fastapi && bash deploy/backup.sh
 ```
 
 ## Khôi phục
