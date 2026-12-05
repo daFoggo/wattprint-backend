@@ -25,7 +25,7 @@ Service chỉ tin các tiêu đề danh tính khi yêu cầu mang đúng `x-gate
 | Còn lại | energy (container `api`) | 15 s |
 | `/api/v1/internal/*` | trả 404 | |
 
-Route công khai (không JWT, không `ext_authz`, xóa tiêu đề danh tính do client gửi): `/api/v1/health`, `GET /api/v1/homes/provinces`, `GET /api/v1/demo/homes`, `POST /api/v1/demo/homes/{key}/guest` (20 s), `/openapi.json`, `/docs`, `/redoc`, mọi `OPTIONS`. `/openapi.json` và `/docs` chỉ là của energy.
+Route công khai (không JWT, không `ext_authz`, xóa tiêu đề danh tính do client gửi): `/api/v1/health`, `GET /api/v1/homes/provinces`, `GET /api/v1/demo/homes`, `POST /api/v1/demo/homes/{key}/guest` (20 s), mọi `OPTIONS`. `/docs`, `/redoc`, `/openapi.json` trả 404 từ Envoy, không chuyển tiếp.
 
 ## 7.3 Chịu lỗi
 

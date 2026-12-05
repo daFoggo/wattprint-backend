@@ -17,7 +17,7 @@ Chi tiết: [docs/system/architecture/README.md](docs/system/architecture/README
 | Dịch vụ | Công nghệ | Cổng | Vai trò |
 |---|---|---|---|
 | `envoy` | Envoy 1.34 | 21093 | Cổng vào duy nhất: kiểm JWT, tra quyền theo nhà (`ext_authz` gọi `/internal/authz` của account), timeout theo route, breaker, `X-Request-Id`. Cấu hình `envoy/envoy.yaml` |
-| `api` | FastAPI, SQLAlchemy 2 async, Alembic (`services/core`) | không mở ra ngoài | Service energy; OpenAPI của nó ở `/docs` (qua envoy) |
+| `api` | FastAPI, SQLAlchemy 2 async, Alembic (`services/core`) | không mở ra ngoài | Service energy; OpenAPI không qua envoy (envoy trả 404 cho `/docs`, `/redoc`, `/openapi.json`): xuất bằng `services/core/scripts/export_openapi.py` |
 | `account` | FastAPI (`services/account`) | không mở ra ngoài | Người dùng, đồng ý, thành viên, khách demo, saga xóa tài khoản |
 | `copilot` | FastAPI (`services/copilot`) | không mở ra ngoài | Wappi |
 | `text2sql` | FastAPI, LangGraph (`services/text2sql`) | 21101 (loopback, quản trị) | Câu hỏi dữ liệu tự do trên bản đọc riêng; copilot gọi `http://text2sql:11093` |
@@ -229,7 +229,7 @@ Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `
   `KEYCLOAK_BIND=0.0.0.0`, `API_BIND=0.0.0.0` and both URLs to the LAN IP.
 - Compose runs Keycloak in production mode (`start --import-realm`) with `KC_HTTP_ENABLED=true` and `KC_PROXY_HEADERS=xforwarded`: TLS is expected to end at a reverse proxy (the host nginx in production). Use a real hostname, TLS and a secret admin password outside local development.
 
-Swagger (`/docs`) cannot obtain tokens (the web client is confidential and the mobile client uses a custom redirect); call the API with an access token taken from a login through the web dashboard.
+The gateway serves no Swagger UI or OpenAPI (`/docs`, `/redoc`, `/openapi.json` answer 404, on purpose); read the schema with `services/core/scripts/export_openapi.py` and call the API with an access token taken from a login through the web dashboard.
 
 #### Hardening before production
 

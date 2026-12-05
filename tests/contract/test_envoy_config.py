@@ -5,6 +5,7 @@ import pytest
 yaml = pytest.importorskip("yaml")
 
 CONFIG = Path(__file__).parents[2] / "envoy" / "envoy.yaml"
+DOCS = "^/(docs|redoc|openapi[.]json)(/.*)?$"
 
 
 def _routes():
@@ -32,13 +33,34 @@ def test_only_the_named_routes_skip_the_token_check():
         "/api/v1/demo/homes",
         "^/api/v1/demo/homes/[^/]+/guest(/mobile)?$",
         "^/api/v1/demo/guest/(refresh|logout)$",
-        "/openapi.json",
+        DOCS,  # a 404, never forwarded (below)
         "/",  # OPTIONS preflight only (checked below)
-        "^/(docs|redoc)(/oauth2-redirect)?$",
         "/api/v1/internal",  # a 404, never forwarded
     ]
     options = next(m for m in open_routes if m.get("prefix") == "/")
     assert options["headers"][0]["string_match"]["exact"] == "OPTIONS"
+
+
+def test_the_api_docs_are_never_served_through_the_gateway():
+    """/docs, /redoc and /openapi.json map the whole API: any method gets a 404 from Envoy."""
+    import re
+
+    [route] = [r for r in _routes() if r["match"].get("safe_regex", {}).get("regex") == DOCS]
+    assert route["direct_response"]["status"] == 404
+    assert "headers" not in route["match"]  # every method, OPTIONS included
+    for path in ("/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"):
+        assert re.match(DOCS, path)
+    for path in ("/api/v1/docs", "/docsx", "/openapi.json.bak"):
+        assert not re.match(DOCS, path)
+
+
+def test_paths_are_normalized_before_routing():
+    """//docs, /./openapi.json and %2F forms must reach the same route as the plain path."""
+    cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    hcm = cfg["static_resources"]["listeners"][0]["filter_chains"][0]["filters"][0]["typed_config"]
+    assert hcm["normalize_path"] is True
+    assert hcm["merge_slashes"] is True
+    assert hcm["path_with_escaped_slashes_action"] == "UNESCAPE_AND_FORWARD"
 
 
 def test_the_demo_guest_routes_are_post_only_and_never_retried():
