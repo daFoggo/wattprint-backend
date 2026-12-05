@@ -1,28 +1,42 @@
 # Triển khai lên một server
 
-Giả định: một máy Linux có Docker Compose v2, nginx kết thúc TLS, tên miền đã trỏ về máy. Chưa có môi trường thật nào được dựng theo tài liệu này; mọi bước dưới đây chạy được từ bản clone sạch trên máy phát triển.
+Giả định: một máy Linux có Docker Compose v2, một reverse proxy kết thúc TLS đứng trước (trên server hiện tại là nginx của bên quản lý `ript.vn`, đặt ngoài máy này), tên miền đã trỏ về proxy đó. Chưa có môi trường thật nào được dựng theo tài liệu này; mọi bước dưới đây chạy được từ bản clone sạch trên máy phát triển.
 
 ```
-Internet ─ nginx (TLS) ─┬─ wattprint.ptitai.org      → web  127.0.0.1:11081 (repo wattprint-nextjs)
-                        ├─ auth.wattprint.ptitai.org → Keycloak 127.0.0.1:21095
-                        └─ api.wattprint.ptitai.org  → Envoy   127.0.0.1:21093 ─ account, energy, copilot, notification
+Web (Vercel) https://wattprint-web.vercel.app  (repo wattprint-nextjs, không chạy trên máy này)
+      │ gọi API, đăng nhập
+Internet ─ proxy TLS ──┬─ auth-wattprint.ript.vn → Keycloak <máy>:21095
+                        └─ api-wattprint.ript.vn  → Envoy   <máy>:21093 ─ account, energy, copilot, notification
                                                       (text2sql: không qua Envoy; API quản trị 127.0.0.1:21101)
 ```
 
-Chỉ Envoy, Keycloak và web nghe trên loopback cho nginx. Cổng database, RabbitMQ, mailpit chỉ bind `127.0.0.1` (`docker-compose.yml`). Không cổng nào mở ra mạng ngoài.
+Chỉ Envoy (`API_BIND`) và Keycloak (`KEYCLOAK_BIND`) cần được proxy gọi tới. Nếu proxy chạy cùng máy, để hai biến này ở mặc định `127.0.0.1`; nếu proxy ở máy khác (như server hiện tại) phải đặt `0.0.0.0`, và khi đó hạn chế cổng `21093`, `21095` bằng firewall cho riêng địa chỉ của proxy. Cổng database, RabbitMQ, mailpit chỉ bind `127.0.0.1` (`docker-compose.yml`).
 
-## Cấu hình: toàn bộ ở `.env`
+`deploy/nginx/` là cấu hình mẫu tham chiếu (cho trường hợp tự chạy nginx cùng máy), server hiện tại không dùng. Mẫu chặn thêm `/admin` và `/realms/master` của Keycloak; nếu proxy thật không chặn thì hai đường dẫn đó công khai. `/docs`, `/redoc`, `/openapi.json` thì Envoy tự trả 404, không phụ thuộc proxy.
 
-Sao `.env.example` thành `.env` rồi đặt giá trị thật. Các điểm khác bản dev:
+## Cấu hình: `.env` (chung) và `.env.prod` (server)
+
+Hai tệp xếp lớp, tệp sau thắng. `.env` giữ bí mật và giá trị dùng chung (mẫu: `.env.example`, mặc định chạy trên localhost). `.env.prod` chỉ giữ giá trị khác theo miền: issuer Keycloak, URL web, CORS, `XFF_TRUSTED_HOPS`, bind cổng (mẫu: `.env.prod.example`, đã điền miền hiện tại). Trên server:
+
+```bash
+docker compose --env-file .env --env-file .env.prod up -d
+export COMPOSE_ENV_FILES=.env,.env.prod   # hoặc đặt một lần cho cả shell, khỏi gõ cờ mỗi lệnh
+```
+
+Máy phát triển không có `.env.prod` nên không cần cờ nào. Quên cờ trên server thì Keycloak quay về issuer `localhost` khi container được tạo lại, vì vậy đặt `COMPOSE_ENV_FILES` trong profile của tài khoản chạy compose. Máy hiện tại vừa phát triển vừa phục vụ miền: giá trị server đang nằm chung trong `.env`; tách ra `.env.prod` khi có máy riêng cho server. Miền web trong realm không còn viết cứng: realm lấy `DASHBOARD_URL` khi import lần đầu (realm đã import thì sửa trong admin console).
+
+
+Sao `.env.example` thành `.env` rồi đặt giá trị thật. Các điểm khác bản dev (phần đặt theo miền nằm ở `.env.prod`):
 
 | Biến | Trên server |
 |---|---|
 | Mọi `*_PASSWORD` (gồm `ACCOUNT_APP_PASSWORD`, `COPILOT_APP_PASSWORD`, `NOTIFICATION_APP_PASSWORD`, `TEXT2SQL_APP_PASSWORD`, `TEXT2SQL_DB_PASSWORD`, `ANALYTICS_RO_PASSWORD`), `*_SECRET`, `GATEWAY_KEY`, `INTERNAL_SERVICE_KEY` | `openssl rand -hex 32`, mỗi biến một giá trị |
 | `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | tài khoản riêng, không dùng `guest` |
-| `KEYCLOAK_PUBLIC_URL`, `KEYCLOAK_ISSUER` | `https://auth.<miền>/realms/wattprint` (phải trùng URL trình duyệt thấy) |
-| `DASHBOARD_URL`, `CORS_ORIGINS` | `https://<miền web>` |
+| `KEYCLOAK_PUBLIC_URL`, `KEYCLOAK_ISSUER` | `https://auth-wattprint.<miền>/realms/wattprint` (phải trùng URL trình duyệt thấy) |
+| `DASHBOARD_URL`, `CORS_ORIGINS` | `https://wattprint-web.vercel.app` (FE trên Vercel; thêm mỗi origin khác, cách nhau dấu phẩy) |
 | `SMTP_*` | máy chủ thư thật (mailpit chỉ để thử) |
-| `XFF_TRUSTED_HOPS` | `1` (sau nginx). Để `0` thì mọi người dùng chung một hạn mức tạo khách mobile; đặt cao hơn số proxy thật thì client tự giả được IP |
+| `WATTPRINT_LANDING_URL` | `https://<miền landing>`: link "về trang chủ" của giao diện đăng nhập Keycloak (mặc định `http://localhost:11091`) |
+| `XFF_TRUSTED_HOPS` | `1` (một proxy phía trước). Để `0` thì mọi người dùng chung một hạn mức tạo khách mobile; đặt cao hơn số proxy thật thì client tự giả được IP |
 | `CONSENT_ENFORCED`, `RETENTION_TIERS` | `true` khi dashboard đã hỏi đồng ý |
 | `TEXT2SQL_SERVICE_KEY`, `TEXT2SQL_EXPORT_KEY` | hai giá trị khác nhau |
 | `CONNECTION_ENCRYPTION_KEY` | khóa Fernet (cách tạo: `.env.example`); giữ một bản cùng nơi với backup |
@@ -37,7 +51,7 @@ docker compose ps                                 # mọi service healthy
 curl -fsS http://127.0.0.1:21093/api/v1/health    # qua Envoy
 ```
 
-Mỗi service tự chạy `alembic upgrade head` khi khởi động. Lần đầu, nối text2sql với Wattprint: [README](../../services/text2sql/README.md#chạy). Dữ liệu mẫu: README, mục "Nạp nhà demo". nginx: `sudo deploy/nginx/apply.sh` (xin chứng chỉ Let's Encrypt, nạp ba site). Sau đó kiểm Keycloak ghi đúng IP người dùng (`X-Forwarded-For` do nginx đặt).
+Mỗi service tự chạy `alembic upgrade head` khi khởi động. Lần đầu, nối text2sql với Wattprint: [README](../../services/text2sql/README.md#chạy). Dữ liệu mẫu: README, mục "Nạp nhà demo". Giao diện đăng nhập `wattprint` của Keycloak là một jar không nằm trong git: build ở repo web (`pnpm --filter keycloak-theme build:jar`, cần Java 21 và Maven) rồi đặt vào `keycloak/providers/` và tạo lại Keycloak (`docker compose up -d --force-recreate keycloak`); thiếu jar thì realm rơi về giao diện gốc. Proxy phải đặt `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto` (mẫu: `deploy/nginx/`); kiểm Keycloak ghi đúng IP người dùng.
 
 Sửa mã của `account`, `copilot`, `notification`, `text2sql` thì dựng lại image của đúng service: `docker compose up -d --build <tên>`.
 

@@ -1,3 +1,4 @@
+# Reference sample: the live server does not use this file (TLS ends at the ript.vn nginx). See README.md here.
 # Envoy, the gateway in front of the services, for the mobile app (127.0.0.1:21093). The web dashboard calls it server-side and does not need this site.
 # Every route but /health and /homes/provinces needs a Keycloak bearer token. Installed by ./apply.sh.
 server {

@@ -79,7 +79,7 @@ services:
     image: quay.io/keycloak/keycloak:26.2
     container_name: btl-wattprint-keycloak
     restart: unless-stopped
-    # Production mode. TLS ends at the host nginx (KC_HTTP_ENABLED + KC_PROXY_HEADERS); KC_HOSTNAME fixes the issuer.
+    # Production mode. TLS ends at a reverse proxy in front (KC_HTTP_ENABLED + KC_PROXY_HEADERS); KC_HOSTNAME fixes the issuer.
     command: start --import-realm
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
@@ -98,10 +98,10 @@ services:
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
       # Fixed public URL = stable `iss`; the API still reaches Keycloak as http://keycloak:11095.
       KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:21095}
-      # The admin console stays on localhost (nginx 404s /admin and /realms/master on the public domain).
+      # The admin console stays on localhost (the proxy 404s /admin and /realms/master on the public domain).
       KC_HOSTNAME_ADMIN: ${KEYCLOAK_ADMIN_URL:-http://localhost:21095}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
-      # Behind the host nginx (TLS ends there): trust its X-Forwarded-* headers.
+      # Behind a reverse proxy (TLS ends there): trust its X-Forwarded-* headers.
       KC_PROXY_HEADERS: xforwarded
       KC_HTTP_ENABLED: "true"
       KC_HTTP_PORT: "11095"
@@ -500,7 +500,7 @@ services:
       KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:21095/realms/wattprint}
       KEYCLOAK_AUDIENCE: wattprint-api
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
-      # Proxies in front of Envoy (envoy.yaml, xff_num_trusted_hops): 1 behind the host nginx.
+      # Proxies in front of Envoy (envoy.yaml, xff_num_trusted_hops): 1 behind one reverse proxy.
       XFF_TRUSTED_HOPS: ${XFF_TRUSTED_HOPS:-0}
       GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
