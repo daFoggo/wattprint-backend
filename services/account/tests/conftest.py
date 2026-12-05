@@ -397,12 +397,30 @@ def keycloak(monkeypatch, make_token):
         refuse_grant = False
         down = False  # every call fails to connect
         delete_status = 204  # what Keycloak answers a delete: 404 is gone, 500 refuses
+        refuse_session = None  # (status, error) for refresh and logout
 
     def handle(request: httpx.Request) -> httpx.Response:
         Kc.calls.append(request)
         if Kc.down:
             raise httpx.ConnectError("down")
         url = str(request.url)
+        session = url.endswith("/logout") or b"grant_type=refresh_token" in request.content
+        if session and Kc.refuse_session:
+            status, error = Kc.refuse_session
+            return httpx.Response(status, json={"error": error})
+        if url.endswith("/logout"):
+            return httpx.Response(204)
+        if session:
+            return httpx.Response(
+                200,
+                json={
+                    "access_token": "new-access",
+                    "refresh_token": "new-ref",
+                    "id_token": "new-idt",
+                    "expires_in": 300,
+                    "refresh_expires_in": 1800,
+                },
+            )
         if url.endswith("/token"):
             form = dict(x.split("=", 1) for x in request.content.decode().split("&"))
             if form["grant_type"] == "client_credentials":
@@ -438,6 +456,7 @@ def keycloak(monkeypatch, make_token):
         return httpx.Response(404)
 
     Kc.calls, Kc.created, Kc.deleted = [], [], []
+    Kc.refuse_session = None
     monkeypatch.setattr(demo, "_transport", httpx.MockTransport(handle))
     monkeypatch.setattr(settings, "wattprint_web_client_secret", "web-secret")
     monkeypatch.setattr(settings, "demo_admin_client_secret", "admin-secret")

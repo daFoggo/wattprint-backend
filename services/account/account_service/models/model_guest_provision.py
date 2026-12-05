@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from wattprint_common.base_model import NOW, Base, IdMixin, utcnow
 
 STATES = ("PROVISIONING", "ACTIVE", "ORPHAN", "EXPIRING")
+CHANNELS = ("web", "mobile")  # who asked for the guest
 
 
 class GuestProvision(IdMixin, Base):
@@ -16,6 +17,9 @@ class GuestProvision(IdMixin, Base):
     __tablename__ = "tb_guest_provision"
     __table_args__ = (
         CheckConstraint("state IN (" + ",".join(f"'{s}'" for s in STATES) + ")", name="state"),
+        CheckConstraint(
+            "channel IN (" + ",".join(f"'{c}'" for c in CHANNELS) + ")", name="channel"
+        ),
         {"schema": "public"},
     )
 
@@ -24,6 +28,7 @@ class GuestProvision(IdMixin, Base):
     # No ForeignKey: the row outlives the user it removes.
     user_id: Mapped[uuid.UUID | None]
     state: Mapped[str] = mapped_column(Text, default="PROVISIONING")
+    channel: Mapped[str] = mapped_column(Text, default="web", server_default="web")
     attempts: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     next_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, server_default=NOW

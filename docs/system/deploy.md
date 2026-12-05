@@ -22,6 +22,7 @@ Sao `.env.example` thành `.env` rồi đặt giá trị thật. Các điểm kh
 | `KEYCLOAK_PUBLIC_URL`, `KEYCLOAK_ISSUER` | `https://auth.<miền>/realms/wattprint` (phải trùng URL trình duyệt thấy) |
 | `DASHBOARD_URL`, `CORS_ORIGINS` | `https://<miền web>` |
 | `SMTP_*` | máy chủ thư thật (mailpit chỉ để thử) |
+| `XFF_TRUSTED_HOPS` | `1` (sau nginx). Để `0` thì mọi người dùng chung một hạn mức tạo khách mobile; đặt cao hơn số proxy thật thì client tự giả được IP |
 | `CONSENT_ENFORCED`, `RETENTION_TIERS` | `true` khi dashboard đã hỏi đồng ý |
 | `TEXT2SQL_SERVICE_KEY`, `TEXT2SQL_EXPORT_KEY` | hai giá trị khác nhau |
 | `CONNECTION_ENCRYPTION_KEY` | khóa Fernet (cách tạo: `.env.example`); giữ một bản cùng nơi với backup |

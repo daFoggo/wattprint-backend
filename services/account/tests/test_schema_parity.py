@@ -73,7 +73,10 @@ async def test_the_account_tree_matches_core():
         want, got = await _shape(core), await _shape(fresh)
         assert all(want)
         for expected, built in zip(want, got, strict=True):
-            assert built == expected
+            # Added after the split, in account's tree only: tb_guest_provision.channel.
+            added = {row for row in built - expected if "channel" in str(row)}
+            assert len(added) <= 1
+            assert built - added == expected
     finally:
         async with admin.connect() as c:
             await c.execute(text(f'DROP DATABASE "{fresh.database}" WITH (FORCE)'))

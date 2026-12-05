@@ -1,7 +1,9 @@
 from typing import Annotated
+from urllib.parse import parse_qs
 
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Depends, Header, Request
 from wattprint_common.exceptions import errors
+from wattprint_common.identity import from_gateway
 
 from account_service.database import DbSession
 
@@ -41,3 +43,62 @@ async def create_guest(
     x_demo_visitor: Annotated[str, Header(max_length=64)] = "",
 ) -> DemoTokens:
     return await demo.create_guest(db, key, secret=x_demo_secret, visitor=x_demo_visitor)
+
+
+# The mobile app's three. Public, with no secret: an app cannot keep one.
+@router.post(
+    "/homes/{key}/guest/mobile",
+    summary="A new guest account viewing that demo home, for the mobile app (its tokens)",
+    responses=errors({404: "demo_home_not_found", 429: "demo_rate_limited"}),
+)
+async def create_mobile_guest(key: str, request: Request, db: DbSession) -> DemoTokens:
+    # The address the gateway saw (it overwrites the header), never one the caller names.
+    if from_gateway(request):
+        visitor = request.headers.get("x-client-ip", "")
+    else:
+        visitor = request.client.host if request.client else ""
+    return await demo.create_guest(db, key, visitor=visitor, channel="mobile")
+
+
+async def _form_refresh_token(request: Request) -> str:
+    # The form the app already sends Keycloak (stdlib: no multipart dependency for one field).
+    fields = parse_qs((await request.body()).decode(errors="replace"))
+    return fields.get("refresh_token", [""])[0]
+
+
+RefreshToken = Annotated[str, Depends(_form_refresh_token)]
+_FORM = {
+    "requestBody": {
+        "required": True,
+        "content": {
+            "application/x-www-form-urlencoded": {
+                "schema": {
+                    "type": "object",
+                    "properties": {"refresh_token": {"type": "string"}},
+                    "required": ["refresh_token"],
+                }
+            }
+        },
+    }
+}
+
+
+@router.post(
+    "/guest/refresh",
+    summary="New tokens for a demo guest's session (no token; guests only)",
+    responses=errors({400: "invalid_grant"}),
+    openapi_extra=_FORM,
+)
+async def refresh_guest(token: RefreshToken, db: DbSession) -> DemoTokens:
+    return await demo.refresh_guest(db, token)
+
+
+@router.post(
+    "/guest/logout",
+    summary="Ends a demo guest's session (no token; guests only)",
+    status_code=204,
+    responses=errors({400: "invalid_grant"}),
+    openapi_extra=_FORM,
+)
+async def logout_guest(token: RefreshToken, db: DbSession) -> None:
+    await demo.logout_guest(db, token)

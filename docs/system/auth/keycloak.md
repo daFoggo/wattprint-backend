@@ -18,7 +18,7 @@ Realm settings that matter:
 | Setting | Value |
 |---|---|
 | Sign-up | on (`registrationAllowed`), email as username, email verification and password reset on |
-| Login theme | `wattprint` from `wattprint-nextjs/apps/keycloak-theme` (Keycloakify), mounted from `keycloak/providers/`. The jar is not committed: run `pnpm --filter keycloak-theme build:jar` there, then restart Keycloak |
+| Login theme | `wattprint` from `wattprint-nextjs/apps/keycloak-theme` (Keycloakify), mounted from `keycloak/providers/`. Dark, except client `wattprint-mobile`, which follows the device (`prefers-color-scheme`). The jar is not committed: run `pnpm --filter keycloak-theme build:jar` there, then restart Keycloak |
 | Languages | `vi` (default) and `en`, picked by `ui_locales` |
 | Google | identity provider `google`. Clients that send `kc_idp_hint=google` skip the login page |
 | Default roles | `default-roles-wattprint` = `user`, `offline_access`, `uma_authorization`. The role `admin` exists for staff |
@@ -50,7 +50,7 @@ Roles come from `realm_access.roles`. The backend reads only `admin` (`GET /user
 | Client | Sign-in | Session | Sign-out |
 |---|---|---|---|
 | Web | server actions `signInWithGoogleAction` and `signInWithEmailAction`, callback `web:apps/dashboard/app/auth/callback/route.ts` | httpOnly cookies `nmb-dashboard-auth.{access,refresh,id}`. `proxy.ts` refreshes when under 60 s is left | RP-initiated: `id_token_hint` and `post_logout_redirect_uri` (`/sign-in`, `/en/sign-in` on the client). Back-channel POST when the id cookie is missing |
-| Mobile | system browser, PKCE, always `kc_idp_hint=google` | refresh token in SecureStore, access token in memory | back-channel POST of the refresh token, best effort |
+| Mobile | system browser, PKCE, always `kc_idp_hint=google`; demo guests: no browser, see below | refresh token in SecureStore, access token in memory | back-channel POST of the refresh token, best effort |
 
 The web verifies the access token locally. It never calls Keycloak to learn who the user is. A 401 from FastAPI sends the user to `/auth/expired`, which clears the cookies. Details: [authentication.md](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/authentication.md).
 
@@ -60,17 +60,27 @@ The web verifies the access token locally. It never calls Keycloak to learn who 
 |---|---|---|
 | List | `GET /api/v1/demo/homes`, public | seeded homes of `scripts/demo_homes.toml`, no emails |
 | Real account views a home | `POST /api/v1/demo/homes/{key}/view` | the account becomes a read-only `viewer`. 409 `demo_not_for_members` for a member of a real home |
-| Guest | `POST /api/v1/demo/homes/{key}/guest`, no token | tokens of a new guest viewer |
+| Guest (web) | `POST /api/v1/demo/homes/{key}/guest`, no token, `X-Demo-Secret` | tokens of a new guest viewer |
+| Guest (mobile) | `POST /api/v1/demo/homes/{key}/guest/mobile`, no token, no secret | the same |
+| Guest refresh | `POST /api/v1/demo/guest/refresh`, form `refresh_token` | new tokens; 400 `invalid_grant`; 503 `demo_unavailable` (the app keeps its session) |
+| Guest sign-out | `POST /api/v1/demo/guest/logout`, form `refresh_token` | 204; 400 `invalid_grant`; 503 `demo_unavailable` (the app keeps its session) |
 
 A viewer gets 403 `home_read_only` on every write to the home. No alert or weekly mail goes to a viewer.
 
 Guest flow, from `services/account/account_service/routes/demo.py` and `services/demo.py`:
 
-1. The dashboard sends `X-Demo-Secret` (the `wattprint-web` client secret). A wrong value gives 403 `demo_forbidden`. It also sends `X-Demo-Visitor`, the visitor address.
+1. Web only. The dashboard sends `X-Demo-Secret` (the `wattprint-web` client secret). A wrong value gives 403 `demo_forbidden`. It also sends `X-Demo-Visitor`, the visitor address.
 2. FastAPI logs in as `wattprint-demo-admin` and creates the user `guest-<hex>@guest.wattprint.local` with a random password that is never stored.
 3. It password-grants the guest through `wattprint-web` and adds a `viewer` row on the home.
 4. Limits: 5 guests a minute per visitor, 20 a minute in all (429 `demo_rate_limited`), 500 at once (503 `demo_full`). The minute windows count per API process. A guest lives 24 h. Each call purges up to 50 expired guests.
 5. A failure after the Keycloak user exists deletes it again. A missing Keycloak or secret gives 503 `demo_unavailable`.
+
+Mobile guests. The app cannot keep a secret and the tokens belong to `wattprint-web`, so the account service refreshes and signs out for it. The realm is unchanged.
+
+- `tb_guest_provision.channel` is `web` or `mobile`. At most 100 mobile guests live at once (503 `demo_full`), inside the 500.
+- The per-visitor limit uses `x-client-ip`, which Envoy overwrites with the address it trusts; `X-Demo-Visitor` is not read. Set `XFF_TRUSTED_HOPS` to the number of proxies in front of Envoy ([deploy.md](../deploy.md)).
+- Refresh and sign-out first require the token's `sub` (read unverified, as a filter) to be an `ACTIVE` guest, and only then call Keycloak, which verifies the token. A real account's token never reaches Keycloak this way.
+- Device attestation (Play Integrity) is not done; add it if the endpoint is abused.
 
 ## Account deletion
 

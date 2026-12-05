@@ -32,12 +32,17 @@ def _opt(value: str | None) -> str | None:
     return None if value in (None, "", NONE) else value
 
 
+def from_gateway(request: Request) -> bool:
+    """Whether the headers the gateway sets can be trusted on this request."""
+    if not (runtime.settings.trust_gateway_headers and runtime.settings.gateway_key):
+        return False
+    sent = request.headers.get("x-gateway-key", "")
+    return hmac.compare_digest(sent.encode(), runtime.settings.gateway_key.encode())
+
+
 def gateway_identity(request: Request) -> GatewayIdentity | None:
     """The caller the gateway named, or None when the request did not come through it."""
-    if not (runtime.settings.trust_gateway_headers and runtime.settings.gateway_key):
-        return None
-    sent = request.headers.get("x-gateway-key", "")
-    if not hmac.compare_digest(sent.encode(), runtime.settings.gateway_key.encode()):
+    if not from_gateway(request):
         return None
     h = request.headers
     try:

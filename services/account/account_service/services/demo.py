@@ -25,6 +25,7 @@ from ..utils.exceptions import (
     DemoForbiddenError,
     DemoFullError,
     DemoHomeNotFoundError,
+    DemoInvalidGrantError,
     DemoNotForMembersError,
     DemoRateLimitedError,
     DemoUnavailableError,
@@ -46,6 +47,8 @@ _transport: httpx.AsyncBaseTransport | None = None  # tests put a MockTransport 
 # them to the database or Redis when the API runs several workers.
 GUEST_TTL = timedelta(hours=24)
 GUESTS_MAX = 500
+# The mobile route takes no secret: its guests may only fill this much of GUESTS_MAX.
+MOBILE_GUESTS_MAX = 100
 GUESTS_PER_MINUTE = 20
 GUESTS_PER_VISITOR = 5
 PURGE_BATCH = 50
@@ -302,11 +305,16 @@ async def sweep_guests() -> int:
         return done
 
 
-async def create_guest(db: AsyncSession, key: str, *, secret: str, visitor: str) -> DemoTokens:
-    """A new guest account, viewer of that demo home, signed in for the dashboard (its tokens)."""
+async def create_guest(
+    db: AsyncSession, key: str, *, visitor: str, secret: str = "", channel: str = "web"
+) -> DemoTokens:
+    """A new guest account, viewer of that demo home, signed in through the web client (its tokens).
+    `web` must send that client's secret; `mobile` cannot keep one and has its own cap."""
     if not settings.wattprint_web_client_secret or not settings.demo_admin_client_secret:
         raise DemoUnavailableError()
-    if not hmac.compare_digest(secret.encode(), settings.wattprint_web_client_secret.encode()):
+    if channel != "mobile" and not hmac.compare_digest(
+        secret.encode(), settings.wattprint_web_client_secret.encode()
+    ):
         raise DemoForbiddenError()
     if not any(home.key == key for home, _ in await _homes(db)):
         raise DemoHomeNotFoundError()
@@ -318,14 +326,22 @@ async def create_guest(db: AsyncSession, key: str, *, secret: str, visitor: str)
         async with httpx.AsyncClient(transport=_transport, timeout=10) as client:
             kc = _Keycloak(client)
             await kc.login()
-            active = await db.scalar(
+            alive = (
                 select(func.count())
                 .select_from(GuestProvision)
                 .where(GuestProvision.state.in_(("PROVISIONING", "ACTIVE")))
             )
-            if active >= GUESTS_MAX:
+            if await db.scalar(alive) >= GUESTS_MAX:
                 raise DemoFullError()
-            db.add(GuestProvision(username=email))  # before Keycloak: a lost reply stays findable
+            if (
+                channel == "mobile"
+                and await db.scalar(alive.where(GuestProvision.channel == "mobile"))
+                >= MOBILE_GUESTS_MAX
+            ):
+                raise DemoFullError()
+            db.add(
+                GuestProvision(username=email, channel=channel)
+            )  # before Keycloak: a lost reply stays findable
             await db.commit()
             sub = None
             try:
@@ -354,3 +370,55 @@ async def create_guest(db: AsyncSession, key: str, *, secret: str, visitor: str)
         log.warning("demo guest: Keycloak failed: %s", e)
         raise DemoUnavailableError() from e
     return tokens
+
+
+async def _require_guest(db: AsyncSession, refresh_token: str) -> None:
+    """Refuses anything but a live guest's token, before Keycloak sees it: refreshing rotates the
+    token, so a real account's must never get there. The `sub` is read unverified, to filter only;
+    Keycloak still checks the signature."""
+    try:
+        sub = jwt.decode(refresh_token, options={"verify_signature": False}).get("sub")
+    except jwt.PyJWTError:
+        raise DemoInvalidGrantError() from None
+    if not isinstance(sub, str) or not await db.scalar(
+        select(GuestProvision.id).where(GuestProvision.sub == sub, GuestProvision.state == "ACTIVE")
+    ):
+        raise DemoInvalidGrantError()
+    if not settings.wattprint_web_client_secret:
+        raise DemoUnavailableError()
+
+
+async def _web_client_post(url: str, form: dict[str, str]) -> httpx.Response:
+    """A call about a guest's session as the web client, which issued it."""
+    form = {
+        **form,
+        "client_id": CLIENT_ID,
+        "client_secret": settings.wattprint_web_client_secret,
+    }
+    try:
+        async with httpx.AsyncClient(transport=_transport, timeout=10) as client:
+            r = await client.post(url, data=form)
+    except httpx.HTTPError as e:
+        log.warning("demo guest: Keycloak failed: %s", type(e).__name__)
+        raise DemoUnavailableError() from e
+    if r.is_success:
+        return r
+    # Only invalid_grant ends the app's session; anything else (our secret, Keycloak) is 503.
+    if r.status_code == 400 and "invalid_grant" in r.text:
+        raise DemoInvalidGrantError()
+    log.warning("demo guest: session call refused (%s)", r.status_code)
+    raise DemoUnavailableError()
+
+
+async def refresh_guest(db: AsyncSession, refresh_token: str) -> DemoTokens:
+    await _require_guest(db, refresh_token)
+    r = await _web_client_post(
+        settings.token_url, {"grant_type": "refresh_token", "refresh_token": refresh_token}
+    )
+    return DemoTokens.model_validate(r.json())
+
+
+async def logout_guest(db: AsyncSession, refresh_token: str) -> None:
+    await _require_guest(db, refresh_token)
+    url = settings.token_url.removesuffix("/token") + "/logout"
+    await _web_client_post(url, {"refresh_token": refresh_token})
