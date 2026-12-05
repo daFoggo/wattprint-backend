@@ -190,8 +190,16 @@ static_resources:
                           route: { cluster: api, timeout: 0s, idle_timeout: 300s }
                         - match: { path: /api/v1/copilot/chat }
                           route: { cluster: copilot, timeout: 0s, idle_timeout: 150s }
+                        # Voice: the MP3 streams sentence by sentence; a recording is uploaded, then transcribed.
+                        - match: { safe_regex: { regex: "^/api/v1/copilot/messages/[^/]+/speech$" } }
+                          route: { cluster: copilot, timeout: 0s, idle_timeout: 60s }
+                        - match: { path: /api/v1/copilot/voice/transcribe }
+                          route: { cluster: copilot, timeout: 90s }
                         - match: { prefix: /api/v1/copilot }
                           route: { cluster: copilot, timeout: 30s }
+                        # Erasing history re-prices the bills before it answers.
+                        - match: { path: /api/v1/homes/current/history, headers: [{ name: ":method", string_match: { exact: DELETE } }] }
+                          route: { cluster: api, timeout: 120s }
                         # One retry, GET only (the services retry among themselves, never both tiers).
                         - match: { prefix: "/", headers: [{ name: ":method", string_match: { exact: GET } }] }
                           route:

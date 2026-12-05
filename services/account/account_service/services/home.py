@@ -22,9 +22,11 @@ async def is_demo_home(db: AsyncSession, home_id: uuid.UUID) -> bool:
     return found is not None
 
 
-async def read_home(home_id: uuid.UUID, role: str, detail: str) -> HomeRead:
+async def read_home(
+    home_id: uuid.UUID, role: str, detail: str, total_s: float | None = None
+) -> HomeRead:
     """The home's profile from core, as the account's `role` and `detail` see it."""
-    r = await clients.energy().request("GET", f"/internal/homes/{home_id}")
+    r = await clients.energy().request("GET", f"/internal/homes/{home_id}", total_s=total_s)
     r.raise_for_status()
     profile = r.json() | {"role": role, "detail": detail}
     if detail == "daily":  # never finer than what this member may see
