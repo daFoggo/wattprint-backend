@@ -105,4 +105,4 @@ Text2sql (`services/text2sql`) có 64 route (kể cả `/health`) trong `docs/co
 | `api/openapi-text2sql.json` | Của text2sql |
 | `api/postman/*.postman_collection.json` | Bốn bộ Postman, mỗi service một bộ (mục 5.5) |
 
-Xuất lại: `uv run python services/core/scripts/export_openapi.py`. Trong repo, `/openapi.json` và `/docs` qua gateway chỉ là của energy.
+Xuất lại: `uv run python services/core/scripts/export_openapi.py`. Gateway không phục vụ `/openapi.json` và `/docs` (404).

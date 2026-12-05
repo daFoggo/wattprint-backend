@@ -34,6 +34,10 @@ static_resources:
                 # Proxies in front that append X-Forwarded-For (0: none; 1: the host nginx). The client address
                 # is then the one the outermost of them saw; too high a number lets a caller name any address.
                 xff_num_trusted_hops: __XFF_TRUSTED_HOPS__
+                # Match routes on the canonical path: //docs, /./openapi.json and %2F forms cannot dodge a route.
+                normalize_path: true
+                merge_slashes: true
+                path_with_escaped_slashes_action: UNESCAPE_AND_FORWARD
                 access_log:
                   - name: envoy.access_loggers.stdout
                     typed_config:
@@ -143,16 +147,12 @@ static_resources:
                           route: { cluster: account, timeout: 15s }
                           typed_per_filter_config: *public
                           request_headers_to_remove: *forged
-                        - match: { path: /openapi.json }
-                          route: { cluster: api, timeout: 5s }
+                        # The API map (Swagger UI, ReDoc, OpenAPI) is never served through the gateway.
+                        - match: { safe_regex: { regex: "^/(docs|redoc|openapi[.]json)(/.*)?$" } }
+                          direct_response: { status: 404 }
                           typed_per_filter_config: *public
-                          request_headers_to_remove: *forged
                         # CORS preflight carries no token (the API answers it).
                         - match: { prefix: "/", headers: [{ name: ":method", string_match: { exact: OPTIONS } }] }
-                          route: { cluster: api, timeout: 5s }
-                          typed_per_filter_config: *public
-                          request_headers_to_remove: *forged
-                        - match: { safe_regex: { regex: "^/(docs|redoc)(/oauth2-redirect)?$" }, headers: [{ name: ":method", string_match: { exact: GET } }] }
                           route: { cluster: api, timeout: 5s }
                           typed_per_filter_config: *public
                           request_headers_to_remove: *forged
