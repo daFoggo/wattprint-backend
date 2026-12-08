@@ -26,8 +26,8 @@ dataset/training/logs/
 dataset/CLEAN_REFIT_*
 dataset/MetaData_Tables.xlsx
 
-# Keycloak provider jars (the login theme is built in wattprint-web/apps/keycloak-theme)
-keycloak/providers/*.jar
+# keycloak/providers/wattprint-keycloak-theme.jar is committed so a clean clone starts; rebuild it from
+# wattprint-nextjs/apps/keycloak-theme (docs/system/deploy.md)
 
 # NILM model bundles per home (dataset/models/nilm/<home>/nilm_pipeline.pt), registered in tb_nilm_model
 dataset/models/
