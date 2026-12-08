@@ -125,3 +125,33 @@ Tái lập (từ `wattprint-fastapi`):
     uv run --group text2sql pytest services/text2sql/tests/test_openapi_contract.py
 
 Kết quả 2026-12-09: 5 tệp openapi-*.json xuất lại (text2sql 64 op). Test tệp khớp bản xuất chạy được khi có `docs/` (CI); trong image api bị skip, đã chạy bằng cách chép `docs/course/soa/api` vào container tạm: 18 passed. text2sql: 380 passed, 18 skipped. Account, notification, copilot, contract, test_insight_api: 409 passed, 4 skipped.
+
+## BE-4: seed mô phỏng và demo DLQ
+
+Dữ liệu **mô phỏng**, mỗi service ghi vào database của mình (`check_ownership.py`: `ownership ok`). Không có thiết bị giả.
+
+Lệnh tái lập (từ gốc repo):
+
+    docker compose exec -T api sh -c 'cd services/core && python -m scripts.seed_alerts_demo'            # --home <uuid>, --count, --purge
+    docker compose cp services/copilot/scripts/seed_chat_demo.py copilot:/code/services/copilot/scripts/
+    docker compose exec -T copilot python -m scripts.seed_chat_demo --home <uuid> --user <uuid>          # --purge
+    docker compose exec -T api sh -c 'cd services/core && python -m scripts.demo_dlq'                     # --cleanup
+    docker compose exec -T api pytest -q services/core/tests/test_seed_alerts_demo.py services/core/tests/test_demo_dlq.py services/copilot/tests/test_seed_chat_demo.py
+
+Chạy hai lần trên stack dev, nhà "REFIT House 5" (2026-12-09):
+
+    seed_alerts_demo (lần 1): added 240; 240 simulated alert(s) in 01a2400a-19d4-70a8-b5ae-0ecb8124ab41
+    seed_alerts_demo (lần 2): added 0; 240 simulated alert(s) in 01a2400a-19d4-70a8-b5ae-0ecb8124ab41
+    seed_chat_demo (lần 1): added 240 message(s); 240 simulated message(s) for home 01a2400a-..., user 01a2400a-1a99-...
+    seed_chat_demo (lần 2): added 0 message(s); 240 simulated message(s) for home 01a2400a-..., user 01a2400a-1a99-...
+
+Demo DLQ (thông điệp hỏng, không phải JSON, vào hàng đợi thật `core.energy.member`; 5 lần giao lại sau lần đầu, `events.py` DELIVERY_LIMIT):
+
+    1. before: core.energy.member=0 core.energy.member.dlq=0
+    2. published demo-dlq-3e60f7f9 to core.energy.member
+    3. delivery 6 of 6: the consumer failed it
+    4. dead-lettered after 6 delivery(ies): core.energy.member.dlq=1
+    5. replay_dlq moved 1 message(s) back to the events exchange
+       after: core.energy.member=0 core.energy.member.dlq=0
+
+Lưu ý: thông điệp phát lại mang khóa `core.energy.member` (khóa gốc từ `x-death`, vì publish qua exchange mặc định); khóa này không có binding trên exchange sự kiện nên broker bỏ nó, đúng ý một demo không để poison message quay lại hàng đợi. Số lần giao đọc từ management API (`message_stats.deliver`).

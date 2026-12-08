@@ -11,6 +11,8 @@ Trong container `api` (PYTHONPATH=/code/services/core) (`docker compose exec -T 
 | `import_refit_weather.py` | Lưu thời tiết theo giờ (ERA5 qua Open-Meteo, không cần khóa) cho nhà demo |
 | `backfill_nilm.py` | Sinh ước tính thiết bị cho các ngày còn thiếu của nhà demo (cần PyTorch) |
 | `scenario.py`, `scenarios.py` | Bật, tắt, liệt kê và định nghĩa kịch bản tải mô phỏng (`heater`, `forgotten_load`, `base_up`, `away`, `echo_run`, `cold_spell`) |
+| `seed_alerts_demo.py` | Cảnh báo **mô phỏng** (khóa `sim:`, chạy lại không nhân đôi, `--purge`) cho một nhà |
+| `demo_dlq.py` | Đẩy thông điệp hỏng vào hàng đợi thật, xem nó qua 6 lần giao vào `<queue>.dlq`, rồi phát lại (`--cleanup` dọn) |
 | `seed_demo_plans.py` | Tạo kế hoạch tiết kiệm quá khứ cho chủ nhà demo |
 | `plegma_to_refit.py`, `enertalk_to_refit.py` | Đổi dữ liệu Plegma và ENERTALK sang CSV kiểu REFIT |
 | `unpack_dataset.py` | Giải nén dữ liệu và mô hình NILM đã đóng gói |

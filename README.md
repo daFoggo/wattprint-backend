@@ -125,6 +125,23 @@ Script ghi hay đọc bảng của account, copilot đòi `ACCOUNT_DATABASE_URL`
 Chỉ một `replay` chạy cùng lúc (bản thứ hai thoát ngay). Chạy lại sau khi sửa mã: `docker compose restart replay`.
 Mỗi nhà có một mô hình riêng (`tb_nilm_model`). Việc nạp cần Internet để lấy thời tiết lịch sử (Open-Meteo).
 
+### Dữ liệu mô phỏng cho danh sách dài
+
+Hai script tạo dữ liệu **mô phỏng** (không phải dữ liệu đo), mỗi service ghi vào database của mình. Chạy lại không nhân đôi; `--purge` xóa đúng phần đã tạo. Không tạo thiết bị giả.
+
+```bash
+# Cảnh báo (energy): 240 dòng, khóa dedup_key bắt đầu bằng `sim:`; mặc định nhà "REFIT House 5"
+docker compose exec -T api sh -c 'cd services/core && python -m scripts.seed_alerts_demo [--home <uuid>] [--count 240]'
+docker compose exec -T api sh -c 'cd services/core && python -m scripts.seed_alerts_demo --purge'
+
+# Lịch sử chat Wappi (copilot): 12 cuộc hội thoại, 240 tin nhắn, tiêu đề bắt đầu bằng `[sim] `
+docker compose cp services/copilot/scripts/seed_chat_demo.py copilot:/code/services/copilot/scripts/
+docker compose exec -T copilot python -m scripts.seed_chat_demo --home <uuid> --user <uuid>
+docker compose exec -T copilot python -m scripts.seed_chat_demo --purge --home <uuid> --user <uuid>
+```
+
+Demo hàng đợi chết (RabbitMQ): `docker compose exec -T api sh -c 'cd services/core && python -m scripts.demo_dlq'` đẩy một thông điệp hỏng vào hàng đợi `core.energy.member`, in từng lần giao (6 lần), độ sâu `core.energy.member.dlq`, rồi phát lại bằng `scripts.replay_dlq`. `--cleanup` dọn thông điệp demo còn sót.
+
 ### Thời hạn lưu theo bậc
 
 `alembic upgrade head` chỉ đặt thời hạn cũ (400 ngày cho số thô); migration cố ý không xóa dữ liệu khi container
