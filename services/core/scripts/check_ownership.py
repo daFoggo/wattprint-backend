@@ -54,14 +54,10 @@ MODULE_SERVICE = {
     "notification": "notification",
     "copilot": "copilot",  # no such module in core now; the checker's test still uses it
 }
-FILE_SERVICE = {
-    "modules/insight/models/model_notification_log.py": "notification",
-}
-# privacy.py (the outbound log) is energy's once split;
-# user_preference.py is the legacy copy of notification's preferences.
+FILE_SERVICE: dict[str, str] = {}
+# privacy.py (the outbound log) is energy's once split.
 SHARED_FILE_SERVICE = {
     "models/privacy.py": "energy",
-    "models/user_preference.py": "notification",
 }
 
 FK = re.compile(r"ForeignKey\(\s*[\"'](?:public\.)?(\w+)")

@@ -20,12 +20,10 @@ def test_counts_fk_sql_and_import_across_services(tmp_path):
         'q = "from tb_home"\nfrom app.modules.billing.api import b\n'
     )
     (tmp_path / "models").mkdir()
-    (tmp_path / "models" / "user_preference.py").write_text(
-        'x = ForeignKey("public.tb_users.id")\n'
-    )
+    (tmp_path / "models" / "privacy.py").write_text('x = ForeignKey("public.tb_users.id")\n')
     found = own.measure(tmp_path)
-    # file override: this model is notification's, so the users FK is a crossing
-    assert "models/user_preference.py -> tb_users" in found["fk"]
+    # file override: this model is energy's, so the users FK is a crossing
+    assert "models/privacy.py -> tb_users" in found["fk"]
     assert "modules/copilot/models/m.py -> tb_home" in found["fk"]
     assert found["sql"] == ["modules/copilot/s.py -> tb_bill"]
     assert found["import"] == ["modules/copilot/s.py -> energy"]

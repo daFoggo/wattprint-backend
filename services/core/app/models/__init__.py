@@ -23,7 +23,6 @@ from ..modules.ops.models import IngestBatch, IngestCheckpoint
 from .events import Outbox, ProcessedMessage
 from .idempotency import Idempotency
 from .privacy import OutboundLog
-from .user_preference import UserPreference
 
 __all__ = [
     "Alert",
@@ -55,6 +54,5 @@ __all__ = [
     "TariffPlan",
     "TariffTier",
     "TariffVersion",
-    "UserPreference",
     "WeatherHourly",
 ]
