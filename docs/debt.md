@@ -14,7 +14,7 @@ Chuyển từ `wattprint-nextjs/docs/debt.md` ngày 2026-12-03; đường dẫn 
 
 ### Tách database (M5, 2026-12-03)
 
-- **Bản cũ của bảng account, copilot, `tb_user_preference`, `tb_notification_log` còn trong `db`**, và cây alembic core vẫn tạo chúng. Giữ để còn đường lùi (dump trước khi cắt: `backups/wattprint-pre-m5-20261203.dump`, ngoài repo). Trả sau ngày 2026-12-10 nếu chạy ổn: một revision core xóa chúng; hai test contract đang cho account, copilot đọc DB test của core phải đổi theo. Cần chủ repo duyệt trước khi xóa.
+- **Bản cũ của bảng account (`tb_users`, `tb_consent`, `tb_home_member`, `tb_home_invite`, `tb_deletion_saga`, `tb_guest_provision`) và copilot (`ai.ai_*`, `tb_document`, `tb_chunk`) còn trong `db`**, và cây alembic core vẫn tạo chúng. Mã chạy thật không đọc chúng (đã grep 2026-12-09), nhưng bộ test của core dùng `tb_users`, `tb_home_member`, `tb_consent`, `tb_home_invite` làm bảng giả cho account (`tests/conftest.py`: `_as_gateway`, `_account_answers`, `make_member`, và hơn 15 test khác), `test_roles.py` và `test_domain_tables.py` kiểm quyền trên chúng. Trả: một revision core xóa chúng, sau khi chuyển các fixture đó sang bảng tạm do test tự tạo. Đã xóa `tb_user_preference`, `tb_notification_log` (revision `a8d3f6b1c4e7`, dump `backups/legacy-2026-12-09.sql`, ngoài repo); dump trước M5: `backups/wattprint-pre-m5-20261203.dump`. Cần chủ repo duyệt trước khi xóa.
 
 ### Quyền riêng tư: phần còn hoãn (2026-11-28)
 

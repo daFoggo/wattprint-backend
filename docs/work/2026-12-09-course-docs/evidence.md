@@ -155,3 +155,10 @@ Demo DLQ (thông điệp hỏng, không phải JSON, vào hàng đợi thật `c
        after: core.energy.member=0 core.energy.member.dlq=0
 
 Lưu ý: thông điệp phát lại mang khóa `core.energy.member` (khóa gốc từ `x-death`, vì publish qua exchange mặc định); khóa này không có binding trên exchange sự kiện nên broker bỏ nó, đúng ý một demo không để poison message quay lại hàng đợi. Số lần giao đọc từ management API (`message_stats.deliver`).
+## BE-4: bảng legacy (D3, một phần)
+
+Đã xóa khỏi DB energy: `public.tb_user_preference`, `public.tb_notification_log` (revision `a8d3f6b1c4e7`, `services/core/alembic/versions/updates/`). Chưa xóa: bảng account và copilot cũ (xem `docs/debt.md`, mục "Tách database"): fixture test của core còn dựa vào `tb_users`, `tb_home_member`, `tb_consent`, `tb_home_invite`.
+
+- Bằng chứng không code nào dùng: tìm `tb_user_preference|tb_notification_log|UserPreference|NotificationLog` trong `services libs tests` (trừ `alembic/versions`) chỉ còn hai model (đã xóa), hai test (`test_roles.py`, `test_domain_tables.py`) và bản đồ sở hữu trong `check_ownership.py`.
+- Sao lưu: `docker exec btl-wattprint-db pg_dump -U postgres -d wattprint -t public.tb_user_preference -t public.tb_notification_log --no-owner > backups/legacy-2026-12-09.sql` (3517 byte, ngoài git). Cả hai bảng có 0 dòng trên DB dev; DB prod phải dump lại bằng cùng lệnh trước khi deploy. Khôi phục kiểm vào DB tạm `legacy_restore_check` (có `tb_users` giả): `psql -v ON_ERROR_STOP=1` chạy hết, hai bảng hiện ra; DB tạm đã xóa.
+- Vòng upgrade/downgrade: `docker compose exec -T api pytest -q -m migrations services/core/tests/db` -> `14 passed, 277 deselected` (DB test; không chạy alembic lên DB dev). Downgrade tạo lại hai bảng rỗng đủ cột, khóa, grant.

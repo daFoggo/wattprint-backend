@@ -881,7 +881,8 @@ async def test_old_alerts_get_random_ids_and_keep_what_points_at_them(throwaway_
                 ),
                 p | {"r": str(old)},
             )
-        run_alembic(throwaway_dsn, "upgrade", "head")
+        # not head: a8d3f6b1c4e7 drops tb_notification_log, which this test reads
+        run_alembic(throwaway_dsn, "upgrade", "b4e1c7a9d302")
         async with engine.connect() as c:
             new = await c.scalar(text("SELECT id FROM public.tb_alert WHERE home_id = :h"), p)
             assert new.version == 4
