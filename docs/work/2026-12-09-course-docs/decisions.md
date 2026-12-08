@@ -1,0 +1,55 @@
+# Quyết định đã chốt (2026-12-09)
+
+Giang đã duyệt toàn bộ đề xuất. Reviewer coi các mục này là chuẩn, không xem là lỗi. Muốn đổi thì ghi quyết định mới ở cuối file này.
+
+## 1. Quyết định kỹ thuật
+
+| # | Chủ đề | Quyết định |
+|---|---|---|
+| D1 | Demo SOA một lệnh | `docker compose up` tự chạy đủ: `.env.example` dùng được, seed và `analytics_setup` chạy trong container init, dữ liệu mẫu đi kèm. Thêm `docker-compose.prod.yml` cho server (secrets thật, database ngoài, domain `*.ript.vn`, tắt cổng loopback). Chạy server: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up`. Kiểm trên máy sạch |
+| D2 | Theme Keycloak | Build jar trong image (multi-stage), không dựa vào file bị gitignore |
+| D3 | Bảng legacy account và copilot trong DB energy (`docs/debt.md:16`, hết hạn 2026-12-10) | Xóa bằng migration sau khi kiểm không còn code nào đọc, sao lưu trước |
+| D4 | Khóa dịch vụ | Code đang có 4 khóa theo vai trò. Sửa `target.md §8` cho khớp, không đổi code |
+| D5 | `uv.lock` chung | Sửa docs ngay. Thêm `uv sync --package` cho từng image nếu còn thời gian |
+| D6 | Khóa dịch vụ sai | Giữ 401 |
+| D7 | OpenAPI | Khai 503 và 504 ở các route gọi service khác; khai 4xx cho text2sql và 3 route khách demo của account |
+| D8 | DLQ | Thêm script demo DLQ (poison message vào hàng chết, phát lại) |
+| D9 | Timezone web | Chỉ giờ Việt Nam: một hằng và một helper, thay 18 chỗ hardcode, bỏ `calendar.timezone` khỏi docs |
+| D10 | Guard component | Giữ, ghi docs là dự phòng khi thêm vai trò |
+| D11 | Expo | Gỡ Pacer và TanStack Form. Giữ FlashList và victory-native. Nối API thật cho 6 domain mock ở đợt cuối, từng domain, bắt đầu từ domain web đã dùng |
+| D12 | Quy trình git | Commit thẳng `main`, không nhánh, không PR. Author sửa lại sau bằng session rewrite author nếu cần |
+| D13 | State toàn cục Web | Zustand chỉ cho state Wappi copilot (factory + provider theo `docs/client-state.md`, key theo user id). Sidebar, detail sheet giữ Context |
+| D14 | Thư viện test Web | Được cài `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@vitest/coverage-v8` |
+| D15 | Danh sách dài | Cảnh báo: phân trang phía server, trang trong URL. Lịch sử chat Wappi và danh sách thiết bị: virtualization. Dùng dữ liệu mô phỏng ≥200 dòng sinh bằng script seed. Báo cáo ghi rõ đây là dữ liệu mô phỏng và kèm lệnh chạy lại |
+
+## 2. Việc làm theo mặc định, không cần hỏi
+
+Sửa `retry_on: unavailable` của Envoy (không có tác dụng với HTTP) và lỗi half-open của breaker. Web: lọc messages i18n gửi xuống client (W7), tải lại hẳn trang sau khi xóa tài khoản để dọn dữ liệu chat cũ (W9). Expo: đánh dấu mọi dữ liệu là cũ khi vào nhà mới (M4), đọc mã lỗi `inactive_user`, `email_taken` thay vì so chuỗi tiếng Anh (M7), sửa lỗi `isGuest` ở `settings/notifications.tsx:40`, sửa mã `last_owner` ở `settings/home.tsx:180`. Đo LightGBM trước, chỉ chuyển sang threadpool nếu predict >50 ms. Sửa docs cho khớp code ở mọi chỗ loại B trong `audit/verify-*.md`.
+
+## 3. Đề xuất đã sai, đừng làm lại
+
+- Dùng `connection()` thay `io()`: sai. Quy tắc hiện tại đúng, `io()` cho Server Component, `connection()` cho Route Handler SSE (`docs/advanced-patterns.md:88-90`, `docs/data-fetching.md:28-31`).
+- Đổi sang `"use cache: private"` + `updateTag` cho dữ liệu theo người dùng: sai. Code đọc tươi bằng `React.cache` và gọi `refresh()` vì private cache từng treo (`docs/data-fetching.md:32`). Sửa bốn docs nói ngược.
+- Cache quyết định `ext_authz` trong Envoy: không tồn tại.
+- Khóa dịch vụ "dùng chung một khóa": sai, đã có 4 khóa.
+- Hai CSP gộp làm một: sai, hai CSP khác nhau có chủ ý. CSP không nonce là do PPR.
+
+## 4. Quy trình (bắt buộc)
+
+- Quy trình `sdlc`, `ponytail` mức `ultra`, `superpowers`. Lane L: intent, spec, plan, build, review. Plan nằm ở `plan.md` cùng thư mục này. `superpowers:subagent-driven-development` cho các gói độc lập, mỗi gói tối đa ~150 lượt công cụ. Tối đa 2 subagent chạy cùng lúc. Model theo vai trò: scout và runner Haiku, implementer Sonnet, planner và reviewer Opus.
+- Review qua `sdlc:reviewer`, R1 đầy đủ, R2 và R3 theo phạm vi, tối đa 3 vòng mỗi gói. Reviewer ở ngữ cảnh mới, không nhận tóm tắt hay nhận định của người làm.
+- Năm cổng: G1 phản biện plan trước khi code, G2 review từng gói, G3 `sdlc:verifier` dùng thử thật, G4 chạy lại bộ audit trên cây cuối rồi so với baseline, G5 chấm thử theo thang đề.
+- Đo baseline trước khi sửa (bước 0): số vi phạm audit, số test, coverage (sau khi cài gói), Lighthouse, kết quả đo lỗi SOA, thời gian `docker compose up` trên máy sạch. Đo lại sau khi sửa. Kết quả thành bảng trước/sau dùng cho báo cáo.
+- Chỉ commit khi Giang bảo, nhưng lần này đã cho phép: commit thẳng `main`, từng giai đoạn nhỏ. Không thêm dòng `Co-Authored-By`, "Generated with Claude" hay bất kỳ attribution nào vào commit hay PR. Chỉ commit file mình đổi.
+- Văn phong: `docs/writing-standard.md` (kỹ năng `technical-writing`, rồi `unslop`). Mọi câu về hệ thống lấy từ mã hoặc dịch vụ đang chạy. Chỉ giữ bản mới nhất, không để bản cũ cạnh bản mới.
+- Mỗi luận điểm kỹ thuật trong tài liệu có hai lớp bằng chứng: đường dẫn:dòng trong repo và link docs chính thức đã đọc thật. Không bịa URL.
+- Mỗi con số trong báo cáo có một lệnh tái lập. Dữ liệu mô phỏng phải ghi rõ là mô phỏng.
+- Sơ đồ trong tài liệu dùng kỹ năng `diagram-design`. Không dùng Playwright để kiểm UI (theo quy chuẩn dự án). Sau việc UI, chụp ảnh emulator hoặc trình duyệt cho Giang xem.
+- Không khôi phục các tài liệu đã xóa (chương báo cáo SOA cũ, thư mục `build/` cũ).
+- Máy Windows. Công cụ `Bash` có thể lỗi do thiếu `~/.claude/hooks/block-dangerous.py`; dùng PowerShell. Word cài sẵn; khi dùng Word COM, chạy từng lệnh riêng, không lồng PowerShell.
+
+## 5. Còn thiếu
+
+- Mã nhóm `<MãNhóm>` cho tên repo và bìa.
+- Ngày nộp (hai môn).
+- Trường/khoa trên bìa: đã có "Học viện Công nghệ Bưu chính Viễn thông, Viện KHKT Bưu điện" trong template.

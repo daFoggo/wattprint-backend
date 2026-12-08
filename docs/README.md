@@ -1,4 +1,4 @@
-﻿# Mục lục tài liệu backend
+# Mục lục tài liệu backend
 
 Mục lục này chỉ dẫn tới các tài liệu của repo `wattprint-fastapi`. Mỗi tài liệu giữ một chủ đề và không lặp nội dung của tài liệu khác. Câu lệnh chạy thử và cấu hình nằm ở [README](../README.md).
 
@@ -38,4 +38,4 @@ Thư mục `work/` là lịch sử, không coi là mô tả hiện tại; chỉ 
 |---|---|---|---|---|
 | 1 | Nguyễn Trường Giang | D23CCPM02 | B23DCCC055 | Trưởng nhóm |
 | 2 | Lê Thị Hà | D23CCPM02 | B23DCCC056 | Thành viên |
-| 3 | Nguyễn Thị Quỳnh Trang | D23CCPM02 | B23DCCC016 | Thành viên |
+| 3 | Nguyễn Thị Quỳnh Trang | D23CCPM02 | B23DCCC160 | Thành viên |
