@@ -28,3 +28,5 @@ WEB-2 (2026-12-09), repo NX, commit 8963d6c, fead46b, 41e9ad0, 66de29b, 69f4342.
 ## Thiếu, chờ Giang
 
 Mã nhóm, ngày nộp hai môn, video demo.
+
+BE-4 (2026-12-09), commit 340305d, b953907, 366c420. Xong: seed alerts và chat mô phỏng, demo DLQ, xóa `tb_user_preference` và `tb_notification_log` (có dump và kiểm khôi phục). CHƯA làm: xóa bảng account và copilot cũ trong DB energy, vì fixture test của core (`conftest.py` và hơn 15 test) dùng `tb_users`, `tb_home_member`, `tb_consent`, `tb_home_invite` làm bảng giả; cần chuyển sang bảng tạm do test tự tạo rồi mới có revision xóa (`docs/debt.md`). Revision `a8d3f6b1c4e7` chưa áp lên DB dev; container `api` tự chạy `alembic upgrade head` khi khởi động lại, nên dev sẽ áp lúc đó. Trước khi deploy prod: chạy lại lệnh `pg_dump` trong evidence.md. Hai test cũ `test_metadata_sorted_tables_resolve`, `test_model_and_migration_indexes_agree` (test_domain_tables.py) đỏ, liên quan `ai.*` và chỉ mục account, không phải bảng vừa xóa; chưa kiểm trên HEAD sạch.
