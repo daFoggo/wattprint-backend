@@ -2,9 +2,13 @@ import socket
 from typing import Any
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.exception_handlers import http_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
 class AppError(Exception):
@@ -78,6 +82,7 @@ class ValidationBody(BaseModel):
     """FastAPI's own 422, which a route's declared 422 would otherwise replace in the schema."""
 
     detail: list[dict[str, Any]]
+    code: str = "validation_error"
 
 
 def codes(*maps: dict[int, str]) -> dict[int, str]:
@@ -101,6 +106,22 @@ async def app_error_handler(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)
     body: dict[str, Any] = {"detail": exc.message, "code": exc.code, **exc.extra}
     return JSONResponse(body, status_code=exc.status_code, headers=exc.headers)
+
+
+async def not_found_handler(request: Request, exc: Exception) -> JSONResponse:
+    """A 404 (unknown path or raised HTTPException) gets a `code`; others stay as they were."""
+    assert isinstance(exc, StarletteHTTPException)
+    if exc.status_code != status.HTTP_404_NOT_FOUND:
+        return await http_exception_handler(request, exc)
+    body = {"detail": exc.detail, "code": "not_found"}
+    return JSONResponse(body, status_code=exc.status_code, headers=getattr(exc, "headers", None))
+
+
+async def validation_handler(_: Request, exc: Exception) -> JSONResponse:
+    """FastAPI's own 422: `detail` stays the list of problems, `code` is added."""
+    assert isinstance(exc, RequestValidationError)
+    body = {"detail": jsonable_encoder(exc.errors()), "code": "validation_error"}
+    return JSONResponse(body, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
 
 
 class DatabaseUnavailableError(ServiceUnavailableError):
@@ -127,5 +148,7 @@ async def db_unavailable_handler(request: Request, exc: Exception) -> JSONRespon
 
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, app_error_handler)
+    app.add_exception_handler(StarletteHTTPException, not_found_handler)
+    app.add_exception_handler(RequestValidationError, validation_handler)
     for exc_type in (DBAPIError, TimeoutError, OSError):
         app.add_exception_handler(exc_type, db_unavailable_handler)
