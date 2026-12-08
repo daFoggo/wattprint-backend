@@ -46,7 +46,15 @@ async def test_writes_wait_for_the_slow_custom_watch(monkeypatch):
     assert seen == [tool_client.WRITE_TOTAL_S, None]
 
 
-def test_the_energy_client_never_repeats_a_call():
+async def test_a_failed_keyed_write_is_sent_once(monkeypatch):
     # a write waits up to WRITE_TOTAL_S; a second try would pass Envoy's 150 s idle limit
+    sent = []
+
+    def fail(request):
+        sent.append(request)
+        return httpx.Response(503, json={})
+
+    monkeypatch.setattr(tool_client, "_transport", httpx.MockTransport(fail))
     tool_client.reset()
-    assert tool_client.energy().retries == 0
+    await tool_client.call(ctx(), "create_watch", {}, key="r:1:0")
+    assert len(sent) == 1

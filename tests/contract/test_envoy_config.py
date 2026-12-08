@@ -225,7 +225,7 @@ def test_slow_calls_get_more_than_the_default_timeout():
 
 
 def test_envoy_retries_only_a_get_and_never_on_a_503_answer():
-    # unavailable (a 503 from the service) would double the service's retries and its breaker count
+    # unavailable is a gRPC status and does nothing on HTTP; 5xx would double the service retries
     retrying = [r for r in _routes() if "retry_policy" in r.get("route", {})]
     assert retrying
     for r in retrying:

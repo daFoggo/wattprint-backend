@@ -165,6 +165,7 @@ static_resources:
                           route:
                             cluster: notification
                             timeout: 5s
+                            # reset: the upstream dropped the connection before it answered a GET
                             retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
                         - match: { path: /api/v1/users/me/preferences }
                           route: { cluster: notification, timeout: 5s }
@@ -172,6 +173,7 @@ static_resources:
                           route:
                             cluster: notification
                             timeout: 5s
+                            # reset: the upstream dropped the connection before it answered a GET
                             retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
                         - match: { path: /api/v1/notifications }
                           route: { cluster: notification, timeout: 5s }
@@ -182,6 +184,7 @@ static_resources:
                           route:
                             cluster: account
                             timeout: 15s
+                            # reset: the upstream dropped the connection before it answered a GET
                             retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
                         - match: { safe_regex: { regex: "^/api/v1/(users|demo|homes/invites|homes/current/(invites|members|membership))(/.*)?$" } }
                           route: { cluster: account, timeout: 15s }
@@ -205,6 +208,7 @@ static_resources:
                           route:
                             cluster: api
                             timeout: 15s
+                            # reset: the upstream dropped the connection before it answered a GET
                             retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
                         - match: { prefix: "/" }
                           route: { cluster: api, timeout: 15s }

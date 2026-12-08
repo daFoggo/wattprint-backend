@@ -7,6 +7,7 @@ Chuyển từ `wattprint-nextjs/docs/debt.md` ngày 2026-12-03; đường dẫn 
 
 ### text2sql nhập vào repo (2026-12-04)
 
+- Copilot gọi text2sql bằng httpx stream, không qua `ServiceClient`, nên không có breaker (`shortcut:` trong `copilot_service/services/tools.py`). Trả khi luồng cần breaker: thêm breaker riêng cho lời gọi mở luồng.
 - Chỉ một worker kéo bản đọc (`shortcut:` trong `analytics_sync.py`). Trả khi chạy hơn một `text2sql-worker`: advisory lock quanh lượt kéo.
 - Xóa connection không xóa điểm của nó trong Qdrant. Trả khi connection bị xóa, tạo lại thường xuyên.
 - Rủi ro bảo mật đã biết: [services/text2sql/README.md](../services/text2sql/README.md#rủi-ro-bảo-mật-đã-biết).
