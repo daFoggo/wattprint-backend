@@ -545,6 +545,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "voice_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           }
         }
       }
@@ -621,6 +631,16 @@
           },
           "429": {
             "description": "voice_rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "voice_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -965,6 +985,11 @@
             },
             "type": "array",
             "title": "Detail"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "default": "validation_error"
           }
         },
         "type": "object",

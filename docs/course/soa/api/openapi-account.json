@@ -67,6 +67,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "identity_provider_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -97,6 +107,16 @@
           },
           "403": {
             "description": "inactive_user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "identity_provider_unavailable, account_delete_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -160,6 +180,16 @@
           },
           "403": {
             "description": "inactive_user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "identity_provider_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -245,6 +275,16 @@
               }
             }
           },
+          "503": {
+            "description": "identity_provider_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -293,6 +333,16 @@
           },
           "403": {
             "description": "inactive_user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "identity_provider_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -360,6 +410,16 @@
           },
           "403": {
             "description": "inactive_user, admin_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "identity_provider_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -460,6 +520,16 @@
               }
             }
           },
+          "503": {
+            "description": "identity_provider_unavailable, energy_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "404": {
             "description": "demo_home_not_found",
             "content": {
@@ -472,6 +542,16 @@
           },
           "409": {
             "description": "demo_not_for_members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "energy_timeout",
             "content": {
               "application/json": {
                 "schema": {
@@ -573,12 +653,205 @@
               }
             }
           },
+          "503": {
+            "description": "demo_unavailable (Keycloak), demo_full",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/homes/{key}/guest/mobile": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "A new guest account viewing that demo home, for the mobile app (its tokens)",
+        "operationId": "create_mobile_guest_api_v1_demo_homes__key__guest_mobile_post",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoTokens"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "demo_home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "demo_rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "demo_unavailable (Keycloak), demo_full",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/guest/refresh": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "New tokens for a demo guest's session (no token; guests only)",
+        "operationId": "refresh_guest_api_v1_demo_guest_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "refresh_token"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoTokens"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_grant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "demo_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/guest/logout": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Ends a demo guest's session (no token; guests only)",
+        "operationId": "logout_guest_api_v1_demo_guest_logout_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "refresh_token"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "invalid_grant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "demo_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -616,6 +889,16 @@
           },
           "403": {
             "description": "inactive_user, home_owner_required, demo_home_read_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "identity_provider_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -690,6 +973,16 @@
               }
             }
           },
+          "503": {
+            "description": "identity_provider_unavailable, energy_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "404": {
             "description": "invite_invalid",
             "content": {
@@ -712,6 +1005,16 @@
           },
           "429": {
             "description": "invite_rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "energy_timeout",
             "content": {
               "application/json": {
                 "schema": {
@@ -772,6 +1075,16 @@
           },
           "403": {
             "description": "inactive_user, home_read_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "identity_provider_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -856,6 +1169,16 @@
               }
             }
           },
+          "503": {
+            "description": "identity_provider_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "404": {
             "description": "home_not_found, member_not_found",
             "content": {
@@ -925,6 +1248,16 @@
               }
             }
           },
+          "503": {
+            "description": "identity_provider_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "404": {
             "description": "home_not_found, member_not_found",
             "content": {
@@ -971,6 +1304,16 @@
           },
           "403": {
             "description": "inactive_user, home_read_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "identity_provider_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -1583,8 +1926,8 @@
         "flows": {
           "authorizationCode": {
             "scopes": {},
-            "authorizationUrl": "http://localhost:11095/realms/wattprint/protocol/openid-connect/auth",
-            "tokenUrl": "http://localhost:11095/realms/wattprint/protocol/openid-connect/token"
+            "authorizationUrl": "http://localhost:21095/realms/wattprint/protocol/openid-connect/auth",
+            "tokenUrl": "http://localhost:21095/realms/wattprint/protocol/openid-connect/token"
           }
         }
       }
