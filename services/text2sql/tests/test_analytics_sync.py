@@ -141,6 +141,7 @@ class AnalyticsSyncTests(unittest.IsolatedAsyncioTestCase):
 class PullTests(unittest.IsolatedAsyncioTestCase):
     async def pull(self, handler, sync) -> MagicMock:
         config = analytics_sync.settings
+        analytics_sync.reset()  # a client made by an earlier test keeps its breaker
         session = MagicMock()
         session.__aenter__.return_value = session
         session.commit = AsyncMock()
@@ -184,3 +185,31 @@ class PullTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(status), self.assertRaises(error):
                 await self.pull(handler, self.sync_homes)
             self.assertEqual(len(seen), 1)
+
+    async def test_the_breaker_remembers_failures_between_pulls(self) -> None:
+        seen: list[httpx.Request] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen.append(request)
+            return httpx.Response(503)
+
+        await self.pull(
+            lambda r: httpx.Response(200, json=[]), self.sync_homes
+        )  # builds the client
+        for _ in range(6):
+            with self.assertRaises(ServiceUnavailableError):
+                await self.reuse(handler)
+        self.assertEqual(len(seen), 5)  # the sixth pull never left: one client, retries=0
+
+    async def reuse(self, handler) -> None:
+        """A pull on the client the last `pull` left behind (same breaker), with a new transport."""
+        analytics_sync._client._client._transport = httpx.MockTransport(handler)
+        session = MagicMock()
+        session.__aenter__.return_value = session
+        session.commit = AsyncMock()
+        with (
+            patch.object(analytics_sync.settings, "energy_export_url", "http://energy.test"),
+            patch.object(analytics_sync.settings, "text2sql_export_key", SecretStr("export-key")),
+            patch.object(analytics_sync, "sync", self.sync_homes),
+        ):
+            await analytics_sync.pull(lambda: session)

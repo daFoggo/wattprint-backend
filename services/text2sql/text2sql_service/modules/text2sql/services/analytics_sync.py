@@ -130,23 +130,35 @@ async def sync(session: AsyncSession, fetch: Fetch) -> dict[str, int]:
     return counts
 
 
+_client: ServiceClient | None = None  # one for the process, so its breaker remembers failed pulls
+
+
+def reset() -> None:
+    global _client
+    _client = None
+
+
+def _energy(base: str, key: str) -> ServiceClient:
+    global _client
+    if _client is None:
+        # No retries: a failed pull is dropped whole and the worker pulls again next interval.
+        _client = ServiceClient(
+            "energy", base, headers={"X-Service-Key": key}, connect_s=1.0, total_s=30.0, retries=0
+        )
+    return _client
+
+
 async def pull(session_factory: Callable[[], AsyncSession]) -> dict[str, int]:
     key = settings.text2sql_export_key.get_secret_value() if settings.text2sql_export_key else ""
     base = f"{settings.energy_export_url.rstrip('/')}/api/v1/internal/export/"
-    # No retries: a failed pull is dropped whole and the worker pulls again next interval.
-    client = ServiceClient(
-        "energy", base, headers={"X-Service-Key": key}, connect_s=1.0, total_s=30.0, retries=0
-    )
-    try:
+    client = _energy(base, key)
 
-        async def fetch(dataset: str, params: dict[str, Any]) -> list[dict[str, Any]]:
-            response = await client.request("GET", dataset, params=params)
-            response.raise_for_status()
-            return response.json()
+    async def fetch(dataset: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        response = await client.request("GET", dataset, params=params)
+        response.raise_for_status()
+        return response.json()
 
-        async with session_factory() as session:
-            counts = await sync(session, fetch)
-            await session.commit()
-    finally:
-        await client.aclose()
+    async with session_factory() as session:
+        counts = await sync(session, fetch)
+        await session.commit()
     return counts
