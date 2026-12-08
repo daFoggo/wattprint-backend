@@ -151,7 +151,7 @@ async def refresh_home(s: AsyncSession, home_id: uuid.UUID, now: datetime) -> in
     )
     lo = max(lo, erased) if erased else lo  # what the owner erased stays erased
     x = await feature_frame(s, home_id, lo, now + AHEAD, now)
-    p = predict(bundle, x).dropna(subset=list(HOUR_COLS))
+    p = (await asyncio.to_thread(predict, bundle, x)).dropna(subset=list(HOUR_COLS))
     rows = [
         {
             "home_id": home_id,

@@ -236,7 +236,8 @@ async def device_band(
     b = await active_bundle(s, home_id, device_id)
     if not trusted_device(b):
         return None
-    return predict(b, await device_frame(s, home_id, device_id, lo, hi, now))
+    x = await device_frame(s, home_id, device_id, lo, hi, now)
+    return await asyncio.to_thread(predict, b, x)
 
 
 # What a device's forecast is explained by, against its usual: weather split into its parts (each

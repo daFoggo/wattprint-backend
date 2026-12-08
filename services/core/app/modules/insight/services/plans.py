@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import math
 import re
@@ -278,7 +279,8 @@ async def measure_days(
     tz = await _tz(s, home_id)
     x = x if x is not None else await pinned_frame(s, home_id, start_on, days, now)
     lo, hi = x.index[0], x.index[-1] + pd.Timedelta(hours=1)
-    totals = day_totals(predict(bundle, x), await hourly_actual(s, home_id, lo, hi), tz)
+    p = await asyncio.to_thread(predict, bundle, x)  # 50-550 ms of LightGBM
+    totals = day_totals(p, await hourly_actual(s, home_id, lo, hi), tz)
     return {d: t for d, t in totals.items() if d in days}
 
 
@@ -301,7 +303,8 @@ async def measure_devices(
         if math.isnan(level):  # no full day before the start: nothing to expect it from
             continue
         xd = x.assign(base_7d=level)
-        totals = day_totals(predict(bundle, xd), await device_actual(s, device, lo, hi), tz)
+        p = await asyncio.to_thread(predict, bundle, xd)
+        totals = day_totals(p, await device_actual(s, device, lo, hi), tz)
         bias = model_error(bundle.residuals)[1]
         for day, t in totals.items():
             out.setdefault(day, {})[did] = _frozen(t, bias)
