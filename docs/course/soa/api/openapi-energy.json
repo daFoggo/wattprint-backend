@@ -1017,6 +1017,14 @@
                   "title": "Response Alerts Api V1 Insights Alerts Get"
                 }
               }
+            },
+            "headers": {
+              "X-Total-Count": {
+                "description": "Alerts matching `status`, before `limit` and `offset`",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "401": {

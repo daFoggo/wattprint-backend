@@ -5814,7 +5814,7 @@
             }
           },
           "401": {
-            "description": "unauthorized, text2sql_claim_rejected",
+            "description": "unauthorized",
             "content": {
               "application/json": {
                 "schema": {
@@ -5824,7 +5824,7 @@
             }
           },
           "503": {
-            "description": "text2sql_index_unavailable, text2sql_agent_unavailable, text2sql_query_failed",
+            "description": "text2sql_index_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -5843,18 +5843,8 @@
               }
             }
           },
-          "400": {
-            "description": "text2sql_invalid_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          },
           "404": {
-            "description": "text2sql_connection_not_found, text2sql_clarification_not_found",
+            "description": "text2sql_connection_not_found",
             "content": {
               "application/json": {
                 "schema": {
@@ -5913,7 +5903,7 @@
             }
           },
           "401": {
-            "description": "unauthorized, text2sql_claim_rejected",
+            "description": "unauthorized",
             "content": {
               "application/json": {
                 "schema": {
@@ -5923,7 +5913,7 @@
             }
           },
           "503": {
-            "description": "text2sql_index_unavailable, text2sql_agent_unavailable, text2sql_query_failed",
+            "description": "text2sql_index_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -5942,18 +5932,8 @@
               }
             }
           },
-          "400": {
-            "description": "text2sql_invalid_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          },
           "404": {
-            "description": "text2sql_connection_not_found, text2sql_clarification_not_found",
+            "description": "text2sql_connection_not_found",
             "content": {
               "application/json": {
                 "schema": {
@@ -6056,7 +6036,7 @@
             }
           },
           "401": {
-            "description": "unauthorized, text2sql_claim_rejected",
+            "description": "unauthorized",
             "content": {
               "application/json": {
                 "schema": {
@@ -6066,7 +6046,7 @@
             }
           },
           "503": {
-            "description": "text2sql_index_unavailable, text2sql_agent_unavailable, text2sql_query_failed",
+            "description": "text2sql_index_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -6085,18 +6065,8 @@
               }
             }
           },
-          "400": {
-            "description": "text2sql_invalid_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          },
           "404": {
-            "description": "text2sql_connection_not_found, text2sql_clarification_not_found",
+            "description": "text2sql_connection_not_found",
             "content": {
               "application/json": {
                 "schema": {
@@ -6155,7 +6125,7 @@
             }
           },
           "401": {
-            "description": "unauthorized, text2sql_claim_rejected",
+            "description": "unauthorized",
             "content": {
               "application/json": {
                 "schema": {
@@ -6165,7 +6135,7 @@
             }
           },
           "503": {
-            "description": "text2sql_index_unavailable, text2sql_agent_unavailable, text2sql_query_failed",
+            "description": "text2sql_index_unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -6184,18 +6154,8 @@
               }
             }
           },
-          "400": {
-            "description": "text2sql_invalid_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          },
           "404": {
-            "description": "text2sql_connection_not_found, text2sql_clarification_not_found",
+            "description": "text2sql_connection_not_found",
             "content": {
               "application/json": {
                 "schema": {

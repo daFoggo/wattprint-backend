@@ -17,7 +17,17 @@ router = APIRouter()
 @router.get(
     "/alerts",
     summary="The home's alerts, unresolved first, then newest first",
-    responses=errors(MEMBERSHIP_ERRORS),
+    responses={
+        **errors(MEMBERSHIP_ERRORS),
+        200: {
+            "headers": {
+                "X-Total-Count": {
+                    "description": "Alerts matching `status`, before `limit` and `offset`",
+                    "schema": {"type": "integer"},
+                }
+            }
+        },
+    },
 )
 async def alerts(
     member: Membership,
