@@ -156,6 +156,23 @@ async def test_total_time_is_a_real_cap_and_half_open_lets_one_call_through():
         await trial
 
 
+async def test_a_failed_trial_reopens_the_breaker_and_stops_the_retries():
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        return httpx.Response(500)
+
+    c = client(handler, retries=2, breaker_failures=1, breaker_open_s=30)
+    with pytest.raises(ServiceUnavailableError):
+        await c.request("GET", "/x")
+    assert len(calls) == 1  # the first failure opened the breaker: no retry
+    c._open_until -= 31  # the pause is over: the next call is the trial
+    with pytest.raises(ServiceUnavailableError):
+        await c.request("GET", "/x")
+    assert len(calls) == 2
+
+
 async def test_a_refused_trial_does_not_block_the_callee_for_good():
     import asyncio
 

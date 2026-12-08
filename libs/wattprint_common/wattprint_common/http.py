@@ -107,27 +107,27 @@ class ServiceClient:
         async with self._slots:
             for attempt in range(attempts):
                 last = attempt == attempts - 1
-                try:
+                try:  # an open breaker (a failed trial included) ends the retries too
                     async with asyncio.timeout(total):  # httpx times each read, not the whole call
                         r = await self._client.request(
                             method, path, json=json, params=params, headers=sent, timeout=timeout
                         )
                 except httpx.TimeoutException, TimeoutError:
                     self._failed()
-                    if last:
+                    if last or self._open_until > time.monotonic():
                         raise GatewayTimeoutError(
                             f"{self.name} did not answer in time", code=f"{self.name}_timeout"
                         ) from None
                 except httpx.TransportError:
                     self._failed()
-                    if last:
+                    if last or self._open_until > time.monotonic():
                         raise _unavailable(self.name, f"{self.name} is unreachable") from None
                 else:
                     if r.status_code < 500:
                         self._failures, self._open_until, self._trial = 0, 0.0, False
                         return r  # a 4xx is the callee's answer, not a failure
                     self._failed()
-                    if last:
+                    if last or self._open_until > time.monotonic():
                         raise _unavailable(self.name, f"{self.name} failed ({r.status_code})")
                 await asyncio.sleep(self.backoff_s * 2**attempt)
         raise AssertionError("unreachable")  # pragma: no cover
