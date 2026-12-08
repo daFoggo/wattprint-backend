@@ -47,16 +47,9 @@ def rows(start: datetime, minutes: int, value: float = WATTS, quality: int = 0, 
 
 # ------------------------------------------------------------------ B: failure drills
 async def _provision(s: AsyncSession) -> uuid.UUID:
-    """Owner, home, meter SERIAL and its Aggregate main series; returns the home id."""
-    user = await s.scalar(
-        text("INSERT INTO public.tb_users (email) VALUES ('drill@example.invalid') RETURNING id")
-    )
+    """Home, meter SERIAL and its Aggregate main series; returns the home id."""
     home = await s.scalar(
         text("INSERT INTO public.tb_home (name, home_type) VALUES ('Drill', 'house') RETURNING id")
-    )
-    await s.execute(
-        text("INSERT INTO public.tb_home_member (home_id, user_id, role) VALUES (:h, :u, 'owner')"),
-        {"h": home, "u": user},
     )
     meter = await s.scalar(
         text(

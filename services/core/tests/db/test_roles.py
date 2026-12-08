@@ -419,26 +419,6 @@ async def test_a_daily_token_sees_days_not_hours(conn):
     assert await conn.scalar(text("SELECT copilot_ro.current_detail()")) is None
 
 
-async def test_consent_rows_are_never_edited(conn):
-    user = await conn.scalar(
-        text(
-            "INSERT INTO public.tb_users (keycloak_sub, email) VALUES (gen_random_uuid()::text, "
-            "gen_random_uuid()::text || '@example.com') RETURNING id"
-        )
-    )
-    await as_role(conn, APP)
-    await conn.execute(
-        text(
-            "INSERT INTO public.tb_consent (user_id, purpose, granted, version) "
-            "VALUES (:u, 'wappi', true, 'v1')"
-        ),
-        {"u": user},
-    )
-    await denied(conn, "UPDATE public.tb_consent SET granted = false")
-    await denied(conn, "DELETE FROM public.tb_consent")
-    await reset(conn)
-
-
 async def test_token_lookup_uses_the_primary_key(conn):
     src = await conn.scalar(
         text("SELECT prosrc FROM pg_proc WHERE oid = 'copilot_ro.current_home()'::regprocedure")
@@ -510,12 +490,8 @@ async def test_copilot_cannot_write(conn):
         "INSERT INTO copilot_ro.home (id, province_code) VALUES (gen_random_uuid(), 'x')",
         "UPDATE copilot_ro.home SET province_code = 'x'",
         "DELETE FROM copilot_ro.alert",
-        "TRUNCATE public.tb_chunk",
         "UPDATE copilot_ro.bill SET status = 'x'",
         "DELETE FROM copilot_ro.device",
-        "INSERT INTO public.tb_document (title, doc_type) VALUES ('t', 'guide')",
-        "UPDATE public.tb_document SET title = 'x'",
-        "DELETE FROM public.tb_chunk",
         "INSERT INTO public.cat_metric (event_type, unit, aggregation) VALUES ('x', 'x', 'x')",
         "UPDATE public.cat_device_type SET label_en = 'x'",
         "DELETE FROM public.cat_metric",
@@ -531,13 +507,9 @@ COPILOT_DENIED_READS = (
     "public.tb_device_estimate",
     "public.reading_1m",
     "public.tb_home",
-    "public.tb_home_member",
     "public.tb_device",
-    "public.tb_users",
     "public.tb_bill",
     "public.tb_bill_item",
-    "ai.ai_message",
-    "ai.ai_speech",
     "public.tb_scope_token",
     "public.tb_suggestion",
     "public.tb_alert",
@@ -557,8 +529,6 @@ async def test_copilot_can_read_reference_data(conn):
     a, _, _ = await seed(conn)
     await as_role(conn, COPILOT, a["token"])
     for table in (
-        "public.tb_document",
-        "public.tb_chunk",
         "public.cat_metric",
         "public.cat_device_type",
         "public.tb_tariff_plan",
@@ -727,9 +697,7 @@ async def test_ingest_cannot_delete_truncate_or_read_other_tables(conn):
         "UPDATE public.tb_series SET unit = 'x'",
         "INSERT INTO public.tb_series (home_id, kind, metric, unit) "
         "VALUES ('00000000-0000-0000-0000-000000000000', 'main', 'power_w', 'W')",
-        "SELECT * FROM public.tb_home_member",
         "SELECT * FROM public.tb_home",
-        "SELECT * FROM public.tb_users",
         "SELECT * FROM public.tb_bill",
         "SELECT * FROM copilot_ro.home",
         "SELECT * FROM public.reading_1m",
@@ -770,7 +738,6 @@ async def test_app_dml_and_aggregate_reads(conn):
         assert await conn.scalar(text(f"SELECT count(*) FROM public.{agg}")) >= 1
     assert await conn.scalar(text("SELECT count(*) FROM public.stale_series")) >= 0
     assert await conn.scalar(text("SELECT count(*) FROM public.cat_metric")) > 0
-    await conn.execute(text("SELECT count(*) FROM public.tb_users"))
 
 
 async def test_app_cannot_touch_raw_hypertables_or_ops_writes(conn):
@@ -805,12 +772,8 @@ AGGS = {f"public.{f}_{r}" for f in ("reading", "device_estimate") for r in ("1m"
 def expected_app(rel: str) -> set[str]:
     if rel in {"public.tb_scope_token", "public.tb_outbound_log"}:  # pruned, never edited
         return {"SELECT", "INSERT", "DELETE"}
-    if rel == "public.tb_consent":  # append-only: a change is a new row, the old ones stay
-        return {"SELECT", "INSERT"}
     if rel in {
         "public.tb_home",
-        "public.tb_home_member",
-        "public.tb_home_invite",
         "public.tb_meter",
         "public.tb_device",
         "public.tb_device_alert_rule",
@@ -826,9 +789,6 @@ def expected_app(rel: str) -> set[str]:
         "public.tb_suggestion",
         "public.tb_suggestion_feedback",
         "public.tb_savings_measure",
-        "public.tb_document",
-        "public.tb_chunk",
-        "public.tb_users",
         "public.tb_refresh_tokens",
         "public.tb_series",
         "public.tb_inference_run",
@@ -844,13 +804,7 @@ def expected_app(rel: str) -> set[str]:
         "public.tb_outbox",
         "public.tb_erased_home",
         "public.tb_idempotency",
-        "public.tb_deletion_saga",
-        "public.tb_guest_provision",
         "public.tb_processed_message",
-        "ai.ai_conversation",
-        "ai.ai_message",
-        "ai.ai_tool_call",
-        "ai.ai_speech",
         "ai.dim_home",
         "ai.dim_device",
         "ai.dim_tariff_plan",
@@ -888,8 +842,6 @@ def expected_ingest(rel: str) -> set[str]:
 
 
 COPILOT_TABLES = {
-    "public.tb_document",
-    "public.tb_chunk",
     "public.cat_metric",
     "public.cat_device_type",
     "public.cat_province",
@@ -1045,8 +997,6 @@ async def test_matrix_covers_all_domain_tables(conn):
     for rel in rels:  # a new table without a deliberate decision shows up here
         if rel in {
             "public.tb_home",
-            "public.tb_home_member",
-            "public.tb_home_invite",
             "public.tb_meter",
             "public.tb_device",
             "public.tb_device_alert_rule",
@@ -1061,8 +1011,6 @@ async def test_matrix_covers_all_domain_tables(conn):
             "public.tb_suggestion",
             "public.tb_suggestion_feedback",
             "public.tb_savings_measure",
-            "public.tb_document",
-            "public.tb_chunk",
         }:
             want = {"SELECT", "INSERT", "DELETE"} if rel == "public.tb_scope_token" else DML
             assert expected_app(rel) == want

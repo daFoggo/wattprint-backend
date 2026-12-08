@@ -14,7 +14,7 @@ ENERGY = (
 )
 QUERY = text(
     "SELECT count(*) FROM pg_constraint WHERE contype = 'f' "
-    "AND confrelid = 'public.tb_users'::regclass AND conrelid::regclass::text = ANY(:t)"
+    "AND confrelid = to_regclass('public.tb_users') AND conrelid::regclass::text = ANY(:t)"
 )
 
 

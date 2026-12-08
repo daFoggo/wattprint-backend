@@ -108,26 +108,17 @@ async def test_totals_outlive_their_raw_rows_and_other_homes_keep_theirs(client,
     assert 0 not in theirs_before
 
 
-async def test_a_home_with_a_meter_and_a_member_who_used_an_invite_can_still_be_erased(
-    client, make_member
-):
+async def test_a_home_with_a_meter_and_a_member_can_still_be_erased(client, make_member):
     owner = await make_member()
-    member = await make_member("member", home_id=owner.home_id)
+    await make_member("member", home_id=owner.home_id)
     serial = f"test-{uuid.uuid4().hex[:8]}"
     async with SessionLocal() as s, s.begin():
         await s.execute(
             text("INSERT INTO public.tb_meter (serial, home_id) VALUES (:n, :h)"),
             {"n": serial, "h": owner.home_id},
         )
-        await s.execute(
-            text(
-                "INSERT INTO public.tb_home_invite (home_id, code_hash, expires_at, used_by) "
-                "VALUES (:h, :c, now() + interval '1 day', :u)"
-            ),
-            {"h": owner.home_id, "c": uuid.uuid4().hex, "u": member.user_id},
-        )
     try:
-        # the home goes (its members and invites cascade), the meter hardware stays unclaimed
+        # the home goes (its members cascade), the meter hardware stays unclaimed
         assert (await erase(client, owner.home_id)).status_code == 202
         assert (await erase(client, owner.home_id)).status_code == 202  # idempotent
         assert (

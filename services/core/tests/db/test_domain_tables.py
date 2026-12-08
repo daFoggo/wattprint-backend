@@ -32,25 +32,12 @@ T0 = datetime(2026, 10, 1, tzinfo=UTC)
 T1 = T0 + timedelta(minutes=10)
 
 
-def vec(i: int, dim: int = 1024) -> list[float]:
-    v = [0.0] * dim
-    v[i] = 1.0
-    return v
-
-
-def lit(v: list[float]) -> str:
-    return "[" + ",".join(str(x) for x in v) + "]"
-
-
 async def mk_home(c) -> uuid.UUID:
     return await c.scalar(text("INSERT INTO public.tb_home (name) VALUES ('H') RETURNING id"))
 
 
 async def mk_user(c) -> uuid.UUID:
-    return await c.scalar(
-        text("INSERT INTO tb_users (email) VALUES (:e) RETURNING id"),
-        {"e": f"{uuid.uuid4().hex}@example.com"},
-    )
+    return uuid.uuid7()  # accounts live in account's database: energy holds the bare id
 
 
 async def mk_device(c, home_id) -> uuid.UUID:
@@ -94,22 +81,6 @@ async def mk_suggestion(c, home_id, device_id=None, alert_id=None) -> uuid.UUID:
     )
 
 
-async def mk_document(c) -> uuid.UUID:
-    return await c.scalar(
-        text("INSERT INTO public.tb_document (title, doc_type) VALUES ('D', 'guide') RETURNING id")
-    )
-
-
-async def mk_chunk(c, doc_id, ord_, body="x", vector=None) -> uuid.UUID:
-    return await c.scalar(
-        text(
-            "INSERT INTO public.tb_chunk (document_id, ord, body, embedding, embedding_model) "
-            "VALUES (:d, :o, :b, CAST(:v AS vector), 'm') RETURNING id"
-        ),
-        {"d": doc_id, "o": ord_, "b": body, "v": lit(vector or vec(0))},
-    )
-
-
 async def count(c, table: str, where: str = "true", **params) -> int:
     return await c.scalar(text(f"SELECT count(*) FROM {table} WHERE {where}"), params)
 
@@ -144,83 +115,6 @@ async def test_cohort_min_size_check(conn):
     await rejected(conn, COHORT, "ck_tb_cohort_stat_min_size", n=9)
     await conn.execute(text(COHORT), {"n": 10})
     assert await count(conn, "public.tb_cohort_stat") == 1
-
-
-# --- knowledge ---
-
-
-async def test_chunk_fts_matches_unaccented_vietnamese(conn):
-    doc = await mk_document(conn)
-    await mk_chunk(conn, doc, 1, "Tiết kiệm điện")
-    await mk_chunk(conn, doc, 2, "Điều hòa nhiệt độ", vec(1))
-    query = "tiet kiem dien"
-    hits = (
-        (
-            await conn.execute(
-                text(
-                    "SELECT ord FROM public.tb_chunk WHERE tsv @@ "
-                    "plainto_tsquery('simple', public.immutable_unaccent(:q))"
-                ),
-                {"q": query},
-            )
-        )
-        .scalars()
-        .all()
-    )
-    assert hits == [1]
-    # d-stroke is folded too
-    assert await conn.scalar(text("SELECT public.immutable_unaccent('Đđ')")) == "Dd"
-    assert await conn.scalar(
-        text("SELECT tsv @@ plainto_tsquery('simple', 'dieu') FROM public.tb_chunk WHERE ord = 2")
-    )
-
-
-async def test_chunk_hnsw_index_exists_and_nearest_is_correct(conn):
-    indexdef = await conn.scalar(
-        text(
-            "SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' "
-            "AND tablename = 'tb_chunk' AND indexname = 'ix_chunk_embedding'"
-        )
-    )
-    assert indexdef and "hnsw" in indexdef and "vector_cosine_ops" in indexdef
-    assert "m='16'" in indexdef and "ef_construction='64'" in indexdef
-    doc = await mk_document(conn)
-    for i in range(5):
-        await mk_chunk(conn, doc, i, f"c{i}", vec(i))
-    near = [0.0] * 1024
-    near[3], near[4] = 0.9, 0.1
-    top = await conn.scalar(
-        text("SELECT ord FROM public.tb_chunk ORDER BY embedding <=> CAST(:v AS vector) LIMIT 1"),
-        {"v": lit(near)},
-    )
-    assert top == 3
-
-
-async def test_chunk_unique_ord_and_not_null_embedding(conn):
-    doc = await mk_document(conn)
-    await mk_chunk(conn, doc, 1)
-    await rejected(
-        conn,
-        "INSERT INTO public.tb_chunk (document_id, ord, body, embedding, embedding_model) "
-        "VALUES (:d, 1, 'x', CAST(:v AS vector), 'm')",
-        "uq_tb_chunk_document_id",
-        d=doc,
-        v=lit(vec(0)),
-    )
-    await rejected(
-        conn,
-        "INSERT INTO public.tb_chunk (document_id, ord, body, embedding_model) "
-        "VALUES (:d, 2, 'x', 'm')",
-        "not_null:embedding",
-        d=doc,
-    )
-
-
-async def test_delete_document_removes_chunks(conn):
-    doc = await mk_document(conn)
-    await mk_chunk(conn, doc, 1)
-    await conn.execute(text("DELETE FROM public.tb_document WHERE id = :d"), {"d": doc})
-    assert await count(conn, "public.tb_chunk") == 0
 
 
 # --- device_cycle ---
@@ -340,19 +234,6 @@ async def test_alert_status_rejected(conn):
     await rejected(conn, _alert(status="closed"), "ck_tb_alert_status", h=h)
 
 
-async def test_message_role_check(conn):
-    h = await mk_home(conn)
-    u = await mk_user(conn)
-    cid = await conn.scalar(
-        text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u) RETURNING id"),
-        {"h": h, "u": u},
-    )
-    sql = "INSERT INTO ai.ai_message (conversation_id, role, content) VALUES (:c, :r, 'x')"
-    for role in ("user", "assistant", "tool", "system"):
-        await conn.execute(text(sql), {"c": cid, "r": role})
-    await rejected(conn, sql, "ck_ai_message_ck_ai_message_role", c=cid, r="bot")
-
-
 async def test_suggestion_status_check(conn):
     h = await mk_home(conn)
     sql = (
@@ -385,22 +266,6 @@ async def test_suggestion_feedback_action_check(conn):
     await rejected(conn, sql, "ck_tb_suggestion_feedback_action", s=sid, u=u, a="love")
 
 
-async def test_document_type_check(conn):
-    sql = "INSERT INTO public.tb_document (title, doc_type) VALUES ('t', :t)"
-    for t in ("standard", "guide", "tariff", "expert_rule", "other"):
-        await conn.execute(text(sql), {"t": t})
-    await rejected(conn, sql, "ck_tb_document_doc_type", t="blog")
-    assert (
-        await conn.scalar(
-            text(
-                "INSERT INTO public.tb_document (title, doc_type) VALUES ('t', 'other') "
-                "RETURNING lang"
-            )
-        )
-        == "vi"
-    )
-
-
 async def test_ingest_batch_status_check(conn):
     sql = "INSERT INTO public.tb_ingest_batch (source, status) VALUES ('s', :s)"
     for s in ("running", "ok", "failed"):
@@ -426,21 +291,6 @@ async def test_delete_home_cascades(conn):
     h = await mk_home(conn)
     u = await mk_user(conn)
     a = await mk_alert(conn, h)
-    cid = await conn.scalar(
-        text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u) RETURNING id"),
-        {"h": h, "u": u},
-    )
-    mid = await conn.scalar(
-        text(
-            "INSERT INTO ai.ai_message (conversation_id, role, content) "
-            "VALUES (:c, 'user', 'x') RETURNING id"
-        ),
-        {"c": cid},
-    )
-    await conn.execute(
-        text("INSERT INTO ai.ai_tool_call (message_id, tool, ok) VALUES (:m, 't', true)"),
-        {"m": mid},
-    )
     sid = await mk_suggestion(conn, h, alert_id=a)
     await conn.execute(
         text(
@@ -464,28 +314,6 @@ async def test_delete_home_cascades(conn):
         "public.tb_savings_measure",
     ):
         assert await count(conn, table) == 0, table
-    assert await count(conn, "public.tb_users", "id = :u", u=u) == 1
-
-
-async def test_delete_user_cascades_conversation_not_energy_feedback(conn):
-    h = await mk_home(conn)
-    u = await mk_user(conn)
-    sid = await mk_suggestion(conn, h)
-    await conn.execute(
-        text("INSERT INTO ai.ai_conversation (home_id, user_id) VALUES (:h, :u)"),
-        {"h": h, "u": u},
-    )
-    await conn.execute(
-        text(
-            "INSERT INTO public.tb_suggestion_feedback (suggestion_id, user_id, action) "
-            "VALUES (:s, :u, 'ignore')"
-        ),
-        {"s": sid, "u": u},
-    )
-    await conn.execute(text("DELETE FROM public.tb_users WHERE id = :u"), {"u": u})
-    assert await count(conn, "ai.ai_conversation") == 0
-    assert await count(conn, "public.tb_suggestion_feedback") == 1  # energy erases its own
-    assert await count(conn, "public.tb_suggestion") == 1
 
 
 async def test_delete_device_sets_null(conn):
@@ -606,9 +434,6 @@ def test_metadata_sorted_tables_resolve():
         "public.tb_alert",
         "public.tb_forecast_snapshot",
         "public.tb_cohort_stat",
-        "ai.ai_conversation",
-        "ai.ai_message",
-        "ai.ai_tool_call",
         "public.tb_suggestion",
         "public.tb_suggestion_feedback",
         "public.tb_savings_measure",
@@ -786,9 +611,7 @@ async def test_model_and_migration_indexes_agree(vdb):
     }
     # create_hypertable's default time index, not declared on the plain Table models
     hypertable_default = {("public", "tb_reading_ts_idx"), ("public", "tb_device_estimate_ts_idx")}
-    # copilot's document indexes: its models are compared in tests/contract/test_copilot_tables.py
-    copilot = {("public", "ix_chunk_tsv"), ("public", "ix_chunk_embedding")}
-    assert in_db - declared - backing - hypertable_default - copilot == set()
+    assert in_db - declared - backing - hypertable_default == set()
 
 
 # --- migration round trip ---
@@ -796,14 +619,12 @@ async def test_model_and_migration_indexes_agree(vdb):
 
 @pytest.mark.migrations
 async def test_domain_tables_downgrade_upgrade(throwaway_dsn):
-    # insight, copilot/knowledge, ops and roles revisions: everything after billing
+    # insight, ops and roles revisions: everything after billing
     after_billing = {
         "public.tb_alert",
         "public.tb_cohort_stat",
         "public.tb_device_cycle",
         "public.tb_forecast_snapshot",
-        "public.tb_document",
-        "public.tb_chunk",
         "public.tb_suggestion",
         "public.tb_suggestion_feedback",
         "public.tb_savings_measure",
@@ -848,7 +669,7 @@ async def test_old_alerts_get_random_ids_and_keep_what_points_at_them(throwaway_
             home = await c.scalar(
                 text("INSERT INTO public.tb_home (name) VALUES ('h') RETURNING id")
             )
-            user = await c.scalar(
+            user = await c.scalar(  # the downgrade brought tb_users back
                 text("INSERT INTO public.tb_users (email) VALUES ('ids@x.vn') RETURNING id")
             )
             old = await c.scalar(

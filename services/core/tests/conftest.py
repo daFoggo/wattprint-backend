@@ -66,6 +66,45 @@ async def _ensure_test_database(db_url: str) -> None:
         await admin.dispose()
 
 
+# The account service's tables as core's tests see them: the headers the gateway would send
+# (`_as_gateway`), the membership route (`_account_answers`), `make_member`. Energy's database no
+# longer holds the real ones (account owns them in its own), so the test database gets these
+# minimal stand-ins, with no index beyond the keys. shortcut: the columns the tests use, no more.
+_ACCOUNT_STUBS = (
+    """CREATE TABLE IF NOT EXISTS public.tb_users (
+        id uuid DEFAULT uuidv7() PRIMARY KEY,
+        email varchar(320) NOT NULL UNIQUE,
+        full_name varchar(255),
+        keycloak_sub varchar(255) UNIQUE
+    )""",
+    """CREATE TABLE IF NOT EXISTS public.tb_home_member (
+        home_id uuid NOT NULL REFERENCES public.tb_home (id) ON DELETE CASCADE,
+        user_id uuid NOT NULL UNIQUE REFERENCES public.tb_users (id) ON DELETE CASCADE,
+        role varchar(16) NOT NULL DEFAULT 'member',
+        detail varchar(8) NOT NULL DEFAULT 'full',
+        PRIMARY KEY (home_id, user_id)
+    )""",
+    """CREATE TABLE IF NOT EXISTS public.tb_consent (
+        id uuid DEFAULT uuidv7() PRIMARY KEY,
+        user_id uuid NOT NULL REFERENCES public.tb_users (id) ON DELETE CASCADE,
+        purpose varchar(16) NOT NULL,
+        granted boolean NOT NULL,
+        version varchar(32) NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now()
+    )""",
+)
+
+
+async def _create_account_stubs(db_url: str) -> None:
+    eng = create_async_engine(db_url)
+    try:
+        async with eng.begin() as c:
+            for ddl in _ACCOUNT_STUBS:
+                await c.execute(text(ddl))
+    finally:
+        await eng.dispose()
+
+
 def pytest_configure(config):
     # Round trips of applied revisions are off by default; `-m migrations` runs them.
     config.addinivalue_line("markers", "migrations: downgrade/upgrade round trip of revisions")
@@ -75,6 +114,7 @@ def pytest_configure(config):
     env = {k: v for k, v in os.environ.items() if not k.endswith("_DB_PASSWORD")}
     env["SEED_REFIT"] = "0"
     _migrate(["alembic", "upgrade", "head"], env)
+    asyncio.run(_create_account_stubs(settings.database_url))
 
 
 def _migrate(args: list[str], env: dict[str, str], cwd: Path | None = None) -> None:

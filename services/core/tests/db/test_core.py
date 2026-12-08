@@ -6,13 +6,6 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 
-async def _user(conn) -> uuid.UUID:
-    return await conn.scalar(
-        text("INSERT INTO public.tb_users (email) VALUES (:e) RETURNING id"),
-        {"e": f"{uuid.uuid4()}@example.com"},
-    )
-
-
 async def _home(conn, **overrides) -> uuid.UUID:
     cols = {"name": "Home", **overrides}
     names = ", ".join(cols)
@@ -20,23 +13,6 @@ async def _home(conn, **overrides) -> uuid.UUID:
     return await conn.scalar(
         text(f"INSERT INTO public.tb_home ({names}) VALUES ({params}) RETURNING id"), cols
     )
-
-
-async def test_user_can_join_only_one_home(conn):
-    uid = await _user(conn)
-    h1, h2 = await _home(conn), await _home(conn)
-    await conn.execute(
-        text("INSERT INTO public.tb_home_member (home_id, user_id, role) VALUES (:h, :u, 'owner')"),
-        {"h": h1, "u": uid},
-    )
-    with pytest.raises(IntegrityError):
-        await conn.execute(
-            text(
-                "INSERT INTO public.tb_home_member (home_id, user_id, role) "
-                "VALUES (:h, :u, 'member')"
-            ),
-            {"h": h2, "u": uid},
-        )
 
 
 async def test_home_timezone_check(conn):
@@ -56,18 +32,6 @@ async def test_billing_cycle_day_range(conn, day):
 async def test_billing_cycle_day_bounds_accepted(conn):
     await _home(conn, billing_cycle_day=1)
     await _home(conn, billing_cycle_day=28)
-
-
-async def test_invite_stores_hash_only(conn):
-    rows = await conn.execute(
-        text(
-            "SELECT column_name FROM information_schema.columns "
-            "WHERE table_schema = 'public' AND table_name = 'tb_home_invite'"
-        )
-    )
-    cols = {r[0] for r in rows}
-    assert "code_hash" in cols
-    assert not (cols & {"code", "plain_code", "invite_code", "token"})
 
 
 async def test_meter_serial_unique(conn):
@@ -152,9 +116,7 @@ def test_metadata_sorted_tables_resolves():
 
     names = {t.fullname for t in Base.metadata.sorted_tables}
     assert {
-        "public.tb_users",
         "public.tb_home",
-        "public.tb_home_member",
         "public.tb_device",
         "public.cat_metric",
     } <= names
@@ -228,37 +190,6 @@ async def test_home_type_check(conn):
             await _home(conn, home_type="castle")
 
 
-async def test_member_and_invite_role_check(conn):
-    uid, hid = await _user(conn), await _home(conn)
-    await conn.execute(
-        text(
-            "INSERT INTO public.tb_home_member (home_id, user_id, role) VALUES (:h, :u, 'member')"
-        ),
-        {"h": hid, "u": uid},
-    )
-    uid2 = await _user(conn)
-    await _rejects(
-        conn,
-        "INSERT INTO public.tb_home_member (home_id, user_id, role) VALUES (:h, :u, 'admin')",
-        {"h": hid, "u": uid2},
-    )
-    ins = (
-        "INSERT INTO public.tb_home_invite (home_id, code_hash, role, expires_at)"
-        " VALUES (:h, :c, :r, now())"
-    )
-    await conn.execute(text(ins), {"h": hid, "c": "a", "r": "owner"})
-    await _rejects(conn, ins, {"h": hid, "c": "b", "r": "admin"})
-
-
-async def test_invite_code_hash_unique(conn):
-    hid = await _home(conn)
-    ins = (
-        "INSERT INTO public.tb_home_invite (home_id, code_hash, expires_at) VALUES (:h, 'x', now())"
-    )
-    await conn.execute(text(ins), {"h": hid})
-    await _rejects(conn, ins, {"h": hid})
-
-
 async def test_device_origin_check(conn):
     hid = await _home(conn)
     await _device(conn, hid, origin="nilm")
@@ -298,28 +229,16 @@ async def test_meter_claim_code_hash_unique_when_set(conn):
 
 
 async def test_home_delete_cascades(conn):
-    uid, hid = await _user(conn), await _home(conn)
-    await conn.execute(
-        text("INSERT INTO public.tb_home_member (home_id, user_id, role) VALUES (:h, :u, 'owner')"),
-        {"h": hid, "u": uid},
-    )
-    await conn.execute(
-        text(
-            "INSERT INTO public.tb_home_invite (home_id, code_hash, expires_at)"
-            " VALUES (:h, 'k', now())"
-        ),
-        {"h": hid},
-    )
+    hid = await _home(conn)
     did = await _device(conn, hid)
     await conn.execute(
         text("INSERT INTO public.tb_device_alert_rule (device_id, kind) VALUES (:d, 'on')"),
         {"d": did},
     )
     await conn.execute(text("DELETE FROM public.tb_home WHERE id = :h"), {"h": hid})
-    for table in ("home_member", "home_invite", "device", "device_alert_rule"):
+    for table in ("device", "device_alert_rule"):
         n = await conn.scalar(text(f"SELECT count(*) FROM public.tb_{table}"))
         assert n == 0, table
-    assert await conn.scalar(text("SELECT count(*) FROM public.tb_users WHERE id = :u"), {"u": uid})
 
 
 async def test_meter_fk_to_home_blocks_delete(conn):
@@ -341,11 +260,8 @@ async def test_fk_columns_are_indexed(conn):
     assert {
         "ix_public_tb_device_home_id",
         "ix_public_tb_device_alert_rule_device_id",
-        "ix_public_tb_home_invite_home_id",
         "ix_public_tb_meter_home_id",
         "ix_public_tb_device_merged_into_id",
-        "ix_public_tb_home_invite_used_by",
-        "uq_home_invite_code_hash",
         "ix_meter_claim_code_hash",
     } <= names
 
@@ -363,8 +279,6 @@ async def test_catalog_core_downgrade_upgrade(throwaway_dsn):
         "public.cat_metric",
         "public.cat_device_type",
         "public.tb_home",
-        "public.tb_home_member",
-        "public.tb_home_invite",
         "public.tb_meter",
         "public.tb_device",
         "public.tb_device_alert_rule",
