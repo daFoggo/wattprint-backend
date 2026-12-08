@@ -18,18 +18,10 @@ def test_delivered_reads_the_management_counter():
     assert demo_dlq.delivered({}) == 0
 
 
-async def test_demo_key_is_bound_and_replay_uses_it(monkeypatch):
+def test_demo_key_is_unrouted_and_replay_uses_it():
     from app.consumers import KEYS
     from scripts.replay_dlq import original_key
 
-    calls = []
-
-    async def fake_declare(ch, name, keys):
-        calls.append((name, list(keys)))
-
-    monkeypatch.setattr(demo_dlq, "declare_queue", fake_declare)
-    await demo_dlq.bind_demo_key(None, "q")
-    assert calls == [("q", [demo_dlq.DEMO_KEY])]
     assert demo_dlq.DEMO_KEY not in KEYS  # no real publisher routes it
 
     class Dead:

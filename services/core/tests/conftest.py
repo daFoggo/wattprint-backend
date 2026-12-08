@@ -77,6 +77,10 @@ _ACCOUNT_STUBS = (
         full_name varchar(255),
         keycloak_sub varchar(255) UNIQUE
     )""",
+    # the columns account's models read when it runs on this database (tests/contract)
+    "ALTER TABLE public.tb_users ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT true",
+    "ALTER TABLE public.tb_users "
+    "ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now()",
     """CREATE TABLE IF NOT EXISTS public.tb_home_member (
         home_id uuid NOT NULL REFERENCES public.tb_home (id) ON DELETE CASCADE,
         user_id uuid NOT NULL UNIQUE REFERENCES public.tb_users (id) ON DELETE CASCADE,
