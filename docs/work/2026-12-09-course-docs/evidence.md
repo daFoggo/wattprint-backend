@@ -140,21 +140,24 @@ Lệnh tái lập (từ gốc repo):
 
 Chạy hai lần trên stack dev, nhà "REFIT House 5" (2026-12-09):
 
-    seed_alerts_demo (lần 1): added 240; 240 simulated alert(s) in 01a2400a-19d4-70a8-b5ae-0ecb8124ab41
+    seed_alerts_demo (purge rồi seed lại, mọi hàng `resolved`; lần 1): added 240; 240 simulated alert(s) in 01a2400a-19d4-70a8-b5ae-0ecb8124ab41
     seed_alerts_demo (lần 2): added 0; 240 simulated alert(s) in 01a2400a-19d4-70a8-b5ae-0ecb8124ab41
     seed_chat_demo (lần 1): added 240 message(s); 240 simulated message(s) for home 01a2400a-..., user 01a2400a-1a99-...
     seed_chat_demo (lần 2): added 0 message(s); 240 simulated message(s) for home 01a2400a-..., user 01a2400a-1a99-...
 
-Demo DLQ (thông điệp hỏng, không phải JSON, vào hàng đợi thật `core.energy.member`; 5 lần giao lại sau lần đầu, `events.py` DELIVERY_LIMIT):
+Demo DLQ (thông điệp hỏng, không phải JSON, publish qua exchange `events` với khóa riêng của demo `demo.dlq`, khóa này được gắn vào hàng đợi thật `core.energy.member` trong lúc chạy; 5 lần giao lại sau lần đầu, `events.py` DELIVERY_LIMIT):
 
     1. before: core.energy.member=0 core.energy.member.dlq=0
-    2. published demo-dlq-3e60f7f9 to core.energy.member
+    2. published demo-dlq-9d02c671 to the events exchange, key demo.dlq
     3. delivery 6 of 6: the consumer failed it
     4. dead-lettered after 6 delivery(ies): core.energy.member.dlq=1
-    5. replay_dlq moved 1 message(s) back to the events exchange
-       after: core.energy.member=0 core.energy.member.dlq=0
+    5. replay_dlq moved 1 message(s) back to the events exchange, key demo.dlq
+       core.energy.member delivered it 6 more time(s): the consumer fails it again, so it returns to core.energy.member.dlq after 6 deliveries
+       run --cleanup to remove it and the demo binding
+    --cleanup: {"removed": 1}
 
-Lưu ý: thông điệp phát lại mang khóa `core.energy.member` (khóa gốc từ `x-death`, vì publish qua exchange mặc định); khóa này không có binding trên exchange sự kiện nên broker bỏ nó, đúng ý một demo không để poison message quay lại hàng đợi. Số lần giao đọc từ management API (`message_stats.deliver`).
+Lưu ý: `x-death` giữ khóa `demo.dlq`, nên thông điệp phát lại đi đúng vào hàng đợi và consumer lại thất bại (số lần giao tăng lại); nó không biến mất. `--cleanup` gỡ binding `demo.dlq` (còn lại `account.member.changed`, `account.member.removed`) và xóa tin demo. Số lần giao đọc từ management API (`message_stats.deliver`).
+
 ## BE-4: bảng legacy (D3, một phần)
 
 Đã xóa khỏi DB energy: `public.tb_user_preference`, `public.tb_notification_log` (revision `a8d3f6b1c4e7`, `services/core/alembic/versions/updates/`). Chưa xóa: bảng account và copilot cũ (xem `docs/debt.md`, mục "Tách database"): fixture test của core còn dựa vào `tb_users`, `tb_home_member`, `tb_consent`, `tb_home_invite`.
