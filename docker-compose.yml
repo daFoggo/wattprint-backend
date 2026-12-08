@@ -1,9 +1,9 @@
 name: btl-wattprint
 
 x-text2sql-env: &text2sql-env
-  TEXT2SQL_DATABASE_URL: postgresql+asyncpg://text2sql_app:${TEXT2SQL_APP_PASSWORD:?TEXT2SQL_APP_PASSWORD is required}@text2sql-db:11105/text2sql
-  CONNECTION_ENCRYPTION_KEY: ${CONNECTION_ENCRYPTION_KEY:?CONNECTION_ENCRYPTION_KEY is required}
-  TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:?TEXT2SQL_SERVICE_KEY is required}
+  TEXT2SQL_DATABASE_URL: postgresql+asyncpg://text2sql_app:${TEXT2SQL_APP_PASSWORD:-demo-text2sql-app-pw}@text2sql-db:11105/text2sql
+  CONNECTION_ENCRYPTION_KEY: ${CONNECTION_ENCRYPTION_KEY:-d2F0dHByaW50LWRlbW8tZmVybmV0LWtleS0wMDAwMDA=}
+  TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-demo-text2sql-service-key-0123456789abcdef}
   OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
   OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
   OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-6-luna}
@@ -22,12 +22,12 @@ x-text2sql-env: &text2sql-env
 x-copilot-env: &copilot-env
   TEXT2SQL_URL: ${TEXT2SQL_URL:-http://text2sql:11093}
   TEXT2SQL_CONNECTION_ID: ${TEXT2SQL_CONNECTION_ID:-}
-  TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-}
+  TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-demo-text2sql-service-key-0123456789abcdef}
   OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
-  CONSENT_ENFORCED: ${CONSENT_ENFORCED:-false}
+  CONSENT_ENFORCED: ${CONSENT_ENFORCED:-true}
   RETENTION_TIERS: ${RETENTION_TIERS:-false}
   COPILOT_AI_DETAIL_DEFAULT: ${COPILOT_AI_DETAIL_DEFAULT:-daily}
-  COPILOT_DATABASE_URL: postgresql+asyncpg://wattprint_copilot_ro:${COPILOT_DB_PASSWORD:-}@db:11096/${POSTGRES_DB}
+  COPILOT_DATABASE_URL: postgresql+asyncpg://wattprint_copilot_ro:${COPILOT_DB_PASSWORD:-demo-copilot-ro-role-pw}@db:11096/${POSTGRES_DB:-wattprint}
 
 services:
   db:
@@ -35,9 +35,9 @@ services:
     container_name: btl-wattprint-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo-postgres-pw}
+      POSTGRES_DB: ${POSTGRES_DB:-wattprint}
       PGPORT: 11096
     # Loopback only, for host tools (seed, eval). text2sql pulls over HTTP, not from this database.
     ports:
@@ -64,7 +64,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: keycloak
-      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?KEYCLOAK_DB_PASSWORD is required}
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-demo-keycloak-db-pw}
       POSTGRES_DB: keycloak
       PGPORT: "11097"
     volumes:
@@ -83,19 +83,19 @@ services:
     command: start --import-realm
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?KEYCLOAK_ADMIN_PASSWORD is required}
-      # Replaces ${WATTPRINT_ADMIN_PASSWORD} in the imported realm file (the app-level admin user).
-      WATTPRINT_ADMIN_PASSWORD: ${WATTPRINT_ADMIN_PASSWORD:?WATTPRINT_ADMIN_PASSWORD is required}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-demo-keycloak-admin-pw}
+      # Replaces ${WATTPRINT_ADMIN_PASSWORD:-Demo-Admin-2026!} in the imported realm file (the app-level admin user).
+      WATTPRINT_ADMIN_PASSWORD: ${WATTPRINT_ADMIN_PASSWORD:-Demo-Admin-2026!}
       # Secret of the confidential web client `wattprint-web` (the Next.js dashboard).
-      WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:?WATTPRINT_WEB_CLIENT_SECRET is required}
+      WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-demo-web-client-secret-0123456789abcdef}
       # Secret of the service account `wattprint-demo-admin` (creates and deletes demo guests).
-      DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:?DEMO_ADMIN_CLIENT_SECRET is required}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID is required}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?GOOGLE_CLIENT_SECRET is required}
+      DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-demo-admin-client-secret-0123456789abcdef}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-demo-google-client-id-unused}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-demo-google-client-secret-unused}
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-db:11097/keycloak
       KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-demo-keycloak-db-pw}
       # Fixed public URL = stable `iss`; the API still reaches Keycloak as http://keycloak:11095.
       KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:21095}
       # The admin console stays on localhost (the proxy 404s /admin and /realms/master on the public domain).
@@ -126,6 +126,20 @@ services:
     depends_on:
       keycloak-db:
         condition: service_healthy
+    healthcheck:
+      # healthy once the realm is imported and served (the image has bash and no curl); seed waits for it
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/11095;
+          echo -e "GET /realms/wattprint HTTP/1.1\nhost: localhost\nConnection: close\n" >&3;
+          timeout --preserve-status 2 cat <&3 | grep -m 1 "200 OK"
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
 
   notification-db:
     # The notification service's own database (preferences, send queue, send log).
@@ -134,7 +148,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: notification
-      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?NOTIFICATION_DB_PASSWORD is required}
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-demo-notification-db-pw}
       POSTGRES_DB: notification
       PGPORT: "11098"
     volumes:
@@ -152,7 +166,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: account
-      POSTGRES_PASSWORD: ${ACCOUNT_DB_PASSWORD:?ACCOUNT_DB_PASSWORD is required}
+      POSTGRES_PASSWORD: ${ACCOUNT_DB_PASSWORD:-demo-account-db-pw}
       POSTGRES_DB: account
       PGPORT: "11102"
     ports:
@@ -172,7 +186,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: copilot
-      POSTGRES_PASSWORD: ${COPILOT_SERVICE_DB_PASSWORD:?COPILOT_SERVICE_DB_PASSWORD is required}
+      POSTGRES_PASSWORD: ${COPILOT_SERVICE_DB_PASSWORD:-demo-copilot-db-pw}
       POSTGRES_DB: copilot
       PGPORT: "11103"
     ports:
@@ -192,7 +206,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: text2sql
-      POSTGRES_PASSWORD: ${TEXT2SQL_DB_PASSWORD:?TEXT2SQL_DB_PASSWORD is required}
+      POSTGRES_PASSWORD: ${TEXT2SQL_DB_PASSWORD:-demo-text2sql-db-pw}
       POSTGRES_DB: text2sql
       PGPORT: "11105"
     volumes:
@@ -249,24 +263,24 @@ services:
     container_name: btl-wattprint-api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-demo-postgres-pw}@db:11096/${POSTGRES_DB:-wattprint}
       # Issuer = the URL clients (the phone) use; JWKS = how this container reaches Keycloak.
       KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:21095/realms/wattprint}
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
       NILM_MODEL_DIR: /data/models/nilm # the bundles' JSON sidecars: each device type's held-out score
-      CORS_ORIGINS: ${CORS_ORIGINS}
-      TEXT2SQL_EXPORT_KEY: ${TEXT2SQL_EXPORT_KEY:-} # text2sql pulls /internal/export with it
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-}
-      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:-}
-      COPILOT_DB_PASSWORD: ${COPILOT_DB_PASSWORD:-}
-      AI_DB_PASSWORD: ${AI_DB_PASSWORD:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:11094}
+      TEXT2SQL_EXPORT_KEY: ${TEXT2SQL_EXPORT_KEY:-demo-text2sql-export-key-0123456789abcdef} # text2sql pulls /internal/export with it
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-demo-app-role-pw}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:-demo-ingest-role-pw}
+      COPILOT_DB_PASSWORD: ${COPILOT_DB_PASSWORD:-demo-copilot-ro-role-pw}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:-demo-ai-role-pw}
       REFIT_SEED_DIR: /data
       # The tests use notification_test on this server (tests/conftest.py); the app itself never reads it.
-      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD}@notification-db:11098/notification
+      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD:-demo-notification-db-pw}@notification-db:11098/notification
       # Behind Envoy: trust its X-Account-Id/X-Home-* headers (only with its key) and serve /internal/authz.
       TRUST_GATEWAY_HEADERS: "true"
-      GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
-      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+      GATEWAY_KEY: ${GATEWAY_KEY:-demo-gateway-key-0123456789abcdef}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-demo-internal-key-0123456789abcdef}
       # Defaults are the dev guest account; a server sets RABBITMQ_USER and RABBITMQ_PASSWORD.
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       NOTIFICATION_URL: http://notification:11093/api/v1 # merged into GET /users/me/outbound
@@ -275,8 +289,8 @@ services:
       SEED_REFIT: ${SEED_REFIT:-0}
       # Demo guests (POST /api/v1/demo/homes/{key}/guest): made through the web client and the
       # `wattprint-demo-admin` service account; either empty = 503.
-      WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-}
-      DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-}
+      WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-demo-web-client-secret-0123456789abcdef}
+      DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-demo-admin-client-secret-0123456789abcdef}
       <<: *copilot-env
     # No published port: the gateway below is the only way in.
     expose: ["11093"]
@@ -314,12 +328,12 @@ services:
     restart: unless-stopped
     environment:
       # Runs as notification_app (rows only); the migration at start-up runs as the owner and creates the role.
-      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification_app:${NOTIFICATION_APP_PASSWORD:?NOTIFICATION_APP_PASSWORD is required}@notification-db:11098/notification
-      NOTIFICATION_MIGRATE_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD}@notification-db:11098/notification
-      NOTIFICATION_APP_PASSWORD: ${NOTIFICATION_APP_PASSWORD}
+      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification_app:${NOTIFICATION_APP_PASSWORD:-demo-notification-app-pw}@notification-db:11098/notification
+      NOTIFICATION_MIGRATE_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD:-demo-notification-db-pw}@notification-db:11098/notification
+      NOTIFICATION_APP_PASSWORD: ${NOTIFICATION_APP_PASSWORD:-demo-notification-app-pw}
       TRUST_GATEWAY_HEADERS: "true"
-      GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
-      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+      GATEWAY_KEY: ${GATEWAY_KEY:-demo-gateway-key-0123456789abcdef}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-demo-internal-key-0123456789abcdef}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       ACCOUNT_URL: http://account:11093/api/v1
       ENERGY_URL: http://api:11093/api/v1
@@ -356,21 +370,21 @@ services:
     restart: unless-stopped
     environment:
       # Runs as account_app (rows only); the migration at start-up runs as the owner and creates the role.
-      ACCOUNT_DATABASE_URL: postgresql+asyncpg://account_app:${ACCOUNT_APP_PASSWORD:?ACCOUNT_APP_PASSWORD is required}@account-db:11102/account
-      ACCOUNT_MIGRATE_DATABASE_URL: postgresql+asyncpg://account:${ACCOUNT_DB_PASSWORD}@account-db:11102/account
-      ACCOUNT_APP_PASSWORD: ${ACCOUNT_APP_PASSWORD}
+      ACCOUNT_DATABASE_URL: postgresql+asyncpg://account_app:${ACCOUNT_APP_PASSWORD:-demo-account-app-pw}@account-db:11102/account
+      ACCOUNT_MIGRATE_DATABASE_URL: postgresql+asyncpg://account:${ACCOUNT_DB_PASSWORD:-demo-account-db-pw}@account-db:11102/account
+      ACCOUNT_APP_PASSWORD: ${ACCOUNT_APP_PASSWORD:-demo-account-app-pw}
       KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:21095/realms/wattprint}
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
       TRUST_GATEWAY_HEADERS: "true"
-      GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
-      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+      GATEWAY_KEY: ${GATEWAY_KEY:-demo-gateway-key-0123456789abcdef}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-demo-internal-key-0123456789abcdef}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       ENERGY_URL: http://api:11093/api/v1
       COPILOT_URL: http://copilot:11093/api/v1
       NOTIFICATION_URL: http://notification:11093/api/v1
-      CONSENT_ENFORCED: ${CONSENT_ENFORCED:-false} # recipients: who may be mailed
-      WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-}
-      DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-}
+      CONSENT_ENFORCED: ${CONSENT_ENFORCED:-true} # recipients: who may be mailed
+      WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-demo-web-client-secret-0123456789abcdef}
+      DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-demo-admin-client-secret-0123456789abcdef}
     expose: ["11093"]
     depends_on:
       account-db:
@@ -395,12 +409,12 @@ services:
     restart: unless-stopped
     environment:
       # Runs as copilot_app (rows only); the migration at start-up runs as the owner and creates the role.
-      COPILOT_SERVICE_DATABASE_URL: postgresql+asyncpg://copilot_app:${COPILOT_APP_PASSWORD:?COPILOT_APP_PASSWORD is required}@copilot-db:11103/copilot
-      COPILOT_MIGRATE_DATABASE_URL: postgresql+asyncpg://copilot:${COPILOT_SERVICE_DB_PASSWORD}@copilot-db:11103/copilot
-      COPILOT_APP_PASSWORD: ${COPILOT_APP_PASSWORD}
+      COPILOT_SERVICE_DATABASE_URL: postgresql+asyncpg://copilot_app:${COPILOT_APP_PASSWORD:-demo-copilot-app-pw}@copilot-db:11103/copilot
+      COPILOT_MIGRATE_DATABASE_URL: postgresql+asyncpg://copilot:${COPILOT_SERVICE_DB_PASSWORD:-demo-copilot-db-pw}@copilot-db:11103/copilot
+      COPILOT_APP_PASSWORD: ${COPILOT_APP_PASSWORD:-demo-copilot-app-pw}
       TRUST_GATEWAY_HEADERS: "true"
-      GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
-      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+      GATEWAY_KEY: ${GATEWAY_KEY:-demo-gateway-key-0123456789abcdef}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-demo-internal-key-0123456789abcdef}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       ENERGY_URL: http://api:11093/api/v1
       ACCOUNT_URL: http://account:11093/api/v1
@@ -411,10 +425,10 @@ services:
       COPILOT_GUARD_MODEL: ${COPILOT_GUARD_MODEL-meta-llama/llama-guard-4-12b} # set but empty = no guard
       TEXT2SQL_URL: ${TEXT2SQL_URL:-http://text2sql:11093}
       TEXT2SQL_CONNECTION_ID: ${TEXT2SQL_CONNECTION_ID:-}
-      TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-}
+      TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:-demo-text2sql-service-key-0123456789abcdef}
       FEEDBACK_TELEGRAM_TOKEN: ${FEEDBACK_TELEGRAM_TOKEN:-}
       FEEDBACK_TELEGRAM_CHAT: ${FEEDBACK_TELEGRAM_CHAT:-}
-      CONSENT_ENFORCED: ${CONSENT_ENFORCED:-false}
+      CONSENT_ENFORCED: ${CONSENT_ENFORCED:-true}
       RETENTION_TIERS: ${RETENTION_TIERS:-false}
     expose: ["11093"]
     depends_on:
@@ -442,10 +456,10 @@ services:
     restart: unless-stopped
     environment:
       <<: *text2sql-env
-      ANALYTICS_RO_PASSWORD: ${ANALYTICS_RO_PASSWORD:?ANALYTICS_RO_PASSWORD is required} # set by analytics_setup
+      ANALYTICS_RO_PASSWORD: ${ANALYTICS_RO_PASSWORD:-demo-analytics-ro-pw} # set by analytics_setup
       # Runs as text2sql_app (rows only); the migration at start-up runs as the owner and creates the role.
-      TEXT2SQL_MIGRATE_DATABASE_URL: postgresql+asyncpg://text2sql:${TEXT2SQL_DB_PASSWORD}@text2sql-db:11105/text2sql
-      TEXT2SQL_APP_PASSWORD: ${TEXT2SQL_APP_PASSWORD}
+      TEXT2SQL_MIGRATE_DATABASE_URL: postgresql+asyncpg://text2sql:${TEXT2SQL_DB_PASSWORD:-demo-text2sql-db-pw}@text2sql-db:11105/text2sql
+      TEXT2SQL_APP_PASSWORD: ${TEXT2SQL_APP_PASSWORD:-demo-text2sql-app-pw}
     ports:
       - "127.0.0.1:${TEXT2SQL_ADMIN_PORT:-21101}:11093"
     depends_on:
@@ -468,7 +482,7 @@ services:
     environment:
       <<: *text2sql-env
       ENERGY_EXPORT_URL: http://api:11093
-      TEXT2SQL_EXPORT_KEY: ${TEXT2SQL_EXPORT_KEY:-}
+      TEXT2SQL_EXPORT_KEY: ${TEXT2SQL_EXPORT_KEY:-demo-text2sql-export-key-0123456789abcdef}
       ANALYTICS_PULL_SECONDS: ${ANALYTICS_PULL_SECONDS:-300}
       TEXT2SQL_WORKER_CONCURRENCY: ${TEXT2SQL_WORKER_CONCURRENCY:-4}
       TEXT2SQL_WORKER_POLL_SECONDS: ${TEXT2SQL_WORKER_POLL_SECONDS:-2}
@@ -502,8 +516,8 @@ services:
       KEYCLOAK_JWKS_URL: http://keycloak:11095/realms/wattprint/protocol/openid-connect/certs
       # Proxies in front of Envoy (envoy.yaml, xff_num_trusted_hops): 1 behind one reverse proxy.
       XFF_TRUSTED_HOPS: ${XFF_TRUSTED_HOPS:-0}
-      GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY in .env}
-      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+      GATEWAY_KEY: ${GATEWAY_KEY:-demo-gateway-key-0123456789abcdef}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-demo-internal-key-0123456789abcdef}
     volumes:
       - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
     entrypoint: ["sh", "-c"]
@@ -526,6 +540,56 @@ services:
       timeout: 3s
       retries: 6
 
+  seed:
+    # One-shot init: unpacks the REFIT sample shipped in git (dataset/archive.zip: House 2, 325 MB CSV, and
+    # dataset/training/artifacts.zip: its NILM model), creates the demo home and its accounts in Keycloak
+    # and loads a year of readings. Idempotent; replay and nilm wait for it. Needs Internet once (Open-Meteo weather).
+    build:
+      context: .
+      dockerfile: services/core/Dockerfile
+    container_name: btl-wattprint-seed
+    restart: "no"
+    user: "0" # writes dataset/ on the host (the image's own user cannot on Linux)
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-demo-postgres-pw}@db:11096/${POSTGRES_DB:-wattprint}
+      ACCOUNT_DATABASE_URL: postgresql+asyncpg://account:${ACCOUNT_DB_PASSWORD:-demo-account-db-pw}@account-db:11102/account
+      KEYCLOAK_PUBLIC_URL: http://keycloak:11095 # the admin API, reached inside the network
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-demo-keycloak-admin-pw}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo-Wattprint-2026!}
+      DEMO_EXTRA_MEMBERS: ${DEMO_EXTRA_MEMBERS:-}
+      DEMO_HOMES: ${DEMO_HOMES:-2} # keys of demo_homes.toml; the others need CSVs that are not in git
+    volumes:
+      - ./dataset:/code/dataset
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      account:
+        condition: service_healthy # its migrations create the tables the seed writes
+    command: >-
+      sh -c "[ -f /code/dataset/CLEAN_House2.csv ] && [ -f /code/dataset/models/nilm/house2/nilm_pipeline.pt ]
+      || python scripts/unpack_dataset.py;
+      for h in $${DEMO_HOMES}; do python -m scripts.seed_demo_homes --house $$h || exit 1; done"
+
+  analytics-setup:
+    # One-shot init: points text2sql's "wattprint" connection at the read copy and indexes it. Prints
+    # TEXT2SQL_CONNECTION_ID; free-form Wappi questions also need that value in .env and an OPENROUTER_API_KEY.
+    image: btl-wattprint-text2sql
+    container_name: btl-wattprint-analytics-setup
+    restart: "no"
+    environment:
+      <<: *text2sql-env
+      ANALYTICS_RO_PASSWORD: ${ANALYTICS_RO_PASSWORD:-demo-analytics-ro-pw}
+      TEXT2SQL_MIGRATE_DATABASE_URL: postgresql+asyncpg://text2sql:${TEXT2SQL_DB_PASSWORD:-demo-text2sql-db-pw}@text2sql-db:11105/text2sql
+      TEXT2SQL_APP_PASSWORD: ${TEXT2SQL_APP_PASSWORD:-demo-text2sql-app-pw}
+    depends_on:
+      text2sql:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    command: python -m text2sql_service.analytics_setup
+
   replay:
     # The demo homes' meters (REFIT played back at clock time). Its own container, so an api restart or a
     # reboot no longer stops the readings; its DB lock refuses a second copy.
@@ -535,11 +599,13 @@ services:
     container_name: btl-wattprint-replay
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-demo-postgres-pw}@db:11096/${POSTGRES_DB:-wattprint}
       REFIT_SEED_DIR: /data
     depends_on:
       db:
         condition: service_healthy
+      seed:
+        condition: service_completed_successfully # the CSV it plays back is unpacked, the home exists
     volumes:
       - ./services/core/app:/code/services/core/app
       - ./libs:/code/libs
@@ -561,10 +627,10 @@ services:
       dockerfile: services/core/Dockerfile
     container_name: btl-wattprint-insight
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-demo-postgres-pw}@db:11096/${POSTGRES_DB:-wattprint}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
       ACCOUNT_URL: http://account:11093/api/v1 # watches read a member's detail level
-      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY in .env}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-demo-internal-key-0123456789abcdef}
       <<: *copilot-env # the watches job runs custom queries as the copilot role
     depends_on:
       db:
@@ -596,7 +662,7 @@ services:
     image: btl-wattprint-nilm
     container_name: btl-wattprint-nilm
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:11096/${POSTGRES_DB}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-demo-postgres-pw}@db:11096/${POSTGRES_DB:-wattprint}
       NILM_MODEL_DIR: /data/models/nilm
       NILM_THREADS: ${NILM_THREADS:-4}
       NILM_HISTORY_DAYS: ${NILM_HISTORY_DAYS:-365} # a home's first pass; homes with a checkpoint go on from it
@@ -605,6 +671,8 @@ services:
         condition: service_healthy
       api:
         condition: service_healthy # runs the migrations
+      seed:
+        condition: service_completed_successfully # the model bundles are unpacked and registered
     volumes:
       - ./services/core/app:/code/services/core/app
       - ./libs:/code/libs

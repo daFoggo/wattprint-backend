@@ -14,4 +14,4 @@ pytestmark = pytest.mark.skipif(not COMPOSE.exists(), reason="no docker-compose.
 @pytest.mark.parametrize("service", ["api", "account", "copilot"])
 def test_service_receives_the_consent_switch(service):
     env = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"][service]["environment"]
-    assert env["CONSENT_ENFORCED"] == "${CONSENT_ENFORCED:-false}"
+    assert env["CONSENT_ENFORCED"] == "${CONSENT_ENFORCED:-true}"

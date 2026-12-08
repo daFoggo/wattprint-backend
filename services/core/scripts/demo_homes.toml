@@ -15,7 +15,10 @@ shared_model = "house2/nilm_pipeline.pt"
 house = 2
 model = "house2/nilm_pipeline.pt"
 owner = { email = "refit.house2@wattprint.local", name = "REFIT House 2" }
-members = [{ email = "refit.house2.member@wattprint.local", name = "REFIT House 2 member" }]
+members = [
+    { email = "refit.house2.member@wattprint.local", name = "REFIT House 2 member" },
+    { email = "refit.house2.daily@wattprint.local", name = "REFIT House 2 daily", detail = "daily" },
+]
 # NILM label -> the REFIT name of that appliance in this house ("Other" is the model's remainder)
 devices = { Fridge = "Fridge-Freezer", WashMach = "Washing Machine", Dishwash = "Dishwasher", Microwave = "Microwave", Toaster = "Toaster", Kettle = "Kettle", Other = "Khác" }
 

@@ -155,14 +155,18 @@ async def seed_members(home_id, house, people: list, extra: list[str], subs: dic
             on_conflict = (
                 "DO NOTHING"
                 if p["email"] in extra
-                else ("DO UPDATE SET home_id = EXCLUDED.home_id, role = EXCLUDED.role")
+                else (
+                    "DO UPDATE SET home_id = EXCLUDED.home_id, role = EXCLUDED.role, "
+                    "detail = EXCLUDED.detail"
+                )
             )
             added = await s.scalar(
                 text(
-                    "INSERT INTO public.tb_home_member (home_id, user_id, role) "
-                    f"VALUES (:h, :u, :r) ON CONFLICT (user_id) {on_conflict} RETURNING user_id"
+                    "INSERT INTO public.tb_home_member (home_id, user_id, role, detail) "
+                    f"VALUES (:h, :u, :r, :d) ON CONFLICT (user_id) {on_conflict} RETURNING user_id"
                 ),
-                {"h": home_id, "u": uid, "r": role},
+                # `detail = "daily"` in demo_homes.toml: a member who sees days, not hours
+                {"h": home_id, "u": uid, "r": role, "d": p.get("detail", "full")},
             )
             if added is None:
                 print(f"house {house}: {p['email']} already has a home, left there")

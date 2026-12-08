@@ -20,6 +20,8 @@ def test_compose_runs_text2sql_itself():
         assert f"\n  {service}:\n" in compose
 
 
-def test_compose_refuses_an_empty_text2sql_service_key():
-    # The service will not start without it; say so up front instead of restarting forever.
-    assert "${TEXT2SQL_SERVICE_KEY:?" in COMPOSE.read_text(encoding="utf-8")
+def test_compose_never_gives_text2sql_an_empty_service_key():
+    # The service will not start without it: the demo default is a value, never empty.
+    compose = COMPOSE.read_text(encoding="utf-8")
+    assert "${TEXT2SQL_SERVICE_KEY:-demo-" in compose
+    assert "${TEXT2SQL_SERVICE_KEY:-}" not in compose
