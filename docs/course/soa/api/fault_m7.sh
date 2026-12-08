@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # M7.3: the fault scenarios, measured through the gateway on a running stack.
-# Usage: bash fault_m7.sh <account|copilotdb|db|rabbitmq|notification|smtp|energy|keycloak>
+# Usage: bash fault_m7.sh <account|copilotdb|db|rabbitmq|notification|smtp|energy|text2sql|keycloak>
 # Stops one container per run and always starts it again.
 set -u
 B=${BASE_URL:-http://localhost:21093/api/v1}
@@ -87,7 +87,7 @@ case $1 in
   copilotdb) stack_fault btl-wattprint-copilot-db ;;
   db) stack_fault btl-wattprint-db ;;
   rabbitmq | notification)
-    down "wattprint-$1"
+    down "btl-wattprint-$1"
     H=$(emit_alert); sleep 15
     echo "during: $(state_of "$H")"
     [ "$1" = notification ] && docker exec btl-wattprint-rabbitmq rabbitmqctl -q list_queues name messages | grep notification
@@ -109,7 +109,9 @@ case $1 in
     echo "after:  $(note_sql "$q")"
     curl -s -o /dev/null -X DELETE "$B/users/me" -H "Authorization: Bearer $T"
     ;;
-  energy)
+  energy | text2sql)
+    # energy stops the api container; text2sql stops the text2sql container (the copilot's ask path)
+    TARGET=btl-wattprint-api; [ "$1" = text2sql ] && TARGET=btl-wattprint-text2sql
     ask() {
       docker exec -i btl-wattprint-copilot python - <<'PY'
 import time, httpx
@@ -128,8 +130,8 @@ PY
     }
     T=$(guest energy)
     echo "before: $(ask)"
-    down btl-wattprint-api
-    echo "during: $(ask)"
+    down "$TARGET"
+    echo "during: $(ask 2>&1 | tail -1)"
     routes during
     up
     echo "after:  $(ask)"
