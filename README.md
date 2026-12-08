@@ -7,6 +7,36 @@ FastAPI, TimescaleDB và Keycloak, chạy bằng Docker Compose.
 - Web dashboard: repo `wattprint-web` (https://github.com/daFoggo/wattprint-nextjs). Trong bản nộp, cả hai nằm cạnh nhau và chạy chung bằng `./setup.sh` ở thư mục gốc.
 - Dịch vụ text2sql mà Wappi dùng cho câu hỏi dữ liệu tự do nằm trong repo này: [services/text2sql](services/text2sql/README.md).
 
+## Chạy nhanh
+
+```bash
+git clone <repo> && cd wattprint-fastapi
+docker compose up -d --wait        # không cần .env: compose mang sẵn giá trị demo của .env.example
+bash scripts/smoke_up.sh           # 5 service healthy, khách demo đăng nhập, Overview trả 200
+```
+
+Cần Docker Compose v2 và 8 GB RAM trống cho Docker. Lần đầu build image và giải nén dữ liệu mẫu (nhà REFIT House 2: `dataset/archive.zip` 93 MB trong git, nở ra CSV 325 MB; mô hình NILM trong `dataset/training/artifacts.zip` 11 MB); container `seed` nạp một năm số đo và cần Internet một lần (thời tiết Open-Meteo), `analytics-setup` nối text2sql với bản đọc. Hai container đó chạy xong rồi thoát, `replay` và `nilm` chờ `seed`. Mật khẩu trong `.env.example` công khai, chỉ dùng demo; server thật xem [docs/system/deploy.md](docs/system/deploy.md).
+
+| Cổng | Dịch vụ |
+|---|---|
+| `21093` | Gateway Envoy: toàn bộ API (`/api/v1/...`) |
+| `21095` | Keycloak (đăng nhập, console quản trị) |
+| `21099` | Mailpit (thư Keycloak gửi) |
+| `21100`, `21101` | RabbitMQ UI, quản trị text2sql (chỉ loopback) |
+
+Tài khoản demo (mật khẩu chung `DEMO_PASSWORD` = `Demo-Wattprint-2026!` trong `.env.example`; nguồn: `services/core/scripts/demo_homes.toml` và `keycloak/realm/wattprint-realm.json`):
+
+| Vai trò | Tài khoản |
+|---|---|
+| Chủ nhà (owner) | `refit.house2@wattprint.local` |
+| Thành viên xem đủ giờ (member, `detail=full`) | `refit.house2.member@wattprint.local` |
+| Thành viên chỉ xem theo ngày (member, `detail=daily`) | `refit.house2.daily@wattprint.local` |
+| Khách xem (viewer) | không có mật khẩu: `POST /api/v1/demo/homes/2/guest/mobile` tạo khách sống một ngày và trả token (dashboard dùng `/guest`, kèm bí mật của client web) |
+| Quản trị app (realm `wattprint`, role `admin`) | `admin` / `WATTPRINT_ADMIN_PASSWORD` = `Demo-Admin-2026!` |
+| Console Keycloak (realm `master`) | `admin` / `KEYCLOAK_ADMIN_PASSWORD` = `demo-keycloak-admin-pw` |
+
+Chưa có trong demo một lệnh: chat Wappi và câu hỏi dữ liệu tự do (cần `OPENROUTER_API_KEY` và `TEXT2SQL_CONNECTION_ID` in ra bởi `docker compose logs analytics-setup`), thời tiết hiện tại (`OPENWEATHER_API_KEY`), đăng nhập Google (khóa giả trong `.env.example`), các nhà 5, 101, 200 (CSV không nằm trong git). Dashboard là repo `wattprint-nextjs`, chạy riêng.
+
 ## Kiến trúc
 
 Năm service: account, energy (`services/core`), copilot, notification và text2sql (`services/text2sql`). Envoy là cổng vào duy nhất, RabbitMQ chở sự kiện, mỗi service một cơ sở dữ liệu.
@@ -86,7 +116,7 @@ Docker với Compose v2; [uv](https://docs.astral.sh/uv/) và Python 3.14 (để
 cp .env.example .env
 ```
 
-Điền vào `.env` (compose dừng nếu thiếu một biến bắt buộc):
+Bước này chỉ cần khi đổi giá trị: `docker-compose.yml` đã mang sẵn giá trị demo của `.env.example`, nên thiếu `.env` hay để trống một biến thì compose dùng giá trị demo. Đặt giá trị thật ở đây (server thì dùng `docker-compose.prod.yml`, gói BE-1b):
 
 | Biến | Giá trị |
 |---|---|

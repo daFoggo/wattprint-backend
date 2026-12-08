@@ -51,7 +51,14 @@ docker compose ps                                 # mọi service healthy
 curl -fsS http://127.0.0.1:21093/api/v1/health    # qua Envoy
 ```
 
-Mỗi service tự chạy `alembic upgrade head` khi khởi động. Lần đầu, nối text2sql với Wattprint: [README](../../services/text2sql/README.md#chạy). Dữ liệu mẫu: README, mục "Nạp nhà demo". Giao diện đăng nhập `wattprint` của Keycloak là một jar không nằm trong git: build ở repo web (`pnpm --filter keycloak-theme build:jar`, cần Java 21 và Maven) rồi đặt vào `keycloak/providers/` và tạo lại Keycloak (`docker compose up -d --force-recreate keycloak`); thiếu jar thì realm rơi về giao diện gốc. Proxy phải đặt `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto` (mẫu: `deploy/nginx/`); kiểm Keycloak ghi đúng IP người dùng.
+Mỗi service tự chạy `alembic upgrade head` khi khởi động. Lần đầu, nối text2sql với Wattprint: [README](../../services/text2sql/README.md#chạy). Dữ liệu mẫu: README, mục "Nạp nhà demo". Giao diện đăng nhập `wattprint` của Keycloak là jar đã build, nằm trong git (`keycloak/providers/wattprint-keycloak-theme.jar`, 2,7 MB) để clone sạch chạy ngay; thiếu jar thì realm rơi về giao diện gốc. Mã nguồn theme ở repo web, nên sửa theme thì tái tạo jar ở đó (cần Java 21 và Maven):
+
+```bash
+cd ../wattprint-nextjs && pnpm install && pnpm --filter keycloak-theme build:jar   # build:jar tự chép jar vào ../wattprint-fastapi/keycloak/providers/ (scripts/install-jar.mjs)
+cd ../wattprint-fastapi && git add keycloak/providers/wattprint-keycloak-theme.jar && docker compose up -d --force-recreate keycloak
+```
+
+Hook `protect` của sdlc chặn công cụ Edit trên `keycloak/providers/**`: chép jar bằng lệnh shell, không sửa bằng tay. Proxy phải đặt `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto` (mẫu: `deploy/nginx/`); kiểm Keycloak ghi đúng IP người dùng.
 
 Sửa mã của `account`, `copilot`, `notification`, `text2sql` thì dựng lại image của đúng service: `docker compose up -d --build <tên>`.
 
