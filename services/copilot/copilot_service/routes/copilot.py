@@ -172,6 +172,7 @@ def _voice_quota(user_id: uuid.UUID) -> None:
             413: "audio_too_large",
             422: "audio_type_unsupported, audio_empty",
             429: "voice_rate_limited",
+            503: "voice_unavailable",
         },
     ),
 )
@@ -206,7 +207,12 @@ async def transcribe(
     responses={
         **errors(
             MEMBERSHIP_ERRORS,
-            {403: "consent_required", 404: "message_not_found", 429: "voice_rate_limited"},
+            {
+                403: "consent_required",
+                404: "message_not_found",
+                429: "voice_rate_limited",
+                503: "voice_unavailable",
+            },
         ),
         200: {"content": {"audio/mpeg": {}}},
     },

@@ -2,6 +2,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
+from wattprint_common.exceptions import errors
 
 from ..dependencies import get_glossary_service
 from ..schemas.schema_glossary import (
@@ -13,7 +14,13 @@ from ..schemas.schema_glossary import (
 )
 from ..services import GlossaryService
 
-router = APIRouter(prefix="/api/v1/glossary", tags=["glossary-management"])
+router = APIRouter(
+    prefix="/api/v1/glossary",
+    tags=["glossary-management"],
+    responses=errors(
+        {400: "glossary_invalid", 404: "glossary_not_found", 409: "glossary_conflict"}
+    ),
+)
 ServiceDep = Annotated[GlossaryService, Depends(get_glossary_service)]
 
 

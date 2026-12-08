@@ -2,12 +2,17 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
+from wattprint_common.exceptions import errors
 
 from ..dependencies import get_metric_service
 from ..schemas.schema_metric import MetricIn, MetricOut, MetricPatch
 from ..services import MetricService
 
-router = APIRouter(prefix="/api/v1/metrics", tags=["metric-management"])
+router = APIRouter(
+    prefix="/api/v1/metrics",
+    tags=["metric-management"],
+    responses=errors({400: "invalid_metric", 404: "metric_not_found", 409: "metric_exists"}),
+)
 ServiceDep = Annotated[MetricService, Depends(get_metric_service)]
 
 

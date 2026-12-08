@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
+from wattprint_common.exceptions import errors
 
 from ..dependencies import get_connection_service
 from ..schemas.schema_database_connection import (
@@ -14,7 +15,17 @@ from ..schemas.schema_database_connection import (
 )
 from ..services import ConnectionService
 
-router = APIRouter(prefix="/api/v1", tags=["database-connections"])
+router = APIRouter(
+    prefix="/api/v1",
+    tags=["database-connections"],
+    responses=errors(
+        {
+            404: "database_connection_not_found",
+            409: "database_connection_exists, database_connection_inactive",
+        }
+    ),
+)
+SOURCE_DOWN = errors({503: "source_database_unavailable"})
 ConnectionServiceDep = Annotated[ConnectionService, Depends(get_connection_service)]
 
 
@@ -35,7 +46,7 @@ async def list_dialects() -> list[DialectOut]:
     return [DialectOut(dialect="postgresql", driver="psycopg", label="PostgreSQL")]
 
 
-@router.post("/database-connections/test", response_model=ConnectionTestOut)
+@router.post("/database-connections/test", response_model=ConnectionTestOut, responses=SOURCE_DOWN)
 async def test_connection(
     body: ConnectionTestIn, service: ConnectionServiceDep
 ) -> ConnectionTestOut:
@@ -43,7 +54,9 @@ async def test_connection(
     return ConnectionTestOut(ok=True, message="Kết nối thành công.")
 
 
-@router.post("/database-connections", response_model=ConnectionOut, status_code=201)
+@router.post(
+    "/database-connections", response_model=ConnectionOut, status_code=201, responses=SOURCE_DOWN
+)
 async def create_connection(
     body: ConnectionCreateIn, service: ConnectionServiceDep
 ) -> ConnectionOut:
@@ -65,7 +78,9 @@ async def get_connection(connection_id: UUID, service: ConnectionServiceDep) -> 
     return ConnectionOut.model_validate(await service.get_connection(connection_id))
 
 
-@router.patch("/database-connections/{connection_id}", response_model=ConnectionOut)
+@router.patch(
+    "/database-connections/{connection_id}", response_model=ConnectionOut, responses=SOURCE_DOWN
+)
 async def update_connection(
     connection_id: UUID, body: ConnectionPatchIn, service: ConnectionServiceDep
 ) -> ConnectionOut:

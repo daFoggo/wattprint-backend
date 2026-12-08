@@ -2,6 +2,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
+from wattprint_common.exceptions import errors
 
 from ..dependencies import get_expert_rule_service
 from ..schemas.schema_expert_rule import (
@@ -14,7 +15,13 @@ from ..schemas.schema_expert_rule import (
 )
 from ..services import ExpertRuleService
 
-router = APIRouter(prefix="/api/v1/expert-rules", tags=["expert-rule-management"])
+router = APIRouter(
+    prefix="/api/v1/expert-rules",
+    tags=["expert-rule-management"],
+    responses=errors(
+        {400: "expert_rule_invalid", 404: "expert_rule_not_found", 409: "expert_rule_conflict"}
+    ),
+)
 ServiceDep = Annotated[ExpertRuleService, Depends(get_expert_rule_service)]
 
 

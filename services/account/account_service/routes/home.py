@@ -1,7 +1,7 @@
 import uuid
 
 from fastapi import APIRouter
-from wattprint_common.exceptions import errors
+from wattprint_common.exceptions import errors, upstream
 
 from account_service.database import DbSession
 
@@ -34,6 +34,7 @@ async def invite(member: Membership, db: DbSession) -> Invite:
             409: "already_has_home, home_closing",
             429: "invite_rate_limited",
         },
+        upstream("energy"),
     ),
 )
 async def accept(body: InviteAccept, user: CurrentUser, db: DbSession) -> HomeRead:

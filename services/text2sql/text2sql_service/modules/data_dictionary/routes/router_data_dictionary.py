@@ -9,6 +9,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
 from wattprint_common.exceptions import (
     AppError,
+    errors,
 )
 
 from ..dependencies import (
@@ -26,7 +27,11 @@ from ..services import DataDictionaryAutofillService, DataDictionaryService
 from ..services.autofill_service import AutofillPlan
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/api/v1", tags=["data-dictionary"])
+router = APIRouter(
+    prefix="/api/v1",
+    tags=["data-dictionary"],
+    responses=errors({404: "dictionary_table_not_found, dictionary_connection_not_found"}),
+)
 DataDictionaryServiceDep = Annotated[DataDictionaryService, Depends(get_data_dictionary_service)]
 AutofillServiceDep = Annotated[
     DataDictionaryAutofillService, Depends(get_data_dictionary_autofill_service)
@@ -67,7 +72,15 @@ async def save_column_dictionaries(
     return response
 
 
-@router.post("/tables/{table_id}/dictionary/autofill")
+@router.post(
+    "/tables/{table_id}/dictionary/autofill",
+    responses=errors(
+        {
+            409: "dictionary_autofill_in_progress",
+            503: "dictionary_autofill_unavailable",
+        }
+    ),
+)
 async def autofill_table_dictionary(
     table_id: UUID, service: AutofillServiceDep
 ) -> StreamingResponse:

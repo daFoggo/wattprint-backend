@@ -98,5 +98,9 @@ async def get_membership(user: CurrentUser, db: DbSession) -> HomeMember:
 Membership = Annotated[HomeMember, Depends(get_membership)]
 
 # What these dependencies answer, for the routes' `responses=`.
-USER_ERRORS = {401: "invalid_credentials", 403: "inactive_user"}
+USER_ERRORS = {
+    401: "invalid_credentials",
+    403: "inactive_user",
+    503: "identity_provider_unavailable",  # the JWKS fetch, when the token is not the gateway's
+}
 MEMBERSHIP_ERRORS = codes(USER_ERRORS, {404: "home_not_found"})

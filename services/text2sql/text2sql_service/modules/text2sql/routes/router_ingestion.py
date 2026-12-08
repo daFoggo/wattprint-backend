@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
+from wattprint_common.exceptions import errors
 
 from text2sql_service.database import DbSession
 from text2sql_service.modules.database_connection.api import (
@@ -26,7 +27,16 @@ from ..services import IngestionService, RetrievalService
 from ..utils.exceptions import Text2SqlConnectionNotFoundError
 from ..utils.topics import TOPICS
 
-router = APIRouter()
+router = APIRouter(
+    responses=errors(
+        {
+            400: "text2sql_invalid_request",
+            401: "unauthorized, text2sql_claim_rejected",
+            404: "text2sql_connection_not_found, text2sql_clarification_not_found",
+            503: "text2sql_index_unavailable, text2sql_agent_unavailable, text2sql_query_failed",
+        }
+    )
+)
 
 ServiceDep = Annotated[IndexServices, Depends(get_index_services)]
 

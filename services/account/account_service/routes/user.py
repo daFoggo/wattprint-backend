@@ -81,7 +81,10 @@ async def read_my_outbound(user: CurrentUser, response: Response) -> list[Outbou
     "/me",
     status_code=204,
     responses={
-        **errors(USER_ERRORS, {409: "home_has_members, account_deleting"}),
+        **errors(
+            USER_ERRORS,
+            {409: "home_has_members, account_deleting", 503: "account_delete_unavailable"},
+        ),
         202: {"description": "Not finished yet: it completes in the background"},
     },
     summary="Delete the account, and its home with all readings when its owner is the only member",

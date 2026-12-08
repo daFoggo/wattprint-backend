@@ -2,6 +2,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
+from wattprint_common.exceptions import errors
 
 from ..dependencies import get_business_model_service
 from ..schemas.schema_business_model import (
@@ -20,7 +21,11 @@ from ..schemas.schema_business_model import (
 )
 from ..services import BusinessModelService
 
-router = APIRouter(prefix="/api/v1/business-model", tags=["business-model"])
+router = APIRouter(
+    prefix="/api/v1/business-model",
+    tags=["business-model"],
+    responses=errors({404: "business_model_not_found", 409: "business_model_conflict"}),
+)
 ServiceDep = Annotated[BusinessModelService, Depends(get_business_model_service)]
 
 

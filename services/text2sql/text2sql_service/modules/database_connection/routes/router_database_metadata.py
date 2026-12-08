@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
+from wattprint_common.exceptions import errors
 
 from ..dependencies import get_metadata_service
 from ..schemas.schema_database_metadata import (
@@ -12,11 +13,19 @@ from ..schemas.schema_database_metadata import (
 )
 from ..services import MetadataService
 
-router = APIRouter(prefix="/api/v1", tags=["database-metadata"])
+router = APIRouter(
+    prefix="/api/v1",
+    tags=["database-metadata"],
+    responses=errors({404: "database_metadata_not_found, database_connection_not_found"}),
+)
 MetadataServiceDep = Annotated[MetadataService, Depends(get_metadata_service)]
 
 
-@router.post("/database-connections/{connection_id}/sync", response_model=SyncOut)
+@router.post(
+    "/database-connections/{connection_id}/sync",
+    response_model=SyncOut,
+    responses=errors({409: "database_connection_inactive", 503: "source_database_unavailable"}),
+)
 async def sync_connection(connection_id: UUID, service: MetadataServiceDep) -> SyncOut:
     result = await service.sync(connection_id)
     response = SyncOut.model_validate(result)

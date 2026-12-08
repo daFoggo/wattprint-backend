@@ -94,6 +94,15 @@ def codes(*maps: dict[int, str]) -> dict[int, str]:
     return out
 
 
+def upstream(*names: str) -> dict[int, str]:
+    """What a route answers when a service it calls is down (503) or slow (504); the codes are the
+    ones `ServiceClient` raises for each callee (D7)."""
+    return {
+        503: ", ".join(f"{n}_unavailable" for n in names),
+        504: ", ".join(f"{n}_timeout" for n in names),
+    }
+
+
 def errors(*maps: dict[int, str]) -> dict[int | str, dict[str, Any]]:
     """A route's `responses=`: each 4xx it answers, with the `code` values of the body."""
     return {

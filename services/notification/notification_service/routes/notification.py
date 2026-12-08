@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Header
-from wattprint_common.exceptions import errors
+from wattprint_common.exceptions import errors, upstream
 
 from .. import services
 from ..database import DbSession
@@ -25,7 +25,7 @@ async def list_my_notifications(user_id: CallerId, db: DbSession) -> list[Notifi
     "/test",
     status_code=202,
     summary="Queue a test mail to the caller",
-    responses=errors(CALLER_ERRORS, {409: "no_email_consent"}),
+    responses=errors(CALLER_ERRORS, {409: "no_email_consent"}, upstream("account")),
 )
 async def send_test_mail(
     user_id: CallerId,

@@ -6,7 +6,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from wattprint_common.exceptions import register_exception_handlers
+from wattprint_common.exceptions import ErrorBody, errors, register_exception_handlers
 from wattprint_common.request_id import RequestIdMiddleware, install_logging
 
 from text2sql_service.database import DbSession
@@ -37,18 +37,24 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 SERVICE_AUTH = [Depends(require_service_key)]
+# On every router: the service key (401), the error handlers below (422 has no list of problems
+# here), and a database or an unset key that cannot serve (503).
+COMMON = {
+    **errors({401: "unauthorized", 503: "service_unavailable, database_unavailable"}),
+    422: {"model": ErrorBody, "description": "validation_error"},
+}
 app = FastAPI(title="WattPrint text2sql service", lifespan=lifespan)
 register_exception_handlers(app)
 app.add_middleware(RequestIdMiddleware)
 install_logging()
-app.include_router(database_connection_router, dependencies=SERVICE_AUTH)
-app.include_router(database_metadata_router, dependencies=SERVICE_AUTH)
-app.include_router(data_dictionary_router, dependencies=SERVICE_AUTH)
-app.include_router(business_model_router, dependencies=SERVICE_AUTH)
-app.include_router(metric_router, dependencies=SERVICE_AUTH)
-app.include_router(glossary_router, dependencies=SERVICE_AUTH)
-app.include_router(expert_rule_router, dependencies=SERVICE_AUTH)
-app.include_router(text2sql_router, dependencies=SERVICE_AUTH)
+app.include_router(database_connection_router, dependencies=SERVICE_AUTH, responses=COMMON)
+app.include_router(database_metadata_router, dependencies=SERVICE_AUTH, responses=COMMON)
+app.include_router(data_dictionary_router, dependencies=SERVICE_AUTH, responses=COMMON)
+app.include_router(business_model_router, dependencies=SERVICE_AUTH, responses=COMMON)
+app.include_router(metric_router, dependencies=SERVICE_AUTH, responses=COMMON)
+app.include_router(glossary_router, dependencies=SERVICE_AUTH, responses=COMMON)
+app.include_router(expert_rule_router, dependencies=SERVICE_AUTH, responses=COMMON)
+app.include_router(text2sql_router, dependencies=SERVICE_AUTH, responses=COMMON)
 
 
 @app.get("/api/v1/health", tags=["system"])

@@ -2,7 +2,7 @@ from typing import Annotated
 from urllib.parse import parse_qs
 
 from fastapi import APIRouter, Depends, Header, Request
-from wattprint_common.exceptions import errors
+from wattprint_common.exceptions import errors, upstream
 from wattprint_common.identity import from_gateway
 
 from account_service.database import DbSession
@@ -12,6 +12,7 @@ from ..schemas import DemoHome, DemoTokens, HomeRead
 from ..services import demo
 
 router = APIRouter(prefix="/demo", tags=["demo"])
+GUEST_503 = {503: "demo_unavailable (Keycloak), demo_full"}
 
 
 # Public on purpose: the sign-in page shows them before anyone has an account.
@@ -23,7 +24,11 @@ async def list_demo_homes(db: DbSession) -> list[DemoHome]:
 @router.post(
     "/homes/{key}/view",
     summary="View a demo home read-only from this account (not for members of a real home)",
-    responses=errors(USER_ERRORS, {404: "demo_home_not_found", 409: "demo_not_for_members"}),
+    responses=errors(
+        USER_ERRORS,
+        {404: "demo_home_not_found", 409: "demo_not_for_members"},
+        upstream("energy"),
+    ),
 )
 async def view_demo_home(key: str, user: CurrentUser, db: DbSession) -> HomeRead:
     return await demo.view_demo_home(db, user, key)
@@ -34,7 +39,9 @@ async def view_demo_home(key: str, user: CurrentUser, db: DbSession) -> HomeRead
 @router.post(
     "/homes/{key}/guest",
     summary="A new guest account viewing that demo home, signed in for the dashboard (its tokens)",
-    responses=errors({403: "demo_forbidden", 404: "demo_home_not_found", 429: "demo_rate_limited"}),
+    responses=errors(
+        {403: "demo_forbidden", 404: "demo_home_not_found", 429: "demo_rate_limited"}, GUEST_503
+    ),
 )
 async def create_guest(
     key: str,
@@ -49,7 +56,7 @@ async def create_guest(
 @router.post(
     "/homes/{key}/guest/mobile",
     summary="A new guest account viewing that demo home, for the mobile app (its tokens)",
-    responses=errors({404: "demo_home_not_found", 429: "demo_rate_limited"}),
+    responses=errors({404: "demo_home_not_found", 429: "demo_rate_limited"}, GUEST_503),
 )
 async def create_mobile_guest(key: str, request: Request, db: DbSession) -> DemoTokens:
     # The address the gateway saw (it overwrites the header), never one the caller names.
@@ -86,7 +93,7 @@ _FORM = {
 @router.post(
     "/guest/refresh",
     summary="New tokens for a demo guest's session (no token; guests only)",
-    responses=errors({400: "invalid_grant"}),
+    responses=errors({400: "invalid_grant", 503: "demo_unavailable"}),
     openapi_extra=_FORM,
 )
 async def refresh_guest(token: RefreshToken, db: DbSession) -> DemoTokens:
@@ -97,7 +104,7 @@ async def refresh_guest(token: RefreshToken, db: DbSession) -> DemoTokens:
     "/guest/logout",
     summary="Ends a demo guest's session (no token; guests only)",
     status_code=204,
-    responses=errors({400: "invalid_grant"}),
+    responses=errors({400: "invalid_grant", 503: "demo_unavailable"}),
     openapi_extra=_FORM,
 )
 async def logout_guest(token: RefreshToken, db: DbSession) -> None:

@@ -1,6 +1,7 @@
 from typing import Any
 
 from fastapi import APIRouter
+from wattprint_common.exceptions import errors
 
 from text2sql_service.charts import (
     ChartField,
@@ -14,7 +15,7 @@ from text2sql_service.settings import settings
 from ..schemas import ChartValidateIn, ChartValidateOut
 from ..utils.exceptions import Text2SqlChartInvalidError
 
-router = APIRouter()
+router = APIRouter(responses=errors({400: "text2sql_chart_invalid"}))
 
 
 @router.get("/chart-types")
