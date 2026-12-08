@@ -2,7 +2,7 @@ import uuid
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from wattprint_common.exceptions import NotFoundError, errors
 
 from app.dependencies import DbSession
@@ -22,10 +22,14 @@ router = APIRouter()
 async def alerts(
     member: Membership,
     db: DbSession,
+    response: Response,
     status: Literal["open", "acknowledged", "resolved"] | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[AlertRead]:
-    rows = await services.list_alerts(db, member.home_id, status, limit)
+    rows = await services.list_alerts(db, member.home_id, status, limit, offset)
+    # A header, not an envelope: clients that parse a bare list keep working (D22).
+    response.headers["X-Total-Count"] = str(await services.count_alerts(db, member.home_id, status))
     mine = await services.verdicts(db, member.user_id, [a.id for a, _ in rows])
     out = [
         AlertRead(

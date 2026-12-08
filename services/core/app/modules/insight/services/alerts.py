@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import case, select, text, update
+from sqlalchemy import case, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from wattprint_common.events import emit
 
@@ -10,19 +10,28 @@ from ..models import Alert, AlertFeedback
 
 
 async def list_alerts(
-    session: AsyncSession, home_id: uuid.UUID, status: str | None, limit: int
+    session: AsyncSession, home_id: uuid.UUID, status: str | None, limit: int, offset: int = 0
 ) -> list[tuple[Alert, Device | None]]:
     """Unresolved first, then newest first."""
     q = (
         select(Alert, Device)
         .outerjoin(Device, Device.id == Alert.device_id)
         .where(Alert.home_id == home_id)
-        .order_by(case((Alert.status == "resolved", 1), else_=0), Alert.ts.desc())
+        .order_by(case((Alert.status == "resolved", 1), else_=0), Alert.ts.desc(), Alert.id)
         .limit(limit)
+        .offset(offset)
     )
     if status:
         q = q.where(Alert.status == status)
     return [tuple(r) for r in await session.execute(q)]
+
+
+async def count_alerts(session: AsyncSession, home_id: uuid.UUID, status: str | None) -> int:
+    """All the home's alerts matching the same filter as `list_alerts`."""
+    q = select(func.count()).select_from(Alert).where(Alert.home_id == home_id)
+    if status:
+        q = q.where(Alert.status == status)
+    return await session.scalar(q) or 0
 
 
 async def acknowledge(session: AsyncSession, home_id: uuid.UUID, alert_id: uuid.UUID) -> bool:

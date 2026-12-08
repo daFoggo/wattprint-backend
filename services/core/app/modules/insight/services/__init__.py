@@ -1,4 +1,4 @@
-from .alerts import acknowledge, list_alerts, verdicts
+from .alerts import acknowledge, count_alerts, list_alerts, verdicts
 from .cohort import CohortView, cohort_for, refresh_cohorts
 from .feedback import record_feedback, sensitivity
 from .plans import (
@@ -40,6 +40,7 @@ __all__ = [
     "check_due",
     "cohort_for",
     "create_watch",
+    "count_alerts",
     "list_alerts",
     "list_watches",
     "prune_watches",

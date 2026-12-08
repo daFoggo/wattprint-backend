@@ -36,16 +36,40 @@ async def _alert(home_id, kind="unexplained_load", ts="now()", **cols):
             text(
                 "INSERT INTO public.tb_alert "
                 "(home_id, kind, severity, ts, payload, dedup_key, status) "
-                f"VALUES (:h, :k, :sev, {ts}, :p, :k, :st) RETURNING id"
+                f"VALUES (:h, :k, :sev, {ts}, :p, :d, :st) RETURNING id"
             ),
             {
                 "h": home_id,
                 "k": kind,
+                "d": cols.get("dedup", kind),
                 "sev": cols.get("severity", "warning"),
                 "p": '{"watts": 900, "usual_w": 200, "minutes": 45}',
                 "st": cols.get("status", "open"),
             },
         )
+
+
+async def test_alerts_paginate_with_offset_and_total_header(client, make_member):
+    me = await make_member("member")
+    ids = [
+        await _alert(me.home_id, ts=f"now() - interval '{i} hours'", dedup=f"d{i}")
+        for i in range(5)
+    ]
+    other = await make_member("owner")
+    await _alert(other.home_id)
+
+    url = "/api/v1/insights/alerts"
+    p1 = await client.get(f"{url}?limit=2", headers=me.headers)
+    p2 = await client.get(f"{url}?limit=2&offset=2", headers=me.headers)
+    p3 = await client.get(f"{url}?limit=2&offset=4", headers=me.headers)
+    assert [a["id"] for a in p1.json() + p2.json() + p3.json()] == [str(i) for i in ids]
+    assert {p.headers["x-total-count"] for p in (p1, p2, p3)} == {"5"}
+    assert len(p3.json()) == 1
+    r = await client.get(f"{url}?status=resolved", headers=me.headers)
+    assert (r.json(), r.headers["x-total-count"]) == ([], "0")
+    assert (await client.get(f"{url}?limit=101", headers=me.headers)).status_code == 422
+    assert (await client.get(f"{url}?offset=-1", headers=me.headers)).status_code == 422
+    assert len((await client.get(f"{url}?limit=100", headers=me.headers)).json()) == 5
 
 
 async def test_alerts_list_and_acknowledge_stay_inside_the_home(client, make_member):
