@@ -53,3 +53,15 @@ Sửa `retry_on: unavailable` của Envoy (không có tác dụng với HTTP) v�
 - Mã nhóm `<MãNhóm>` cho tên repo và bìa.
 - Ngày nộp (hai môn).
 - Trường/khoa trên bìa: đã có "Học viện Công nghệ Bưu chính Viễn thông, Viện KHKT Bưu điện" trong template.
+
+## 6. Quyết định bổ sung sau G1 (2026-12-09, tự quyết theo ủy quyền của Giang)
+
+| # | Chủ đề | Quyết định | Lý do |
+|---|---|---|---|
+| D16 | Theme Keycloak (thay D2) | Commit jar đã build vào `keycloak/providers/`, ghi lệnh tái tạo; không multi-stage | Mã nguồn theme ở repo NX, image FA không với tới mà vẫn clone sạch một repo |
+| D17 | Danh sách dài (sửa D15) | Alerts phân trang server (thêm `offset`, `total`); virtualization chỉ cho lịch sử chat Wappi; không seed thiết bị giả | `.claude/rules/data.md`: số theo thiết bị chỉ từ NILM; đề chỉ cần một danh sách ≥200 dòng |
+| D18 | Seed | Mỗi service seed dữ liệu của mình (alerts ở energy, chat ở copilot) | `check_ownership`: không ghi chéo DB |
+| D19 | Demo env | `CONSENT_ENFORCED=true` trong bản demo | Postman và quy tắc `consent_required` cần bật |
+| D20 | Web RBAC | Thêm ma trận quyền theo vai trò nhà ở `packages/auth` và một route chặn theo vai trò | Đề nhóm 6: chặn ở route và kiểm lại ở dữ liệu |
+| D21 | Expo | Cắt đầu tiên khi thiếu thời gian; không chặn DOC/G4/G5 | Expo không nằm trong đề nào |
+| D22 | Tổng số alerts | `GET /alerts` trả mảng như cũ, thêm `offset` và header `X-Total-Count` (không đổi thành envelope) | Client Web (`insight/server.ts`: `schemas.parse` mảng) và Expo parse mảng trần; header không làm vỡ client nào. Cũng khai: 503/504 chỉ ở route thật sự trả chúng (`upstream()` trong `wattprint_common.exceptions`); energy không có route nào, vì membership fail-closed và lỗi text2sql nằm trong kết quả công cụ; chat Wappi báo lỗi trong luồng SSE (HTTP vẫn 200) |

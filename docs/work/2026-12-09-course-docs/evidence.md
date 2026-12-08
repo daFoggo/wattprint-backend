@@ -50,3 +50,78 @@ foreach ($s in 'account','energy','copilot','notification') {
   npx --yes newman run $s.postman_collection.json -e local.postman_environment.json --env-var demoSecret=$env:S --color off
 }
 ```
+## Coverage Web sau WEB-1b (2026-12-09)
+
+Chạy ở `wattprint-nextjs`:
+
+```
+pnpm --filter dashboard test:coverage
+pnpm check
+```
+
+Đầu ra thật (coverage, ngưỡng `coverage.thresholds.lines = 60` đặt trong `apps/dashboard/vitest.config.ts`):
+
+```
+Test Files  70 passed (70)
+     Tests  351 passed (351)
+Statements   : 88.64% ( 648/731 )
+Branches     : 81.7% ( 317/388 )
+Functions    : 88.76% ( 158/178 )
+Lines        : 90.47% ( 589/651 )
+```
+
+`pnpm check`: `Tasks: 17 successful, 17 total`, exit 0.
+
+| Chỉ số | Trước (baseline) | Sau |
+| :--- | ---: | ---: |
+| File test dashboard | 57 | 70 |
+| Test dashboard | 302 | 351 (+49) |
+| Lines | 73,73% (480/651) | 90,47% (589/651) |
+| Statements | 71,54% | 88,64% |
+| Branches | 60,82% | 81,70% |
+| Functions | 69,10% | 88,76% |
+
+Phạm vi coverage giữ nguyên 34 file; chỉ đổi `lib/**` thành `lib/**/*.{ts,tsx}` để v8 không cố phân tích `lib/README.md`. Còn dưới 60%: `features/copilot/actions.ts` (54,54%, thuộc WEB-2), `lib/auth.ts` và `lib/zod-config.ts` (0%, một dòng).
+
+## BE-2.8: kiểm chéo thêm `code` cho 404 và 422 (2026-12-09)
+
+Đổi: `libs/wattprint_common/wattprint_common/exceptions.py` thêm hai handler. 404 (`HTTPException` hoặc đường dẫn lạ) trả `{"detail": <như cũ>, "code": "not_found"}`; 422 trả `{"detail": [<mảng lỗi như cũ>], "code": "validation_error"}`; mọi status khác giữ handler mặc định. text2sql giữ handler 422 riêng (đăng ký sau, ghi đè). `ValidationBody` thêm trường `code`.
+
+| Nơi kiểm | Lệnh | Kết quả |
+|---|---|---|
+| Web `apps/dashboard/lib/http.ts:79-90` | đọc | chỉ lấy `body.detail` khi là chuỗi; 422 (mảng) vốn đã rơi về `Request failed with status 422`; thêm `code` không đổi hành vi |
+| Web `apps/dashboard/lib/errors.ts:21-38` | đọc | `ruleOf` đọc `body.rule`; `isNoHome` so `code === "home_not_found"`; mã mới `not_found` không trùng |
+| Expo `src/lib/errors.ts:1-71` | đọc | `detailMessage` nhận chuỗi hoặc mảng `{msg}`: `detail` còn là mảng nên vẫn chạy; `errorCode` trả `validation_error`/`not_found` cho 422/404 |
+| Expo nơi dùng `errorCode` | `Grep errorCode` ở `wattprint-expo/src` | chỉ so với mã cụ thể (`home_not_found`, `last_owner`, `home_read_only`) hoặc tra bảng `KEYS[...]` rồi bỏ qua nếu không có: mã mới không đổi nhánh nào |
+| Postman | `Grep 422\|404` ở `docs/course/soa/api/postman` | các ca 404/422 kiểm `status`; ca có `code` chỉ kiểm mã nghiệp vụ (`conversation_not_found`, `audio_empty`, ...), không ca nào kiểm thân 404/422 mặc định: không vỡ |
+| OpenAPI | `tests/contract/test_openapi_errors.py:38` chấp nhận `HTTPValidationError` hoặc `ValidationBody` | không vỡ; `ValidationBody` giờ có `code`; `docs/course/soa/api/openapi-*.json` cần xuất lại (BE-3) |
+
+Không đổi repo khác. Không có chỗ vỡ.
+
+## BE-2.7: predict ngoài vòng lặp sự kiện
+
+p50 đo được 51-547 ms (xem `baseline-fa.md` mục 3), nên bọc `asyncio.to_thread` ở `refresh.py:154`, `plans.py:281`, `plans.py:304`, `device.py:239`. `device.py:76` (`holdout`) giữ nguyên: chỉ gọi qua `asyncio.to_thread(holdout, ...)` ở `device.py:221`. `device.py:417` đã có `to_thread`. Test: `services/core/tests/test_predict_off_loop.py` (một coroutine đếm nhịp chạy trong lúc `measure_days` gọi `predict` chậm 0,2 s: trước sửa 0 nhịp, sau sửa ≥10).
+## WEB-2: Zustand cho Wappi, thí nghiệm rò state SSR
+
+Store là factory `createCopilotStore()` (`features/copilot/store.ts`), không có store cấp module; provider tạo một store mỗi lần mount bằng `useState`. Test `two stores for two users do not share state` tạo hai store cho hai người dùng, ghi vào một, kiểm store kia vẫn rỗng. Test `adoptUser` kiểm đổi user id thì store rỗng lại; test provider kiểm cùng việc qua `CopilotUser`.
+
+Lệnh tái lập (từ `wattprint-nextjs/apps/dashboard`):
+
+    pnpm exec vitest run features/copilot/__tests__/store.test.ts features/copilot/__tests__/copilot-provider.test.tsx features/copilot/__tests__/copilot-thread.interaction.test.tsx
+
+Kết quả ngày 2026-12-09: 7 test store, 2 test provider, 4 test tương tác panel/thread, đều qua. Toàn bộ dashboard: 75 file, 375 test qua; lines 90,77% (610/672), ngưỡng 60%. `pnpm check`: 17/17 task thành công.
+
+## WEB-2: phân quyền
+
+`packages/auth/src/permissions.ts` giữ ma trận `HOME_PERMISSIONS: Record<MemberKind, ...>` (owner, member-full, member-daily, viewer). Test theo bảng giá trị: `packages/auth/src/__tests__/permissions.test.ts` (chạy `pnpm --filter @workspace/auth test`). Chặn route `/dashboard/settings/members`: `forbidden()` ở trang; kiểm lại ở `getMembersToManage` (test `features/privacy/__tests__/queries.test.ts`, vai trò member, viewer và không có nhà đều bị từ chối); `requirePermission` từ chối quyền lạ (`lib/__tests__/dal.test.ts`).
+
+## BE-3: OpenAPI
+
+Tái lập (từ `wattprint-fastapi`):
+
+    uv run python services/core/scripts/export_openapi.py
+    uv run --group text2sql python services/core/scripts/export_openapi.py text2sql   # rồi: uv sync
+    docker compose exec -T api pytest -q services/core/tests/test_insight_api.py tests/contract/test_openapi_contract.py tests/contract/test_openapi_errors.py
+    uv run --group text2sql pytest services/text2sql/tests/test_openapi_contract.py
+
+Kết quả 2026-12-09: 5 tệp openapi-*.json xuất lại (text2sql 64 op). Test tệp khớp bản xuất chạy được khi có `docs/` (CI); trong image api bị skip, đã chạy bằng cách chép `docs/course/soa/api` vào container tạm: 18 passed. text2sql: 380 passed, 18 skipped. Account, notification, copilot, contract, test_insight_api: 409 passed, 4 skipped.
