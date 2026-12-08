@@ -1,4 +1,4 @@
-# Review: demo guest accounts
+﻿# Review: demo guest accounts
 
 Bases: backend b7484eecc85f6efeab76d25ce8bc8dbda5cf0ca7, web 13bdb6559d93f75bdc25cf1de07594a97dac9d4c (snapshots).
 R1 package snapshots: backend 7e94794f038341c925ce877b92d84828b1e79eb4, web fe5e9c593607656441d73a2f31384da87c867a30.
@@ -13,8 +13,7 @@ R1 package snapshots: backend 7e94794f038341c925ce877b92d84828b1e79eb4, web fe5e
 - Declined to judge (product calls, accepted per spec): cap exhaustion by a few IPs in ~25–100 min; Wappi cost per
   guest; a purged guest's still-valid token re-creates a row (purged a day later).
 - Reviewer's not-checked items, verified: live Keycloak updated (client credentials 200, live endpoint returned
-  tokens, dev click signed in as "Khách demo"); per-visitor cap behind apps/web rewrite — dashboard is served
-  directly by nginx at wattprint.ptitai.org, not through the landing rewrite.
+  tokens, dev click signed in as "Khách demo"); per-visitor cap behind apps/web rewrite.
 
 ## R2 (scoped, sonnet): ship
 - Must 1 and 2 addressed; no new breakage. pnpm check 17/17 (the features ban leaves `@/lib/env.public` alone);

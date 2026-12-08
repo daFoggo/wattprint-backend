@@ -1,4 +1,4 @@
-# Mục lục tài liệu backend
+﻿# Mục lục tài liệu backend
 
 Mục lục này chỉ dẫn tới các tài liệu của repo `wattprint-fastapi`. Mỗi tài liệu giữ một chủ đề và không lặp nội dung của tài liệu khác. Câu lệnh chạy thử và cấu hình nằm ở [README](../README.md).
 
@@ -24,8 +24,18 @@ Mục lục này chỉ dẫn tới các tài liệu của repo `wattprint-fastap
 | Môn Lập trình Web nâng cao: đối chiếu đề với code | [requirement-map.md ở repo web](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/course/web/requirement-map.md) | Bàn giao |
 | Môn BA: luồng nghiệp vụ | [course/ba/business-flows.md](course/ba/business-flows.md) | Bàn giao |
 | Cuộc thi AI26C0062: slide cuối kỳ, tài nguyên Wappi | [contest/AI26C0062/](contest/AI26C0062/) | Bàn giao |
+| Phân công nhóm: thành viên, module, tài liệu | [course/phan-cong.md](course/phan-cong.md) | Bàn giao |
+| Quy chuẩn viết tài liệu (chung cho cả bốn repo) | [writing-standard.md](writing-standard.md) | Quy chuẩn |
 | Ảnh tham khảo Sense | [references/sense/](references/sense/) | Tham khảo |
 | Module, script, quy tắc cho agent | [modules README](../services/core/app/modules/README.md), [scripts README](../services/core/scripts/README.md), [AGENTS.md](../AGENTS.md) | Tham chiếu |
 | text2sql: chạy, API, bản đọc, ingestion | [services/text2sql](../services/text2sql/README.md) | Tham chiếu |
 
 Thư mục `work/` là lịch sử, không coi là mô tả hiện tại; chỉ sửa link khi file đích dời chỗ. Đường dẫn cũ (tên file ở gốc thư mục docs trước ngày 2026-12-02) còn xuất hiện trong đó là đúng với thời điểm viết. Bảng đổi tên: [work/2026-12-02-docs-rebuild/moved.md](work/2026-12-02-docs-rebuild/moved.md).
+
+## Nhóm thực hiện
+
+| STT | Họ tên | Lớp | MSSV | Vai trò |
+|---|---|---|---|---|
+| 1 | Nguyễn Trường Giang | D23CCPM02 | B23DCCC055 | Trưởng nhóm |
+| 2 | Lê Thị Hà | D23CCPM02 | B23DCCC056 | Thành viên |
+| 3 | Nguyễn Thị Quỳnh Trang | D23CCPM02 | B23DCCC016 | Thành viên |

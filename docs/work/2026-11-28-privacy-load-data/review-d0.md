@@ -1,4 +1,4 @@
-# Review Đ0 (lane L): khóa dịch vụ text2sql, proxy frontend, thu quyền `wattprint_ai`
+﻿# Review Đ0 (lane L): khóa dịch vụ text2sql, proxy frontend, thu quyền `wattprint_ai`
 
 Chủ dự án yêu cầu chỉ chạy 1 vòng review (2026-11-28), nên không có R2/R3. Hai reviewer `sdlc:reviewer` (opus,
 mode full) chạy song song, mỗi repo một package. Một phiên làm việc song song đã sửa vài điểm trên cùng cây; bảng
@@ -53,4 +53,3 @@ cùng Đ8 theo R6.1 — nếu sai: Đ8 review lại 770 dòng, không mất gì 
 
 ## Chưa làm
 
-- Prod (wattprint.ptitai.org) chưa đổi: chỉ triển khai khi chủ dự án yêu cầu.

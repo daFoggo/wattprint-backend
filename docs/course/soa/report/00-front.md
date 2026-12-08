@@ -1,4 +1,4 @@
-# BÁO CÁO BÀI TẬP LỚN
+﻿# BÁO CÁO BÀI TẬP LỚN
 
 **Học phần:** Kiến trúc hướng dịch vụ (SOA)
 
@@ -9,9 +9,9 @@
 | Trường, khoa | [Tên trường, khoa] |
 | Giảng viên | [Họ tên giảng viên] |
 | Nhóm | 3 sinh viên |
-| Sinh viên 1 | [Họ tên], [MSSV], [vai trò] |
-| Sinh viên 2 | [Họ tên], [MSSV], [vai trò] |
-| Sinh viên 3 | [Họ tên], [MSSV], [vai trò] |
+| Sinh viên 1 | Nguyễn Trường Giang, B23DCCC055, lớp D23CCPM02, trưởng nhóm |
+| Sinh viên 2 | Lê Thị Hà, B23DCCC056, lớp D23CCPM02, thành viên |
+| Sinh viên 3 | Nguyễn Thị Quỳnh Trang, B23DCCC016, lớp D23CCPM02, thành viên |
 | Mã nguồn | [Địa chỉ kho Git của backend, và của web] |
 | Ngày nộp | [dd/mm/yyyy] |
 
