@@ -3,7 +3,8 @@
 SIMULATED DATA: every row has a `dedup_key` starting with `sim:` (e.g. `sim:tier_near:0007`), the
 natural key. Re-running adds only the keys that are missing, so the count never doubles; `--purge`
 deletes exactly those rows. No device is created or referenced: the three kinds used need none.
-Rows are marked notified, so the mail sender never picks them up.
+Rows are marked notified, so the mail sender never picks them up. All rows are `resolved`: the
+detectors resolve any open or acknowledged alert of their kinds that they no longer find.
 
     docker compose exec -T api python -m scripts.seed_alerts_demo [--home <uuid>] [--count 240]
     docker compose exec -T api python -m scripts.seed_alerts_demo --purge [--home <uuid>]
@@ -21,7 +22,9 @@ from sqlalchemy import delete, select, text
 PREFIX = "sim:"
 DEFAULT_HOME_NAME = "REFIT House 5"
 KINDS = ("standby_high", "tier_near", "usage_anomaly")
-STATUSES = ("resolved", "resolved", "resolved", "acknowledged", "open")  # cycled by index
+# Always resolved: the detectors resolve every open/acknowledged alert of their kind that is not in
+# the current findings (any key, `sim:` too), so such rows would not stay what was seeded.
+STATUS = "resolved"
 
 
 def build_rows(home_id: uuid.UUID, count: int, now: datetime) -> list[dict]:
@@ -55,7 +58,6 @@ def build_rows(home_id: uuid.UUID, count: int, now: datetime) -> list[dict]:
                 "activity_ratio": 0.5 + (i % 5) / 10,
             }
             severity = "warning"
-        status = STATUSES[i % len(STATUSES)]
         rows.append(
             {
                 "id": uuid.uuid5(home_id, f"{PREFIX}{kind}:{i:04d}"),
@@ -64,9 +66,9 @@ def build_rows(home_id: uuid.UUID, count: int, now: datetime) -> list[dict]:
                 "severity": severity,
                 "ts": ts,
                 "payload": payload,
-                "status": status,
+                "status": STATUS,
                 "dedup_key": f"{PREFIX}{kind}:{i:04d}",
-                "resolved_at": ts + timedelta(hours=2) if status == "resolved" else None,
+                "resolved_at": ts + timedelta(hours=2),
                 "notified_at": ts,
             }
         )

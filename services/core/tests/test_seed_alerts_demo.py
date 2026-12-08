@@ -14,7 +14,7 @@ def test_rows_are_deterministic_labelled_and_valid():
     assert rows == seed.build_rows(home, 200, NOW)
     assert len({r["dedup_key"] for r in rows}) == 200
     assert all(r["dedup_key"].startswith("sim:") for r in rows)
-    assert all(r["status"] != "resolved" or r["resolved_at"] for r in rows)
+    assert all(r["status"] == "resolved" and r["resolved_at"] for r in rows)
     assert {r["kind"] for r in rows} <= set(seed.KINDS)
 
 

@@ -130,7 +130,7 @@ Mỗi nhà có một mô hình riêng (`tb_nilm_model`). Việc nạp cần Inte
 Hai script tạo dữ liệu **mô phỏng** (không phải dữ liệu đo), mỗi service ghi vào database của mình. Chạy lại không nhân đôi; `--purge` xóa đúng phần đã tạo. Không tạo thiết bị giả.
 
 ```bash
-# Cảnh báo (energy): 240 dòng, khóa dedup_key bắt đầu bằng `sim:`; mặc định nhà "REFIT House 5"
+# Cảnh báo (energy): 240 dòng, khóa dedup_key bắt đầu bằng `sim:`, tất cả `resolved` (detector tự giải quyết hàng open/ack); mặc định nhà "REFIT House 5"
 docker compose exec -T api sh -c 'cd services/core && python -m scripts.seed_alerts_demo [--home <uuid>] [--count 240]'
 docker compose exec -T api sh -c 'cd services/core && python -m scripts.seed_alerts_demo --purge'
 
