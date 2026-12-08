@@ -24,6 +24,13 @@ QUY TRÌNH, bắt buộc, không đổi:
 - Phải tuân quy chuẩn kiến trúc và dev pattern của từng repo (AGENTS.md, docs/, .claude/rules). Một khi áp một kỹ thuật thì áp đúng phạm vi, đúng chuẩn, hợp lý (không dùng cho có). Nếu gặp xung đột giữa Next.js hay framework với quy chuẩn kiến trúc dự án mà decisions.md chưa chốt, DỪNG và hỏi Giang, đừng tự quyết.
 - Báo cáo ngắn gọn; đưa kết quả kiểm chứng thật (lệnh và đầu ra), không chỉ nói "xong".
 
+CHIA WORKER (Orca, nhiều provider chạy song song; Giang đã cấu hình worker "gemini neon", bạn tự biết cách gọi):
+- Claude Opus: plan.md, G1, review R1, G4, G5 (tối đa 2 Opus cùng lúc).
+- Claude Sonnet: gói backend (Envoy, breaker, migration, OpenAPI, compose prod, Keycloak theme) và gói web (cache/io(), phân trang alerts, virtualization, jsdom/RTL); review R2/R3 nhỏ.
+- gemini neon (medium): gói expo (bỏ Pacer/TanStack Form, bug S1/S2, nối API thật), nháp báo cáo và slide từ template, seed ≥200 dòng, script demo DLQ, Postman. Opus review lại trước khi nhận.
+- Claude Haiku: scout/runner, đọc code, chạy test/lint/Lighthouse, tóm tắt log.
+- Mỗi worker một worktree riêng, chỉ sửa file trong gói được giao, không đè nhau. Brief cho gemini neon phải nhắc lại: không attribution trong commit, Conventional Commits, chỉ file mình đổi, không đụng gói khác.
+
 LƯU Ý MÔI TRƯỜNG: máy Windows. Compose project của backend là btl-wattprint. Nếu công cụ Bash lỗi (thiếu ~/.claude/hooks/block-dangerous.py) thì dùng PowerShell. Word cài sẵn để dựng DOCX/PDF từ template docs/course/template/bao-cao-ptit.docx; khi gọi Word COM chạy từng lệnh riêng.
 
 CÒN THIẾU, hỏi Giang khi cần dùng đến: mã nhóm (tên repo <MãNhóm>_LTWNC_CuoiKy và bìa), ngày nộp của hai môn.
