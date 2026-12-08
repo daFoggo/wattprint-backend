@@ -222,3 +222,13 @@ def test_slow_calls_get_more_than_the_default_timeout():
     assert heard["cluster"] == "copilot" and heard["timeout"] == "90s"
     erase = first("DELETE", "/api/v1/homes/current/history")
     assert erase["cluster"] == "api" and erase["timeout"] == "120s" and "retry_policy" not in erase
+
+
+def test_envoy_retries_only_a_get_and_never_on_a_503_answer():
+    # unavailable (a 503 from the service) would double the service's own retries and its breaker count
+    retrying = [r for r in _routes() if "retry_policy" in r.get("route", {})]
+    assert retrying
+    for r in retrying:
+        assert r["match"]["headers"][0]["string_match"]["exact"] == "GET"
+        retry_on = r["route"]["retry_policy"]["retry_on"].split(",")
+        assert "unavailable" not in retry_on and "connect-failure" in retry_on

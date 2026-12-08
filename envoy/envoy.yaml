@@ -165,14 +165,14 @@ static_resources:
                           route:
                             cluster: notification
                             timeout: 5s
-                            retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 1 }
+                            retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
                         - match: { path: /api/v1/users/me/preferences }
                           route: { cluster: notification, timeout: 5s }
                         - match: { path: /api/v1/notifications, headers: [{ name: ":method", string_match: { exact: GET } }] }
                           route:
                             cluster: notification
                             timeout: 5s
-                            retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 1 }
+                            retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
                         - match: { path: /api/v1/notifications }
                           route: { cluster: notification, timeout: 5s }
                         - match: { path: /api/v1/notifications/test, headers: [{ name: ":method", string_match: { exact: POST } }] }
@@ -182,7 +182,7 @@ static_resources:
                           route:
                             cluster: account
                             timeout: 15s
-                            retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 1 }
+                            retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
                         - match: { safe_regex: { regex: "^/api/v1/(users|demo|homes/invites|homes/current/(invites|members|membership))(/.*)?$" } }
                           route: { cluster: account, timeout: 15s }
                         # Streams: no total timeout, an idle one (live power; chat = tool rounds + text2sql).
@@ -205,7 +205,7 @@ static_resources:
                           route:
                             cluster: api
                             timeout: 15s
-                            retry_policy: { retry_on: "connect-failure,refused-stream,unavailable", num_retries: 1 }
+                            retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
                         - match: { prefix: "/" }
                           route: { cluster: api, timeout: 15s }
   clusters:
