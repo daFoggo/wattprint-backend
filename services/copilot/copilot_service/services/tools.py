@@ -183,7 +183,9 @@ async def query_data(ctx: Ctx, question: str) -> Outcome:
                 elif event == "done":
                     status, answer = d.get("status", "error"), d.get("answer") or ""
     except httpx.HTTPError as e:
-        # shortcut: a plain httpx stream (no ServiceClient breaker or 503/504 mapping), because the answer`n        # streams for up to 120 s and a repeat would call the model twice; add a breaker if outages recur`n        log.warning("text2sql stream failed: %r", e)
+        # shortcut: a plain httpx stream (no breaker, no 503/504 map): the answer
+        # streams for up to 120 s and a repeat calls the model twice; add a breaker if outages recur
+        log.warning("text2sql stream failed: %r", e)
         return Outcome({"error": "text2sql is unreachable"}, "text2sql")
     last = _data_step(steps)
     chart = chart_widget(steps, last)
