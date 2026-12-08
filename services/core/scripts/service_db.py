@@ -13,7 +13,7 @@ def _maker(url: str) -> async_sessionmaker[AsyncSession]:
 
 
 def sessions(env: str) -> async_sessionmaker[AsyncSession]:
-    """`env` names the service's database URL. No fallback: core's database still holds the old
-    copies of those tables, and a script writing there would change nothing anyone reads."""
+    """`env` names the service's database URL. No fallback: core's database no longer holds
+    those tables."""
     url = os.environ.get(env) or sys.exit(f"set {env} (see README, Demo homes)")
     return _maker(url)
