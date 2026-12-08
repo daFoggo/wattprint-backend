@@ -66,6 +66,8 @@ Sửa mã của `account`, `copilot`, `notification`, `text2sql` thì dựng l�
 7. Realm đã import thì không tự cập nhật. Đọc client đầy đủ (không dùng `--fields`, nó cắt thuộc tính): `docker compose exec -T keycloak sh -c '/opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:11095 --realm master --user admin --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" && /opt/keycloak/bin/kcadm.sh get clients -r wattprint -q clientId=wattprint-web'`; `redirectUris` phải có `<web>/auth/callback`, `post.logout.redirect.uris` có `<web>/sign-in` và `<web>/en/sign-in`.
 8. IP khách: gửi `X-Forwarded-For: 9.9.9.9` tới miền auth rồi xem `ipAddress` trong log Keycloak; nếu thấy `9.9.9.9` thì proxy chưa ghi đè header (mẫu `deploy/nginx/` dùng `proxy_set_header X-Forwarded-For $remote_addr`).
 
+Trước bước 4, khi bản mới có revision `a8d3f6b1c4e7` hoặc revision sau nó xóa bảng legacy khỏi database energy: `api` chạy `alembic upgrade` lúc khởi động, nên phải dump riêng các bảng đó khi `api` còn chạy bản cũ. `backup.sh` ở bước 2 đã có cả database, nhưng một tệp `-t` nhỏ khôi phục nhanh hơn. Với `a8d3f6b1c4e7`: `docker compose exec -T db pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -t public.tb_user_preference -t public.tb_notification_log --no-owner > backups/legacy-$(date +%F).sql`; revision xóa bảng khác thì liệt kê các bảng đó sau `-t`. Bản sao lưu hiện có từ trước M5 là `backups/20261203T191109Z/` (2026-12-03, `wattprint.dump` còn đủ các bảng legacy).
+
 Quay lại: `git checkout --detach <commit cũ>` rồi bước 4. Migration đã chạy không tự lùi (các bản gần đây chỉ thêm cột nên mã cũ vẫn chạy); chỉ khi dữ liệu hỏng mới khôi phục từ `backups/` theo mục dưới.
 
 ## Sao lưu
