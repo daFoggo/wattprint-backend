@@ -240,12 +240,8 @@ def _text2sql(monkeypatch, out):
         sent.update(path=request.url.path, body=json.loads(request.content))
         return httpx.Response(200, json=out)
 
-    real = httpx.AsyncClient
-    monkeypatch.setattr(
-        tools.httpx,
-        "AsyncClient",
-        lambda **kw: real(**{"transport": httpx.MockTransport(reply), **kw}),
-    )
+    monkeypatch.setattr(tools, "t2s_transport", httpx.MockTransport(reply))
+    tools.reset_text2sql()
     monkeypatch.setattr(tools.settings, "text2sql_connection_id", str(uuid.uuid4()))
     monkeypatch.setattr(tools.settings, "text2sql_service_key", "test-service-key")
     return tools, sent

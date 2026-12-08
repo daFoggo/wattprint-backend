@@ -44,3 +44,9 @@ async def test_writes_wait_for_the_slow_custom_watch(monkeypatch):
     await tool_client.call(ctx(), "create_watch", {}, key="r:1:0")
     await tool_client.call(ctx(), "weather", {})
     assert seen == [tool_client.WRITE_TOTAL_S, None]
+
+
+def test_the_energy_client_never_repeats_a_call():
+    # a write waits up to WRITE_TOTAL_S; a second try would pass Envoy's 150 s idle limit
+    tool_client.reset()
+    assert tool_client.energy().retries == 0

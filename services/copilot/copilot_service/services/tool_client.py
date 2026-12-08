@@ -32,7 +32,7 @@ def energy() -> ServiceClient:
             headers={"X-Service-Key": settings.internal_service_key},
             connect_s=1,
             total_s=30,
-            retries=1,  # only a write with its Idempotency-Key is repeated
+            retries=0,  # a retry of a 130 s write would pass Envoy's 150 s idle limit
             transport=_transport,
         )
     return _made["energy"]

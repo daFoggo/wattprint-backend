@@ -10,11 +10,12 @@ from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
 
-import httpx
 import pandas as pd
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from wattprint_common import claims, outbound
+from wattprint_common.exceptions import AppError
+from wattprint_common.http import ServiceClient
 
 from app.config import settings
 from app.modules.billing.api import (
@@ -724,6 +725,29 @@ async def propose_plan(ctx: Ctx, actions: list[str]) -> Outcome:
 
 
 T2S_CHAT = "/api/v1/text2sql/chat"
+t2s_transport = None  # tests put a MockTransport here, then call reset_text2sql()
+_t2s: ServiceClient | None = None
+
+
+def reset_text2sql() -> None:
+    global _t2s
+    _t2s = None
+
+
+def _text2sql() -> ServiceClient:
+    """One client for the whole process, so its breaker remembers failures between calls."""
+    global _t2s
+    if _t2s is None:
+        _t2s = ServiceClient(
+            "text2sql",
+            outbound.base_url("text2sql"),
+            total_s=120,
+            retries=0,  # the model call costs money and is not idempotent
+            transport=t2s_transport,
+        )
+    return _t2s
+
+
 WATCH_METRICS = (
     "bill_vnd",
     "bill_kwh",
@@ -758,10 +782,9 @@ async def _one_number_sql(ctx: Ctx, question: str) -> tuple[str | None, str | No
     }
     await outbound.record("openrouter", "wappi", ["question", "home numbers"], ctx.detail)
     try:
-        async with outbound.client("text2sql", timeout=120) as client:
-            res = await client.post(T2S_CHAT, json=body, headers=headers)
-    except httpx.HTTPError:
-        return None, "text2sql is unreachable"
+        res = await _text2sql().request("POST", T2S_CHAT, json=body, headers=headers)
+    except AppError as e:  # 503 down or breaker open, 504 slow: no query, the watch is refused
+        return None, "text2sql is slow" if e.status_code == 504 else "text2sql is unreachable"
     if res.status_code != 200:
         return None, f"text2sql answered {res.status_code}"
     out = res.json()
