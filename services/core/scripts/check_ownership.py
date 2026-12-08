@@ -7,7 +7,7 @@ Targets are the services of the final architecture. Three counters, each a set o
   import  `app.modules.<m>` imported by a file of another service
 
 Covers services/core/app, services/account/account_service (all account's),
-services/copilot/copilot_service and services/text2sql/text2sql_service.
+services/copilot/copilot_service, services/notification/notification_service and\nservices/text2sql/text2sql_service.
 
 Usage: python scripts/check_ownership.py [--write-baseline] [root]
 Fails when a counter is above scripts/ownership_baseline.json; the goal is 0 at M5.
@@ -107,6 +107,7 @@ if __name__ == "__main__":
             (here / "app", None),
             (here.parent / "account" / "account_service", "account"),
             (here.parent / "copilot" / "copilot_service", "copilot"),
+            (here.parent / "notification" / "notification_service", "notification"),
             (here.parent / "text2sql" / "text2sql_service", "text2sql"),
         ]
     )
