@@ -147,3 +147,14 @@ EX-3 còn lại, EX-4 bảng yêu cầu và mọi việc Expo khác bị bỏ kh
 | Runbook theo BE-5 | commit "runbook breaker timings" | lời gọi 2: 4,2 s; half-open: 2,0 s; dẫn `fault-energy-after-raw.txt` và `fault-results.md:185-196` | số đối chiếu với tệp thô sau | Không chạy lại lệnh dừng container |
 
 EX-4 (2026-12-09), repo EX, commit fd144df. Theo chỉ đạo cắt phạm vi (bỏ bảng đối chiếu M1-M8/D1-D19), chỉ tạo `docs/course/README.md`: tóm tắt ứng dụng Android trong hệ thống (gọi cổng Envoy, đăng nhập Keycloak PKCE và khách demo, năm tab), ngăn xếp kỹ thuật, cách chạy trên Pixel 8a, tài khoản demo, và liệt kê trung thực 7 miền đã nối API thật (auth, profile, household, privacy, notifications, billing, danh sách devices) cùng 5 phần còn mock (chi tiết devices, energy, alerts, plan, copilot). Không nhận đáp ứng yêu cầu đề thi. Kiểm: `pnpm format:check` thoát mã 0, `pnpm exec jest --ci scripts/docs-links.test.ts` qua 95/95 test, kiểm toàn bộ 28 tham chiếu `path:line` đều tồn tại và đúng số dòng. Chưa kiểm: `pnpm check` toàn bộ bị gián đoạn do phiên khác đang sửa dở `src/screens/now/now.test.tsx`; chưa chạy `npx expo-doctor` hay kiểm trên thiết bị thật.
+
+EX-3 sửa sau R1 (2026-12-09), repo EX, 5 commit sau 8c2a6de (cc90234 và bốn commit nhỏ kế tiếp, xem `git log`). Chưa chạy trên điện thoại. Xong:
+- MUST 1: backend chưa có dự báo khi dưới 7 ngày đủ số đo (404 `forecast_unavailable`), nhưng nhà vẫn có kWh. `missingData` chỉ còn đẩy ra trạng thái "Chưa có số đo" khi `kwhToDate === 0`. Khi có kWh mà chưa có dự báo, `toBill` đặt `forecastKwh` bằng kWh đã dùng, màn Đang dùng vẫn vẽ thang bậc, gợi ý và công suất, tiêu đề dùng khóa mới `now.noForecast` (vi + en), nhãn trợ năng `now.tierChartNoForecast`, không bao giờ hiện "≈ 0 đ". Test `now.test.tsx` đã sửa (ca rỗng nay là 0 kWh) và thêm ca 40 kWh chưa có dự báo.
+- SHOULD 2: `billing/api.test.ts` mock `request` chạy `schema.parse` như client thật; thêm ca đổi tên `next.on` và ca `tiers` chỉ 5 phần tử đều bị từ chối.
+- SHOULD 3: `docs/architecture.md` và `.claude/skills/wattprint-base/references/architecture.md` ghi billing và danh sách thiết bị gọi API thật, phần còn lại là mock.
+- MINOR 4: chú thích ở `devices/schemas.ts` rằng `periodKwh` là tháng lịch (`month_kwh`), không phải chu kỳ hóa đơn.
+- MINOR 5: thêm test yêu cầu hóa đơn lỗi (500) hiện trạng thái lỗi có nút "Thử lại" và không hiện tiêu đề dự báo. Không thêm ca paused/retry-thành-công: test dùng `apiClient.request` mock không chạy schema và client test để `retry: false`, nên ca đó chỉ kiểm lại mock.
+- Kiểm: `pnpm check` xanh (102 suite, 790 test), `pnpm format:check` xanh.
+- Theo lệnh cắt Expo của điều phối, không nối thêm domain nào (energy, alerts, plan, copilot giữ mock như đã ghi ở mục EX-3 trên).
+
+D26: mã nhóm đã có (Web RIPT1411-20261-02 nhóm 05; SOA INT1448-20261-01 nhóm 06). Chỉ còn thiếu ngày nộp và video.
