@@ -116,7 +116,7 @@ Docker với Compose v2; [uv](https://docs.astral.sh/uv/) và Python 3.14 (để
 cp .env.example .env
 ```
 
-Bước này chỉ cần khi đổi giá trị: `docker-compose.yml` đã mang sẵn giá trị demo của `.env.example`, nên thiếu `.env` hay để trống một biến thì compose dùng giá trị demo. Đặt giá trị thật ở đây (server thì dùng `docker-compose.prod.yml`, gói BE-1b):
+Bước này chỉ cần khi đổi giá trị: `docker-compose.yml` đã mang sẵn giá trị demo của `.env.example`, nên thiếu `.env` hay để trống một biến thì compose dùng giá trị demo. Đặt giá trị thật ở đây (server thì chạy thêm `-f docker-compose.prod.yml`, bắt buộc đặt mọi bí mật: [deploy.md](docs/system/deploy.md#bản-server-docker-composeprodyml)):
 
 | Biến | Giá trị |
 |---|---|

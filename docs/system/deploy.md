@@ -43,6 +43,25 @@ Sao `.env.example` thành `.env` rồi đặt giá trị thật. Các điểm kh
 
 Keycloak chạy chế độ production sau proxy (`KC_PROXY_HEADERS=xforwarded`); realm cần `sslRequired=all` và redirect URI https (xem [auth/keycloak.md](auth/keycloak.md), mục Hardening).
 
+## Bản server: `docker-compose.prod.yml`
+
+Tệp phủ lên `docker-compose.yml`, bỏ giá trị demo công khai:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+| Khác bản demo | Chi tiết (dòng trong `docker-compose.prod.yml`) |
+|---|---|
+| Bí mật bắt buộc | mọi mật khẩu, khóa và secret dùng `${VAR:?}`; thiếu biến thì compose dừng và in tên biến, không rơi về giá trị demo |
+| Database chính ngoài compose | `db` nằm sau profile `local-db`; đặt `DATABASE_URL` (role chủ, cần TimescaleDB) và `COPILOT_DATABASE_URL` (role `wattprint_copilot_ro`). Các database nhỏ của account, copilot, notification, text2sql, keycloak vẫn chạy trong compose |
+| Cổng | chỉ Envoy (`API_BIND`) và Keycloak (`KEYCLOAK_BIND`), cả hai bắt buộc đặt; cổng database, RabbitMQ, text2sql, mailpit không publish |
+| Miền | `KEYCLOAK_ISSUER`, `KEYCLOAK_PUBLIC_URL`, `DASHBOARD_URL`, `CORS_ORIGINS` mặc định `*.ript.vn` và `wattprint-web.vercel.app` (`.env.prod.example`); `KEYCLOAK_ADMIN_URL` bắt buộc |
+| Mã nguồn | image mang sẵn mã: không mount thư mục làm việc, không `--reload`; chỉ `dataset/` được mount |
+| Thư | mailpit nằm sau profile `dev-mail`; `SMTP_HOST` và `SMTP_FROM` bắt buộc |
+
+Kiểm cấu hình mà không khởi động gì: `docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q`. Test `tests/contract/test_prod_compose.py` giữ hai tệp không lệch: mỗi giá trị demo thêm vào `docker-compose.yml` mà tệp prod chưa ghi đè thì test đỏ. Giới hạn: chưa chạy bản server thật (xem đầu tài liệu); tệp chỉ được kiểm bằng `config` và test trên.
+
 ## Dựng và kiểm
 
 ```bash

@@ -1,0 +1,183 @@
+# Server overlay: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Every secret is required (${VAR:?}): compose stops with the variable's name when .env lacks it, so no public demo
+# value can reach a server. The main TimescaleDB is external (DATABASE_URL, COPILOT_DATABASE_URL); the small per-service
+# databases stay in compose. Hosts are the *.ript.vn domains; the proxy in front of Envoy and Keycloak ends TLS.
+# tests/contract/test_prod_compose.py checks that this file covers every demo default of docker-compose.yml.
+
+x-gateway: &gateway
+  GATEWAY_KEY: ${GATEWAY_KEY:?set GATEWAY_KEY (openssl rand -hex 32)}
+  INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY}
+
+x-rabbit: &rabbit
+  RABBITMQ_URL: amqp://${RABBITMQ_USER:?set RABBITMQ_USER}:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672/
+
+x-keycloak-clients: &keycloak-clients
+  WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:?set WATTPRINT_WEB_CLIENT_SECRET}
+  DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:?set DEMO_ADMIN_CLIENT_SECRET}
+
+x-energy-db: &energy-db
+  DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL (external TimescaleDB, owner role)}
+
+x-copilot-ro: &copilot-ro
+  TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:?set TEXT2SQL_SERVICE_KEY}
+  COPILOT_DATABASE_URL: ${COPILOT_DATABASE_URL:?set COPILOT_DATABASE_URL (external DB, role wattprint_copilot_ro)}
+
+x-text2sql-secrets: &text2sql-secrets
+  TEXT2SQL_DATABASE_URL: postgresql+asyncpg://text2sql_app:${TEXT2SQL_APP_PASSWORD:?set TEXT2SQL_APP_PASSWORD}@text2sql-db:11105/text2sql
+  CONNECTION_ENCRYPTION_KEY: ${CONNECTION_ENCRYPTION_KEY:?set CONNECTION_ENCRYPTION_KEY (Fernet key)}
+  TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:?set TEXT2SQL_SERVICE_KEY}
+  ANALYTICS_RO_PASSWORD: ${ANALYTICS_RO_PASSWORD:?set ANALYTICS_RO_PASSWORD}
+  TEXT2SQL_MIGRATE_DATABASE_URL: postgresql+asyncpg://text2sql:${TEXT2SQL_DB_PASSWORD:?set TEXT2SQL_DB_PASSWORD}@text2sql-db:11105/text2sql
+  TEXT2SQL_APP_PASSWORD: ${TEXT2SQL_APP_PASSWORD:?set TEXT2SQL_APP_PASSWORD}
+
+services:
+  # --- databases -----------------------------------------------------------
+  db:
+    profiles: [local-db] # external in production; `--profile local-db` brings the container back for a trial
+  keycloak-db:
+    environment:
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?set KEYCLOAK_DB_PASSWORD}
+  notification-db:
+    environment:
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?set NOTIFICATION_DB_PASSWORD}
+  account-db:
+    environment:
+      POSTGRES_PASSWORD: ${ACCOUNT_DB_PASSWORD:?set ACCOUNT_DB_PASSWORD}
+    ports: !reset []
+  copilot-db:
+    environment:
+      POSTGRES_PASSWORD: ${COPILOT_SERVICE_DB_PASSWORD:?set COPILOT_SERVICE_DB_PASSWORD}
+    ports: !reset []
+  text2sql-db:
+    environment:
+      POSTGRES_PASSWORD: ${TEXT2SQL_DB_PASSWORD:?set TEXT2SQL_DB_PASSWORD}
+
+  # --- infrastructure ------------------------------------------------------
+  rabbitmq:
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?set RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}
+    ports: !reset []
+  mailpit:
+    profiles: [dev-mail] # real SMTP in production
+    ports: !reset []
+
+  keycloak:
+    environment:
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD}
+      WATTPRINT_ADMIN_PASSWORD: ${WATTPRINT_ADMIN_PASSWORD:?set WATTPRINT_ADMIN_PASSWORD}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?set KEYCLOAK_DB_PASSWORD}
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-https://auth-wattprint.ript.vn}
+      KC_HOSTNAME_ADMIN: ${KEYCLOAK_ADMIN_URL:?set KEYCLOAK_ADMIN_URL (the console is not public)}
+      WATTPRINT_LANDING_URL: ${WATTPRINT_LANDING_URL:-https://wattprint-web.vercel.app}
+      WATTPRINT_DASHBOARD_URL: ${DASHBOARD_URL:-https://wattprint-web.vercel.app}
+      SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
+      SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
+      <<: *keycloak-clients
+    # The proxy reaches Keycloak on this address; a proxy on another machine needs 0.0.0.0 plus a firewall rule.
+    ports: !override
+      - "${KEYCLOAK_BIND:?set KEYCLOAK_BIND}:${KEYCLOAK_PORT:-21095}:11095"
+
+  envoy:
+    environment:
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-https://auth-wattprint.ript.vn/realms/wattprint}
+      <<: *gateway
+    ports: !override
+      - "${API_BIND:?set API_BIND}:${API_PORT:-21093}:11093"
+
+  # --- services ------------------------------------------------------------
+  api:
+    environment:
+      <<: [*energy-db, *copilot-ro, *gateway, *rabbit, *keycloak-clients]
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-https://auth-wattprint.ript.vn/realms/wattprint}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://wattprint-web.vercel.app}
+      TEXT2SQL_EXPORT_KEY: ${TEXT2SQL_EXPORT_KEY:?set TEXT2SQL_EXPORT_KEY}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?set INGEST_DB_PASSWORD}
+      COPILOT_DB_PASSWORD: ${COPILOT_DB_PASSWORD:?set COPILOT_DB_PASSWORD}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?set AI_DB_PASSWORD}
+      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD:?set NOTIFICATION_DB_PASSWORD}@notification-db:11098/notification
+    depends_on:
+      db: !reset null
+    # The image carries the code: no bind mounts of the checkout, no --reload.
+    volumes: !override
+      - ./dataset:/data:ro
+    command: sh -c "alembic -c services/core/alembic.ini upgrade head && exec uvicorn --app-dir services/core app.main:app --host 0.0.0.0 --port 11093 --proxy-headers --forwarded-allow-ips '*' --timeout-graceful-shutdown 3"
+
+  notification:
+    environment:
+      <<: [*gateway, *rabbit]
+      NOTIFICATION_DATABASE_URL: postgresql+asyncpg://notification_app:${NOTIFICATION_APP_PASSWORD:?set NOTIFICATION_APP_PASSWORD}@notification-db:11098/notification
+      NOTIFICATION_MIGRATE_DATABASE_URL: postgresql+asyncpg://notification:${NOTIFICATION_DB_PASSWORD:?set NOTIFICATION_DB_PASSWORD}@notification-db:11098/notification
+      NOTIFICATION_APP_PASSWORD: ${NOTIFICATION_APP_PASSWORD:?set NOTIFICATION_APP_PASSWORD}
+      DASHBOARD_URL: ${DASHBOARD_URL:-https://wattprint-web.vercel.app}
+      SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
+      SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
+    depends_on:
+      mailpit: !reset null
+
+  account:
+    environment:
+      <<: [*gateway, *rabbit, *keycloak-clients]
+      ACCOUNT_DATABASE_URL: postgresql+asyncpg://account_app:${ACCOUNT_APP_PASSWORD:?set ACCOUNT_APP_PASSWORD}@account-db:11102/account
+      ACCOUNT_MIGRATE_DATABASE_URL: postgresql+asyncpg://account:${ACCOUNT_DB_PASSWORD:?set ACCOUNT_DB_PASSWORD}@account-db:11102/account
+      ACCOUNT_APP_PASSWORD: ${ACCOUNT_APP_PASSWORD:?set ACCOUNT_APP_PASSWORD}
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-https://auth-wattprint.ript.vn/realms/wattprint}
+
+  copilot:
+    environment:
+      <<: [*gateway, *rabbit]
+      COPILOT_SERVICE_DATABASE_URL: postgresql+asyncpg://copilot_app:${COPILOT_APP_PASSWORD:?set COPILOT_APP_PASSWORD}@copilot-db:11103/copilot
+      COPILOT_MIGRATE_DATABASE_URL: postgresql+asyncpg://copilot:${COPILOT_SERVICE_DB_PASSWORD:?set COPILOT_SERVICE_DB_PASSWORD}@copilot-db:11103/copilot
+      COPILOT_APP_PASSWORD: ${COPILOT_APP_PASSWORD:?set COPILOT_APP_PASSWORD}
+      TEXT2SQL_SERVICE_KEY: ${TEXT2SQL_SERVICE_KEY:?set TEXT2SQL_SERVICE_KEY}
+
+  text2sql:
+    environment:
+      <<: *text2sql-secrets
+    ports: !reset []
+
+  text2sql-worker:
+    environment:
+      <<: *text2sql-secrets
+      TEXT2SQL_EXPORT_KEY: ${TEXT2SQL_EXPORT_KEY:?set TEXT2SQL_EXPORT_KEY}
+
+  analytics-setup:
+    environment:
+      <<: *text2sql-secrets
+
+  # --- init and workers (the image carries the code; only the dataset is mounted) ---
+  seed:
+    environment:
+      <<: *energy-db
+      ACCOUNT_DATABASE_URL: postgresql+asyncpg://account:${ACCOUNT_DB_PASSWORD:?set ACCOUNT_DB_PASSWORD}@account-db:11102/account
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD}
+    depends_on:
+      db: !reset null
+
+  replay:
+    environment:
+      <<: *energy-db
+    depends_on:
+      db: !reset null
+    volumes: !override
+      - ./dataset:/data:ro
+
+  insight:
+    environment:
+      <<: [*energy-db, *copilot-ro, *rabbit]
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?set INTERNAL_SERVICE_KEY}
+    depends_on:
+      db: !reset null
+    volumes: !reset []
+
+  nilm:
+    environment:
+      <<: *energy-db
+    depends_on:
+      db: !reset null
+    volumes: !override
+      - ./dataset:/data:ro
