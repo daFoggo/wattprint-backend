@@ -24,6 +24,7 @@
 
 - Một ý chính mỗi hình hoặc bảng. Hình và bảng có câu dẫn và chú thích, không thay cho kết luận.
 - Báo cáo nộp là tiếng nói của nhóm, không phải bản trả lời của trợ lý. Viết như nhóm trình bày việc mình làm ("nhóm chọn", "nhóm đo"). Không để lại ghi chú của người soạn: "chờ chốt", "cần xác nhận", "sẽ bổ sung", dòng chỉ cách chạy lại script, ngày "đã đọc" tài liệu, ký hiệu quyết định nội bộ (D12), đường dẫn tới tệp ghi chú làm việc, hay câu mở đầu kiểu "đáp ứng mục x của đề". Việc còn dở ghi thành hạn chế hoặc hướng phát triển, bằng giọng của nhóm.
+- Trung thực không có nghĩa là tự hạ thấp sản phẩm. Trình bày việc đã làm bằng giọng tự tin: nêu quyết định và lý do, không rải lời xin lỗi hay "chỉ", "chưa đủ", "yếu" vào từng câu. Một lựa chọn có chủ đích (không dùng `loading.tsx` vì mỗi ô có `<Suspense>` riêng) viết như một quyết định thiết kế, không phải một thiếu sót. Giới hạn thật gom vào phần hạn chế và hướng phát triển, nói ngắn, kèm hướng xử lý; không đưa lên slide chính điểm yếu chỉ để chờ bị hỏi.
 
 ## Quy tắc câu chữ
 
