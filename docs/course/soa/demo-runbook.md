@@ -50,18 +50,19 @@ Chạy trên container pause (không dừng):
 bash docs/course/soa/api/fault_breaker.sh energy      # hoặc text2sql
 ```
 
-Script `pause` container api, gọi `ServiceClient` từ copilot, rồi `unpause` (`fault_breaker.sh:15-19`). Đầu ra mẫu đã lưu ở `docs/work/2026-12-09-course-docs/fault-energy-raw.txt`:
+Script `pause` container api, gọi `ServiceClient` từ copilot, rồi `unpause` (`fault_breaker.sh:15-19`). Đầu ra mẫu (sau bản sửa half-open) đã lưu ở `docs/work/2026-12-09-course-docs/fault-energy-after-raw.txt`; text2sql giống hệt, lệch dưới 1 ms (`fault-text2sql-after-raw.txt`). Bảng trước và sau bản sửa: `api/fault-results.md:185-196`.
 
 | Giai đoạn | Mã | Thời gian | Dòng thô |
 |---|---|---|---|
-| Trước | 200 | 4-26 ms | `:3-7` |
-| Pause, breaker bật, lần 1-2 | 504 `energy_timeout` | 6,6 s | `:9-10` |
-| Pause, lần 3-5 | 503 `energy_unavailable` | 0 ms (breaker mở) | `:11-13` |
-| Half-open: một lần thử | 504, rồi mở lại: 503 | 6,6 s, 0 ms | `:15-16` |
+| Trước | 200 | 3-19 ms | `:3-7` |
+| Pause, breaker bật, lời gọi 1 | 504 `energy_timeout` | 6,6 s | `:9` |
+| Pause, lời gọi 2 | 504 `energy_timeout` | 4,2 s (dừng thử lại khi breaker mở; trước bản sửa 6,6 s) | `:10` |
+| Pause, lời gọi 3-5 | 503 `energy_unavailable` | 0 ms (breaker mở) | `:11-13` |
+| Half-open: một lần thử | 504, rồi mở lại: 503 | 2,0 s, 0 ms (trước bản sửa 6,6 s) | `:15-16` |
 | Bulkhead: 10 lời gọi, `max_concurrent=4` | 4 lần 504 (2,0 s), 6 lần 503 tức thì | | `:21-30` |
-| Sau `unpause` | 200 | 8 ms, breaker đóng sau 0,0 s | `:32-36` |
+| Sau `unpause` | 200 | 4-5 ms, breaker đóng sau 0,0 s | `:32-36` |
 
-Giải thích: breaker đếm lần thử hỏng, không phải lời gọi; mở sau 5 lần thử hỏng liên tiếp, 30 s (`libs/wattprint_common/wattprint_common/http.py:45-46,73-77`). Script đo đặt `breaker_open_s = 10` (`api/fault_breaker.py:17,39`) nên tệp thô chờ 10 s, không phải 30 s mặc định.
+Giải thích: breaker đếm lần thử hỏng, không phải lời gọi; mở sau 5 lần thử hỏng liên tiếp, 30 s (`libs/wattprint_common/wattprint_common/http.py:45-46,73-77`). Khi breaker đã mở giữa chừng, lời gọi dừng thử lại, và lần thử half-open chỉ gửi một request (`http.py:110,117`). Script đo đặt `breaker_open_s = 10` (`api/fault_breaker.py:17,39`) nên tệp thô chờ 10 s, không phải 30 s mặc định.
 
 ## 5. Hàng đợi chết
 
@@ -77,7 +78,7 @@ Script in từng bước: độ sâu queue, phát một tin không phải JSON, 
 | Việc | Giá trị | Nguồn |
 |---|---|---|
 | Hồi phục của container sau `docker start` | 9,6 đến 11,6 s tới khi healthy | `fault-results.md:27,55` |
-| Breaker đóng lại sau `unpause` | 0,0 s (lần gọi kế tiếp) | `fault-energy-raw.txt:33` |
+| Breaker đóng lại sau `unpause` | 0,0 s (lần gọi kế tiếp) | `fault-energy-after-raw.txt:33` |
 | Saga xóa tài khoản sau khi Keycloak treo rồi `unpause` | khoảng 2 phút | `fault-results.md:167` |
 | Dựng cả stack trên máy sạch | **chưa đo** | |
 | Phát lại DLQ từ đầu đến cuối | **chưa đo** | |
@@ -95,7 +96,7 @@ Nhóm ba người; ghi tên vào cột "Trả lời" trước ngày bảo vệ (
 | Câu hỏi | Mảng | Trả lời ngắn | Chứng cứ |
 |---|---|---|---|
 | `http.py` làm gì, breaker mở khi nào? | C | `ServiceClient` bọc mọi lời gọi giữa service: timeout, retry GET hoặc có `Idempotency-Key`, breaker mở sau 5 lần thử hỏng, 30 s, một lần thử half-open, bulkhead giới hạn đồng thời | `libs/wattprint_common/wattprint_common/http.py:30-133` |
-| Tại sao breaker đếm lần thử, không đếm lời gọi? | C | Một lời gọi retry hai lần là ba lần thử; đếm lần thử mở breaker sớm hơn khi callee chết | `http.py:73-77`, `fault-energy-raw.txt:9-13` |
+| Tại sao breaker đếm lần thử, không đếm lời gọi? | C | Một lời gọi retry hai lần là ba lần thử; đếm lần thử mở breaker sớm hơn khi callee chết | `http.py:73-77,110,117`, `fault-energy-after-raw.txt:9-13` |
 | `ext_authz` chết thì sao? | A | Fail-closed: `failure_mode_allow: false`, trả 503; đổi lại không route nào lọt không kiểm | `envoy/envoy.yaml:78-84`, `fault-results.md:136` |
 | Có bao nhiêu khóa và tại sao? | A | Bốn khóa theo vai trò: gateway, nội bộ, text2sql, xuất dữ liệu; lộ một khóa không mở hết | `docs/system/architecture/target.md` §8 |
 | Tin hỏng đi đâu? | B | Quorum queue giao tối đa 6 lần rồi vào `<queue>.dlq`; `replay_dlq` đưa về | `libs/wattprint_common/wattprint_common/events.py:29,40`, `demo_dlq.py:1-9` |
