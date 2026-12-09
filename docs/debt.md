@@ -7,7 +7,7 @@ Chuyển từ `wattprint-nextjs/docs/debt.md` ngày 2026-12-03; đường dẫn 
 
 ### Server sau lần deploy overlay (2026-12-09)
 
-- Proxy TLS ngoài máy (hạ tầng `ript.vn`) chuyền nguyên `X-Forwarded-For` của client: Keycloak ghi `ipAddress` do client tự đặt, nên khóa brute force theo IP và log sự kiện bị giả được. Envoy không bị (`XFF_TRUSTED_HOPS=1` đếm từ phải). Trả bằng `proxy_set_header X-Forwarded-For $remote_addr` ở proxy đó (cần bên quản lý `ript.vn`).
+- Proxy TLS ngoài máy (hạ tầng `ript.vn`) chuyền nguyên `X-Forwarded-For` của client: Keycloak ghi `ipAddress` do client tự đặt, nên khóa brute force theo IP và log sự kiện bị giả được. Envoy không bị (`XFF_TRUSTED_HOPS=1` đếm từ phải). Chấp nhận (2026-12-09): nhóm không quản lý domain `ript.vn` nên không sửa được proxy. Trả khi có quyền với proxy đó hoặc chuyển sang proxy tự quản: `proxy_set_header X-Forwarded-For $remote_addr`.
 - Thư vẫn vào mailpit (`COMPOSE_PROFILES` có `dev-mail`): đăng ký và quên mật khẩu không gửi thư thật. Trả khi có tài khoản SMTP: đặt `SMTP_*`, bỏ `dev-mail`.
 
 ### text2sql nhập vào repo (2026-12-04)
