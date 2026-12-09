@@ -9,6 +9,21 @@
 3. Mọi câu về hệ thống phải lấy từ mã hoặc từ dịch vụ đang chạy. Không suy đoán, không chép từ tài liệu cũ.
 4. Chỉ giữ bản mới nhất. Bản cũ xóa, không để cạnh bản mới.
 
+## Độ dài và cách trình bày
+
+- Ngắn gọn nhưng không cụt. Đủ để người đọc hiểu và làm theo mà không phải hỏi lại.
+- Chỉ viết thông tin cần thiết, hữu ích, hoặc bổ trợ trực tiếp cho thông tin chính. Thông tin chỉ "có cũng được" thì bỏ.
+- Ưu tiên minh họa thay cho đoạn văn dài. Chọn theo loại thông tin:
+
+| Thông tin | Dùng |
+|---|---|
+| Kiến trúc, luồng, trình tự, quan hệ dữ liệu, trạng thái | Sơ đồ làm bằng kỹ năng `diagram-design`, theo đúng mọi yêu cầu của kỹ năng (không dùng Mermaid) |
+| So sánh, danh mục, số liệu, ánh xạ yêu cầu với bằng chứng | Bảng Markdown |
+| Lệnh, mã, cấu trúc thư mục | Khối mã |
+| Cảnh báo, ghi chú ngắn | Khối trích dẫn |
+
+- Một ý chính mỗi hình hoặc bảng. Hình và bảng có câu dẫn và chú thích, không thay cho kết luận.
+
 ## Quy tắc câu chữ
 
 - Một câu một ý. Câu dài hơn khoảng 25 từ thì tách.
