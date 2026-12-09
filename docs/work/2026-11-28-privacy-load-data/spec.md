@@ -75,7 +75,7 @@ R3.3 Đồng ý theo từng mục đích, mặc định tắt: `wappi` (AI bên 
      đồng ý hoặc đã rút thì backend trả 403 `consent_required` và không có lời gọi nào ra ngoài.
 R3.4 Khung chat luôn có một dòng: "Câu hỏi và số liệu cần để trả lời được gửi tới OpenRouter (ngoài Việt Nam)."
      Mỗi câu trả lời có mục "Đã gửi ra ngoài" liệt kê loại dữ liệu và mức chi tiết của lượt đó.
-R3.5 Nhật ký gửi ra ngoài: mỗi lần gọi OpenRouter, AstralX, OpenWeather, Telegram ghi một dòng (lúc nào, bên nào,
+R3.5 Nhật ký gửi ra ngoài: mỗi lần gọi OpenRouter, nhà cung cấp cũ, OpenWeather, Telegram ghi một dòng (lúc nào, bên nào,
      để làm gì, loại dữ liệu, mức chi tiết; không ghi nội dung). Người dùng xem 30 ngày gần nhất; giữ 90 ngày.
      Mọi lời gọi ra ngoài đi qua một hàm chung (kiểm đồng ý → ghi nhật ký → gửi); một test quét mã nguồn bảo đảm tên
      máy chủ bên ngoài chỉ xuất hiện ở đó.
@@ -211,7 +211,7 @@ Chủ dự án quyết (lựa chọn tạm của người xây ghi trong ngoặc
 
 1. Có làm mời người thân không (có, làm sau phần lõi; bỏ thì Phần 4 chỉ còn bảng thử quyền và danh sách chỉ xem).
 2. Mô hình AI: giữ nhà cung cấp nước ngoài kèm đồng ý và giảm chi tiết, hay chuyển sang mô hình đặt trong nước (giữ;
-   cần hỏi AstralX đặt máy chủ ở đâu).
+   cần hỏi nhà cung cấp cũ đặt máy chủ ở đâu).
 3. Coi dữ liệu điện là dữ liệu nhạy cảm trong lời mời đồng ý và trang chính sách (có, theo hướng thận trọng).
 4. Tài khoản cũ và khách demo có phải bấm đồng ý lại không (có).
 5. Khi nào áp thời hạn mới lên prod (chờ yêu cầu).
@@ -221,4 +221,4 @@ Chủ dự án quyết (lựa chọn tạm của người xây ghi trong ngoặc
 [checklist.md](checklist.md).
 
 Người xây kiểm khi làm: tham số không lưu dữ liệu có làm OpenRouter không định tuyến được model đang dùng không;
-AstralX đặt máy chủ ở đâu.
+nhà cung cấp cũ đặt máy chủ ở đâu.

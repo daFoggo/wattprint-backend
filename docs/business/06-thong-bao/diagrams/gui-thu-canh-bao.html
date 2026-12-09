@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Từ cảnh báo đến hộp thư</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #ffffff;   
+      --color-ink:     #16392c;   
+      --color-muted:   #526b5e;   
+      --color-accent:  #155737;   
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Lưu đồ</p>
+    <h1>Từ cảnh báo đến hộp thư</h1>
+
+    <!-- Replace gui-thu-canh-bao with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gui-thu-canh-bao-title gui-thu-canh-bao-desc">
+        <title id="gui-thu-canh-bao-title">Từ cảnh báo đến hộp thư</title>
+        <desc id="gui-thu-canh-bao-desc">Worker xác minh cảnh báo và người nhận trước khi xếp thư, rồi kiểm lại người nhận ngay trước khi gửi.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+
+
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+
+        <line x1="344" y1="64" x2="344" y2="84" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="488" y1="116" x2="628" y2="116" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="344" y1="148" x2="344" y2="180" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="508" y1="212" x2="628" y2="212" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="344" y1="244" x2="344" y2="276" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="344" y1="324" x2="344" y2="356" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="528" y1="388" x2="628" y2="388" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="344" y1="420" x2="344" y2="464" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="546" y="96" width="24" height="12" rx="2" fill="#ffffff"/>
+        <text x="558" y="105" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">CÓ</text>
+        <rect x="352" y="158" width="40" height="12" rx="2" fill="#ffffff"/>
+        <text x="372" y="167" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">KHÔNG</text>
+        <rect x="556" y="192" width="24" height="12" rx="2" fill="#ffffff"/>
+        <text x="568" y="201" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">CÓ</text>
+        <rect x="352" y="254" width="40" height="12" rx="2" fill="#ffffff"/>
+        <text x="372" y="263" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">KHÔNG</text>
+        <rect x="566" y="368" width="24" height="12" rx="2" fill="#ffffff"/>
+        <text x="578" y="377" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">CÓ</text>
+        <rect x="352" y="436" width="40" height="12" rx="2" fill="#ffffff"/>
+        <text x="372" y="445" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">KHÔNG</text>
+        <rect x="226" y="16" width="236" height="48" rx="20" fill="#f1f7ef" stroke="#16392c" stroke-width="1"/>
+        <text x="344" y="40" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Nhận sự kiện cảnh báo</text>
+        <text x="344" y="56" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">energy.alert.opened</text>
+        <polygon points="344,84 488,116 344,148 200,116" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+        <text x="344" y="120" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Không còn mở hoặc quá hạn?</text>
+        <rect x="628" y="92" width="232" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+        <text x="744" y="116" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Bỏ bản ghi của nhà</text>
+        <text x="744" y="132" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">SKIPPED</text>
+        <polygon points="344,180 508,212 344,244 180,212" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+        <text x="344" y="216" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Người nhận thiếu điều kiện?</text>
+        <rect x="628" y="188" width="232" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+        <text x="744" y="216" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Bỏ qua người này</text>
+        <rect x="182" y="276" width="324" height="48" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+        <text x="344" y="300" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Xếp thư theo mức chi tiết của người nhận</text>
+        <text x="344" y="316" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">PENDING</text>
+        <polygon points="344,356 528,388 344,420 160,388" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+        <text x="344" y="392" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Người nhận đã mất điều kiện?</text>
+        <rect x="628" y="364" width="232" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+        <text x="744" y="388" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Bỏ bản ghi của người nhận</text>
+        <text x="744" y="404" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">SKIPPED</text>
+        <rect x="220" y="464" width="248" height="48" rx="20" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1"/>
+        <text x="344" y="488" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Ghi log và gửi SMTP</text>
+        <text x="344" y="504" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">SENT khi SMTP thành công</text>
+        <line x1="56" y1="556" x2="904" y2="556" stroke="rgba(22,57,44,0.12)" stroke-width="0.8"/>
+        <rect x="56" y="568" width="28" height="14" rx="6" fill="#ffffff" stroke="#16392c"/>
+        <text x="92" y="580" fill="#526b5e" font-size="10" font-family="'Geist', system-ui, sans-serif" font-weight="400" text-anchor="start">Bắt đầu / kết thúc</text>
+        <rect x="272" y="568" width="24" height="14" rx="6" fill="#ffffff" stroke="#16392c"/>
+        <text x="304" y="580" fill="#526b5e" font-size="10" font-family="'Geist', system-ui, sans-serif" font-weight="400" text-anchor="start">Bước xử lý</text>
+        <polygon points="480,568 492,576 480,584 468,576" fill="#ffffff" stroke="#16392c"/>
+        <text x="500" y="580" fill="#526b5e" font-size="10" font-family="'Geist', system-ui, sans-serif" font-weight="400" text-anchor="start">Điều kiện quyết định</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

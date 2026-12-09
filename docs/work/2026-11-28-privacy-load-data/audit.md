@@ -45,10 +45,10 @@ dữ liệu (`meter.py:21-31`).
 | D1 | Cao | Bấm 👎 gửi câu hỏi (600 ký tự) và câu trả lời (1500 ký tự, có số liệu nhà) tới Telegram; người dùng không được báo | `copilot/routes/copilot.py:99-112`, biến Telegram đang đặt | ✓ |
 | D2 | Cao | `query_data` đọc được số đo theo phút, giờ bật/tắt thiết bị, tên nhà, mã bưu chính, số người; tới 30 dòng gửi cho LLM bên ngoài | migration `4d7b1e9a3c52`, `tools.py:61,774-822` | ✓ |
 | D3 | Trung bình | Không lời gọi OpenRouter nào đặt `data_collection`/`zdr`. Cài đặt cấp tài khoản chưa kiểm | grep `app`, text2sql | ✓ |
-| D4 | Trung bình | Giọng nói gửi nguyên âm thanh sang AstralX trước khi che; câu trả lời cũ và kết quả công cụ gửi lại không che | `voice.py:51`, `chat.py:24` | ○ |
+| D4 | Trung bình | Giọng nói gửi nguyên âm thanh sang nhà cung cấp cũ trước khi che; câu trả lời cũ và kết quả công cụ gửi lại không che | `voice.py:51`, `chat.py:24` | ○ |
 | D5 | Trung bình | Khung chat và nút ghi âm không nói dữ liệu được gửi ra ngoài, gửi cho ai | `apps/dashboard/messages/*/copilot.json` | ○ |
 
-Bên nhận dữ liệu tìm thấy: OpenRouter (chat, guard, embeddings, reranker), AstralX (chat dự phòng,
+Bên nhận dữ liệu tìm thấy: OpenRouter (chat, guard, embeddings, reranker), nhà cung cấp cũ (chat dự phòng,
 embeddings, STT, TTS), OpenWeather (chỉ tọa độ tỉnh), Telegram, Google (đăng nhập), SMTP (hiện là
 mailpit cục bộ). Không thấy Langfuse, LangSmith, Sentry hay web analytics.
 
@@ -87,6 +87,6 @@ mailpit cục bộ). Không thấy Langfuse, LangSmith, Sentry hay web analytics
 
 - Kết nối text2sql đã lưu đăng nhập bằng vai DB nào (URI mã hóa). Nếu không phải `wattprint_copilot_ro`
   thì cách ly ở mục G không còn đúng.
-- Cài đặt tài khoản OpenRouter/AstralX; nhà cung cấp phía sau model `byok`.
+- Cài đặt tài khoản OpenRouter và nhà cung cấp cũ; nhà cung cấp phía sau model `byok`.
 - Backup và log trên máy prod; SMTP của Keycloak.
 - Chưa chạy test hay thử xâm nhập thật.

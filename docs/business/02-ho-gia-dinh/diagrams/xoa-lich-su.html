@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xóa lịch sử điện của hộ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #ffffff;   /* white-smoke */
+      --color-ink:     #16392c;   /* jet-black */
+      --color-muted:   #526b5e;   /* blue-slate */
+      --color-accent:  #155737;   /* burnt-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 960px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">02-NV-04 · Lời mời</p>
+    <h1>Xóa lịch sử điện của hộ</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 704" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="xoa-lich-su-title xoa-lich-su-desc">
+        <title id="xoa-lich-su-title">Xóa lịch sử điện của hộ</title>
+        <desc id="xoa-lich-su-desc">Core xóa dữ liệu trước mốc yêu cầu, cập nhật hóa đơn và ghi dấu để Text2SQL xóa bản sao.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+        <line x1="328" y1="72" x2="328" y2="116" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="504" y1="164" x2="636" y2="164" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="328" y1="212" x2="328" y2="260" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="328" y1="308" x2="328" y2="348" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="328" y1="396" x2="328" y2="436" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="328" y1="484" x2="328" y2="524" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="468" y1="548" x2="636" y2="548" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g><rect x="548" y="144" width="44" height="12" rx="2" fill="#ffffff"/><text x="570" y="153" fill="#526b5e" font-family="Geist Mono, ui-monospace, monospace" font-size="8" letter-spacing="0.06em" text-anchor="middle">KHÔNG</text></g>
+        <g><rect x="336" y="232" width="24" height="12" rx="2" fill="#ffffff"/><text x="348" y="241" fill="#526b5e" font-family="Geist Mono, ui-monospace, monospace" font-size="8" letter-spacing="0.06em" text-anchor="middle">CÓ</text></g>
+        <g><rect x="500" y="528" width="104" height="12" rx="2" fill="#ffffff"/><text x="552" y="537" fill="#526b5e" font-family="Geist Mono, ui-monospace, monospace" font-size="8" letter-spacing="0.06em" text-anchor="middle">ĐỒNG BỘ SAU</text></g>
+        <g><rect x="188" y="24" width="280" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="328" y="44" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Xác nhận xóa trong Quyền riêng tư</text><text x="328" y="60" fill="#5b6b63" font-family="Geist Mono, ui-monospace, monospace" font-size="9" text-anchor="middle">DELETE /homes/current/history</text></g>
+        <g><path d="M 328 116 L 504 164 L 328 212 L 152 164 Z" fill="#ffffff" stroke="#16392c"/><text x="328" y="168" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Chủ hộ và hộ ngoài demo?</text></g>
+        <g><rect x="636" y="140" width="228" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="750" y="160" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Từ chối thao tác</text><text x="750" y="176" fill="#5b6b63" font-family="Geist Mono, ui-monospace, monospace" font-size="9" text-anchor="middle">403</text></g>
+        <g><rect x="188" y="260" width="280" height="48" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="328" y="280" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Chốt mốc xóa theo ngày ICT</text><text x="328" y="296" fill="#5b6b63" font-family="Geist Mono, ui-monospace, monospace" font-size="9" text-anchor="middle">Không chọn ngày: đến hiện tại</text></g>
+        <g><rect x="188" y="348" width="280" height="48" rx="6" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.2"/><text x="328" y="368" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Xóa số đo và dữ liệu dẫn xuất</text><text x="328" y="384" fill="#5b6b63" font-family="Geist Mono, ui-monospace, monospace" font-size="9" text-anchor="middle">Giữ mốc lịch sử mới nhất</text></g>
+        <g><rect x="188" y="436" width="280" height="48" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="328" y="464" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Ghi dấu xóa và tính lại hóa đơn</text></g>
+        <g><rect x="188" y="524" width="280" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="328" y="544" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Commit, bỏ cache và trả kết quả</text><text x="328" y="560" fill="#5b6b63" font-family="Geist Mono, ui-monospace, monospace" font-size="9" text-anchor="middle">204</text></g>
+        <g><rect x="636" y="524" width="228" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="750" y="544" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Text2SQL dọn bản sao</text><text x="750" y="560" fill="#5b6b63" font-family="Geist Mono, ui-monospace, monospace" font-size="9" text-anchor="middle">GET /internal/export/erased</text></g>
+        <g aria-hidden="true">
+          <line x1="56" y1="644" x2="904" y2="644" stroke="#cbdace"/>
+          <rect x="56" y="660" width="28" height="16" rx="8" fill="#ffffff" stroke="#16392c"/>
+          <text x="96" y="672" fill="#526b5e" font-size="10" font-family="Geist, sans-serif">Bắt đầu hoặc kết thúc</text>
+          <rect x="296" y="660" width="24" height="16" rx="6" fill="#ffffff" stroke="#16392c"/>
+          <text x="332" y="672" fill="#526b5e" font-size="10" font-family="Geist, sans-serif">Bước xử lý</text>
+          <path d="M 508 668 L 520 660 L 532 668 L 520 676 Z" fill="#ffffff" stroke="#16392c"/>
+          <text x="544" y="672" fill="#526b5e" font-size="10" font-family="Geist, sans-serif">Điều kiện</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

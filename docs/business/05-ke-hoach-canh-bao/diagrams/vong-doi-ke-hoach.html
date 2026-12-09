@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kế hoạch từ lúc đo tới lịch sử</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #ffffff;
+      --color-ink:     #16392c;
+      --color-muted:   #526b5e;
+      --color-accent:  #155737;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 960px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Luồng ghi nhận kế hoạch</p>
+    <h1>Kế hoạch từ lúc đo tới lịch sử</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="vong-doi-ke-hoach-title vong-doi-ke-hoach-desc">
+        <title id="vong-doi-ke-hoach-title">Kế hoạch từ lúc đo tới lịch sử</title>
+        <desc id="vong-doi-ke-hoach-desc">Hết kỳ vẫn giữ kế hoạch active, còn thao tác dừng mới đưa kế hoạch của người dùng vào lịch sử khi đã có ngày đo.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <g fill="none" stroke="#526b5e" stroke-width="1.5" stroke-linecap="round">
+          <line x1="480" y1="96" x2="480" y2="148" marker-end="url(#arrow)"/>
+          <line x1="480" y1="212" x2="480" y2="272" marker-end="url(#arrow)"/>
+          <line x1="480" y1="336" x2="480" y2="416" marker-end="url(#arrow)"/>
+          <path d="M 320 180 H 176 Q 168 180 168 188 V 440 Q 168 448 176 448 H 320" marker-end="url(#arrow)"/>
+          <line x1="640" y1="448" x2="712" y2="448" marker-end="url(#arrow)"/>
+        </g>
+        <g>
+          <rect x="488" y="232" width="92" height="16" fill="#ffffff"/>
+          <text x="534" y="243" font-size="8" fill="#526b5e" font-family="Geist Mono, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.3">Qua ngày cuối kỳ</text>
+          <rect x="488" y="368" width="92" height="16" fill="#ffffff"/>
+          <text x="534" y="379" font-size="8" fill="#526b5e" font-family="Geist Mono, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.3">Chọn bắt đầu lại</text>
+          <rect x="176" y="308" width="72" height="16" fill="#ffffff"/>
+          <text x="212" y="319" font-size="8" fill="#526b5e" font-family="Geist Mono, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.3">Giữ nút dừng</text>
+          <rect x="658" y="424" width="36" height="16" fill="#ffffff"/>
+          <text x="676" y="435" font-size="8" fill="#526b5e" font-family="Geist Mono, ui-monospace, monospace" text-anchor="middle" letter-spacing="0.3">Đã đo</text>
+        </g>
+        <g>
+          <rect x="320" y="48" width="320" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1.5"/>
+          <text x="480" y="76" font-size="12" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-weight="600" text-anchor="middle">Tạo kế hoạch hợp lệ</text>
+        </g>
+        <g>
+          <rect x="320" y="148" width="320" height="64" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1.5"/>
+          <text x="480" y="178" font-size="12" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-weight="600" text-anchor="middle">Đang đo theo ngày</text>
+          <text x="480" y="194" font-size="9" fill="#5b6b63" font-family="Geist Mono, ui-monospace, monospace" text-anchor="middle">active · chốt từng ngày đủ dữ liệu</text>
+        </g>
+        <g>
+          <rect x="320" y="272" width="320" height="64" rx="8" fill="#f1f7ef" stroke="#155737" stroke-width="2"/>
+          <text x="480" y="302" font-size="12" fill="#155737" font-family="Geist, system-ui, sans-serif" font-weight="600" text-anchor="middle">Hết kỳ, vẫn là kế hoạch hiện tại</text>
+          <text x="480" y="318" font-size="9" fill="#5b6b63" font-family="Geist Mono, ui-monospace, monospace" text-anchor="middle">active · chốt thêm trong cửa sổ 7 ngày</text>
+        </g>
+        <g>
+          <rect x="320" y="416" width="320" height="64" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1.5"/>
+          <text x="480" y="446" font-size="12" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-weight="600" text-anchor="middle">Dừng và giữ ngày đã chốt</text>
+          <text x="480" y="462" font-size="9" fill="#5b6b63" font-family="Geist Mono, ui-monospace, monospace" text-anchor="middle">stopped</text>
+        </g>
+        <g>
+          <rect x="712" y="424" width="204" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1.5"/>
+          <text x="814" y="452" font-size="12" fill="#16392c" font-family="Geist, system-ui, sans-serif" font-weight="600" text-anchor="middle">Vào lịch sử của mình</text>
+        </g>
+        <g aria-hidden="true">
+          <line x1="40" y1="544" x2="920" y2="544" stroke="#cbdace"/>
+          <rect x="44" y="562" width="20" height="12" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1.5"/>
+          <text x="73" y="572" font-size="10" fill="#526b5e" font-family="Geist, system-ui, sans-serif">Bước xử lý</text>
+          <rect x="204" y="562" width="20" height="12" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1.5"/>
+          <text x="233" y="572" font-size="10" fill="#526b5e" font-family="Geist, system-ui, sans-serif">Bắt đầu / kết quả</text>
+        </g>
+
+      </svg>
+    </div>
+    <p style="font-size: 12px; margin: 1rem 2.5rem 0"><a style="color: #0f6b62" href="../../../../services/core/app/modules/insight/services/plans.py">Mã nguồn</a> <code>freeze_plans, stop_plan, plan_history</code></p>
+  </div>
+</body>
+</html>

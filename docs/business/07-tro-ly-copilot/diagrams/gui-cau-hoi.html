@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Một lượt hỏi Copilot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #ffffff;   /* white-smoke */
+      --color-ink:     #16392c;   /* jet-black */
+      --color-muted:   #526b5e;   /* blue-slate */
+      --color-accent:  #155737;   /* burnt-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 960px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 { font: 600 1.75rem/1.2 var(--font-sans); margin-bottom: 1.5rem; }
+    .name { font: 600 14px var(--font-sans); fill: #16392c; }
+    .sub { font: 400 11px var(--font-mono); fill: #5b6b63; }
+    .edge-label { font: 500 11px var(--font-sans); fill: #526b5e; }
+    .legend { font: 400 11px var(--font-sans); fill: #5b6b63; }
+    .note { font: italic 400 16px var(--font-serif); fill: #16392c; }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Luồng chat</p>
+    <h1>Một lượt hỏi Copilot</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gui-cau-hoi-title gui-cau-hoi-desc">
+        <title id="gui-cau-hoi-title">Một lượt hỏi Copilot</title>
+        <desc id="gui-cau-hoi-desc">Copilot kiểm quyền và đồng ý, lưu câu hỏi đã che dữ liệu rồi truyền kết quả hoặc lỗi về Dashboard. Ở chế độ giọng, lời nói được chuyển thành chữ trước khi gửi và câu trả lời được đọc to từng câu.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+
+        </defs>
+        <rect width="960" height="720" fill="#ffffff"/>
+        <path d="M416 104 V144" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M576 200 H664" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M416 256 V304" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M416 384 V432" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M416 512 V560" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M536 472 H664" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <g><rect x="578" y="174" width="84" height="20" rx="4" fill="#ffffff"/><text x="620" y="187" text-anchor="middle" class="edge-label">Có</text></g>
+        <g><rect x="424" y="268" width="52" height="20" rx="4" fill="#ffffff"/><text x="450" y="281" text-anchor="middle" class="edge-label">Không</text></g>
+        <g><rect x="556" y="444" width="88" height="20" rx="4" fill="#ffffff"/><text x="600" y="457" text-anchor="middle" class="edge-label">Lỗi giữa luồng</text></g>
+        <g><rect x="296" y="24" width="240" height="80" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="416" y="60" class="name" text-anchor="middle">Gửi câu hỏi từ Dashboard</text><text x="416" y="80" class="sub" text-anchor="middle">POST /api/copilot/chat</text></g>
+        <g><polygon points="416,144 576,200 416,256 256,200" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.2"/><text x="416" y="204" class="name" text-anchor="middle">Thiếu quyền, hộ hoặc đồng ý?</text></g>
+        <g><rect x="664" y="160" width="200" height="80" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="764" y="204" class="name" text-anchor="middle">Trả lỗi HTTP</text></g>
+        <g><rect x="296" y="304" width="240" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="416" y="340" class="name" text-anchor="middle">Che dữ liệu, lưu câu hỏi</text><text x="416" y="360" class="sub" text-anchor="middle">SSE meta</text></g>
+        <g><rect x="296" y="432" width="240" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="416" y="468" class="name" text-anchor="middle">Chạy công cụ và soạn trả lời</text><text x="416" y="488" class="sub" text-anchor="middle">SSE step / token</text></g>
+        <g><rect x="664" y="432" width="200" height="80" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="764" y="468" class="name" text-anchor="middle">Trả lỗi và phần có sẵn</text><text x="764" y="488" class="sub" text-anchor="middle">SSE error</text></g>
+        <g><rect x="296" y="560" width="240" height="80" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="416" y="596" class="name" text-anchor="middle">Lưu và trả câu trả lời</text><text x="416" y="616" class="sub" text-anchor="middle">SSE done</text></g>
+        <path d="M536 600 H664" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <g><rect x="552" y="574" width="96" height="20" rx="4" fill="#ffffff"/><text x="600" y="587" text-anchor="middle" class="edge-label">Chế độ giọng</text></g>
+        <g><rect x="664" y="560" width="200" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="764" y="590" class="name" text-anchor="middle">Đọc to từng câu</text><text x="764" y="608" class="sub" text-anchor="middle">POST /copilot/voice/speak</text><text x="764" y="624" class="sub" text-anchor="middle">Safari: đọc bản đã lưu</text></g>
+        <g><rect x="24" y="560" width="200" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="124" y="590" class="name" text-anchor="middle">Nói thay gõ</text><text x="124" y="608" class="sub" text-anchor="middle">POST /copilot/voice/transcribe</text><text x="124" y="624" class="sub" text-anchor="middle">WAV, im 700 ms thì gửi</text></g>
+        <path d="M124 560 V104 H296" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+        <g><line x1="96" y1="656" x2="864" y2="656" stroke="#cbdace"/><rect x="104" y="678" width="16" height="14" rx="7" fill="#ffffff" stroke="#16392c"/><text x="129" y="689" class="legend">Bắt đầu hoặc kết thúc</text><rect x="312" y="678" width="16" height="14" rx="4" fill="#ffffff" stroke="#16392c"/><text x="337" y="689" class="legend">Bước xử lý</text><polygon points="528,677 536,685 528,693 520,685" fill="rgba(21,87,55,0.08)" stroke="#155737"/><text x="545" y="689" class="legend">Điều kiện rẽ nhánh</text></g>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -10,6 +10,7 @@ Mục lục này chỉ dẫn tới các tài liệu của repo `wattprint-fastap
 | Cơ sở dữ liệu: thiết kế | [system/database/design.md](system/database/design.md) | Tham chiếu |
 | Cơ sở dữ liệu: kiểm định hiệu năng | [system/database/audit.md](system/database/audit.md), số gốc [audit-results.json](system/database/audit-results.json) | Số đo tại một thời điểm |
 | Đăng nhập và phân quyền | [system/auth/keycloak.md](system/auth/keycloak.md) | Tham chiếu |
+| Nghiệp vụ theo chương: tổng quan, kế hoạch và cảnh báo, thông báo, Wappi, text2sql, landing, kèm sơ đồ | [business/00-tong-quan/README.md](business/00-tong-quan/README.md) | Tham chiếu |
 | Pháp lý: căn cứ biểu giá và VAT | [eval/legal/basis.md](eval/legal/basis.md) | Tham chiếu |
 | Pháp lý: văn bản nguồn nạp vào RAG | [eval/legal/sources/](eval/legal/sources/) | Dữ liệu |
 | Quyền riêng tư, mối đe dọa, sự cố | [eval/legal/privacy.md](eval/legal/privacy.md), bằng chứng trong [eval/legal/privacy/](eval/legal/privacy/) | Tham chiếu |

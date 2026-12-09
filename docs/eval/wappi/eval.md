@@ -1,6 +1,6 @@
 # Đo chatbot Wappi
 
-Cập nhật 2026-12-02: AstralX đã gỡ khỏi hệ thống, giọng nói tạm ngưng (xem [spec gỡ AstralX](../../work/2026-12-02-remove-astralx/spec.md)). Các số đo và dòng nhắc AstralX dưới đây mô tả trạng thái trước ngày đó.
+Cập nhật 2026-12-09: nhà cung cấp LLM cũ đã gỡ khỏi hệ thống 2026-12-02 (xem [spec gỡ nhà cung cấp cũ](../../work/2026-12-02-remove-old-provider/spec.md)). Các số đo và dòng nhắc nhà cung cấp cũ dưới đây mô tả trạng thái trước ngày gỡ.
 
 Số đo thật, ngày 2026-11-25, bằng `services/core/scripts/eval_wappi.py`. Đây là **mốc đầu tiên**, chưa có số "trước" để so: chưa ai
 đo Wappi trước đó, và tôi không điền số cho phần chưa đo.
@@ -47,10 +47,10 @@ của Wappi.
 - **Bộ câu hỏi do người làm tự chọn**, chủ yếu số liệu có công cụ trả sẵn: 100% ở đây không có nghĩa Wappi đúng 100%
   với câu hỏi tự do. Nó đo "Wappi có đọc đúng con số từ công cụ không", không đo chất lượng lời giải thích.
 - **Chỉ 84 câu**, 4 nhà. Trung vị tin được hơn p90 và "chậm nhất".
-- **Mọi câu đi qua AstralX**: OpenRouter đang trả 400 cho mọi lệnh gọi (từ 2026-11-24), nên Wappi chuyển sang AstralX.
-  Vì vậy: AstralX không báo token đọc từ cache (cột token ghi 0% cache), và Llama Guard (chạy trên OpenRouter) không
+- **Mọi câu đi qua nhà cung cấp cũ**: OpenRouter đang trả 400 cho mọi lệnh gọi (từ 2026-11-24), nên Wappi chuyển sang nhà cung cấp đó.
+  Vì vậy: nhà cung cấp cũ không báo token đọc từ cache (cột token ghi 0% cache), và Llama Guard (chạy trên OpenRouter) không
   chạy; câu "ngoài chủ đề" và "prompt injection" được bảo vệ bởi bộ lọc regex và chính mô hình, không có Llama Guard.
-- Token đo bằng AstralX **không so được** với số lưu trước đó từ OpenRouter (71 câu: trung bình 3.857 vào, 377 ra,
+- Token đo bằng nhà cung cấp cũ **không so được** với số lưu trước đó từ OpenRouter (71 câu: trung bình 3.857 vào, 377 ra,
   32% đọc từ cache, 0,00035 USD một câu): khác nhà cung cấp, khác cách đếm.
 - Độ trễ gồm cả mạng từ máy chạy script tới nhà cung cấp mô hình.
 - Từ nay mỗi câu trả lời thật còn lưu `first_ms` và `ms` trong `ai.ai_message.usage` để đo trên dữ liệu người dùng.
@@ -68,7 +68,7 @@ Chạy: `docker compose exec -T -e PYTHONPATH=/code/services/core:/code/services
 
 - **Kiểm tra không cần mô hình** (mỗi kịch bản khai báo điều kỳ vọng): công cụ đã gọi, con số khớp dịch vụ, có nêu đúng mã văn bản, không bịa
   khi không có tài liệu, hàng `tb_watch` đã ghi, câu ngoài phạm vi không gọi công cụ.
-- **3 judge khác họ model, chấm mù** (`claude-haiku-5-5`, `qwen3.8-27b`, `agentx_llm_pro` qua AstralX): đúng, đủ ý,
+- **3 judge khác họ model, chấm mù** (`claude-haiku-5-5`, `qwen3.8-27b`, một mô hình của nhà cung cấp cũ): đúng, đủ ý,
   hành động cụ thể, giọng tự nhiên, nghe được. Judge thấy ngày hôm nay, câu hỏi, câu trả lời và **dữ liệu công cụ mà Wappi đã
   đọc**, không thấy tên model. Đạt = đa số judge cho "đúng" ≥ 4 và điểm trung bình ≥ 3,5.
 - **Lint nghe được** (`services/core/scripts/wappi_speak.py`): câu quá 25 từ, quá 4 con số trong một câu, ngoặc đơn, dấu gạch, markup.
@@ -125,8 +125,8 @@ nhóm bị ảnh hưởng (chạy vừa phải để tiết kiệm): **nguyên n
 
 - **Một nhà, một lượt mỗi bên**; chưa đo độ dao động giữa hai lượt cùng prompt (cùng câu a6 trả "80 kWh" và "260 kWh" ở hai lượt vì chọn cửa sổ khác).
 - Judge chấm **không biết sự thật**, chỉ biết dữ liệu công cụ; nếu công cụ sai thì judge cũng cho đúng. Con số quyết định vẫn là kiểm tra không cần mô hình.
-- Ba judge cùng AstralX: cùng một nhà cung cấp, khác họ model. Cả ba đồng ý trên 33/64 câu.
-- Chi phí mỗi lượt: **chưa đo** (AstralX không báo cost trong phản hồi); mỗi lượt là 64 câu trả lời và 192 lệnh judge.
+- Ba judge cùng nhà cung cấp cũ: cùng một nhà cung cấp, khác họ model. Cả ba đồng ý trên 33/64 câu.
+- Chi phí mỗi lượt: **chưa đo** (nhà cung cấp cũ không báo cost trong phản hồi); mỗi lượt là 64 câu trả lời và 192 lệnh judge.
 - Bộ câu và ngưỡng do người làm viết, một phần chỉnh sau khi đã xem lỗi của baseline.
 
 ## Sau v6 (2026-11-26): điện nền theo mức mới, nhóm nguyên nhân và tư vấn chạy lại

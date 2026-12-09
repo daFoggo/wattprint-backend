@@ -1,6 +1,6 @@
 # Client repos audit: wattprint-nextjs and wattprint-expo
 
-Date 2026-12-02. Read-only. Evidence is path:line (nextjs paths relative to `wattprint-nextjs/`, expo paths relative to `wattprint-expo/`). AstralX/voice edits in nextjs ignored and treated as being removed (voice routes and `voice-mode.tsx` are listed only so they can be deleted). Vendored `packages/ui/src/components/{hairline,ui}` skipped.
+Date 2026-12-02. Read-only. Evidence is path:line (nextjs paths relative to `wattprint-nextjs/`, expo paths relative to `wattprint-expo/`). Former-provider and voice edits in nextjs ignored and treated as being removed (voice routes and `voice-mode.tsx` are listed only so they can be deleted). Vendored `packages/ui/src/components/{hairline,ui}` skipped.
 Not done: no run of `pnpm check`, no running app, no backend OpenAPI cross-check, backend repo not read. "Dead code" scan by basename grep was inconclusive (found none); the dead items below were found by reading.
 
 ## 1. As-built architecture
@@ -131,7 +131,7 @@ No injection, open-redirect or secret-in-bundle issue found: redirects use `getP
 | # | Item | Evidence | Why |
 |---|---|---|---|
 | D1 | Roles `editor`, `admin`, permissions `admin:access`, `content:manage`, `records:manage`, `settings:manage`, `staff:manage`, `isStaff` | `packages/auth/src/permissions.ts:2-37`, `jwks.ts:70-77`; only `account:view` is used (`config/navigation.ts`, pages) | template leftover, no staff app exists |
-| D2 | Voice/AstralX surface | `app/api/copilot/voice/*`, `features/copilot/voice.ts`, `components/copilot/voice-mode.tsx`, `server.ts:116,132`, CSP media-src, README.md:30, tests `voice.test.ts` | being removed |
+| D2 | Voice and former-provider surface | `app/api/copilot/voice/*`, `features/copilot/voice.ts`, `components/copilot/voice-mode.tsx`, `server.ts:116,132`, CSP media-src, README.md:30, tests `voice.test.ts` | being removed |
 | D3 | `docs/client-state.md` (381 lines, Zustand guide) | line 12 "not installed by default"; zero zustand users | guide for a library the repo does not use |
 | D4 | `docs/advanced-patterns.md` Redis/uploads/telemetry sections | no redis dependency in any package.json | template text |
 | D5 | Expo template leftovers: `sample-form`, SecureStore "base-check" and modal demo in Settings | `src/screens/settings/index.tsx:38,77,90-107`, `sample-form.tsx` | not product features |

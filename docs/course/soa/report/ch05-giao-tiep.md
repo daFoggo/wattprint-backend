@@ -125,6 +125,6 @@ Mô hình ngôn ngữ chỉ lập kế hoạch và diễn giải. Mọi con số
 
 Giới hạn trung thực:
 
-- Công cụ chat không dùng giả lập: các câu trả lời có số đến từ energy thật. Phần giọng nói chưa có nhà cung cấp, nên hai route giọng nói của copilot trả 503 `voice_unavailable` sau khi qua các kiểm tra (`C/routes/copilot.py:175,214`).
+- Công cụ chat không dùng giả lập: các câu trả lời có số đến từ energy thật. Giọng nói chạy qua OpenRouter; khi thiếu khóa hoặc OpenRouter lỗi, ba route giọng nói của copilot trả 503 `voice_unavailable` sau khi qua các kiểm tra (`C/routes/copilot.py`).
 - Agent text2sql trên máy đo K1 đến K5 chưa đăng ký kết nối cơ sở dữ liệu, nên `query_data` ở trạng thái "trước" đã lỗi (`fault-results.md:12`). Các phép thử K1 và K2 đo đúng phần dừng và treo, không đo một câu trả lời `query_data` thành công.
 - Ứng dụng Expo là một phần của hệ thống. Màn hình thanh toán và thiết bị chỉ đọc API thật; chưa chạy trên điện thoại (quyết định D25).

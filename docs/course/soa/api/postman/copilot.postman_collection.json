@@ -96,9 +96,9 @@
       ]
     },
     {
-      "name": "consent voice=False -> 200",
+      "name": "speak without consent -> 403",
       "request": {
-        "method": "PUT",
+        "method": "POST",
         "header": [
           {
             "key": "Authorization",
@@ -109,10 +109,10 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/users/me/consents/voice",
+        "url": "{{baseUrl}}/copilot/voice/speak",
         "body": {
           "mode": "raw",
-          "raw": "{\"granted\": false}"
+          "raw": "{\"text\": \"Xin chao\", \"lang\": \"vi\"}"
         }
       },
       "event": [
@@ -121,7 +121,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
             ]
           }
         }
@@ -167,7 +167,7 @@
         "header": [
           {
             "key": "Content-Type",
-            "value": "audio/webm"
+            "value": "audio/wav"
           },
           {
             "key": "Authorization",
@@ -330,7 +330,7 @@
       ]
     },
     {
-      "name": "consent voice=True -> 200",
+      "name": "consent wappi=True -> 200",
       "request": {
         "method": "PUT",
         "header": [
@@ -343,7 +343,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/users/me/consents/voice",
+        "url": "{{baseUrl}}/users/me/consents/wappi",
         "body": {
           "mode": "raw",
           "raw": "{\"granted\": true}"
@@ -397,7 +397,7 @@
         "header": [
           {
             "key": "Content-Type",
-            "value": "audio/webm"
+            "value": "audio/wav"
           },
           {
             "key": "Authorization",

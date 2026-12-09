@@ -102,7 +102,7 @@ Mỗi đợt là một thay đổi riêng đi hết quy trình sdlc. Chi tiết 
 
 Lời mời đồng ý cho Wappi (bản nháp, sửa câu chữ ở file JSON trước khi viết giao diện):
 
-> Wappi trả lời bằng mô hình AI của OpenRouter (đặt ở nước ngoài), dự phòng bằng AstralX. Khi bạn hỏi, câu hỏi (đã
+> Wappi trả lời bằng mô hình AI của OpenRouter (đặt ở nước ngoài), dự phòng bằng nhà cung cấp cũ. Khi bạn hỏi, câu hỏi (đã
 > che số điện thoại, căn cước, email, số thẻ) và số điện theo ngày của nhà bạn được gửi tới đó. Đây là dữ liệu về
 > nếp sinh hoạt, thuộc loại nhạy cảm. WattPrint không gửi tên, địa chỉ hay giờ bật tắt thiết bị. Người chịu trách
 > nhiệm dữ liệu: ghi ở trang Chính sách. Bạn tắt được bất cứ lúc nào ở Cài đặt › Quyền riêng tư; phần đã gửi trước
@@ -120,7 +120,7 @@ Lời mời đồng ý cho Wappi (bản nháp, sửa câu chữ ở file JSON tr
 | Hướng dẫn thiết kế trang quyền riêng tư (CNIL, CDT, CMU) | Trang phải làm được mọi thao tác, rút lại dễ như đồng ý, hỏi đúng lúc cần; lựa chọn bật sẵn làm người dùng chia sẻ nhiều hơn hẳn | Đ3, Đ6: mặc định tắt, hỏi lần đầu dùng, mọi công tắc và nút xóa ở một trang |
 | Chính sách của Sense | Không tìm thấy thời hạn lưu rõ ràng hay cách tự xóa trong kết quả tra cứu | Điểm khác biệt để nêu trong hồ sơ, viết thận trọng: "chúng tôi không tìm thấy", không phải "họ không có" |
 | Trang của cuộc thi | Nộp URL sản phẩm và URL minh chứng; sản phẩm phải chạy ổn định ít nhất 48 giờ trước chấm; bắt buộc nhật ký câu lệnh; bảng B, C thêm minh chứng kiểm thử; không thấy thang điểm công khai | Không áp thay đổi không đảo ngược được sát giờ chấm; hồ sơ minh chứng làm thành một trang có đường dẫn; giữ nhật ký câu lệnh của đợt này |
-| Trang giới thiệu Astral-X | Trụ sở ở Hà Nội; không nói máy chủ API đặt ở đâu | Vẫn phải hỏi trực tiếp; lời báo ghi "AstralX" không kèm tên nước cho tới khi có câu trả lời |
+| Trang giới thiệu của nhà cung cấp cũ | Trụ sở ở Hà Nội; không nói máy chủ API đặt ở đâu | Vẫn phải hỏi trực tiếp; lời báo ghi tên nhà cung cấp cũ không kèm tên nước cho tới khi có câu trả lời |
 | Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP | Xác nhận được: ngày thông qua, hiệu lực 01/01/2026, thay Nghị định 13/2023, miễn trừ cho doanh nghiệp nhỏ không áp khi xử lý dữ liệu nhạy cảm. Chưa xác nhận được qua tra cứu: mốc 60 ngày, số điều cụ thể | Chỉ trích điều khoản sau khi đối chiếu bản Công báo |
 
 ## 7. Quyết định đang dùng làm mặc định
@@ -148,7 +148,7 @@ chọn của người soạn và đổi được trước khi bắt đầu đợ
 | Thời hạn mới xóa chi tiết cũ, không lấy lại được | Làm sau cùng; chạy thử trên bản sao; chỉ áp trên dev; test bất biến refresh |
 | Mức theo ngày làm Wappi trả lời kém đi | Chạy lại eval một nhà, một lượt trước và sau; biểu đồ theo giờ vẫn vẽ cho người dùng vì không đi qua mô hình |
 | Thêm bước đồng ý làm giám khảo vướng khi thử Wappi | Một lần bấm, lời mời ngắn; đây cũng là minh chứng được yêu cầu |
-| Yêu cầu không lưu dữ liệu làm OpenRouter không tìm được nhà cung cấp | Thử bằng một lời gọi thật; lỗi thì lùi sang AstralX và ghi rõ giới hạn trên trang |
+| Yêu cầu không lưu dữ liệu làm OpenRouter không tìm được nhà cung cấp | Thử bằng một lời gọi thật; lỗi thì lùi sang nhà cung cấp cũ và ghi rõ giới hạn trên trang |
 | Xóa lịch sử nhà A chạm số của nhà B | Test "xóa A, B không đổi", cả ở quãng cũ hơn thời hạn số thô |
 | Thời hạn số theo ngày ngắn hơn 25 kỳ làm hóa đơn cũ bị ghi đè về 0 | Giữ số theo ngày 800 ngày; test: hóa đơn của kỳ thứ 25 không đổi sau khi chạy thời hạn |
 | Trích sai điều luật | Chỉ trích sau khi đối chiếu Công báo; ghi rõ không phải tư vấn pháp lý |

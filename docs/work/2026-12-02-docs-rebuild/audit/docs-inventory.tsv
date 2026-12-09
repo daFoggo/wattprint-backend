@@ -263,9 +263,9 @@ wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/res
 wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/04_foundation_fewshot_feedback.md	58053	220	untracked	0	ORPHAN	Foundation models, self-supervised pretraining, few-/zero-shot, LLM-based, test-time adaptation and user-feedback approaches for NILM (state as of 2026-12-02)	cbd1e0f84753977169bbf3e5d104d9f5
 wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/05_sampling_features_sense.md	23283	140	untracked	0	ORPHAN	Sampling rate, feature richness, cheap metering and Sense-class products for self-learning residential NILM	71a108c1af0134c250fb29e10184b095
 wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/06_energy_journal_landscape.md	13974	97	untracked	0	ORPHAN	Energy-journal NILM landscape 2023-2026 (scope-limited pass, 2026-12-02)	95b5d69cde7f21b53024423d3518d97c
-wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-remove-astralx/intent.md	343	5	untracked	15	STALE	Remove AstralX, suspend voice	1cb20c92152b312fd3b2804d2c2b9b23
-wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-remove-astralx/plan.md	1318	10	untracked	4	DUPLICATE,STALE	Plan	318b44c10a51696791f570c1e0c9a03e
-wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-remove-astralx/spec.md	1559	18	untracked	26	DUPLICATE,STALE	Spec	913bc701eb357500f1dac9050bddd2d5
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-remove-old-provider/intent.md	343	5	untracked	15	STALE	Remove the old voice/LLM provider, suspend voice	1cb20c92152b312fd3b2804d2c2b9b23
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-remove-old-provider/plan.md	1318	10	untracked	4	DUPLICATE,STALE	Plan	318b44c10a51696791f570c1e0c9a03e
+wattprint-fastapi	wattprint-fastapi/docs/work/2026-12-02-remove-old-provider/spec.md	1559	18	untracked	26	DUPLICATE,STALE	Spec	913bc701eb357500f1dac9050bddd2d5
 wattprint-fastapi	wattprint-fastapi/scripts/README.md	2284	22	2026-11-26	86	-	scripts/	76a0805dcd10d03436056af07a8786d9
 wattprint-nextjs	wattprint-nextjs/.agents/skills/design-system/SKILL.md	9473	121	2026-11-14	26	STALE	Base design system	1b4d7ef2e6a1d694616174f65d387586
 wattprint-nextjs	wattprint-nextjs/.agents/skills/find-skills/SKILL.md	5613	141	2026-11-12	27	STALE	Find Skills	0e99d6852ad24dc6a6d9392a6065a453

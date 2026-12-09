@@ -1,6 +1,6 @@
 # RAG cho Wappi: nghiên cứu và bản đầu tiên
 
-Cập nhật 2026-12-02: AstralX đã gỡ khỏi hệ thống, giọng nói tạm ngưng (xem [spec gỡ AstralX](../../work/2026-12-02-remove-astralx/spec.md)). Embedding chỉ còn OpenRouter; các số đo và dòng nhắc AstralX dưới đây mô tả trạng thái trước ngày đó.
+Cập nhật 2026-12-09: nhà cung cấp LLM cũ đã gỡ khỏi hệ thống 2026-12-02 (xem [spec gỡ nhà cung cấp cũ](../../work/2026-12-02-remove-old-provider/spec.md)). Embedding chỉ còn OpenRouter; các số đo và dòng nhắc nhà cung cấp cũ dưới đây mô tả trạng thái trước ngày gỡ.
 
 Ngày 2026-11-26. Số đo là số thật; chỗ chưa đo ghi "chưa đo".
 
@@ -15,8 +15,8 @@ RAG ở đây chỉ trả lời **"văn bản nào nói gì, từ khi nào"**: q
 - **Postgres một mình** (nay là `copilot-db`): `tb_document`/`tb_chunk` đã có cột `vector(1024)` (HNSW cosine) và `tsv` (GIN). Không thêm
   vector DB: kho chỉ có vài chục đoạn, thêm một dịch vụ chỉ thêm chỗ hỏng.
 - **Xếp hạng lai**: full text (OR các từ của câu hỏi, bỏ dấu) và vector, gộp bằng reciprocal rank fusion (hằng số 60).
-- **Embedding: `baai/bge-m3`** qua OpenRouter, dự phòng AstralX (`astralx-embed`, đã gỡ 2026-12-02), cùng thứ tự với chat lúc đó. Hai nơi trả **đúng một vector**
-  (cosine 1,0000 trên 3 câu thử, kể cả `agentx_embed`), nên câu hỏi do nơi dự phòng nhúng vẫn khớp các đoạn đã lưu; không cần lưu hai bộ vector.
+- **Embedding: `baai/bge-m3`** qua OpenRouter, dự phòng nhà cung cấp cũ (model embed riêng, đã gỡ 2026-12-02), cùng thứ tự với chat lúc đó. Hai nơi trả **đúng một vector**
+  (cosine 1,0000 trên 3 câu thử, kể cả mô hình nhúng của nhà cung cấp cũ), nên câu hỏi do nơi dự phòng nhúng vẫn khớp các đoạn đã lưu; không cần lưu hai bộ vector.
   Chọn theo bảng đo bên dưới: đa ngôn ngữ (Việt, Anh, cả Anh hỏi tài liệu Việt), 1024 chiều đúng cột, ngữ cảnh 8k, 0,01 USD cho một triệu token.
 - **Đoạn**: theo đoạn văn, tối đa 900 ký tự, gối đầu 120 ký tự, để một điều khoản không bị cắt giữa chừng.
 - **Quyết định mới nhất thắng**: biểu giá cũ (QĐ 1279) chỉ được trả khi câu hỏi nêu số hiệu, năm, hoặc hỏi về quá khứ.
@@ -49,7 +49,7 @@ Cùng 14 đoạn, 22 câu có đáp án (13 Việt, 9 Anh hỏi tài liệu Vi�
 
 | Model (1024 chiều) | Giá / 1M token | Việt trúng (top-1) | Anh trúng (top-1) | Tách liên quan / không (biên) | Thời gian 28 câu |
 |---|---|---|---|---|---|
-| **baai/bge-m3** (OpenRouter = AstralX lúc đo) | 0,01 USD | 13/13 (9) | 9/9 (8) | +0,016 | 1,7 s |
+| **baai/bge-m3** (OpenRouter = nhà cung cấp cũ lúc đo) | 0,01 USD | 13/13 (9) | 9/9 (8) | +0,016 | 1,7 s |
 | qwen3-embedding-8b | 0,01 USD | 13/13 (10) | 9/9 (8) | +0,023 | 7,3 s |
 | multilingual-e5-large | 0,01 USD | 13/13 (8) | 9/9 (6) | −0,045 | 4,0 s |
 | gemini-embedding-001 | 0,15 USD | 13/13 (10) | 9/9 (8) | −0,071 | 3,2 s |

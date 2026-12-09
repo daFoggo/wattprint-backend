@@ -7,7 +7,7 @@ Một vòng review (opus), theo yêu cầu của chủ dự án.
 - ZDR chạy với mọi model đang dùng (2026-11-28, mỗi model một lời gọi thật với
   `provider: {zdr: true, data_collection: "deny"}`): chat `openai/gpt-6-luna` (Azure), guard
   `meta-llama/llama-guard-4-12b` (DeepInfra), embed `baai/bge-m3` (Parasail), embed text2sql
-  `openai/text-embedding-3-small` (Azure). Không cần lùi sang AstralX.
+  `openai/text-embedding-3-small` (Azure). Không cần lùi sang nhà cung cấp cũ.
 - R3.7 phần lớn đã đúng: `routes/copilot.py:54` che câu hỏi trước khi lưu; guard, lịch sử, tìm tài liệu đều đọc
   bản đã lưu. Bản chữ của giọng nói trả về trình duyệt rồi quay lại thành câu hỏi, cũng qua chỗ che đó. Chỉ thêm
   test chứng minh guard nhận câu đã che.
@@ -46,7 +46,7 @@ Một vòng review (opus), theo yêu cầu của chủ dự án.
 
 - Backend: `llm.py` provider openrouter `extra` thêm `provider`; `guard.py`; `documents.py` chỉ khi gọi OpenRouter.
 - text2sql: `get_chat_models.py` `extra_body={"provider": ...}`; `get_embedding_models.py` thêm `provider`.
-- Test: body gửi đi có `provider` (MockTransport) ở cả hai repo; AstralX không nhận trường này.
+- Test: body gửi đi có `provider` (MockTransport) ở cả hai repo; nhà cung cấp cũ không nhận trường này.
 
 ## Task 4. text2sql (T2S)
 

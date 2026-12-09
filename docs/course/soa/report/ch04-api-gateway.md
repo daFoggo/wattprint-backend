@@ -1,4 +1,4 @@
-﻿# Chương 4. Thiết kế API và gateway
+# Chương 4. Thiết kế API và gateway
 
 Chương này trả lời hai câu hỏi. Mỗi service công bố giao diện gì và từ chối yêu cầu sai theo nghiệp vụ như thế nào. Gateway Envoy chặn gì trước khi yêu cầu tới service. Quy ước viết tắt đường dẫn: `A` = `services/account/account_service`, `C` = `services/copilot/copilot_service`, `E` = `services/core/app`, `L` = `libs/wattprint_common/wattprint_common`, `T` = `services/text2sql/text2sql_service`.
 
@@ -14,7 +14,7 @@ Bảng 4.1 đếm lại từ chính năm tệp đó, không tính `/health`.
 |---|---|---|---|
 | account | 18 | 17 | 400 (2), 401 (13), 403 (14), 404 (9), 409 (3), 422 (8), 429 (3) |
 | energy (`services/core`) | 30 | 29 | 401 (29), 403 (9), 404 (29), 409 (2), 422 (14) |
-| copilot | 9 | 9 | 401 (9), 403 (3), 404 (9), 413 (1), 422 (7), 429 (3) |
+| copilot | 10 | 10 | 401 (10), 403 (4), 404 (10), 413 (1), 422 (8), 429 (4) |
 | notification | 4 | 4 | 401 (4), 409 (1), 422 (2) |
 | text2sql | 63 | 63 | 400 (28), 401 (63), 404 (61), 409 (47), 422 (63) |
 
@@ -26,7 +26,7 @@ Ba điểm cần đọc kèm bảng.
 
 - Hai operation không khai 4xx là hai route công khai chỉ đọc: `GET /api/v1/demo/homes` (account) và `GET /api/v1/homes/provinces` (energy). Chúng không có thân yêu cầu và không cần danh tính, nên không có gì để từ chối.
 - text2sql có 63 operation vì nó chứa cả cấu hình agent (kết nối CSDL, từ điển dữ liệu, metric). Service này không có route nào trong Envoy; chỉ copilot và energy gọi nó bằng khóa dịch vụ (`T/main.py:42-45`). Vì vậy 401 của text2sql là "khóa dịch vụ sai", khác nghĩa với 401 của bốn service còn lại ("token sai").
-- Copilot có hai route giọng nói luôn trả 503 `voice_unavailable` sau khi qua các kiểm tra (đăng nhập, đồng ý, hạn mức, kiểu và cỡ tệp), vì chưa có nhà cung cấp giọng nói (`.claude/rules/copilot.md`). Chúng vẫn được tính vào 9 operation.
+- Giọng nói của copilot chạy qua OpenRouter (STT `microsoft/mai-transcribe-2.5`, TTS `microsoft/mai-voice-2.1-flash`, kèm `provider: {zdr: true, data_collection: "deny"}`). Ba route `/copilot/voice/transcribe`, `/copilot/voice/speak` và `/copilot/messages/{id}/speech` dùng chung đồng ý `wappi` với chat và chung hạn mức 60 lượt mỗi phút mỗi người; khi thiếu khóa OpenRouter hoặc OpenRouter lỗi, route trả 503 `voice_unavailable` sau các kiểm tra (đăng nhập, đồng ý, hạn mức, kiểu và cỡ tệp). `transcribe` nhận `audio/wav`, `audio/ogg`, `audio/mp4`, `audio/mpeg` và trả 422 `audio_type_unsupported` cho webm (`services/copilot/copilot_service/routes/copilot.py`, `services/voice.py`). Cả ba nằm trong 10 operation.
 
 Mọi lỗi của service có cùng một thân `{"detail": ..., "code": ...}`. Lớp `AppError` mang `status_code`, `code`, `message` (`L/exceptions.py:14-31`), bộ xử lý ghi ra JSON (`L/exceptions.py:114-117`), và mô hình `ErrorBody` (`L/exceptions.py:76-78`) là thứ OpenAPI dùng để mô tả thân lỗi. Hàm `errors(...)` nhận các cặp `{mã HTTP: "mã lỗi, mã lỗi"}` và dựng `responses=` của route (`L/exceptions.py:106-111`). Nhờ đó tệp OpenAPI liệt kê chính xác chuỗi `code` mà client có thể nhận, không chỉ số 4xx. Ví dụ route chat của copilot khai `403 consent_required`, `404 conversation_not_found`, `429 copilot_rate_limited` (`C/routes/copilot.py:54`).
 
@@ -154,5 +154,5 @@ Thân 401 do gateway sinh có cùng dạng `{code, detail}` với lỗi của se
 - Địa chỉ upstream viết cứng trong `envoy/envoy.yaml:216-257`. Đổi tên service hoặc cổng thì phải sửa tệp này. Compose chỉ điền được các giá trị `__KEYCLOAK_ISSUER__`, `__GATEWAY_KEY__`... bằng `sed` (`envoy/envoy.yaml:1-2`).
 - Envoy không dùng `outlier_detection` vì mỗi cluster chỉ có một host: ở chế độ panic Envoy vẫn gửi tới host bị loại, và loại host đó sẽ cắt cả API 30 giây (`envoy/envoy.yaml:225-227`). Breaker theo từng đích nằm trong thư viện dùng chung (chương 5).
 - Tôi chưa đo hành vi của `jwt_authn` khi Keycloak dừng và JWKS hết hạn nhớ (3600 s); phép đo K3 trong `fault-results.md` thuộc bản cũ chưa có Envoy.
-- Hai route giọng nói của copilot khai trong OpenAPI nhưng luôn 503 (mục 4.1).
+- Ba route giọng nói của copilot trả 503 `voice_unavailable` khi thiếu khóa OpenRouter hoặc OpenRouter lỗi (mục 4.1).
 

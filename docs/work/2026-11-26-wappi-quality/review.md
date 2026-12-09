@@ -9,7 +9,7 @@ Verdict: fix 1.
 3. **Minor** embedding tokens not recorded in `ai_message.usage`. Fixed as the reviewer allowed: exception named in `.claude/rules/copilot.md` and a `shortcut:` with trigger in `documents.embed`.
 4. **Minor** a judge answering `"choices": null` raised TypeError and stopped the run. Fixed: TypeError is caught; test added.
 
-Ruling: embeddings go to OpenRouter first although the spec said AstralX only — the user asked for it ("dùng embedded từ openrouter đi, chỉ fallback về astralx"); cost if wrong: none, AstralX serves the same vectors.
+Ruling: embeddings go to OpenRouter first although the spec said the former provider only — the user asked for it ("dùng embedded từ openrouter đi, chỉ fallback về nhà cung cấp cũ"); cost if wrong: none, the former provider serves the same vectors.
 Ruling: plan named two homes for the baseline; only REFIT House 2 ran — the user asked to run moderately; cost if wrong: no cross-home comparison.
 
 ## R2 (scoped, sonnet)

@@ -30,7 +30,7 @@ Skill: diagram-design, profile wattprint (green accent, Geist titles), light ski
 | db-er-measurements | ER | doc-wide 1280x720 | 6 entities, tb_series focal, 2 hypertables as soft links. Forced out: tb_inference_run, tb_nilm_model, cat_metric |
 | db-er-billing | ER | doc-wide 1280x720 | 7 entities, tb_bill focal. Forced out: tb_bill.computed_at/vat_amount/coverage columns |
 | db-er-alerts-wappi | ER | doc-wide 1280x720 | 7 entities, tb_alert and ai_conversation focal. tb_suggestion removed (not written since 2026-11-24) and tb_alert_feedback added. Forced out: ai_speech, tb_scope_token, tb_alert.device_id link |
-| privacy-data-flow | Architecture | doc-wide 1280x720 | 9 nodes, 9 arrows, 2 zones (inside / outside); gate node focal. AstralX removed (gone 2026-12-02). Forced out: reader roles, forecast and bill retention, tb_device_cycle 90 d, audio 30 d (voice suspended) |
+| privacy-data-flow | Architecture | doc-wide 1280x720 | 9 nodes, 9 arrows, 2 zones (inside / outside); gate node focal. Former provider removed (gone 2026-12-02). Forced out: reader roles, forecast and bill retention, tb_device_cycle 90 d, audio 30 d (voice suspended) |
 | granularity-risk (docs/eval/legal/privacy) | Heatmap | doc-wide 1280x720 | 3 panels x 3 rows x 4 houses from granularity-risk.csv, one focal cell (away, daily, house 5). Script no longer writes the SVG |
 
 Split decision for the 6 BA files: kept. Three actor overviews cannot merge (15+ nodes > 9) and each detail flow needs its own grammar (sequence, swimlane, flowchart). ba-flows-member-views is the thinnest figure (four straight arrows); kept because Hình 2 in business-flows.md cites it and it now carries the role rules (daily, viewer) a table row cannot show next to the screen.

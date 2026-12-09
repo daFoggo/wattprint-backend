@@ -58,7 +58,7 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 | C6 Hóa đơn, dự báo | owner, member, viewer | B7 | | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/bill/page.tsx` |
 | C7 Cảnh báo, watch | owner, member | B8, B9, B10 | viewer chỉ đọc (403 `home_read_only`) | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/alerts/page.tsx` |
 | C8 Kế hoạch tiết kiệm | owner, member | B11 | viewer cũng tạo được kế hoạch của riêng mình | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/plan/page.tsx` |
-| C9 Wappi | owner, member, viewer | B13 đến B17 | giọng nói tạm dừng (503 `voice_unavailable`) | `web:apps/dashboard/features/copilot/actions.ts:34` |
+| C9 Wappi | owner, member, viewer | B13 đến B17 | giọng nói qua OpenRouter (503 `voice_unavailable` khi thiếu khóa) | `web:apps/dashboard/features/copilot/actions.ts:34` |
 | C10 Cài đặt nhà, tùy chọn | owner | `GET,PATCH /homes/current`, `/users/me/preferences` | | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/settings/page.tsx` |
 | C11 Quyền riêng tư, thành viên | owner, member | B17, B18, B19 | | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/settings/privacy/page.tsx` |
 | C12 Xóa tài khoản | người dùng | B20 | còn thành viên thì bị từ chối (409 `home_has_members`) | `web:apps/dashboard/features/auth/actions.ts:110` |

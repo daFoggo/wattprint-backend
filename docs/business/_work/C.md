@@ -1,0 +1,2 @@
+Bạn là worker C. Đọc D:\Dev_Projects\project-wattprint\docs\business\_work\spec.md rồi làm trọn các thư mục: 04-hoa-don-tien-dien, 05-ke-hoach-canh-bao (trong docs\business\). Code nằm ở D:\Dev_Projects\project-wattprint\{wattprint-fastapi,wattprint-nextjs,wattprint-expo}. Kết quả: README.md + diagrams/ cho mỗi thư mục; worker_done kèm số endpoint, số màn, số diagram, kết quả hai script kiểm tra và những chỗ chưa kiểm được. Rà thật kỹ, từng file.
+Placement: this machine (local), the user named it.

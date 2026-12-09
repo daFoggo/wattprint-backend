@@ -46,7 +46,7 @@ Toàn bộ 60 request dưới đây nằm trong `docs/course/soa/api/postman/{ac
 | `copilot` | 1 | `setup: demo guest` | `POST /api/v1/demo/homes/2/guest` | `200` |
 | `copilot` | 2 | `no token` | `GET /api/v1/copilot/conversations` | `401`, `invalid_credentials` |
 | `copilot` | 3 | `consent wappi=False` | `PUT /api/v1/users/me/consents/wappi` | `200` |
-| `copilot` | 4 | `consent voice=False` | `PUT /api/v1/users/me/consents/voice` | `200` |
+| `copilot` | 4 | `speak without consent` | `POST /api/v1/copilot/voice/speak` | `403` |
 | `copilot` | 5 | `chat without consent` | `POST /api/v1/copilot/chat` | `403`, `consent_required` |
 | `copilot` | 6 | `voice without consent` | `POST /api/v1/copilot/voice/transcribe` | `403`, `consent_required` |
 | `copilot` | 7 | `my conversations` | `GET /api/v1/copilot/conversations` | `200` |
@@ -54,7 +54,7 @@ Toàn bộ 60 request dưới đây nằm trong `docs/course/soa/api/postman/{ac
 | `copilot` | 9 | `rename missing conv` | `PATCH /api/v1/copilot/conversations/00000000-...` | `404`, `conversation_not_found` |
 | `copilot` | 10 | `delete missing conv` | `DELETE /api/v1/copilot/conversations/00000000-...` | `404`, `conversation_not_found` |
 | `copilot` | 11 | `rate missing answer` | `PUT /api/v1/copilot/messages/00000000-.../feedback` | `404`, `message_not_found` |
-| `copilot` | 12 | `consent voice=True` | `PUT /api/v1/users/me/consents/voice` | `200` |
+| `copilot` | 12 | `consent wappi=True` | `PUT /api/v1/users/me/consents/wappi` | `200` |
 | `copilot` | 13 | `unsupported audio` | `POST /api/v1/copilot/voice/transcribe` | `422`, `audio_type_unsupported` |
 | `copilot` | 14 | `empty recording` | `POST /api/v1/copilot/voice/transcribe` | `422`, `audio_empty` |
 | `copilot` | 15 | `delete all conversations` | `DELETE /api/v1/copilot/conversations` | `204` |
@@ -145,13 +145,13 @@ Pop-Location
 
 Cổng Envoy chủ ý trả `404` cho `/docs`, `/redoc` và `/openapi.json` (`envoy/envoy.yaml:151-152`). Toàn bộ đặc tả OpenAPI được xuất tĩnh bằng `services/core/scripts/export_openapi.py` vào thư mục `docs/course/soa/api/` và kiểm tra khớp mã nguồn bởi `tests/contract/test_openapi_contract.py` và `services/text2sql/tests/test_openapi_contract.py`.
 
-*Bảng C.1. Tổng hợp 5 tệp OpenAPI của hệ thống (tổng 129 operation, gồm 124 endpoint nghiệp vụ và 5 endpoint `/health`).*
+*Bảng C.1. Tổng hợp 5 tệp OpenAPI của hệ thống (tổng 130 operation, gồm 125 endpoint nghiệp vụ và 5 endpoint `/health`).*
 
 | Service | Tệp OpenAPI | Tổng số op (không tính `/health`) | Các nhóm endpoint chính |
 |---|---|---:|---|
 | `account` | `docs/course/soa/api/openapi-account.json` | 19 (18) | Hồ sơ và đồng ý (`/users/me`, `/users/me/consents`, `/users/me/outbound`, `/users`), khách demo (`/demo/homes`, `/demo/homes/{key}/view`, `/guest`, `/guest/mobile`, `/guest/refresh`, `/guest/logout`), lời mời và thành viên (`/homes/current/invites`, `/homes/invites/accept`, `/homes/current/members`, `/membership`) |
 | `energy` | `docs/course/soa/api/openapi-energy.json` | 31 (30) | Nhà và quyền riêng tư (`/homes/current`, `/privacy`, `/history`, `/provinces`), năng lượng (`/energy/overview`, `/series`, `/stream`, `/devices`, `/devices/{id}`, `/activity`, `/weather`, `/expected`), hóa đơn (`/billing/current`, `/history`, `/forecast`, `/devices/forecast`), cảnh báo, kế hoạch và theo dõi (`/insights/alerts`, `/cohort`, `/plans`, `/watches`) |
-| `copilot` | `docs/course/soa/api/openapi-copilot.json` | 10 (9) | Trò chuyện SSE (`/copilot/chat`), hội thoại (`/copilot/conversations`, `/{id}` GET/PATCH/DELETE), đánh giá câu trả lời (`/copilot/messages/{id}/feedback`), giọng nói đang tạm ngưng (`/copilot/voice/transcribe`, `/copilot/messages/{id}/speech`) |
+| `copilot` | `docs/course/soa/api/openapi-copilot.json` | 11 (10) | Trò chuyện SSE (`/copilot/chat`), hội thoại (`/copilot/conversations`, `/{id}` GET/PATCH/DELETE), đánh giá câu trả lời (`/copilot/messages/{id}/feedback`), giọng nói qua OpenRouter (`/copilot/voice/transcribe`, `/copilot/voice/speak`, `/copilot/messages/{id}/speech`) |
 | `notification` | `docs/course/soa/api/openapi-notification.json` | 5 (4) | Tùy chọn thông báo (`/users/me/preferences` GET/PATCH), danh sách thông báo (`/notifications` GET), gửi thư thử (`/notifications/test` POST với `Idempotency-Key`) |
 | `text2sql` | `docs/course/soa/api/openapi-text2sql.json` | 64 (63) | Chia theo 9 tag: `business-model` (14), `expert-rule-management` (10), `glossary-management` (9), `text2sql` (8), `database-connections` (7), `data-dictionary` (6), `metric-management` (5), `database-metadata` (4), `system` (1). Mọi route đều khai báo `401`, `422`, `503` |
 

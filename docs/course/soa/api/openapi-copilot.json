@@ -440,7 +440,7 @@
         "tags": [
           "copilot"
         ],
-        "summary": "Speech to text: the request body is the recording (Content-Type audio/webm, audio/ogg, audio/mp4, audio/mpeg or audio/wav), at most 10 MB",
+        "summary": "Speech to text: the request body is the recording (Content-Type audio/wav, audio/ogg, audio/mp4 or audio/mpeg; not audio/webm, which the model rejects), at most 10 MB",
         "operationId": "transcribe_api_v1_copilot_voice_transcribe_post",
         "parameters": [
           {
@@ -532,6 +532,101 @@
                     }
                   ],
                   "title": "Response 422 Transcribe Api V1 Copilot Voice Transcribe Post"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "voice_rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "voice_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/copilot/voice/speak": {
+      "post": {
+        "tags": [
+          "copilot"
+        ],
+        "summary": "Part of Wappi's answer read aloud as it is written: an MP3 stream (not kept; the web player joins the streams of one answer)",
+        "operationId": "speak_api_v1_copilot_voice_speak_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeakIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "audio/mpeg": {}
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "consent_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "text_empty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationBody"
+                    }
+                  ],
+                  "title": "Response 422 Speak Api V1 Copilot Voice Speak Post"
                 }
               }
             }
@@ -938,6 +1033,31 @@
           "created_at"
         ],
         "title": "MessageRead"
+      },
+      "SpeakIn": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "vi",
+              "en"
+            ],
+            "title": "Lang",
+            "default": "vi"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "SpeakIn"
       },
       "Transcript": {
         "properties": {

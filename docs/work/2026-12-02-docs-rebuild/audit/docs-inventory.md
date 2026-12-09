@@ -2,7 +2,7 @@
 
 Generated 2026-12-02, read-only scan. Scope: wattprint-fastapi, wattprint-nextjs, wattprint-expo, wattprint-agent, wattprint-document, wattprint-video (incl. top-level KICH-BAN.md). No top-level *.md exists at the workspace root. Excluded: node_modules, .venv, dataset, .git, build output (.cxx, build, dist, .next), packages/ui/src/components, and .claude (not a listed repo). Non-doc .txt (airflow requirements, keycloakify resource README) excluded. PDF/PPTX/DOCX only under docs folders or wattprint-document.
 
-Flags: STALE = mentions AstralX or a TTS/STT provider, or last commit before 2026-11-20. DUPLICATE = identical md5, same first heading, same binary stem in one folder, or >80% line overlap (Jaccard). ORPHAN = 0 refs by basename and not README/AGENTS/CLAUDE. SUPERSEDED = superpowers plan/spec whose topic has a later docs/work folder (manual topic map).
+Flags: STALE = mentions the former provider or a TTS/STT provider, or last commit before 2026-11-20. DUPLICATE = identical md5, same first heading, same binary stem in one folder, or >80% line overlap (Jaccard). ORPHAN = 0 refs by basename and not README/AGENTS/CLAUDE. SUPERSEDED = superpowers plan/spec whose topic has a later docs/work folder (manual topic map).
 
 Limits: refs = other files containing the basename (rg -w, ignores .gitignored files). Binary PDFs are not content-scanned for STALE. 'no git' = wattprint-document is not a repo; 'untracked' = no commit history.
 
@@ -286,9 +286,9 @@ Limits: refs = other files containing the basename (rg -w, ignores .gitignored f
 | wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/04_foundation_fewshot_feedback.md | 220 | untracked | 0 | ORPHAN | Foundation models, self-supervised pretraining, few-/zero-shot, LLM-based, test-time adaptation and user-feedback approaches for NILM (state as of 2026-12-02) |
 | wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/05_sampling_features_sense.md | 140 | untracked | 0 | ORPHAN | Sampling rate, feature richness, cheap metering and Sense-class products for self-learning residential NILM |
 | wattprint-fastapi/docs/work/2026-12-02-nilm-self-discovery/research_notes/NILM tự học hộ mới/06_energy_journal_landscape.md | 97 | untracked | 0 | ORPHAN | Energy-journal NILM landscape 2023-2026 (scope-limited pass, 2026-12-02) |
-| wattprint-fastapi/docs/work/2026-12-02-remove-astralx/intent.md | 5 | untracked | 15 | STALE | Remove AstralX, suspend voice |
-| wattprint-fastapi/docs/work/2026-12-02-remove-astralx/plan.md | 10 | untracked | 4 | DUPLICATE,STALE | Plan |
-| wattprint-fastapi/docs/work/2026-12-02-remove-astralx/spec.md | 18 | untracked | 26 | DUPLICATE,STALE | Spec |
+| wattprint-fastapi/docs/work/2026-12-02-remove-old-provider/intent.md | 5 | untracked | 15 | STALE | Remove the old voice/LLM provider, suspend voice |
+| wattprint-fastapi/docs/work/2026-12-02-remove-old-provider/plan.md | 10 | untracked | 4 | DUPLICATE,STALE | Plan |
+| wattprint-fastapi/docs/work/2026-12-02-remove-old-provider/spec.md | 18 | untracked | 26 | DUPLICATE,STALE | Spec |
 | wattprint-fastapi/scripts/README.md | 22 | 2026-11-26 | 86 | - | scripts/ |
 
 ## wattprint-nextjs

@@ -84,7 +84,7 @@ Kế hoạch chi tiết: [plan-d0.md](plan-d0.md).
 - [x] Đ2-B2 Thiết lập `copilot_ai_detail_default` (ban đầu `daily`) trong `app/config.py`; `Ctx` mang mức hiệu lực; `query_data` tạo token theo mức đó
 - [x] Đ2-B3 Ở mức `daily`: `standby` không chạy và nói vì sao; `alerts` chỉ đưa ngày, bỏ `start_hour` và `at`; rà `explain_usage`, `create_watch`, `list_watches`, `propose_plan` · R3.2
 - [x] Đ2-B4 Gọi `redact` ở một chỗ, trước bước kiểm duyệt, tìm tài liệu, chat và bản chữ giọng nói; test: bước kiểm duyệt nhận câu đã che · R3.7
-- [x] Đ2-B5 Thêm `provider: {zdr: true, data_collection: "deny"}` vào lời gọi OpenRouter (chat, kiểm duyệt, embeddings); thử một lời gọi thật; lỗi thì lùi sang AstralX và ghi lại · R3.8
+- [x] Đ2-B5 Thêm `provider: {zdr: true, data_collection: "deny"}` vào lời gọi OpenRouter (chat, kiểm duyệt, embeddings); thử một lời gọi thật; lỗi thì lùi sang nhà cung cấp cũ và ghi lại · R3.8
 - [x] Đ2-B6 `PATCH /homes/current` nhận `ai_detail`, chỉ chủ nhà
 
 **[T2S]**
@@ -95,7 +95,7 @@ Kế hoạch chi tiết: [plan-d0.md](plan-d0.md).
 - [x] Đ2-C1 Chạy eval Wappi một nhà, một lượt ở mức `hourly` và `daily`; ghi số thật vào `docs/eval/` · R6.6
 
 Ghi chú Đ2 (2026-11-28): kế hoạch [plan-d2.md](plan-d2.md). Đã áp lên dev (`5f7ab6bb083c`, `5a085853fca0`), 4 nhà
-demo đặt `hourly`. ZDR thử thật với 4 model, không cần AstralX. R3.7 vốn đã che trước khi lưu, chỉ thêm test. Review
+demo đặt `hourly`. ZDR thử thật với 4 model, không cần nhà cung cấp cũ. R3.7 vốn đã che trước khi lưu, chỉ thêm test. Review
 một vòng: sửa 2 Must (giờ trong cảnh báo `odd_hour`, nhắc tùy chỉnh trên số theo giờ ở nhà `daily`) và 3 Minor.
 Eval hai mức: docs/eval/d2-ai-detail-2026-11-28.md: điểm gần như bằng nhau, chỉ hai câu về điện chờ khác ở mức `daily`.
 
@@ -212,7 +212,7 @@ Còn: W1; chưa review R1. `widgets` trong `ai_message.reply` vẫn giữ mãi (
 
 **[DOC]**
 - [x] Đ8-C1 Bộ sơ đồ phân tích hệ thống trong `docs/diagrams/privacy/` (mỗi sơ đồ có file `.html` nguồn và `.svg`) · R6.1
-  - [x] Đ8-C1a Danh sách tác nhân: chủ nhà, người thân (đầy đủ, chỉ theo ngày), khách demo, admin, người bảo trì, công tơ, các worker, Wappi, dịch vụ ngoài (OpenRouter, AstralX, OpenWeather, Telegram, Google, SMTP)
+  - [x] Đ8-C1a Danh sách tác nhân: chủ nhà, người thân (đầy đủ, chỉ theo ngày), khách demo, admin, người bảo trì, công tơ, các worker, Wappi, dịch vụ ngoài (OpenRouter, nhà cung cấp cũ, OpenWeather, Telegram, Google, SMTP)
   - [x] Đ8-C1b BFD phân rã chức năng: thu số đo → lưu theo bậc → tách thiết bị → hóa đơn, dự báo, cảnh báo → Wappi → quản lý quyền riêng tư (đồng ý, mức xem, xóa, nhật ký)
   - [x] Đ8-C1c Ma trận tác nhân × chức năng (ai được làm gì), sinh từ bảng thử quyền Đ1 để khớp với test
   - [x] Đ8-C1d Ma trận tác nhân × quyền truy cập dữ liệu: mỗi kho dữ liệu (thô, phút, giờ, ngày, hóa đơn, lượt bật/tắt, trò chuyện, đồng ý, nhật ký gửi ra ngoài) × tác nhân → Đọc/Ghi/Xóa và mức chi tiết
@@ -241,7 +241,7 @@ Còn: W1; chưa review R1. `widgets` trong `ai_message.reply` vẫn giữ mãi (
 
 - [ ] **[LEGAL]** Đối chiếu các điều luật đã trích với bản Công báo trước khi đưa vào hồ sơ và trang chính sách
 - [ ] **[LEGAL]** Quyết định ai lập hồ sơ chuyển dữ liệu ra nước ngoài
-- [ ] **[OPS]** Hỏi AstralX: máy chủ đặt ở đâu, giữ dữ liệu bao lâu
+- [ ] **[OPS]** Hỏi nhà cung cấp cũ: máy chủ đặt ở đâu, giữ dữ liệu bao lâu
 - [ ] **[OPS]** Bật chế độ không lưu dữ liệu ở cấp tài khoản OpenRouter; lưu bản thỏa thuận xử lý dữ liệu đang áp dụng
 - [ ] **[OPS]** Kiểm máy prod: TLS, mã hóa ổ đĩa, sao lưu
 

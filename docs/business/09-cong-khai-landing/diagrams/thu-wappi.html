@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạng thái bản thử Wappi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #ffffff;   /* white-smoke */
+      --color-ink:     #16392c;   /* jet-black */
+      --color-muted:   #526b5e;   /* blue-slate */
+      --color-accent:  #155737;   /* burnt-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 960px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 { font: 600 1.75rem/1.2 var(--font-sans); margin-bottom: 1.5rem; }
+    .name { font: 600 14px var(--font-sans); fill: #16392c; }
+    .sub { font: 400 11px var(--font-mono); fill: #5b6b63; }
+    .edge-label { font: 500 11px var(--font-sans); fill: #526b5e; }
+    .legend { font: 400 11px var(--font-sans); fill: #5b6b63; }
+    .note { font: italic 400 16px var(--font-serif); fill: #16392c; }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Trạng thái Wappi công khai</p>
+    <h1>Trạng thái bản thử Wappi</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="thu-wappi-title thu-wappi-desc">
+        <title id="thu-wappi-title">Trạng thái bản thử Wappi</title>
+        <desc id="thu-wappi-desc">Bản thử phát lại một câu hỏi có sẵn qua hai khoảng chờ và hiện câu trả lời tĩnh, với khả năng chọn lại bất cứ lúc nào.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+
+        </defs>
+        <rect width="960" height="316" fill="#ffffff"/>
+        <path d="M94 132 C108 132 116 132 132 132" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M272 132 C296 132 336 132 372 132" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M512 132 C532 132 548 132 564 132" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M704 132 C720 132 736 132 756 132" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <g><rect x="96" y="104" width="32" height="20" rx="4" fill="#ffffff"/><text x="112" y="117" text-anchor="middle" class="edge-label">Mở</text></g>
+        <g><rect x="276" y="104" width="92" height="20" rx="4" fill="#ffffff"/><text x="322" y="117" text-anchor="middle" class="edge-label">Chọn / tự chạy</text></g>
+        <g><rect x="516" y="104" width="44" height="20" rx="4" fill="#ffffff"/><text x="538" y="117" text-anchor="middle" class="edge-label">700 ms</text></g>
+        <g><rect x="708" y="104" width="44" height="20" rx="4" fill="#ffffff"/><text x="730" y="117" text-anchor="middle" class="edge-label">1,1 s</text></g>
+        <circle cx="88" cy="132" r="6" fill="#16392c"/>
+        <g><rect x="132" y="92" width="140" height="80" rx="8" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="202" y="128" class="name" text-anchor="middle">Chờ chọn</text><text x="202" y="148" class="sub" text-anchor="middle">idle</text></g>
+        <g><rect x="372" y="92" width="140" height="80" rx="8" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="442" y="128" class="name" text-anchor="middle">Đọc câu hỏi</text><text x="442" y="148" class="sub" text-anchor="middle">reading</text></g>
+        <g><rect x="564" y="92" width="140" height="80" rx="8" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="634" y="128" class="name" text-anchor="middle">Đang xử lý</text><text x="634" y="148" class="sub" text-anchor="middle">working</text></g>
+        <g><rect x="756" y="92" width="140" height="80" rx="8" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.2"/><text x="826" y="128" class="name" text-anchor="middle">Hiện câu trả lời</text><text x="826" y="148" class="sub" text-anchor="middle">done</text></g>
+        <text x="132" y="216" class="note">Chọn một câu ở bất kỳ trạng thái nào để bắt đầu lại từ bước đọc.</text>
+        <g><line x1="96" y1="256" x2="864" y2="256" stroke="#cbdace"/><circle cx="112" cy="285" r="6" fill="#16392c"/><text x="129" y="289" class="legend">Bắt đầu</text><rect x="312" y="278" width="16" height="14" rx="4" fill="#ffffff" stroke="#16392c"/><text x="337" y="289" class="legend">Trạng thái</text><rect x="520" y="278" width="16" height="14" rx="4" fill="rgba(21,87,55,0.08)" stroke="#155737"/><text x="545" y="289" class="legend">Hiện kết quả</text><path d="M728 285h16" stroke="#526b5e" marker-end="url(#arrow)"/><text x="753" y="289" class="legend">Chuyển trạng thái</text></g>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

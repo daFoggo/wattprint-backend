@@ -7,7 +7,7 @@ Duyệt: user giao quyền, 2026-12-02. Lane L. Chuẩn viết: memory `document
 
 | # | Giả định |
 |---|---|
-| G1 | Chỉ bắt đầu khi lane remove-astralx qua R1. Không sửa file mà lane đó đang sửa |
+| G1 | Chỉ bắt đầu khi lane remove-old-provider qua R1. Không sửa file mà lane đó đang sửa |
 | G2 | Giữ tên file có nhiều link trỏ vào (`keycloak-auth.md`, `database-design.md`, `nilm-datasets.md`) và viết lại nội dung tại chỗ |
 | G3 | `docs/work/**` và `docs/superpowers/**` ở mọi repo là lịch sử, không sửa. Nhắc tên file dạng chữ trong lịch sử thì được; link markdown thật không được gãy |
 | G4 | File do script sinh ra giữ nguyên; chỉ thêm ghi chú ở doc trỏ tới |
@@ -28,7 +28,7 @@ Duyệt: user giao quyền, 2026-12-02. Lane L. Chuẩn viết: memory `document
 | fastapi | `docs/nilm-datasets.md` | sửa | `dataset/`, `scripts/*_to_refit.py` |
 | fastapi | `docs/soa/requirement-map.md`, `docs/web/requirement-map.md`, `docs/ba/business-flows.md` | mới | các bảng dưới |
 | fastapi | `docs/deliverables/AI26C0062/` | chuyển từ wattprint-document | bản cuối pptx/pdf, wappi-assets |
-| fastapi | `chatbot-eval.md`, `rag-research.md`, `PROJECT_CONTEXT.md`, `WattPrint Pitch Deck.md`, `evidence/privacy*.md` | thêm một dòng ghi chú mốc thời gian | spec remove-astralx |
+| fastapi | `chatbot-eval.md`, `rag-research.md`, `PROJECT_CONTEXT.md`, `WattPrint Pitch Deck.md`, `evidence/privacy*.md` | thêm một dòng ghi chú mốc thời gian | spec remove-old-provider |
 | nextjs | `README.md`, `docs/handoff.md`, `docs/authentication.md`, `docs/providers.md`, `docs/data-fetching.md`, `docs/advanced-patterns.md` (bỏ Redis), `.claude/rules/dashboard-data.md`, skill `caching.md`, `AGENTS.md` | sửa | `compose.yaml`, `apps/*/next.config.ts`, `proxy.ts`, `lib/{http,dal}.ts`, `features/auth/actions.ts`, `packages/auth/src/*` |
 | nextjs | `docs/client-state.md` | xóa (AFTER) | không có user zustand nào |
 | expo | `README.md`, `docs/architecture.md`, `docs/data-fetching.md` | sửa | `package.json`, `src/app/**`, `auth-client.ts` |
@@ -113,7 +113,7 @@ Mỗi dòng xử lý ở task ghi bên phải. Nguồn đầy đủ: `audit/back
 | E8–E11 | `README.md`, `app/modules/README.md`, `.claude/rules/*` | câu bị cắt; đồ thị import; thiếu job cleanup, nilm_lag; ngoại lệ `meter.py`; tên mục "Trợ lý Wappi" | T3 |
 | E12 | `keycloak-auth.md` | AI service dùng chung JWKS → `X-Service-Key`; "319 test"; "web chỉ gọi Overview" | T5 |
 | E13–E21 | `database-design*.md` | path `app/services/*` → `app/modules/<m>/services/*`; poll → SSE; series_id uuid; 3 phiên bản giá có chia ngày, VAT đã xác nhận; executor SQL do agent làm; "26 revision" → đếm thật; thiếu 11 bảng; role owner/member/viewer | T4 |
-| E22–E23 | `rag-research.md`, `chatbot-eval.md`, Pitch Deck | thêm dòng mốc: AstralX gỡ 2026-12-02; 5 bậc giá từ 2026-11-01 | T8 |
+| E22–E23 | `rag-research.md`, `chatbot-eval.md`, Pitch Deck | thêm dòng mốc: nhà cung cấp cũ gỡ 2026-12-02; 5 bậc giá từ 2026-11-01 | T8 |
 | E24–E29 | agent README, handbook, AGENTS | schema `technical` vs `public`; mã hóa đã làm; chat gọi cả `/chat`; `iso_datetime`; 10 module; `alembic check` kết quả thật | T7 |
 | X1–X4, X6 | nextjs `authentication.md`, `providers.md` | `signInWithKeycloakAction` → `signInWithGoogleAction`/`signInWithEmailAction`; `SignOutMenuItem` → `SignOutButton`; editor/admin → chỉ `account:view`; role `user` → `customer`; web chỉ kiểm `azp` | T5 |
 | X5, X7–X15 | nextjs/expo docs, landing | `lib/clock.ts`/`getToday` → `getTodayUsual`; `/api/copilot/voice/*`; tên repo; Plegma vs REFIT; Pro/nhãn nguồn chưa có; expo "base"/auth đã xong/pin version; "admin shell" | T6 |

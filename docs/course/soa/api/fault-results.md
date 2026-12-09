@@ -206,4 +206,4 @@ Lệnh tái lập: `evidence.md`, mục "BE-5".
 
 # Newman sau khi bật `CONSENT_ENFORCED=true` (09/12/2026)
 
-Bốn bộ chạy lại với `api` và `account` đặt `CONSENT_ENFORCED=true` (`docker exec btl-wattprint-account printenv CONSENT_ENFORCED` trả `true`): account 23, energy 24, copilot 25, notification 16 assertion, 0 lỗi. Ba ca consent (`consent wappi=False`, `consent voice=False`, `chat without consent -> 403 consent_required`) xanh. Đầu ra đầy đủ: `newman-run.txt`, qua Envoy `localhost:21093`.
+Bốn bộ chạy lại với `api` và `account` đặt `CONSENT_ENFORCED=true` (`docker exec btl-wattprint-account printenv CONSENT_ENFORCED` trả `true`): account 23, energy 24, copilot 25, notification 16 assertion, 0 lỗi. Ba ca consent (`consent wappi=False`, `speak without consent`, `chat without consent -> 403 consent_required`) xanh. Đầu ra đầy đủ: `newman-run.txt`, qua Envoy `localhost:21093`.

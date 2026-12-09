@@ -1,6 +1,6 @@
 # Backend audit, 2026-12-02
 
-Scope: `wattprint-fastapi` (FastAPI + TimescaleDB) and `wattprint-agent` (text2sql service). Read-only. Voice/AstralX is treated as being removed (uncommitted edits by another agent are untouched). Paths are relative to each repo; `agent:` = wattprint-agent. Tests were not run; tool hooks reported ruff errors in another agent's untracked `scripts/nilm_e0.py` and `tests/test_nilm_e0.py` (not touched).
+Scope: `wattprint-fastapi` (FastAPI + TimescaleDB) and `wattprint-agent` (text2sql service). Read-only. Voice and the former provider are treated as being removed (uncommitted edits by another agent are untouched). Paths are relative to each repo; `agent:` = wattprint-agent. Tests were not run; tool hooks reported ruff errors in another agent's untracked `scripts/nilm_e0.py` and `tests/test_nilm_e0.py` (not touched).
 
 ## 1. As-built architecture
 
@@ -184,7 +184,7 @@ Gap found: no endpoint creates a home, claims a meter, or accepts real meter rea
 | docs/database-design-guide.md:44-49,56,63,66,110 | only REFIT seed; NILM has no code; old paths | seed_demo_homes + replay; nilm worker exists (nilm/worker.py); paths under app/modules | update |
 | docs/database-design-guide.md:187,208,215,279,313 | role owner/member; kind "tb_device"; conversation columns; 254 db tests | owner/member/viewer; kind 'device'; plus pinned, updated_at; 260 | update |
 | docs/database-design-guide.md §5 (176-301) | table catalogue | missing tb_watch, tb_savings_plan, tb_notification_log, tb_alert_feedback, tb_expect_*, tb_nilm_model, tb_home_weather_hourly, tb_user_preference, tb_demo_scenario, cat_province, ai_speech | add |
-| docs/rag-research.md:16-17,50; docs/chatbot-eval.md:48-52,69 | AstralX fallback and judges | removed; chatbot-eval is a dated measurement | add historical note |
+| docs/rag-research.md:16-17,50; docs/chatbot-eval.md:48-52,69 | former-provider fallback and judges | removed; chatbot-eval is a dated measurement | add historical note |
 | docs/WattPrint Pitch Deck.md:29,30,54,87,105 | 6-tier tariff | 5 tiers since 2026-11-01 (tariff_doc_code.py:18) | note as historical |
 | Obsolete as a whole | docs/database-audit.md (1340 lines, PG17 build log, energy/ops schemas), docs/database-design.md sections 1-6 (duplicates the guide), docs/nilm-eval.md (2026-11-17 snapshot of houses 2 and 5), docs/PROJECT_CONTEXT.md | candidates to archive or delete | - |
 | Checked fine | docs/soa/*, docs/system/architecture/README.md, legal-basis.md, keycloak-auth.md decisions | - | - |

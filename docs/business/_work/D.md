@@ -1,0 +1,2 @@
+Bạn là worker D. Đọc D:\Dev_Projects\project-wattprint\docs\business\_work\spec.md rồi làm trọn các thư mục: 07-tro-ly-copilot, 08-text2sql, 09-cong-khai-landing (trong docs\business\). Code nằm ở D:\Dev_Projects\project-wattprint\{wattprint-fastapi,wattprint-nextjs,wattprint-expo}. Kết quả: README.md + diagrams/ cho mỗi thư mục; worker_done kèm số endpoint, số màn, số diagram, kết quả hai script kiểm tra và những chỗ chưa kiểm được. Rà thật kỹ, từng file.
+Placement: this machine (local), the user named it.

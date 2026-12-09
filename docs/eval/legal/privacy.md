@@ -1,6 +1,6 @@
 # Minh chứng: bảo vệ dữ liệu nếp sinh hoạt
 
-Cập nhật 2026-12-02: AstralX đã gỡ khỏi hệ thống, giọng nói tạm ngưng (xem [spec gỡ AstralX](../../work/2026-12-02-remove-astralx/spec.md)). Hiện chỉ OpenRouter nhận chat và embedding; các tuyến giọng nói trả 503 và không gửi gì. Các dòng nhắc AstralX dưới đây mô tả trạng thái trước ngày đó, và dữ liệu đã gửi trước đó vẫn được công bố.
+Cập nhật 2026-12-09: nhà cung cấp giọng nói và LLM cũ đã gỡ khỏi hệ thống 2026-12-02 (xem [spec gỡ nhà cung cấp cũ](../../work/2026-12-02-remove-old-provider/spec.md)). Hiện chỉ OpenRouter nhận chat, embedding và giọng nói. Giọng nói chạy lại qua OpenRouter (chuyển giọng thành chữ `microsoft/mai-transcribe-2.5`, đọc `microsoft/mai-voice-2.1-flash`; OpenRouter định tuyến tới Microsoft); mọi lời gọi kèm `provider: {zdr: true, data_collection: "deny"}`; 503 `voice_unavailable` nghĩa là thiếu khóa hoặc OpenRouter lỗi. Giọng nói dùng chung đồng ý `wappi` với chat (không còn hộp riêng); `/copilot/voice/speak` đọc to câu trả lời đang viết, không lưu. Các dòng nhắc nhà cung cấp cũ dưới đây mô tả trạng thái trước ngày gỡ, và dữ liệu đã gửi trước đó vẫn được công bố.
 
 Hiện trạng ngày 28/11/2026, đã triển khai lên prod (dev và prod chung API và database). Trang này đối chiếu với mã nguồn; các test nêu dưới đây là test có
 trong repo, **không được chạy lại khi viết trang này**. Yêu cầu gốc:
@@ -78,14 +78,14 @@ cho dịch vụ ngoài không xóa được từ WattPrint.
 | Một cửa ra chung; địa chỉ bên ngoài chỉ nằm ở cấu hình và cửa này | `libs/wattprint_common/wattprint_common/outbound.py`; `services/core/tests/test_outbound.py` |
 | Nhật ký mỗi lần gửi (bên nhận, mục đích, loại dữ liệu, mức; không ghi nội dung), xem 30 ngày, giữ 90 ngày | `services/account/tests/test_consent.py::test_outbound_merges_the_three_senders_newest_first` |
 | Mỗi câu trả lời của Wappi kèm danh sách đã gửi | `services/copilot/tests/test_copilot_api.py::test_each_answer_lists_what_it_sent_out` |
-| Đồng ý theo mục đích (Wappi, giọng nói, email), mỗi lần đổi thêm một dòng; chưa đồng ý thì máy chủ từ chối (bật trên prod) | `services/account/tests/test_consent.py` (test tự bật việc chặn nếu cần) |
+| Đồng ý theo mục đích (`wappi` phủ cả chat và giọng nói, `email`), mỗi lần đổi thêm một dòng; chưa đồng ý thì máy chủ từ chối (bật trên prod) | `services/account/tests/test_consent.py` (test tự bật việc chặn nếu cần) |
 | Bấm 👎 chỉ gửi đánh giá; nội dung đi Telegram khi người dùng tích chọn | `tests/contract/test_outbound_merge.py::test_a_shared_thumbs_down_shows_in_my_outbound_log` |
 | API tóm tắt "đang giữ gì, từ ngày nào" | `GET /homes/current/privacy`; `services/core/tests/test_privacy_overview.py` |
 
 | Bên nhận | Nhận gì |
 |---|---|
-| OpenRouter (ngoài Việt Nam) | Câu hỏi đã che, hội thoại, số liệu theo mức ngày hoặc giờ |
-| ~~AstralX~~ (đã gỡ 2026-12-02; dữ liệu đã gửi trước đó vẫn được công bố; vị trí máy chủ chưa từng rõ) | Trước ngày gỡ: như trên khi làm dự phòng; âm thanh gốc (không che được); câu trả lời cần đọc. Nay không gửi gì |
+| OpenRouter (ngoài Việt Nam; chuyển tiếp giọng nói tới các mô hình của Microsoft) | Câu hỏi đã che, hội thoại, số liệu theo mức ngày hoặc giờ; âm thanh gốc khi nói với Wappi (không che được); câu trả lời cần đọc to |
+| ~~Nhà cung cấp cũ~~ (đã gỡ 2026-12-02; dữ liệu đã gửi trước đó vẫn được công bố; vị trí máy chủ chưa từng rõ) | Trước ngày gỡ: như trên khi làm dự phòng; âm thanh gốc (không che được); câu trả lời cần đọc. Nay không gửi gì |
 | OpenWeather | Tọa độ tỉnh, không kèm người |
 | Telegram | Đánh giá 👎; nội dung nếu người dùng tích |
 | SMTP | Địa chỉ email, cảnh báo, tóm tắt tuần |
@@ -98,7 +98,7 @@ Chụp ngày 28/11/2026: một phần trên prod, phần còn lại trên dashbo
 - [x] `ANH-1` Trang Quyền riêng tư (khách demo trên prod): [ảnh](privacy/anh/0-man-hinh-01-quyen-rieng-tu-chu-nha.png)
 - [x] `ANH-2` Trang Quyền riêng tư, thành viên chỉ theo ngày: [ảnh](privacy/anh/2-gioi-han-quyen-09-man-hinh-thanh-vien-theo-ngay.png)
 - [x] `ANH-3` Hộp đồng ý Wappi: [ảnh](privacy/anh/4-dich-vu-ngoai-04-man-hinh-dong-y-wappi.png)
-- [x] `ANH-4` Hộp đồng ý giọng nói: [ảnh](privacy/anh/4-dich-vu-ngoai-05-man-hinh-dong-y-giong-noi.png)
+- [x] `ANH-4` Hộp đồng ý giọng nói (chụp 28/11, trước khi gộp vào đồng ý Wappi): [ảnh](privacy/anh/4-dich-vu-ngoai-05-man-hinh-dong-y-giong-noi.png)
 - [x] `ANH-5` Dòng báo dưới ô chat và mục "Đã gửi ra ngoài": [ảnh](privacy/anh/4-dich-vu-ngoai-06-man-hinh-thong-bao-va-da-gui.png)
 - [x] `ANH-6` Hộp xác nhận xóa lịch sử: [ảnh](privacy/anh/3-xoa-lich-su-03-man-hinh-xac-nhan-xoa.png)
 
@@ -108,7 +108,7 @@ Chụp ngày 28/11/2026: một phần trên prod, phần còn lại trên dashbo
 2. Người "theo ngày": số hôm nay của từng thiết bị và tiền điện hôm nay vẫn chạy liên tục ([attacks.md](privacy/attacks.md) "Còn mở").
 3. Chưa tự thử đủ ba loại người dùng và chưa chạy checklist UX (Đ6-W9 trong [checklist](../../work/2026-11-28-privacy-load-data/checklist.md)).
 4. Câu chữ trang chính sách về chặn đồng ý và dọn dữ liệu đã sửa trong repo web; trang trên prod đổi ở lần triển khai web kế tiếp.
-5. AstralX (đã gỡ 2026-12-02): dữ liệu gửi trước đó nằm ở nơi chưa biết, thời gian giữ chưa biết; không bao giờ gửi kèm yêu cầu không lưu. Không còn gửi mới.
+5. Nhà cung cấp cũ (đã gỡ 2026-12-02): dữ liệu gửi trước đó nằm ở nơi chưa biết, thời gian giữ chưa biết; không bao giờ gửi kèm yêu cầu không lưu. Không còn gửi mới.
 6. Che dữ liệu cá nhân chỉ theo mẫu, chưa nhận ra tên người và địa chỉ.
 7. Tệp mô hình tách thiết bị riêng của nhà chưa xóa theo tài khoản (hiện chỉ huấn luyện từ dữ liệu công khai).
 8. Đã thử tấn công ([attacks.md](privacy/attacks.md)); chưa kiểm cấu hình bảo mật máy prod.

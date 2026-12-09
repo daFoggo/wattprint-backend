@@ -12,7 +12,7 @@ aloud (text to speech), not like chat text.
 ## Goals
 1. ~60 scenarios by user need (history, estimate, cause, advice, day/hour data, comparison, vague, off-topic,
    legal/tariff documents, safety), each with a check that needs no model where a number can be checked.
-2. Three judges from different model families (AstralX: claude-haiku-5-5, qwen3.8-27b, agentx_llm_pro), blind to who
+2. Three judges from different model families (former provider: claude-haiku-5-5, qwen3.8-27b, a chat model of its own), blind to who
    answered, scoring correctness, completeness, actionability, tone, speakability; majority verdict plus mean score.
 3. A baseline run, changes, and a re-run on the same scenarios: a before/after table with real numbers only.
 4. RAG over legal and tariff documents (tb_document/tb_chunk exist, empty): research report first, then build the
@@ -27,7 +27,7 @@ Inventing numbers. A judge that sees which model answered. Tuning the prompt to 
 held-out phrasing, see Areas of concern). Quoting a law that was not read from a source.
 
 ## Constraints
-Backend conventions (module layout, no module docstrings, UUIDv7 keys, Python 3.14). Provider: AstralX only (OpenRouter
+Backend conventions (module layout, no module docstrings, UUIDv7 keys, Python 3.14). Provider: the former provider only (OpenRouter
 returns 400). Citations use the existing source keys. Prior eval limits stay documented.
 
 ## Approaches (decided by me, the user handed over the how)
@@ -39,6 +39,6 @@ returns 400). Citations use the existing source keys. Prior eval limits stay doc
 ## Areas of concern
 - Judges share blind spots; report their agreement (how often all three agree) next to scores.
 - Overfitting to the scenario set: split scenarios into tune and held-out sets; report both.
-- AstralX embeddings and judges cost money: print token cost per run.
+- The former provider's embeddings and judges cost money: print token cost per run.
 - Legal text copyright and accuracy: store only text read from the cited source, keep its URL and read date.
 - Speakability rules must not change figures or units.

@@ -9,7 +9,7 @@ Lane L (migration, auth, copilot, web). Một vòng review (opus). Base: snapsho
   (user, purpose). Chưa có dòng = chưa đồng ý. `CONSENT_VERSION = "2026-11-28"` (đổi lời mời thì đổi số, người dùng
   phải đồng ý lại).
 - **Cổng ra ngoài** `app/common/outbound.py`:
-  - `PARTIES`: `openrouter`, `astralx`, `openweather`, `telegram`, `smtp`, `text2sql` (nội bộ nhưng chuyển tiếp
+  - `PARTIES`: `openrouter`, (nhãn nhà cung cấp cũ), `openweather`, `telegram`, `smtp`, `text2sql` (nội bộ nhưng chuyển tiếp
     câu hỏi tới OpenRouter, nên ghi là `openrouter` qua text2sql).
   - `await outbound.require(user_id, purpose)` ném `ConsentRequiredError` (403 `consent_required`).
   - `await outbound.record(party, purpose, data, detail, user_id=, home_id=)` ghi một dòng `tb_outbound_log`
