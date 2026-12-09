@@ -184,3 +184,22 @@ Trước (HEAD 31806ba, đọc từ compose, chưa chạy lại): clone sạch d
 Sau (HEAD f26d1ae, một lần chạy duy nhất, KHÔNG hoàn tất): `config` qua; build 22 image mất 189 s (có cache lớp từ stack dev); db, account-db, copilot-db, notification-db, keycloak-db, text2sql-db, mailpit, qdrant, text2sql, text2sql-worker lên; `rabbitmq` bị compose báo unhealthy (log RabbitMQ cho thấy server đã khởi động xong, rồi `erl_crash.dump`), compose dừng với `dependency failed to start`. Ngay sau đó Docker Desktop (VM giới hạn 8 GB, stack dev đang chạy) ngừng trả lời mọi lệnh (`500 Internal Server Error`), nên lần chạy thứ hai và các bước seed, smoke trên clone chưa chạy được. Chưa phân biệt được lỗi RabbitMQ là lỗi cấu hình hay do hết RAM của VM khi hai stack chạy cùng lúc.
 
 Chưa đo: thời gian tới healthy (cả có cache lẫn không cache), seed trong container, `analytics-setup`. `scripts/smoke_up.sh` đã chạy thật trên stack dev: 10 kiểm tra `ok`, `smoke: PASS in 8 s`, Overview 200 trong 0,079 s.
+
+## BE-5: breaker và Newman với `CONSENT_ENFORCED=true` (2026-12-09)
+
+Stack `btl-wattprint` đang chạy, image build từ HEAD (`docker build -f services/core|account|notification|copilot/Dockerfile -t btl-wattprint-<tên> .`, core gắn ba tag api/insight/replay). Kết quả: `docs/course/soa/api/fault-results.md` (mục M8 và Newman).
+
+```powershell
+$env:MSYS_NO_PATHCONV='1'   # không đặt thì Git Bash đổi /tmp/... thành đường Windows và script treo
+foreach ($s in 'energy','text2sql') {
+  & "C:\Program Files\Git\bin\bash.exe" docs/course/soa/api/fault_breaker.sh $s > "docs/work/2026-12-09-course-docs/fault-$s-after-raw.txt" 2>&1
+}
+docker compose -p btl-wattprint ps   # mọi container healthy (qdrant không có healthcheck)
+
+docker exec btl-wattprint-account printenv CONSENT_ENFORCED   # true
+cd docs/course/soa/api/postman
+$env:S = (docker exec btl-wattprint-account printenv WATTPRINT_WEB_CLIENT_SECRET).Trim()
+foreach ($s in 'account','energy','copilot','notification') {
+  npx --yes newman run "$s.postman_collection.json" -e local.postman_environment.json --env-var demoSecret=$env:S --color off
+}
+```

@@ -125,3 +125,10 @@ Còn mock, không nối, kèm lý do (không đoán endpoint):
 | copilot | Chat stream SSE, cần parser riêng, không vừa gói này. |
 | devices (chi tiết) | `GET /energy/devices/{device_id}` có `days`, `power`, `cycles`; chưa có màn chi tiết. |
 - `docs/debt.md`: hàng `billing/queries.ts` đổi lý do (đã gọi API thật, chưa màn lịch sử hóa đơn). Các hàng alerts, plan, energy, `device-icon`, `collapsing-scroll-view` giữ nguyên vì vẫn chưa có nơi import thật.
+
+BE-5 xong (2026-12-09, resume):
+- Chạy `fault_breaker.sh energy` và `text2sql` trên image HEAD: `fault-energy-after-raw.txt`, `fault-text2sql-after-raw.txt`. Kỳ vọng đúng: lời gọi 2 còn 4,2 s (trước 6,6 s), half-open 2,0 s (trước 6,6 s); breaker, bulkhead, hồi phục không đổi. Text2sql dùng image cũ nhưng `ServiceClient` nằm ở copilot nên kết quả không phụ thuộc.
+- Newman 4 bộ với `CONSENT_ENFORCED=true` (kiểm `printenv`): 23/24/25/16 assertion, 0 lỗi, 3 ca consent xanh. `newman-run.txt` ghi lại (cổng 21093).
+- `fault-results.md`: THÊM hai mục cuối (M8 trước/sau, Newman), không viết lại phần cũ vì `demo-runbook.md` và các chương trích số dòng cũ. Ghi rõ: "trước" = image 04/12, gọi trực tiếp `ServiceClient` không qua gateway, pause khác stop. Lệnh tái lập ở `evidence.md` mục BE-5.
+- MÂU THUẪN cần gói docs sửa: `demo-runbook.md:58` (lời gọi 2 là 4,2 s, không phải 6,6 s) và `:60` (half-open thử 2,0 s, không phải 6,6 s); bảng dùng số của `fault-energy-raw.txt` (image cũ), nên đổi sang `fault-energy-after-raw.txt` (dòng thô: 9-10, 15-16 của tệp mới). Tôi không sửa tệp này.
+- Cuối: mọi container btl-wattprint healthy (qdrant không có healthcheck). Chưa làm: không build lại image text2sql, không đo qua gateway (`fault_m7.sh`).

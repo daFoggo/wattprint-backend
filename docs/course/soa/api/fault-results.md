@@ -170,3 +170,40 @@ Gọi agent từ container copilot với claim ký, câu hỏi "How many devices
 
 - Container `notification` và `account` đang chạy image cũ (không mount mã): thiếu consumer `notification.guest`. Phải build lại trước khi đo. Sau khi sửa mã của hai service này cần `up --build`.
 - `docker compose up --build` trên máy này dừng ở lỗi quyền của bake (`additional privileges requested`); build bằng `docker build -f services/<tên>/Dockerfile -t wattprint-<tên> .`.
+
+# M8: breaker, half-open và bulkhead trên container bị `pause` (09/12/2026)
+
+Hai mục này thay cho phép đo breaker cũ: số "trước" và "sau" dưới đây đo cùng một kịch bản bằng `fault_breaker.sh <energy|text2sql>`, khác nhau ở image.
+
+Phạm vi phải đọc cùng với số:
+
+- Đây là lời gọi trực tiếp của `ServiceClient` (`libs/wattprint_common/wattprint_common/http.py`) từ container copilot tới `api:11093` hoặc `text2sql:11093`. Không đi qua Envoy.
+- "Trước" là image build ngày 04/12/2026, chưa có bản sửa half-open (`04255f2`). Đó không phải là phép đo với breaker tắt. Cột "breaker tắt" là pha riêng của script (`fault_breaker.py`, `retries` giữ nguyên, breaker không bao giờ mở).
+- `docker pause` không giống `docker stop`: pause làm kết nối treo tới timeout 2 s, stop cho `ConnectError` ngay (`baseline-fa.md` mục 4). Số giây dưới đây chỉ đúng với trường hợp treo.
+- Script đặt `breaker_open_s = 10` (mặc định 30 s), nên half-open chờ 10 s.
+
+| Pha (energy; text2sql giống hệt, lệch dưới 1 ms) | Trước (image 04/12) | Sau (image HEAD) |
+|---|---|---|
+| Khỏe | 200, 3-28 ms | 200, 3-19 ms |
+| Pause, breaker bật, lời gọi 1 | 504, 6,6 s | 504, 6,6 s |
+| Pause, breaker bật, lời gọi 2 | 504, 6,6 s (vẫn thử đủ 3 lần dù breaker đã mở) | 504, 4,2 s (dừng khi breaker mở) |
+| Lời gọi 3 đến 5 | 503, 0 ms | 503, 0 ms |
+| Half-open sau 10 s: một lần thử | 504, 6,6 s, rồi mở lại (503, 0 ms) | 504, 2,0 s, rồi mở lại (503, 0 ms) |
+| Breaker tắt: 3 lời gọi | 504, 6,6 s mỗi lần | 504, 6,6 s mỗi lần |
+| Bulkhead: 10 lời gọi đồng thời, `max_concurrent=4` | 4 lần 504 (2,0 s), 6 lần 503 (0 ms) | 4 lần 504 (2,0 s), 6 lần 503 (0 ms) |
+| Sau `unpause` | 200, 5-8 ms, breaker đóng ngay | 200, 4-5 ms, breaker đóng sau 0,0 s |
+
+Đọc bảng: bản sửa half-open làm hai dòng thay đổi (lời gọi 2: 6,6 s xuống 4,2 s; lần thử half-open: 6,6 s xuống 2,0 s). Các dòng còn lại không đổi vì không liên quan tới sửa đó. Breaker, bulkhead và hồi phục đã đúng ở image cũ.
+
+Đầu ra thô (cùng thư mục `docs/work/2026-12-09-course-docs/`):
+
+| Kịch bản | Trước | Sau |
+|---|---|---|
+| energy | `fault-energy-raw.txt` | `fault-energy-after-raw.txt` |
+| text2sql | `fault-text2sql-before-raw.txt` | `fault-text2sql-after-raw.txt` |
+
+Lệnh tái lập: `evidence.md`, mục "BE-5".
+
+# Newman sau khi bật `CONSENT_ENFORCED=true` (09/12/2026)
+
+Bốn bộ chạy lại với `api` và `account` đặt `CONSENT_ENFORCED=true` (`docker exec btl-wattprint-account printenv CONSENT_ENFORCED` trả `true`): account 23, energy 24, copilot 25, notification 16 assertion, 0 lỗi. Ba ca consent (`consent wappi=False`, `consent voice=False`, `chat without consent -> 403 consent_required`) xanh. Đầu ra đầy đủ: `newman-run.txt`, qua Envoy `localhost:21093`.

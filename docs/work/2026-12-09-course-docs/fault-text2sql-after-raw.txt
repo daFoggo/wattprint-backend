@@ -1,0 +1,36 @@
+﻿-- pause btl-wattprint-text2sql at 01:20:38
+-- unpause btl-wattprint-text2sql at 01:21:24
+ROW before | 1 | 200 | 226
+ROW before | 2 | 200 | 3
+ROW before | 3 | 200 | 3
+ROW before | 4 | 200 | 2
+ROW before | 5 | 200 | 2
+PAUSE_NOW
+ROW during, breaker on | 1 | 504 text2sql_timeout | 6610
+ROW during, breaker on | 2 | 504 text2sql_timeout | 4206
+ROW during, breaker on | 3 | 503 text2sql_unavailable | 0
+ROW during, breaker on | 4 | 503 text2sql_unavailable | 0
+ROW during, breaker on | 5 | 503 text2sql_unavailable | 0
+-- wait 10 s: the breaker lets one trial call through (half-open)
+ROW during, half-open trial | 6 | 504 text2sql_timeout | 2002
+ROW during, reopened | 7 | 503 text2sql_unavailable | 0
+ROW during, breaker off | 1 | 504 text2sql_timeout | 6610
+ROW during, breaker off | 2 | 504 text2sql_timeout | 6610
+ROW during, breaker off | 3 | 504 text2sql_timeout | 6610
+-- bulkhead: 10 concurrent calls, max_concurrent=4, retries=0, breaker off
+ROW during, bulkhead | 5 | 503 text2sql_unavailable | 0
+ROW during, bulkhead | 6 | 503 text2sql_unavailable | 0
+ROW during, bulkhead | 7 | 503 text2sql_unavailable | 0
+ROW during, bulkhead | 8 | 503 text2sql_unavailable | 0
+ROW during, bulkhead | 9 | 503 text2sql_unavailable | 0
+ROW during, bulkhead | 10 | 503 text2sql_unavailable | 0
+ROW during, bulkhead | 1 | 504 text2sql_timeout | 2004
+ROW during, bulkhead | 2 | 504 text2sql_timeout | 2003
+ROW during, bulkhead | 3 | 504 text2sql_timeout | 2003
+ROW during, bulkhead | 4 | 504 text2sql_timeout | 2003
+UNPAUSE_NOW
+ROW after, breaker on | 1 | 200 | 5
+-- breaker closed 0.0 s after unpause
+ROW after, closed | 1 | 200 | 3
+ROW after, closed | 2 | 200 | 3
+ROW after, closed | 3 | 200 | 2
