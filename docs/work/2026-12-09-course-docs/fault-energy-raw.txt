@@ -1,0 +1,36 @@
+﻿-- pause btl-wattprint-api at 00:21:46
+-- unpause btl-wattprint-api at 00:22:40
+ROW before | 1 | 200 | 26
+ROW before | 2 | 200 | 4
+ROW before | 3 | 200 | 5
+ROW before | 4 | 200 | 4
+ROW before | 5 | 200 | 4
+PAUSE_NOW
+ROW during, breaker on | 1 | 504 energy_timeout | 6611
+ROW during, breaker on | 2 | 504 energy_timeout | 6608
+ROW during, breaker on | 3 | 503 energy_unavailable | 0
+ROW during, breaker on | 4 | 503 energy_unavailable | 0
+ROW during, breaker on | 5 | 503 energy_unavailable | 0
+-- wait 10 s: the breaker lets one trial call through (half-open)
+ROW during, half-open trial | 6 | 504 energy_timeout | 6611
+ROW during, reopened | 7 | 503 energy_unavailable | 0
+ROW during, breaker off | 1 | 504 energy_timeout | 6608
+ROW during, breaker off | 2 | 504 energy_timeout | 6609
+ROW during, breaker off | 3 | 504 energy_timeout | 6609
+-- bulkhead: 10 concurrent calls, max_concurrent=4, retries=0, breaker off
+ROW during, bulkhead | 5 | 503 energy_unavailable | 0
+ROW during, bulkhead | 6 | 503 energy_unavailable | 0
+ROW during, bulkhead | 7 | 503 energy_unavailable | 0
+ROW during, bulkhead | 8 | 503 energy_unavailable | 0
+ROW during, bulkhead | 9 | 503 energy_unavailable | 0
+ROW during, bulkhead | 10 | 503 energy_unavailable | 0
+ROW during, bulkhead | 1 | 504 energy_timeout | 2003
+ROW during, bulkhead | 2 | 504 energy_timeout | 2003
+ROW during, bulkhead | 3 | 504 energy_timeout | 2002
+ROW during, bulkhead | 4 | 504 energy_timeout | 2002
+UNPAUSE_NOW
+ROW after, breaker on | 1 | 200 | 8
+-- breaker closed 0.0 s after unpause
+ROW after, closed | 1 | 200 | 4
+ROW after, closed | 2 | 200 | 3
+ROW after, closed | 3 | 200 | 4
