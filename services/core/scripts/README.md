@@ -19,7 +19,7 @@ Trong container `api` (PYTHONPATH=/code/services/core) (`docker compose exec -T 
 | `preprocess_dataset.py`, `prepare_training_data.py` | Tiền xử lý REFIT và tạo cửa sổ huấn luyện NILM |
 | `eval_nilm.py` | Chấm điểm đầu ra NILM với các ổ cắm đo riêng của REFIT; ghi `docs/eval/nilm/eval.md` |
 | `eval_wappi.py`, `wappi_eval.py`, `wappi_judges.py`, `wappi_scenarios.py` | Đánh giá Wappi: số liệu có khớp service, kiểm tra không cần mô hình, các judge, kịch bản (xem `docs/eval/wappi/eval.md`) |
-| `wappi_speak.py` | Lint câu trả lời cho việc đọc to (tối đa 25 từ, 4 số mỗi câu). Giọng nói đang tạm dừng |
+| `wappi_speak.py` | Lint câu trả lời cho việc đọc to (tối đa 25 từ, 4 số mỗi câu) |
 | `backtest_expect.py` | So mô hình kỳ vọng với hồ sơ theo thứ trong tuần |
 | `check_boundaries.py` | Báo lỗi khi mô-đun import nội bộ mô-đun khác thay vì `api.py` |
 | `check_ownership.py` | Đếm những chỗ còn vượt ranh giới service, so với `ownership_baseline.json` (`--write-baseline` ghi lại mốc) |
