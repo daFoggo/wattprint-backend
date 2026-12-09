@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     openrouter_tts_model: str = "microsoft/mai-voice-2.1-flash"
     openrouter_tts_voice_vi: str = "vi-VN-Harper:MAI-Voice-2.1-Flash"
     openrouter_tts_voice_en: str = "en-US-Harper:MAI-Voice-2.1-Flash"
+    # Reads the whole answer when the main voice cannot start it: MAI has one provider (Azure),
+    # down for hours on 2026-12-10. MP3 like the main one, ZDR-routed, $40/1M characters.
+    # Empty turns it off.
+    openrouter_tts_fallback_model: str = "elevenlabs/eleven-flash-v2.5"
+    openrouter_tts_fallback_voice: str = "george"  # one voice for both languages
     copilot_voice_timeout_s: float = 30.0
     copilot_llm_timeout_s: float = 20.0
     # Chat providers in the order tried (openrouter only today): a down one hands over to the next.

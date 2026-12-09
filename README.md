@@ -133,7 +133,7 @@ Bước này chỉ cần khi đổi giá trị: `docker-compose.yml` đã mang s
 | `TEXT2SQL_DB_PASSWORD`, `ANALYTICS_RO_PASSWORD`, `CONNECTION_ENCRYPTION_KEY` | Mật khẩu database text2sql, role đọc bản sao, và khóa Fernet mã hóa URI nguồn (cách tạo: `.env.example`) |
 | `TEXT2SQL_SERVICE_KEY` | Bắt buộc; ký claim và qua kiểm API của text2sql (`openssl rand -hex 32`) |
 | `GATEWAY_KEY`, `INTERNAL_SERVICE_KEY` | Khóa gateway và khóa gọi nội bộ giữa service |
-| `OPENROUTER_API_KEY`, `OPENWEATHER_API_KEY` | Tùy chọn. Không có khóa thì chat Wappi và thời tiết trả 503, các phần khác vẫn chạy. Giọng nói (OpenRouter: STT `microsoft/mai-transcribe-2.5`, TTS `microsoft/mai-voice-2.1-flash`; `/copilot/voice/transcribe`, `/copilot/voice/speak`, `/copilot/messages/{id}/speech`) trả 503 `voice_unavailable` khi không có khóa; bản đọc đã lưu vẫn phát. Hạn mức 60 lượt/phút mỗi người cho cả ba route (`VOICE_PER_MINUTE`) |
+| `OPENROUTER_API_KEY`, `OPENWEATHER_API_KEY` | Tùy chọn. Không có khóa thì chat Wappi và thời tiết trả 503, các phần khác vẫn chạy. Giọng nói (OpenRouter: STT `microsoft/mai-transcribe-2.5`, TTS `microsoft/mai-voice-2.1-flash`, dự phòng `elevenlabs/eleven-flash-v2.5` khi MAI không đọc được câu đầu; `/copilot/voice/transcribe`, `/copilot/voice/speak`, `/copilot/messages/{id}/speech`) trả 503 `voice_unavailable` khi không có khóa; bản đọc đã lưu vẫn phát. Hạn mức 60 lượt/phút mỗi người cho cả ba route (`VOICE_PER_MINUTE`) |
 
 ```bash
 docker compose up --build -d

@@ -65,6 +65,20 @@ async def test_an_upstream_failure_is_voice_unavailable(wire, status):
         await anext(voice.speech("Chào bạn.", "vi"))
 
 
+async def test_a_streamed_upstream_error_is_voice_unavailable_and_logged(wire, caplog):
+    _, _, answer = wire
+
+    async def body():  # as OpenRouter sends it: a body not read yet when the status arrives
+        yield b'{"error": {"message": "upstream 502"}}'
+
+    answer["handler"] = lambda r: httpx.Response(502, content=body())
+    with pytest.raises(VoiceUnavailableError):
+        await anext(voice.speech("Chào bạn.", "vi"))
+    lines = [r.getMessage() for r in caplog.records if r.name == "copilot.voice"]
+    assert any("502" in line and "upstream 502" in line for line in lines)
+    assert not any("or-key" in line for line in lines)
+
+
 async def test_without_a_key_nothing_is_sent_or_recorded(wire, monkeypatch):
     seen, recorded, _ = wire
     monkeypatch.setattr(settings, "openrouter_api_key", "")
@@ -152,6 +166,52 @@ async def test_a_later_piece_that_fails_ends_the_reading_without_a_crash_or_a_co
         async for chunk in audio:
             got.append(chunk)  # the route stops here, keeps nothing
     assert len(calls) >= 2 and got
+
+
+def _main_down(request):
+    if json.loads(request.content)["model"] == settings.openrouter_tts_model:
+        return httpx.Response(502, content=b"error code: 502")
+    return httpx.Response(200, content=b"\xff\xfbMP3")
+
+
+async def test_a_reading_the_main_voice_cannot_start_is_read_whole_by_the_fallback(wire, caplog):
+    seen, _, answer = wire
+    answer["handler"] = _main_down
+    used: list[str] = []
+    out = [p async for p in voice.speech(LONG, "vi", used)]
+    tried = [(b["model"], b["voice"]) for b in (json.loads(r.content) for r in seen)]
+    fallback = (settings.openrouter_tts_fallback_model, settings.openrouter_tts_fallback_voice)
+    assert out and set(out) == {b"\xff\xfbMP3"}
+    assert tried[0] == (settings.openrouter_tts_model, settings.openrouter_tts_voice_vi)
+    assert len(tried) > 2 and set(tried[1:]) == {fallback}  # one voice for the whole reading
+    assert all(json.loads(r.content)["provider"]["zdr"] is True for r in seen)
+    assert used == ["/".join(fallback)]
+    switch = [r.getMessage() for r in caplog.records if "reading with" in r.getMessage()]
+    assert switch == [f"tts {tried[0][0]} cannot start, reading with {fallback[0]}"]
+
+
+async def test_a_main_voice_that_hangs_hands_the_reading_to_the_fallback_soon(wire, monkeypatch):
+    seen, _, answer = wire
+    monkeypatch.setattr(voice, "START_S", 0.05)
+
+    async def handler(request):
+        if json.loads(request.content)["model"] == settings.openrouter_tts_model:
+            await asyncio.sleep(5)  # well short of the client's read timeout, still too long
+        return httpx.Response(200, content=b"\xff\xfbMP3")
+
+    answer["handler"] = handler
+    used: list[str] = []
+    out = await asyncio.wait_for(anext(voice.speech("Chào bạn.", "vi", used)), 1)
+    assert out == b"\xff\xfbMP3" and used[0].startswith(settings.openrouter_tts_fallback_model)
+
+
+async def test_without_a_fallback_a_main_voice_failure_is_voice_unavailable(wire, monkeypatch):
+    seen, _, answer = wire
+    answer["handler"] = _main_down
+    monkeypatch.setattr(settings, "openrouter_tts_fallback_model", "")
+    with pytest.raises(VoiceUnavailableError):
+        await anext(voice.speech("Chào bạn.", "vi"))
+    assert len(seen) == 1
 
 
 async def test_a_ok_reply_that_is_not_json_is_voice_unavailable(wire):

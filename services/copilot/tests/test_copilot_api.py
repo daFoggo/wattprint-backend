@@ -362,8 +362,9 @@ async def test_voice_without_a_key_answers_503_after_its_checks_and_sends_nothin
     assert sent == 0
 
 
+@pytest.mark.parametrize("main_down", [False, True])
 async def test_a_reading_is_voiced_once_kept_and_logged_for_the_listener(
-    client, make_member, monkeypatch, script
+    client, make_member, monkeypatch, script, main_down
 ):
     import httpx
     from wattprint_common import outbound
@@ -372,10 +373,14 @@ async def test_a_reading_is_voiced_once_kept_and_logged_for_the_listener(
     from copilot_service.services import voice
 
     calls = []
+    s = voice.settings
+    main = f"{s.openrouter_tts_model}/{s.openrouter_tts_voice_vi}"
 
     def fake(party, **kwargs):
         def handle(request):
             calls.append(request)
+            if main_down and json.loads(request.content)["model"] == s.openrouter_tts_model:
+                return httpx.Response(502, content=b"error code: 502")
             return httpx.Response(200, content=b"\xff\xfbMP3")
 
         return httpx.AsyncClient(
@@ -396,7 +401,9 @@ async def test_a_reading_is_voiced_once_kept_and_logged_for_the_listener(
     assert (first.status_code, first.content) == (200, b"\xff\xfbMP3")
     n = len(calls)
     again = await client.get(speech, headers=me.headers)
-    assert again.content == first.content and len(calls) == n  # replayed from the kept copy
+    assert again.content == first.content
+    # replayed from the kept copy; a fallback reading is not kept, so it is voiced again
+    assert (len(calls) > n) == main_down
 
     async with SessionLocal() as s:
         kept = (await s.scalars(select(Speech.voice))).all()
@@ -407,7 +414,8 @@ async def test_a_reading_is_voiced_once_kept_and_logged_for_the_listener(
             ),
             {"u": me.user_id},
         )
-    assert kept == [voice.voice_name("vi")] and sent == 1  # fits the column, one row per reading
+    # kept in the main voice only (fits the column); one outbound row per reading
+    assert kept == ([] if main_down else [main]) and sent == (2 if main_down else 1)
 
 
 async def test_speak_voices_the_text_it_is_given_and_checks_consent_and_size(

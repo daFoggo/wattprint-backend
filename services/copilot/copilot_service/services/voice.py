@@ -192,11 +192,14 @@ def _voice_id(lang: str) -> str:
     return settings.openrouter_tts_voice_vi if lang == "vi" else settings.openrouter_tts_voice_en
 
 
-def voice_name(lang: str) -> str:
-    """Model and voice of a reading: kept with it."""
-    return f"{settings.openrouter_tts_model}/{_voice_id(lang)}"
+def _voices(lang: str) -> list[tuple[str, str]]:
+    """Model and voice to read in, in the order tried: the main one, then the fallback if set."""
+    main = (settings.openrouter_tts_model, _voice_id(lang))
+    fallback = settings.openrouter_tts_fallback_model
+    return [main, (fallback, settings.openrouter_tts_fallback_voice)] if fallback else [main]
 
 
+START_S = 5.0  # a voice with a fallback behind it must start within this (MAI: about 0.7s)
 HEAD_BYTES = 2048  # held back from a piece's start: enough to find and drop its ID3 and Xing frames
 
 
@@ -208,19 +211,23 @@ def _head_need(head: bytes) -> int:
     return HEAD_BYTES
 
 
-async def _stream(client: httpx.AsyncClient, text: str, lang: str) -> AsyncIterator[bytes]:
+async def _stream(
+    client: httpx.AsyncClient, text: str, voice: tuple[str, str]
+) -> AsyncIterator[bytes]:
     """One piece as MP3 frames, chunk by chunk as OpenRouter voices it (`stream_format` "audio",
     the only one the MAI voices offer: raw bytes, no SSE)."""
     body = {
-        "model": settings.openrouter_tts_model,
+        "model": voice[0],
         "input": text,
-        "voice": _voice_id(lang),
+        "voice": voice[1],
         "response_format": "mp3",
         "provider": llm.OPENROUTER_PRIVACY,
     }
     head, sent = b"", False
     with _unavailable("/audio/speech"):
         async with client.stream("POST", "/audio/speech", json=body) as r:
+            if r.is_error:
+                await r.aread()  # an unread body cannot be logged once the stream closes
             r.raise_for_status()
             async for chunk in r.aiter_bytes():
                 if sent:
@@ -236,33 +243,50 @@ async def _stream(client: httpx.AsyncClient, text: str, lang: str) -> AsyncItera
         yield frames(head)
 
 
-async def _collect(client: httpx.AsyncClient, text: str, lang: str) -> bytes:
-    return b"".join([c async for c in _stream(client, text, lang)])
+async def _collect(client: httpx.AsyncClient, text: str, voice: tuple[str, str]) -> bytes:
+    return b"".join([c async for c in _stream(client, text, voice)])
 
 
-async def speech(text: str, lang: str) -> AsyncIterator[bytes]:
+async def speech(text: str, lang: str, used: list[str] | None = None) -> AsyncIterator[bytes]:
     """Text to speech as one MP3 stream. The first sentence is sent as it is voiced and the second
     is voiced meanwhile; each later one is voiced while the one before it plays. One connection
-    serves the whole reading."""
+    serves the whole reading. The voice that starts the first sentence reads them all (named in
+    `used`): a reading never changes voice, and a later failure ends it."""
     parts = pieces(spoken(text, lang))
     if not parts:
         return
     _need_key()
     await outbound.record("openrouter", "voice", ["answer text"])
     async with _client() as client:
-        nxt = asyncio.create_task(_collect(client, parts[1], lang)) if len(parts) > 1 else None
+        voices = _voices(lang)
+        for i, voice in enumerate(voices):
+            first = _stream(client, parts[0], voice)
+            try:
+                async with asyncio.timeout(START_S if i + 1 < len(voices) else None):
+                    head = await anext(first)
+                break
+            except VoiceUnavailableError, TimeoutError:
+                await first.aclose()
+                if i + 1 == len(voices):
+                    raise
+                log.warning("tts %s cannot start, reading with %s", voice[0], voices[i + 1][0])
+        if used is not None:
+            used.append("/".join(voice))
+        nxt = asyncio.create_task(_collect(client, parts[1], voice)) if len(parts) > 1 else None
         try:
-            async for chunk in _stream(client, parts[0], lang):
+            yield head
+            async for chunk in first:
                 yield chunk
             for i in range(1, len(parts)):
                 audio = await nxt
                 nxt = (
-                    asyncio.create_task(_collect(client, parts[i + 1], lang))
+                    asyncio.create_task(_collect(client, parts[i + 1], voice))
                     if i + 1 < len(parts)
                     else None
                 )
                 yield audio
         finally:
+            await first.aclose()
             if nxt:
                 nxt.cancel()
                 await asyncio.gather(nxt, return_exceptions=True)  # reads its error, none is lost
@@ -278,13 +302,16 @@ async def kept_speech(s: AsyncSession, message_id, lang: str) -> bytes | None:
     )
 
 
-async def keep_speech(message_id, lang: str, audio: bytes) -> None:
-    """Keeps a reading that went to its end; a failure to keep it only costs a new reading."""
+async def keep_speech(message_id, lang: str, voice: str, audio: bytes) -> None:
+    """Keeps a reading that went to its end; a failure to keep it only costs a new reading. A
+    fallback reading is not kept: once the main voice is back, the answer is read in it."""
+    if voice != "/".join(_voices(lang)[0]):
+        return
     try:
         async with SessionLocal() as s:
             await s.execute(
                 insert(Speech)
-                .values(message_id=message_id, lang=lang, voice=voice_name(lang), audio=audio)
+                .values(message_id=message_id, lang=lang, voice=voice, audio=audio)
                 .on_conflict_do_nothing()
             )
             await s.commit()

@@ -276,7 +276,8 @@ async def speech(
     if kept is not None:  # heard before: no new reading, nothing paid, not counted
         return Response(kept, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
     _voice_quota(member.user_id)
-    audio = services.speech(text, lang)
+    used: list[str] = []
+    audio = services.speech(text, lang, used)
     with outbound.scope(member.user_id, member.home_id):  # the call is recorded for this person
         first = await anext(audio, b"")  # a failure before any sound: an error status, not a cut
 
@@ -292,7 +293,7 @@ async def speech(
         finally:
             await audio.aclose()  # the listener left: voice nothing more
         if first:
-            await services.keep_speech(message_id, lang, b"".join(read))
+            await services.keep_speech(message_id, lang, used[0], b"".join(read))
 
     return StreamingResponse(
         stream(), media_type="audio/mpeg", headers={"Cache-Control": "no-store"}

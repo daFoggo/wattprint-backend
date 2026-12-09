@@ -1,6 +1,6 @@
 # Minh chứng: bảo vệ dữ liệu nếp sinh hoạt
 
-Cập nhật 2026-12-09: nhà cung cấp giọng nói và LLM cũ đã gỡ khỏi hệ thống 2026-12-02 (xem [spec gỡ nhà cung cấp cũ](../../work/2026-12-02-remove-old-provider/spec.md)). Hiện chỉ OpenRouter nhận chat, embedding và giọng nói. Giọng nói chạy lại qua OpenRouter (chuyển giọng thành chữ `microsoft/mai-transcribe-2.5`, đọc `microsoft/mai-voice-2.1-flash`; OpenRouter định tuyến tới Microsoft); mọi lời gọi kèm `provider: {zdr: true, data_collection: "deny"}`; 503 `voice_unavailable` nghĩa là thiếu khóa hoặc OpenRouter lỗi. Giọng nói dùng chung đồng ý `wappi` với chat (không còn hộp riêng); `/copilot/voice/speak` đọc to câu trả lời đang viết, không lưu. Các dòng nhắc nhà cung cấp cũ dưới đây mô tả trạng thái trước ngày gỡ, và dữ liệu đã gửi trước đó vẫn được công bố.
+Cập nhật 2026-12-09: nhà cung cấp giọng nói và LLM cũ đã gỡ khỏi hệ thống 2026-12-02 (xem [spec gỡ nhà cung cấp cũ](../../work/2026-12-02-remove-old-provider/spec.md)). Hiện chỉ OpenRouter nhận chat, embedding và giọng nói. Giọng nói chạy lại qua OpenRouter (chuyển giọng thành chữ `microsoft/mai-transcribe-2.5`, đọc `microsoft/mai-voice-2.1-flash`, dự phòng `elevenlabs/eleven-flash-v2.5` khi Microsoft không đọc được; OpenRouter định tuyến tới Microsoft, hoặc ElevenLabs với câu cần đọc khi dự phòng, từ 2026-12-10); mọi lời gọi kèm `provider: {zdr: true, data_collection: "deny"}`; 503 `voice_unavailable` nghĩa là thiếu khóa hoặc OpenRouter lỗi. Giọng nói dùng chung đồng ý `wappi` với chat (không còn hộp riêng); `/copilot/voice/speak` đọc to câu trả lời đang viết, không lưu. Các dòng nhắc nhà cung cấp cũ dưới đây mô tả trạng thái trước ngày gỡ, và dữ liệu đã gửi trước đó vẫn được công bố.
 
 Hiện trạng ngày 28/11/2026, đã triển khai lên prod (dev và prod chung API và database). Trang này đối chiếu với mã nguồn; các test nêu dưới đây là test có
 trong repo, **không được chạy lại khi viết trang này**. Yêu cầu gốc:
@@ -84,7 +84,7 @@ cho dịch vụ ngoài không xóa được từ WattPrint.
 
 | Bên nhận | Nhận gì |
 |---|---|
-| OpenRouter (ngoài Việt Nam; chuyển tiếp giọng nói tới các mô hình của Microsoft) | Câu hỏi đã che, hội thoại, số liệu theo mức ngày hoặc giờ; âm thanh gốc khi nói với Wappi (không che được); câu trả lời cần đọc to |
+| OpenRouter (ngoài Việt Nam; chuyển tiếp giọng nói tới các mô hình của Microsoft, câu cần đọc tới ElevenLabs khi Microsoft lỗi) | Câu hỏi đã che, hội thoại, số liệu theo mức ngày hoặc giờ; âm thanh gốc khi nói với Wappi (không che được); câu trả lời cần đọc to |
 | ~~Nhà cung cấp cũ~~ (đã gỡ 2026-12-02; dữ liệu đã gửi trước đó vẫn được công bố; vị trí máy chủ chưa từng rõ) | Trước ngày gỡ: như trên khi làm dự phòng; âm thanh gốc (không che được); câu trả lời cần đọc. Nay không gửi gì |
 | OpenWeather | Tọa độ tỉnh, không kèm người |
 | Telegram | Đánh giá 👎; nội dung nếu người dùng tích |
