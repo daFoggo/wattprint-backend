@@ -134,3 +134,14 @@ BE-5 xong (2026-12-09, resume):
 - Cuối: mọi container btl-wattprint healthy (qdrant không có healthcheck). Chưa làm: không build lại image text2sql, không đo qua gateway (`fault_m7.sh`).
 ## Cắt Expo (D25, 2026-12-09)
 EX-3 còn lại, EX-4 bảng yêu cầu và mọi việc Expo khác bị bỏ khỏi kế hoạch. Chỉ còn: sửa R1 của EX-3 và docs/course/README.md ngắn trong repo Expo. Báo cáo mô tả app như một phần của hệ thống, ghi đúng phần mock.
+
+### R1 fixes (worker, 2026-12-09)
+
+| Mục | Commit | Cách sửa | Đã kiểm | Chưa kiểm |
+|---|---|---|---|---|
+| MUST 1 sao lưu và cập nhật trên bản server | 3128f0e, cb9faa0 | `deploy/backup.sh`: dump `db` qua compose nếu container chạy, ngược lại `pg_dump` trên `DATABASE_URL` (bỏ `+asyncpg` và `?query`); đọc cả `.env.prod`. `COMPOSE_FILE` thêm vào `.env.prod.example` và `deploy.md` | `tests/contract/test_backup_script.py` (hai nhánh, `docker` và `pg_dump` giả, chạy bằng Git Bash); compose đọc `COMPOSE_FILE` từ `--env-file` (lệnh `config`, trên Windows báo lỗi dấu `:` vì dấu phân cách là `;`, Linux dùng `:`) | Chưa chạy với PostgreSQL thật ngoài compose; `pg_dump` của máy chủ chưa thử; restore cho DB ngoài chỉ có hướng dẫn |
+| SHOULD 2 SMTP | 3128f0e | `SMTP_PORT`, `SMTP_STARTTLS` (notification, Keycloak), `SMTP_AUTH` (Keycloak) dùng `${..:?}`; `DEMO` trong `test_prod_compose.py` bắt thêm `1025`, khóa Fernet 43 ký tự + `=`, `SMTP_AUTH/STARTTLS:-false` | test đỏ trước khi sửa overlay (5 khóa), xanh sau; regex thử với khóa mẫu | |
+| MINOR 3 XFF | 3128f0e | `XFF_TRUSTED_HOPS: ${XFF_TRUSTED_HOPS:-1}` trong override envoy | `docker compose config` không chạy lại với bí mật giả | Chưa dựng stack |
+| MINOR 4 COPILOT_DB_PASSWORD | cb9faa0 | migration đặt mật khẩu role từ biến này (`foundation.py:22,54-57`); bảng ghi phải bằng mật khẩu trong `COPILOT_DATABASE_URL` | đọc code | |
+| MINOR 5 chữ cũ | cb9faa0 | `deploy.md` cổng loopback và script, bảng legacy đã xóa (`c5e9a2d7f1b8`); `target.md` account 18 (demo 6, user 6, home 6; 3 route `/internal` ngoài OpenAPI), 61 route công khai, 22 container | `rg -c '^@router\.'` trên `account_service/routes`; `docker compose config --services` = 22; link check 0 hỏng | |
+| Runbook theo BE-5 | commit "runbook breaker timings" | lời gọi 2: 4,2 s; half-open: 2,0 s; dẫn `fault-energy-after-raw.txt` và `fault-results.md:185-196` | số đối chiếu với tệp thô sau | Không chạy lại lệnh dừng container |
