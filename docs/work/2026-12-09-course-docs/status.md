@@ -186,3 +186,9 @@ SOA-C (2026-12-09), repo FA, commit 047236e. Xong: viết `docs/course/soa/repor
 - Files: `docs/course/soa/report/ch04-api-gateway.md`, `ch05-giao-tiep.md`, `img/h4-1-*`, `img/h5-1..4-*`, `docs/course/soa/api/count_openapi.py` (đếm Bảng 4.1).
 - Đã chạy lại: 23 test (`test_http_client`, `test_events`), curl vào gateway, `count_openapi.py`. Không chạy lại: `fault_*.sh` (pause/stop container dùng chung), DLQ BE-4; số lấy từ `fault-results.md`, `evidence.md`.
 - `requirement-map.md` ghi lỗi gateway là `{code, message}`; thực tế `{code, detail}`. Có thể trùng `img/breaker-states.*` của worker khác với Hình 5.1.
+
+WEB-5 R2 fixes (2026-12-09), repo NX, commit 56943fc. Xong:
+- MUST 1: sửa `docs/course/web/02-react-patterns.md` và dòng 2 `requirement-map.md` nêu chính xác `DetailSheetContext` chỉ cấp `storageKey`, `width`, `onWidthCommit` cho `DetailSheetResizeHandle` nội bộ (`detail-sheet.tsx:117,126`), 7 phần xuất khẩu còn lại không đọc Context; lý do Compound Component dựa trên ghép khe (slot composition). Giữ trạng thái nhóm 2 là **Một phần**.
+- MINOR 14: cập nhật `docs/course/web/evidence/evidence.md`, `04-performance.md`, và `requirement-map.md` (dòng 4 và dòng giao diện di động) ghi rõ ảnh 375 px đã được chụp bằng `docs/course/web/evidence/shot.mjs` (`puppeteer-core`) tại `docs/course/web/report/img/h6-*-375.png`; kiểm thủ công trên điện thoại thật vẫn chưa làm.
+- MINOR 15: chạy lại `git rev-list --count HEAD; git shortlog -sne HEAD` trên cả ba repo và cập nhật số thật vào `requirement-map.md` và `09-architecture-decisions.md` (trước commit này: NX 174 = 123/26/25, FA 404 = 236/85/83, EX 212 = 137/38/37).
+- Kiểm: `pnpm check` 17/17 xanh; không chạm `AGENTS.md` hay `docs/course/web/report/`.
