@@ -132,3 +132,5 @@ BE-5 xong (2026-12-09, resume):
 - `fault-results.md`: THÊM hai mục cuối (M8 trước/sau, Newman), không viết lại phần cũ vì `demo-runbook.md` và các chương trích số dòng cũ. Ghi rõ: "trước" = image 04/12, gọi trực tiếp `ServiceClient` không qua gateway, pause khác stop. Lệnh tái lập ở `evidence.md` mục BE-5.
 - MÂU THUẪN cần gói docs sửa: `demo-runbook.md:58` (lời gọi 2 là 4,2 s, không phải 6,6 s) và `:60` (half-open thử 2,0 s, không phải 6,6 s); bảng dùng số của `fault-energy-raw.txt` (image cũ), nên đổi sang `fault-energy-after-raw.txt` (dòng thô: 9-10, 15-16 của tệp mới). Tôi không sửa tệp này.
 - Cuối: mọi container btl-wattprint healthy (qdrant không có healthcheck). Chưa làm: không build lại image text2sql, không đo qua gateway (`fault_m7.sh`).
+## Cắt Expo (D25, 2026-12-09)
+EX-3 còn lại, EX-4 bảng yêu cầu và mọi việc Expo khác bị bỏ khỏi kế hoạch. Chỉ còn: sửa R1 của EX-3 và docs/course/README.md ngắn trong repo Expo. Báo cáo mô tả app như một phần của hệ thống, ghi đúng phần mock.
