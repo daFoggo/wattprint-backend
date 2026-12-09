@@ -1,4 +1,4 @@
-# Kịch bản demo và bảo vệ SOA
+﻿# Kịch bản demo và bảo vệ SOA
 
 Mục tiêu: chạy demo trong 10 phút, có sẵn lệnh, kết quả mong đợi và câu trả lời cho hội đồng. Số trong bảng lấy từ tệp thô đã lưu; mục "Chưa đo" nói rõ phần chưa chạy lại.
 
@@ -91,18 +91,18 @@ Script in từng bước: độ sâu queue, phát một tin không phải JSON, 
 
 ## 8. Câu hỏi bảo vệ và người trả lời
 
-Nhóm ba người; ghi tên vào cột "Trả lời" trước ngày bảo vệ (tài liệu không biết tên phân công). Ba mảng: **A** gateway, xác thực, account; **B** energy, bất đồng bộ (RabbitMQ, outbox, DLQ), notification; **C** copilot, text2sql, chịu lỗi (`http.py`).
+Người trả lời theo service phụ trách trong [phan-cong.md](../phan-cong.md): Giang giữ `energy`, `copilot`, `text2sql`; Hà giữ `account` (gateway, xác thực, saga); Trang giữ `notification` và phần độ tin cậy, đánh giá. `phan-cong.md` không gán `libs/wattprint_common` (`http.py`, `events.py`): runbook giao cho Giang vì ba service của Giang dùng nhiều nhất. Tên sau dấu chấm phẩy bổ sung khi câu hỏi chạm service hoặc tài liệu của người đó.
 
-| Câu hỏi | Mảng | Trả lời ngắn | Chứng cứ |
+| Câu hỏi | Trả lời | Trả lời ngắn | Chứng cứ |
 |---|---|---|---|
-| `http.py` làm gì, breaker mở khi nào? | C | `ServiceClient` bọc mọi lời gọi giữa service: timeout, retry GET hoặc có `Idempotency-Key`, breaker mở sau 5 lần thử hỏng, 30 s, một lần thử half-open, bulkhead giới hạn đồng thời | `libs/wattprint_common/wattprint_common/http.py:30-133` |
-| Tại sao breaker đếm lần thử, không đếm lời gọi? | C | Một lời gọi retry hai lần là ba lần thử; đếm lần thử mở breaker sớm hơn khi callee chết | `http.py:73-77,110,117`, `fault-energy-after-raw.txt:9-13` |
-| `ext_authz` chết thì sao? | A | Fail-closed: `failure_mode_allow: false`, trả 503; đổi lại không route nào lọt không kiểm | `envoy/envoy.yaml:78-84`, `fault-results.md:136` |
-| Có bao nhiêu khóa và tại sao? | A | Bốn khóa theo vai trò: gateway, nội bộ, text2sql, xuất dữ liệu; lộ một khóa không mở hết | `docs/system/architecture/target.md` §8 |
-| Tin hỏng đi đâu? | B | Quorum queue giao tối đa 6 lần rồi vào `<queue>.dlq`; `replay_dlq` đưa về | `libs/wattprint_common/wattprint_common/events.py:29,40`, `demo_dlq.py:1-9` |
-| Mất RabbitMQ thì sự kiện có mất không? | B | Không: sự kiện nằm ở `tb_outbox` đến khi phát được; đo: outbox 1 dòng khi tắt, 0 sau khi bật, đúng 1 dòng notification | `fault-results.md:145` |
-| Sự kiện có thể trùng, xử lý ra sao? | B | Notification đặt `ref` = nhà + `dedup_key` + ngày, cột có ràng buộc duy nhất nên tin giao lại không tạo dòng thứ hai; đo không trùng | `notification_service/services/consumers.py:38`, `models/model_notification.py:34-42`, `fault-results.md:145-146` |
-| Xóa tài khoản khi Keycloak treo? | A | Saga: 202 kèm `saga_id`, tự đến `DONE` sau khoảng 2 phút | `fault-results.md:161-167` |
-| Text2sql tới energy chết thì sao? | C | Agent trả lời bằng bản đọc riêng; đo vẫn `answered` | `fault-results.md:151-159` |
-| Mỗi service có database riêng? | B | Có: account, copilot, notification, text2sql riêng; energy giữ `db`; Alembic chạy khi container khởi động | `docs/system/architecture/target.md` §9 |
-| Điểm yếu còn lại? | cả ba | Giới hạn tần suất đếm theo process; consumer xử lý từng tin; chưa đo dựng máy sạch | `docs/debt.md` mục "Giới hạn SOA còn trong code" |
+| `http.py` làm gì, breaker mở khi nào? | Giang; Trang bổ sung số đo lỗi | `ServiceClient` bọc mọi lời gọi giữa service: timeout, retry GET hoặc có `Idempotency-Key`, breaker mở sau 5 lần thử hỏng, 30 s, một lần thử half-open, bulkhead giới hạn đồng thời | `libs/wattprint_common/wattprint_common/http.py:30-133` |
+| Tại sao breaker đếm lần thử, không đếm lời gọi? | Giang | Một lời gọi retry hai lần là ba lần thử; đếm lần thử mở breaker sớm hơn khi callee chết | `http.py:73-77,110,117`, `fault-energy-after-raw.txt:9-13` |
+| `ext_authz` chết thì sao? | Hà | Fail-closed: `failure_mode_allow: false`, trả 503; đổi lại không route nào lọt không kiểm | `envoy/envoy.yaml:78-84`, `fault-results.md:136` |
+| Có bao nhiêu khóa và tại sao? | Hà; Giang bổ sung khóa text2sql | Bốn khóa theo vai trò: gateway, nội bộ, text2sql, xuất dữ liệu; lộ một khóa không mở hết | `docs/system/architecture/target.md` §8 |
+| Tin hỏng đi đâu? | Giang; Trang bổ sung phía consumer | Quorum queue giao tối đa 6 lần rồi vào `<queue>.dlq`; `replay_dlq` đưa về | `libs/wattprint_common/wattprint_common/events.py:29,40`, `demo_dlq.py:1-9` |
+| Mất RabbitMQ thì sự kiện có mất không? | Giang | Không: sự kiện nằm ở `tb_outbox` đến khi phát được; đo: outbox 1 dòng khi tắt, 0 sau khi bật, đúng 1 dòng notification | `fault-results.md:145` |
+| Sự kiện có thể trùng, xử lý ra sao? | Trang | Notification đặt `ref` = nhà + `dedup_key` + ngày, cột có ràng buộc duy nhất nên tin giao lại không tạo dòng thứ hai; đo không trùng | `notification_service/services/consumers.py:38`, `models/model_notification.py:34-42`, `fault-results.md:145-146` |
+| Xóa tài khoản khi Keycloak treo? | Hà | Saga: 202 kèm `saga_id`, tự đến `DONE` sau khoảng 2 phút | `fault-results.md:161-167` |
+| Text2sql tới energy chết thì sao? | Giang | Agent trả lời bằng bản đọc riêng; đo vẫn `answered` | `fault-results.md:151-159` |
+| Mỗi service có database riêng? | Mỗi người cho service của mình (Giang energy, copilot, text2sql; Hà account; Trang notification) | Có: account, copilot, notification, text2sql riêng; energy giữ `db`; Alembic chạy khi container khởi động | `docs/system/architecture/target.md` §9 |
+| Điểm yếu còn lại? | Trang (đánh giá và hạn chế); cả ba bổ sung | Giới hạn tần suất đếm theo process; consumer xử lý từng tin; chưa đo dựng máy sạch | `docs/debt.md` mục "Giới hạn SOA còn trong code" |
