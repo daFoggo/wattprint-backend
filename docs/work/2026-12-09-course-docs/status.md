@@ -109,3 +109,19 @@ WEB-5 (2026-12-09), repo NX, commits d102938, 5cf2a70, 86a9313. Xong:
 | BE-7 `docs/course/soa/demo-runbook.md` | 0283e50 | Mọi số lấy từ `api/fault-results.md`, `fault-energy-raw.txt`, `fault_breaker.py`; path:line đã mở | Không dừng, pause container nào; thời gian dựng máy sạch và phát lại DLQ chưa đo; tên người trả lời bảo vệ để trống (chỉ có mảng A/B/C) |
 
 Còn lại: BE-5 (Newman với `CONSENT_ENFORCED=true`, chạy lại lỗi) thuộc gói khác.
+
+EX-3 (2026-12-09), repo EX, commits 905756e (billing), 8c2a6de (devices). Chưa chạy gì trên điện thoại hay emulator, chỉ có `pnpm check` và `pnpm format:check`. Xong:
+- Billing nối API thật: `GET /billing/current` ghép với `GET /billing/forecast` (`src/features/billing/api.ts`), `GET /billing/history` cho `pastBillsQuery`. Mã `forecast_unavailable` (404) không ném lỗi mà thành `missingData: true`, màn Đang dùng hiện trạng thái "Chưa có số đo". Mọi lỗi khác ném ra. Xóa `billing/mock-data.ts`, `bill-selectors.ts` và test của nó (`costOf` không còn nơi dùng, backend tự tính tiền). Các trường app không ai đọc (`previousSameDayCost`, `forecastLow/High`, `vatRate`, `day`, `days`) bỏ khỏi schema.
+- Devices nối `GET /energy/devices` (`src/features/devices/api.ts`): `type` ngoài 7 mã app có icon thành `unknown`, `confidence` đọc từ `estimate.level` (null khi backend không có estimate, nên schema đổi thành `nullable`). Màn Đang dùng đọc danh sách này. `deviceQuery` (chi tiết) vẫn mock vì chưa có màn nào dùng.
+- Test: `billing/api.test.ts` (4), `devices/api.test.ts` (2); `now.test.tsx` seed hóa đơn và thiết bị vào cache thay cho mock; `mock-consistency.test.ts` bỏ phần hóa đơn.
+- Kiểm: `pnpm check` xanh (102 suite, 786 test), `pnpm format:check` xanh. Chạy lại: `pnpm check && pnpm format:check` trong `wattprint-expo`.
+
+Còn mock, không nối, kèm lý do (không đoán endpoint):
+| Domain | Lý do |
+| --- | --- |
+| energy | Không màn nào dùng (tab Thống kê là "sắp có"). Backend `GET /energy/series` trả công suất thô (`avg_w`, `energy_wh`), phải gộp theo giờ/ngày/tuần phía app; không có endpoint cho `standby`; `GET /insights/cohort` trả percentile P10-P90 chứ không có `deltaPct`/`percentile` của app. Nối bây giờ chỉ thêm mã chết. |
+| alerts | Không màn nào dùng. Backend có `GET/PATCH /insights/alerts` và `/insights/watches`, nhưng app chưa có màn hộp thư để kiểm. |
+| plan | Màn Đang dùng đọc `suggestions` (tiết kiệm thấp/cao) và `running.saved/target`; backend `GET /insights/plans/current` trả kế hoạch có `actions`, `days`, không có danh sách gợi ý hay mục tiêu tiền. Cần quyết định mô hình trước khi nối. |
+| copilot | Chat stream SSE, cần parser riêng, không vừa gói này. |
+| devices (chi tiết) | `GET /energy/devices/{device_id}` có `days`, `power`, `cycles`; chưa có màn chi tiết. |
+- `docs/debt.md`: hàng `billing/queries.ts` đổi lý do (đã gọi API thật, chưa màn lịch sử hóa đơn). Các hàng alerts, plan, energy, `device-icon`, `collapsing-scroll-view` giữ nguyên vì vẫn chưa có nơi import thật.
