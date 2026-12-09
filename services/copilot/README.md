@@ -1,8 +1,8 @@
 # copilot service
 
-Owns: Wappi's conversations (`ai.ai_conversation`, `ai_message`, `ai_tool_call`, `ai_speech`) and the document corpus (`tb_document`, `tb_chunk`). Keeps the LLM loop, privacy redaction and guard, voice routes (503 until a new provider exists) and the `query_data` / `search_documents` tools. Every other number comes from energy over HTTP (`POST /internal/tools/{name}`).
+Owns: Wappi's conversations (`ai.ai_conversation`, `ai_message`, `ai_tool_call`, `ai_speech`) and the document corpus (`tb_document`, `tb_chunk`). Keeps the LLM loop, privacy redaction and guard, voice routes (OpenRouter MAI models, one consent `wappi`) and the `query_data` / `search_documents` tools. Every other number comes from energy over HTTP (`POST /internal/tools/{name}`).
 
-Routes (`/api/v1`): `/copilot/chat` (SSE), `/copilot/conversations*`, `/copilot/messages/{id}/{feedback,speech}`, `/copilot/voice/transcribe`, `/internal/users/{id}/erase` (X-Service-Key, Idempotency-Key), `/health`.
+Routes (`/api/v1`): `/copilot/chat` (SSE), `/copilot/conversations*`, `/copilot/messages/{id}/{feedback,speech}`, `/copilot/voice/transcribe`, `/copilot/voice/speak`, `/internal/users/{id}/erase` (X-Service-Key, Idempotency-Key), `/health`.
 Identity comes only from the gateway's headers (`wattprint_common.identity`); `X-Home-Detail` is Wappi's effective level (account's authz sends `hourly` or `daily`: the home's `ai_detail`, or the system default, capped by the member's level); a missing or unknown value means `daily`. It emits `copilot.feedback.negative` through the outbox and consumes `account.member.*` and `account.guest.expired` (conversations of that member or guest go). Its upkeep loop prunes old speech, and old tool calls when `RETENTION_TIERS` is on.
 
 Its own database (`copilot-db`) with its own Alembic tree (`alembic/`, applied at container start). No key to homes or users. Tests use `copilot_test` on the test server. `energy_tool_specs.json` is a copy of energy's 15 tool specs; `tests/contract/test_tool_specs.py` fails when they differ (regenerate it from `app.modules.tools.api.TOOLS`).

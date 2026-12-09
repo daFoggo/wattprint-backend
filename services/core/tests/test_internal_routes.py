@@ -152,7 +152,7 @@ async def test_energy_lists_what_left_about_one_user_in_30_days(client):
         await s.execute(
             text(
                 "INSERT INTO public.tb_outbound_log (created_at, user_id, party, purpose, data) "
-                "VALUES (now() - interval '31 days', :u, 'astralx', 'voice', '{x}')"
+                "VALUES (now() - interval '31 days', :u, 'old-provider', 'voice', '{x}')"
             ),
             {"u": me},
         )

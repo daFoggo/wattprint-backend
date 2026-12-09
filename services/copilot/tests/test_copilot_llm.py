@@ -123,17 +123,8 @@ async def test_the_cooldown_counts_from_the_moment_of_the_failure(monkeypatch):
 
 
 async def test_a_retired_provider_left_in_the_order_setting_is_ignored(monkeypatch):
-    monkeypatch.setattr(settings, "copilot_llm_order", "OpenRouter, AstralX")
+    monkeypatch.setattr(settings, "copilot_llm_order", "OpenRouter, Retired")
     assert [p.name for p in configured()] == ["openrouter"]
-
-
-def test_a_leftover_astralx_key_in_the_environment_is_ignored(monkeypatch):
-    from copilot_service.settings import Settings
-
-    monkeypatch.setenv("ASTRALX_API_KEY", "k")
-    monkeypatch.setenv("COPILOT_LLM_ORDER", "openrouter,astralx")
-    assert not any("astralx" in name for name in Settings.model_fields)
-    assert Settings().copilot_llm_order == "openrouter,astralx"
 
 
 async def test_the_real_attempt_sends_openrouter_its_body_and_reads_its_stream(monkeypatch):

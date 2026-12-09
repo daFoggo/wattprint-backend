@@ -2,7 +2,7 @@ import json
 import uuid
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import select, text
 
 from copilot_service.database import SessionLocal
 from copilot_service.services import chat, guard, llm
@@ -313,11 +313,13 @@ async def test_an_unexpected_failure_still_ends_the_stream(client, make_member, 
     )
 
 
-async def test_voice_is_suspended_after_its_checks_and_sends_nothing(
+async def test_voice_without_a_key_answers_503_after_its_checks_and_sends_nothing(
     client, make_member, monkeypatch, script
 ):
     from copilot_service.models import Speech
+    from copilot_service.services import voice
 
+    monkeypatch.setattr(voice.settings, "openrouter_api_key", "")
     turns, _ = script
     me = await make_member("member")
     turns += [["Chào. Mình là Wappi."]]
@@ -325,15 +327,18 @@ async def test_voice_is_suspended_after_its_checks_and_sends_nothing(
     message_id = events[-1][1]["message_id"]
     speech = f"/api/v1/copilot/messages/{message_id}/speech"
     url = "/api/v1/copilot/voice/transcribe"
-    webm = {**me.headers, "Content-Type": "audio/webm;codecs=opus"}
+    wav = {**me.headers, "Content-Type": "audio/wav"}
 
-    r = await client.post(url, content=b"opus", headers=webm)
+    r = await client.post(url, content=b"opus", headers=wav)
     assert (r.status_code, r.json()["code"]) == (503, "voice_unavailable")
     text_only = {**me.headers, "Content-Type": "text/plain"}
     assert (await client.post(url, content=b"x", headers=text_only)).status_code == 422
-    assert (await client.post(url, content=b"", headers=webm)).status_code == 422
+    assert (await client.post(url, content=b"", headers=wav)).status_code == 422
+    webm = {**me.headers, "Content-Type": "audio/webm;codecs=opus"}  # the speech model rejects it
+    r = await client.post(url, content=b"opus", headers=webm)
+    assert (r.status_code, r.json()["code"]) == (422, "audio_type_unsupported")
     big = b"0" * (10 * 1024 * 1024 + 1)
-    assert (await client.post(url, content=big, headers=webm)).status_code == 413
+    assert (await client.post(url, content=big, headers=wav)).status_code == 413
     r = await client.get(speech, headers=me.headers)
     assert (r.status_code, r.json()["code"]) == (503, "voice_unavailable")
     # Someone else's answer, or a question, is not read.
@@ -357,6 +362,97 @@ async def test_voice_is_suspended_after_its_checks_and_sends_nothing(
     assert sent == 0
 
 
+async def test_a_reading_is_voiced_once_kept_and_logged_for_the_listener(
+    client, make_member, monkeypatch, script
+):
+    import httpx
+    from wattprint_common import outbound
+
+    from copilot_service.models import Speech
+    from copilot_service.services import voice
+
+    calls = []
+
+    def fake(party, **kwargs):
+        def handle(request):
+            calls.append(request)
+            return httpx.Response(200, content=b"\xff\xfbMP3")
+
+        return httpx.AsyncClient(
+            base_url="https://openrouter.test/api/v1",
+            transport=httpx.MockTransport(handle),
+            **kwargs,
+        )
+
+    monkeypatch.setattr(voice.settings, "openrouter_api_key", "or-key")
+    monkeypatch.setattr(outbound, "client", fake)
+    turns, _ = script
+    me = await make_member("member")
+    turns += [["Chào. Mình là Wappi."]]
+    _, events = await ask(client, me, "Xin chào")
+    speech = f"/api/v1/copilot/messages/{events[-1][1]['message_id']}/speech"
+
+    first = await client.get(speech, headers=me.headers)
+    assert (first.status_code, first.content) == (200, b"\xff\xfbMP3")
+    n = len(calls)
+    again = await client.get(speech, headers=me.headers)
+    assert again.content == first.content and len(calls) == n  # replayed from the kept copy
+
+    async with SessionLocal() as s:
+        kept = (await s.scalars(select(Speech.voice))).all()
+        sent = await s.scalar(
+            text(
+                "SELECT count(*) FROM public.tb_outbound_log "
+                "WHERE user_id = :u AND purpose = 'voice'"
+            ),
+            {"u": me.user_id},
+        )
+    assert kept == [voice.voice_name("vi")] and sent == 1  # fits the column, one row per reading
+
+
+async def test_speak_voices_the_text_it_is_given_and_checks_consent_and_size(
+    client, make_member, monkeypatch
+):
+    import httpx
+    from wattprint_common import outbound
+
+    from copilot_service.services import voice
+
+    seen = []
+
+    def fake(party, **kwargs):
+        def handle(request):
+            seen.append(request)
+            return httpx.Response(200, content=b"\xff\xfbMP3")
+
+        return httpx.AsyncClient(
+            base_url="https://openrouter.test/api/v1",
+            transport=httpx.MockTransport(handle),
+            **kwargs,
+        )
+
+    monkeypatch.setattr(voice.settings, "openrouter_api_key", "or-key")
+    monkeypatch.setattr(outbound, "client", fake)
+    me = await make_member("member")
+    url = "/api/v1/copilot/voice/speak"
+    r = await client.post(url, json={"text": "Chào bạn.", "lang": "vi"}, headers=me.headers)
+    assert (r.status_code, r.headers["content-type"], r.content) == (
+        200,
+        "audio/mpeg",
+        b"\xff\xfbMP3",
+    )
+    assert json.loads(seen[0].content)["input"] == "Chào bạn."
+    assert (await client.post(url, json={"text": ""}, headers=me.headers)).status_code == 422
+    symbols = await client.post(url, json={"text": "***"}, headers=me.headers)
+    assert (symbols.status_code, symbols.json()["code"]) == (422, "text_empty")
+    big = {"text": "a" * 1501}
+    assert (await client.post(url, json=big, headers=me.headers)).status_code == 422
+    nobody = await make_member("member", consent=())
+    r = await client.post(url, json={"text": "Chào."}, headers=nobody.headers)
+    assert (r.status_code, r.json()["purpose"]) == (403, "wappi")
+    assert len(seen) == 1  # only the first request went out
+
+
 async def test_null_fields_leave_a_conversation_as_it_is(client, make_member, script):
     turns, _ = script
     me = await make_member("owner")
@@ -378,8 +474,8 @@ async def test_voice_is_rate_limited_per_user(client, make_member, monkeypatch):
     monkeypatch.setattr(routes, "VOICE_PER_MINUTE", 2)
     me = await make_member("member")
     url = "/api/v1/copilot/voice/transcribe"
-    webm = {**me.headers, "Content-Type": "audio/webm"}
-    codes = [(await client.post(url, content=b"x", headers=webm)).status_code for _ in range(3)]
+    wav = {**me.headers, "Content-Type": "audio/wav"}
+    codes = [(await client.post(url, content=b"x", headers=wav)).status_code for _ in range(3)]
     assert codes == [200, 200, 429]
 
 

@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     openrouter_model: str = "openai/gpt-6-luna"
     openrouter_embed_model: str = "baai/bge-m3"  # the 1024-d vectors stored in tb_chunk
+    # Voice through OpenRouter's /audio endpoints (measured on Vietnamese, 2026-12-09).
+    openrouter_stt_model: str = "microsoft/mai-transcribe-2.5"
+    openrouter_tts_model: str = "microsoft/mai-voice-2.1-flash"
+    openrouter_tts_voice_vi: str = "vi-VN-Harper:MAI-Voice-2.1-Flash"
+    openrouter_tts_voice_en: str = "en-US-Harper:MAI-Voice-2.1-Flash"
+    copilot_voice_timeout_s: float = 30.0
     copilot_llm_timeout_s: float = 20.0
     # Chat providers in the order tried (openrouter only today): a down one hands over to the next.
     copilot_llm_order: str = "openrouter"

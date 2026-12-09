@@ -55,6 +55,15 @@ class FeedbackIn(BaseModel):
     share_content: bool = False
 
 
+class SpeakIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1500)
+    ]  # as much as MAX_SPOKEN
+    lang: Literal["vi", "en"] = "vi"
+
+
 class Transcript(BaseModel):
     text: str
     language: str | None

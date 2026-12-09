@@ -194,8 +194,10 @@ def key(monkeypatch):
     monkeypatch.setattr(documents.settings, "openrouter_api_key", "k1")
 
 
-async def test_embed_uses_openrouter_only_even_with_astralx_left_in_the_order(monkeypatch, key):
-    monkeypatch.setattr(documents.settings, "copilot_llm_order", "openrouter,astralx")
+async def test_embed_uses_openrouter_only_even_with_another_provider_left_in_the_order(
+    monkeypatch, key
+):
+    monkeypatch.setattr(documents.settings, "copilot_llm_order", "openrouter,backup")
     asked = []
 
     async def call(key, model, texts):

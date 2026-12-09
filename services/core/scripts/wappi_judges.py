@@ -8,7 +8,7 @@ import httpx
 from app.config import settings
 
 CRITERIA = ("correct", "complete", "actionable", "tone", "speakable")
-# shortcut: one judge, the chat model on OpenRouter, since the three AstralX judges ended; add
+# shortcut: one judge, the chat model on OpenRouter, since the former judges ended; add
 # models of other families here when OpenRouter ids for them are chosen, so one family's habits
 # do not decide the score.
 JUDGES = (settings.openrouter_model,)

@@ -39,9 +39,9 @@ async def test_without_consent_nothing_leaves(client, make_member, monkeypatch):
         "consent_required",
         "wappi",
     )
-    webm = {**me.headers, "Content-Type": "audio/webm"}
-    r = await client.post("/api/v1/copilot/voice/transcribe", content=b"x", headers=webm)
-    assert (r.status_code, r.json()["purpose"]) == (403, "voice")
+    wav = {**me.headers, "Content-Type": "audio/wav"}
+    r = await client.post("/api/v1/copilot/voice/transcribe", content=b"x", headers=wav)
+    assert (r.status_code, r.json()["purpose"]) == (403, "wappi")
     assert calls == []
 
 

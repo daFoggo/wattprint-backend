@@ -21,6 +21,7 @@ from ..schemas import (
     ConversationSummary,
     ConversationUpdate,
     FeedbackIn,
+    SpeakIn,
     Transcript,
 )
 from ..utils import AudioTooLargeError, RateLimitedError, VoiceUnavailableError
@@ -141,7 +142,9 @@ async def feedback(message_id: uuid.UUID, body: FeedbackIn, member: Membership, 
 
 
 MAX_AUDIO = 10 * 1024 * 1024  # about 10 minutes of Opus: far more than one question
-VOICE_PER_MINUTE = 30  # speech to text and text to speech calls per user (each one is paid)
+# Speech to text and text to speech calls per user (each one is paid): a spoken turn is one plus
+# one for each sentence of the answer.
+VOICE_PER_MINUTE = 60
 _voice_calls: dict[uuid.UUID, deque[float]] = defaultdict(deque)
 
 
@@ -163,8 +166,8 @@ def _voice_quota(user_id: uuid.UUID) -> None:
 
 @router.post(
     "/voice/transcribe",
-    summary="Speech to text: the request body is the recording (Content-Type audio/webm, "
-    "audio/ogg, audio/mp4, audio/mpeg or audio/wav), at most 10 MB",
+    summary="Speech to text: the request body is the recording (Content-Type audio/wav, "
+    "audio/ogg, audio/mp4 or audio/mpeg; not audio/webm, which the model rejects), at most 10 MB",
     responses=errors(
         MEMBERSHIP_ERRORS,
         {
@@ -183,9 +186,9 @@ async def transcribe(
     content_type: Annotated[str, Header()],
     lang: Annotated[Literal["vi", "en"], Query()] = "vi",
 ) -> Transcript:
-    outbound.require(who.consents, "voice")
+    outbound.require(who.consents, "wappi")  # one consent covers chat and voice
     _voice_quota(member.user_id)
-    kind = content_type.split(";")[0].strip().lower()  # "audio/webm;codecs=opus"
+    kind = content_type.split(";")[0].strip().lower()  # "audio/wav;codecs=1"
     if kind not in services.EXT:
         raise UnprocessableError("Unsupported audio type", code="audio_type_unsupported")
     audio = bytearray()
@@ -198,6 +201,48 @@ async def transcribe(
     with outbound.scope(member.user_id, member.home_id):
         heard = await services.transcribe(bytes(audio), kind, lang)
     return Transcript.model_validate(heard)
+
+
+@router.post(
+    "/voice/speak",
+    summary="Part of Wappi's answer read aloud as it is written: an MP3 stream "
+    "(not kept; the web player joins the streams of one answer)",
+    response_class=StreamingResponse,
+    responses={
+        **errors(
+            MEMBERSHIP_ERRORS,
+            {
+                403: "consent_required",
+                422: "text_empty",
+                429: "voice_rate_limited",
+                503: "voice_unavailable",
+            },
+        ),
+        200: {"content": {"audio/mpeg": {}}},
+    },
+)
+async def speak(body: SpeakIn, member: Membership, who: Identity) -> StreamingResponse:
+    outbound.require(who.consents, "wappi")  # one consent covers chat and voice
+    _voice_quota(member.user_id)
+    audio = services.speech(body.text, body.lang)
+    with outbound.scope(member.user_id, member.home_id):
+        first = await anext(audio, b"")  # a failure before any sound: an error status, not a cut
+    if not first:  # only symbols: nothing to read, and the call was not paid for
+        raise UnprocessableError("Nothing to read aloud", code="text_empty")
+
+    async def stream() -> AsyncIterator[bytes]:
+        try:
+            yield first
+            async for piece in audio:
+                yield piece
+        except VoiceUnavailableError:
+            return  # logged; the reading ends where the voice failed
+        finally:
+            await audio.aclose()  # the listener left: voice nothing more
+
+    return StreamingResponse(
+        stream(), media_type="audio/mpeg", headers={"Cache-Control": "no-store"}
+    )
 
 
 @router.get(
@@ -224,7 +269,7 @@ async def speech(
     db: DbSession,
     lang: Annotated[Literal["vi", "en"], Query()] = "vi",
 ) -> StreamingResponse:
-    outbound.require(who.consents, "voice")
+    outbound.require(who.consents, "wappi")  # one consent covers chat and voice
     text = await services.answer_text(db, member.user_id, member.home_id, message_id)
     kept = await services.kept_speech(db, message_id, lang)
     await db.close()

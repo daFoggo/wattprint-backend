@@ -1,44 +1,109 @@
 import asyncio
+import base64
 import logging
 import re
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import contextmanager
 from datetime import timedelta
 
+import httpx
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common import outbound
 
 from copilot_service.database import SessionLocal
+from copilot_service.settings import settings
 
 from ..models import Speech
 from ..utils import VoiceUnavailableError
+from . import llm
 
 log = logging.getLogger("copilot.voice")
 EXT = {
-    "audio/webm": "webm",
     "audio/ogg": "ogg",
     "audio/mp4": "m4a",
     "audio/mpeg": "mp3",
     "audio/wav": "wav",
     "audio/x-wav": "wav",
 }
-# Whisper's prompt: the words of this domain, spelled and punctuated as the transcript should be.
-VOCABULARY = {
-    "vi": "Wappi ơi, tháng này nhà mình dùng bao nhiêu kWh, tiền điện bậc mấy? Tủ lạnh, điều hòa, "
-    "bình nóng lạnh, máy giặt, nồi cơm điện, điện chờ.",
-    "en": "Wappi, how many kWh did we use this month, which tier is the bill in? Fridge, air "
-    "conditioner, water heater, washing machine, standby power.",
-}
+# The words of this domain, spelled as the transcript should have them (OpenRouter's `keyterms`).
+KEYTERMS = {
+    "vi": ["Wappi", "kWh", "tiền điện", "bậc thang", "tủ lạnh", "điều hòa", "bình nóng lạnh",
+           "máy giặt", "nồi cơm điện", "điện chờ"],
+    "en": ["Wappi", "kWh", "tier", "fridge", "air conditioner", "water heater",
+           "washing machine", "standby power"],
+}  # fmt: skip
 KEPT_FOR = timedelta(days=30)  # an answer is rarely heard again after that
 MAX_SPOKEN = 1500  # characters read aloud per answer: each one is paid
 FIRST, REST = 40, 300  # a short first piece starts the voice soon; longer ones after it read better
 
 
+def _timeout() -> httpx.Timeout:
+    return httpx.Timeout(settings.copilot_voice_timeout_s, connect=5.0)
+
+
+def _need_key() -> None:
+    """Without a key nothing is sent, so nothing is recorded either: checked before record()."""
+    if not settings.openrouter_api_key:
+        raise VoiceUnavailableError
+
+
+def _client() -> httpx.AsyncClient:
+    return outbound.client(
+        "openrouter",
+        headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
+        timeout=_timeout(),
+    )
+
+
+@contextmanager
+def _unavailable(path: str) -> Iterator[None]:
+    """Any failure of a call to OpenRouter's /audio API is "voice unavailable", logged."""
+    try:
+        yield
+    except httpx.HTTPError as e:
+        reply = (
+            e.response if isinstance(e, httpx.HTTPStatusError) and e.response.is_closed else None
+        )
+        log.warning("openrouter %s failed: %r %s", path, e, reply.text[:300] if reply else "")
+        raise VoiceUnavailableError from e
+
+
+async def _post(path: str, body: dict) -> httpx.Response:
+    _need_key()
+    with _unavailable(path):
+        async with _client() as client:
+            r = await client.post(path, json=body)
+            r.raise_for_status()
+            return r
+
+
 async def transcribe(audio: bytes, content_type: str, lang: str) -> dict:
-    """Speech to text: {text, language, duration}. Suspended until a new provider is added
-    (record the call with outbound.record before sending, and pass it VOCABULARY[lang])."""
-    raise VoiceUnavailableError
+    """Speech to text: {text, language, duration}. OpenRouter has no streaming for it: the whole
+    recording goes in one request as base64 JSON."""
+    _need_key()
+    await outbound.record("openrouter", "voice", ["voice recording"])
+    r = await _post(
+        "/audio/transcriptions",
+        {
+            "model": settings.openrouter_stt_model,
+            "input_audio": {"data": base64.b64encode(audio).decode(), "format": EXT[content_type]},
+            "language": lang,
+            "keyterms": KEYTERMS[lang],
+            "provider": llm.OPENROUTER_PRIVACY,  # as for chat: processors that keep nothing
+        },
+    )
+    try:
+        body = r.json()
+    except ValueError:  # a 200 that is not JSON (a gateway page) is a failure too
+        raise VoiceUnavailableError from None
+    return {
+        "text": (body.get("text") or "").strip(),
+        "language": lang,
+        "duration": (body.get("usage") or {}).get("seconds"),
+    }
 
 
 # The voice reads digits, decimals, %, °C and dates well, but spells symbols out or skips them,
@@ -123,31 +188,84 @@ def frames(mp3: bytes) -> bytes:
     return mp3[at:]
 
 
-# shortcut: "model/voice" of the reading kept; set it with the new provider.
-VOICE_NAME = "none"
+def _voice_id(lang: str) -> str:
+    return settings.openrouter_tts_voice_vi if lang == "vi" else settings.openrouter_tts_voice_en
 
 
-async def _voice(text: str) -> bytes:
-    """One piece as MP3 frames (pass the provider's bytes through frames()). Suspended."""
-    raise VoiceUnavailableError
+def voice_name(lang: str) -> str:
+    """Model and voice of a reading: kept with it."""
+    return f"{settings.openrouter_tts_model}/{_voice_id(lang)}"
+
+
+HEAD_BYTES = 2048  # held back from a piece's start: enough to find and drop its ID3 and Xing frames
+
+
+def _head_need(head: bytes) -> int:
+    """Bytes to hold back: a big (padded) ID3 tag is skipped whole, then the Xing frame follows."""
+    if head[:3] == b"ID3" and len(head) >= 10:
+        size = sum((b & 0x7F) << (7 * (3 - i)) for i, b in enumerate(head[6:10]))
+        return max(HEAD_BYTES, 10 + size + (10 if head[5] & 0x10 else 0) + HEAD_BYTES)
+    return HEAD_BYTES
+
+
+async def _stream(client: httpx.AsyncClient, text: str, lang: str) -> AsyncIterator[bytes]:
+    """One piece as MP3 frames, chunk by chunk as OpenRouter voices it (`stream_format` "audio",
+    the only one the MAI voices offer: raw bytes, no SSE)."""
+    body = {
+        "model": settings.openrouter_tts_model,
+        "input": text,
+        "voice": _voice_id(lang),
+        "response_format": "mp3",
+        "provider": llm.OPENROUTER_PRIVACY,
+    }
+    head, sent = b"", False
+    with _unavailable("/audio/speech"):
+        async with client.stream("POST", "/audio/speech", json=body) as r:
+            r.raise_for_status()
+            async for chunk in r.aiter_bytes():
+                if sent:
+                    yield chunk
+                    continue
+                head += chunk
+                if len(head) >= _head_need(head):
+                    sent = True
+                    yield frames(head)
+    if not sent:  # a short piece ended inside the held-back start
+        if not head:
+            raise VoiceUnavailableError
+        yield frames(head)
+
+
+async def _collect(client: httpx.AsyncClient, text: str, lang: str) -> bytes:
+    return b"".join([c async for c in _stream(client, text, lang)])
 
 
 async def speech(text: str, lang: str) -> AsyncIterator[bytes]:
-    """Text to speech as one MP3 stream, a sentence or a few at a time: the next piece is voiced
-    while the one before it is sent and played, so the voice starts after the first sentence.
-    Record the call (outbound.record) before the first piece once a provider is back."""
+    """Text to speech as one MP3 stream. The first sentence is sent as it is voiced and the second
+    is voiced meanwhile; each later one is voiced while the one before it plays. One connection
+    serves the whole reading."""
     parts = pieces(spoken(text, lang))
     if not parts:
         return
-    nxt = asyncio.create_task(_voice(parts[0]))
-    try:
-        for i in range(len(parts)):
-            audio = await nxt
-            if i + 1 < len(parts):
-                nxt = asyncio.create_task(_voice(parts[i + 1]))
-            yield audio
-    finally:
-        nxt.cancel()
+    _need_key()
+    await outbound.record("openrouter", "voice", ["answer text"])
+    async with _client() as client:
+        nxt = asyncio.create_task(_collect(client, parts[1], lang)) if len(parts) > 1 else None
+        try:
+            async for chunk in _stream(client, parts[0], lang):
+                yield chunk
+            for i in range(1, len(parts)):
+                audio = await nxt
+                nxt = (
+                    asyncio.create_task(_collect(client, parts[i + 1], lang))
+                    if i + 1 < len(parts)
+                    else None
+                )
+                yield audio
+        finally:
+            if nxt:
+                nxt.cancel()
+                await asyncio.gather(nxt, return_exceptions=True)  # reads its error, none is lost
 
 
 async def kept_speech(s: AsyncSession, message_id, lang: str) -> bytes | None:
@@ -166,7 +284,7 @@ async def keep_speech(message_id, lang: str, audio: bytes) -> None:
         async with SessionLocal() as s:
             await s.execute(
                 insert(Speech)
-                .values(message_id=message_id, lang=lang, voice=VOICE_NAME, audio=audio)
+                .values(message_id=message_id, lang=lang, voice=voice_name(lang), audio=audio)
                 .on_conflict_do_nothing()
             )
             await s.commit()
