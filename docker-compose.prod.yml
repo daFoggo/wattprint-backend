@@ -75,6 +75,9 @@ services:
       WATTPRINT_DASHBOARD_URL: ${DASHBOARD_URL:-https://wattprint-web.vercel.app}
       SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
       SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
+      SMTP_PORT: ${SMTP_PORT:?set SMTP_PORT}
+      SMTP_AUTH: ${SMTP_AUTH:?set SMTP_AUTH (true or false)}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:?set SMTP_STARTTLS (true or false)}
       <<: *keycloak-clients
     # The proxy reaches Keycloak on this address; a proxy on another machine needs 0.0.0.0 plus a firewall rule.
     ports: !override
@@ -83,6 +86,7 @@ services:
   envoy:
     environment:
       KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-https://auth-wattprint.ript.vn/realms/wattprint}
+      XFF_TRUSTED_HOPS: ${XFF_TRUSTED_HOPS:-1} # one TLS proxy in front; the base default 0 trusts none
       <<: *gateway
     ports: !override
       - "${API_BIND:?set API_BIND}:${API_PORT:-21093}:11093"
@@ -115,6 +119,8 @@ services:
       DASHBOARD_URL: ${DASHBOARD_URL:-https://wattprint-web.vercel.app}
       SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
       SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
+      SMTP_PORT: ${SMTP_PORT:?set SMTP_PORT}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:?set SMTP_STARTTLS (true or false)}
     depends_on:
       mailpit: !reset null
 

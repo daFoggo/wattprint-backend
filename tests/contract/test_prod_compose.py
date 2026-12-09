@@ -13,8 +13,13 @@ pytestmark = pytest.mark.skipif(
     not (BASE.exists() and PROD.exists()), reason="no compose files here"
 )
 
-# a default that only makes sense on a developer machine
-DEMO = re.compile(r"\$\{\w+:-[^}]*(demo|guest|mailpit|localhost|wattprint\.local)", re.I)
+# a default that only makes sense on a developer machine: a demo word, the mailpit SMTP settings
+# (port 1025, no TLS, no auth) or a 43-character base64 Fernet key
+DEMO = re.compile(
+    r"\$\{\w+:-(?:[^}]*(?:demo|guest|mailpit|localhost|wattprint\.local)|1025|[\w-]{43}=)\}"
+    r"|\$\{SMTP_(?:AUTH|STARTTLS):-false\}",
+    re.I,
+)
 
 
 def _load(path: Path) -> dict:
