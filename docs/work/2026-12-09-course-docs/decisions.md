@@ -71,3 +71,5 @@ Sá»­a `retry_on: unavailable` cá»§a Envoy (khÃ´ng cÃ³ tÃ¡c dá»¥ng vá»›i HTTP) vÃ
 - D25 (Giang, 2026-12-09): c?t Expo kh?i k? ho?ch. Gi? các commit EX-1..EX-3 dã có, không n?i thêm domain, không vi?t b?ng yêu c?u cho Expo. Báo cáo trình bày web và app d? thông tin nhu m?t ph?n c?a h? th?ng; ch? nào app d?c API th?t (billing, thi?t b?) hay còn mock thì ghi dúng, không nêu b?ng ch?ng ch?y trên máy.
 
 - D26 (Giang, 2026-12-09): mã nhóm = mã l?p. Web: RIPT1411-20261-02, nhóm bài t?p 05, repo n?p RIPT1411-20261-02_LTWNC_CuoiKy. SOA: INT1448-20261-01, nhóm bài t?p 06. Thay m?i placeholder <MãNhóm> b?ng các giá tr? này.
+
+- D27 (Giang, 2026-12-09): ngày ghi trong báo cáo là 09/12/2026. Video Giang t? quay, không c?n k?ch b?n. Tên thành viên l?y t? docs/course/phan-cong.md. Báo cáo KHÔNG ch?a ph?n ai tr? l?i câu nào khi v?n dáp; ph?n dó ch? ? demo-runbook.md (tài li?u n?i b?).
