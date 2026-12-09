@@ -1,6 +1,6 @@
 # core service
 
-Owns: energy (homes, energy, billing, expect, insight, nilm, tools). Package `app`, migrations in `alembic/` (hand-written), helper scripts in `scripts/`.
+Owns: energy (homes, energy, billing, expect, insight, nilm, ops, tools). Package `app`, migrations in `alembic/` (hand-written), helper scripts in `scripts/`.
 
 Routes (`/api/v1`) come through Envoy; the port is not published. Notification is reached by HTTP and RabbitMQ only.
 

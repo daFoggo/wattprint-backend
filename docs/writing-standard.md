@@ -23,6 +23,7 @@
 | Cảnh báo, ghi chú ngắn | Khối trích dẫn |
 
 - Một ý chính mỗi hình hoặc bảng. Hình và bảng có câu dẫn và chú thích, không thay cho kết luận.
+- Báo cáo nộp là tiếng nói của nhóm, không phải bản trả lời của trợ lý. Viết như nhóm trình bày việc mình làm ("nhóm chọn", "nhóm đo"). Không để lại ghi chú của người soạn: "chờ chốt", "cần xác nhận", "sẽ bổ sung", dòng chỉ cách chạy lại script, ngày "đã đọc" tài liệu, ký hiệu quyết định nội bộ (D12), đường dẫn tới tệp ghi chú làm việc, hay câu mở đầu kiểu "đáp ứng mục x của đề". Việc còn dở ghi thành hạn chế hoặc hướng phát triển, bằng giọng của nhóm.
 
 ## Quy tắc câu chữ
 

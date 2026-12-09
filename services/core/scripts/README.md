@@ -22,6 +22,10 @@ Trong container `api` (PYTHONPATH=/code/services/core) (`docker compose exec -T 
 | `wappi_speak.py` | Lint câu trả lời cho việc đọc to (tối đa 25 từ, 4 số mỗi câu). Giọng nói đang tạm dừng |
 | `backtest_expect.py` | So mô hình kỳ vọng với hồ sơ theo thứ trong tuần |
 | `check_boundaries.py` | Báo lỗi khi mô-đun import nội bộ mô-đun khác thay vì `api.py` |
+| `check_ownership.py` | Đếm những chỗ còn vượt ranh giới service, so với `ownership_baseline.json` (`--write-baseline` ghi lại mốc) |
+| `export_openapi.py` | Ghi OpenAPI của từng service vào `docs/course/soa/api/openapi-<service>.json` |
+| `replay_dlq.py` | Đưa mọi thông điệp của `<queue>.dlq` về exchange sự kiện với routing key gốc (`python -m scripts.replay_dlq <queue>`) |
+| `service_db.py` | Thư viện chung: phiên làm việc trên database của service khác, cho script chạm nhiều database |
 | `apply_retention.py` | Áp thời hạn lưu theo bậc cho hypertable (`--apply` mới xóa; mặc định chỉ xem) |
 | `print_permission_matrix.py` | Chạy ma trận quyền và các ca role cơ sở dữ liệu, in ra Markdown |
 | `privacy_risk_by_granularity.py` | Đo công tơ tổng một mình lộ bao nhiêu thói quen ở từng độ phân giải (file REFIT, không cần cơ sở dữ liệu) |

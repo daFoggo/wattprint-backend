@@ -24,7 +24,7 @@ Bảng 6.1 tổng hợp cấu hình timeout, quy tắc thử lại và cách ph�
 | `copilot` gọi LLM (OpenRouter) | Kết nối 5 s, tổng 20 s | Không thử lại trên cùng nhà cung cấp; đổi nhà cung cấp khác nếu chưa phát chữ | `503 copilot_unavailable` trước khi mở luồng; luồng đã mở thì HTTP `200` kèm sự kiện SSE `error` | `services/copilot/copilot_service/services/llm.py:99-126,146` |
 | `copilot` gọi bộ lọc an toàn (Llama Guard) | Kết nối 5 s, tổng 10 s | Không thử lại | Bỏ qua lọc để không chặn câu hỏi | `services/copilot/copilot_service/services/guard.py:45` |
 | `copilot` và `energy` gọi `text2sql` | Tổng 120 s | Không thử lại (`retries=0`) | `copilot` dùng luồng `httpx` thô nên không có breaker; `energy` dùng `ServiceClient` trả `503`/`504` rồi công cụ từ chối | `services/copilot/copilot_service/services/tools.py:186`, `services/core/app/modules/tools/services/tools.py:737-745` |
-| `text2sql-worker` kéo bản đọc từ `energy` | Kết nối 1 s, tổng 30 s | Không thử lại ngay, chờ chu kỳ đồng bộ kế tiếp | Giữ nguyên bản đọc đã lưu trước đó | `services/text2sql/text2sql_service/analytics_sync.py:141-148` |
+| `text2sql-worker` kéo bản đọc từ `energy` | Kết nối 1 s, tổng 30 s | Không thử lại ngay, chờ chu kỳ đồng bộ kế tiếp | Giữ nguyên bản đọc đã lưu trước đó | `services/text2sql/text2sql_service/modules/text2sql/services/analytics_sync.py:141-148` |
 | `energy` gọi OpenWeather | Tổng 5 s | Không thử lại | Trả `503 weather_unavailable` | `services/core/app/modules/energy/services/weather.py:102` |
 | `account` lấy JWKS từ Keycloak | Tổng 5 s | Không thử lại | Trả `503 identity_provider_unavailable` | `services/account/account_service/services/token.py:9` |
 | `account` tạo khách demo và xóa user Keycloak | Tổng 10 s | Quét lại nền với backoff từ 1 phút đến 1 giờ | Khách demo trả `503 demo_unavailable`; xóa tài khoản trả `202` theo saga | `services/account/account_service/services/demo.py:318`, `services/account/account_service/services/account.py:132` |
@@ -173,7 +173,7 @@ Các con số đo được ở Bảng 6.5 khớp chính xác với thuật toán
 
 Bên cạnh các kết quả đạt được, thực nghiệm cũng bộc lộ bốn giới hạn độ tin cậy còn mở cần ghi nhận cho Chương 8:
 
-- Đường stream từ `copilot` tới `text2sql` vẫn gọi `httpx` trực tiếp không qua `ServiceClient`, nên chưa có breaker riêng nếu `text2sql` treo kéo dài (`docs/debt.md:10`).
+- Đường stream từ `copilot` tới `text2sql` vẫn gọi `httpx` trực tiếp không qua `ServiceClient`, nên chưa có breaker riêng nếu `text2sql` treo kéo dài (`docs/debt.md:15`).
 - Cơ chế nghỉ 60 giây của nhà cung cấp LLM trong `llm.py:102` không ngăn lượt gọi kế tiếp khi chỉ cấu hình duy nhất OpenRouter vì biểu thức `live = [...] or ready` luôn thử lại toàn bộ danh sách khi mọi nhà cung cấp đều đang nghỉ (`fault-results.md:87`).
 - Cổng Envoy đã loại bỏ `unavailable` (chỉ có tác dụng với gRPC) khỏi `retry_policy`, giữ `connect-failure,refused-stream,reset` (`envoy/envoy.yaml:169,177,188,212`), nhưng vẫn chưa có bài đo tự động xác minh hành vi retry này trên cụm nhiều bản sao.
 - Phản hồi `503` xuất hiện ở 2 đến 3 trên 10 mẫu của `GET /copilot/conversations` khi `energy` tắt cần được rà soát thêm ở tầng `account` để tách hoàn toàn khỏi phụ thuộc đồng bộ tới `energy`.

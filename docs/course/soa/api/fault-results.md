@@ -1,6 +1,6 @@
 # Kết quả thử nghiệm lỗi K1 đến K6
 
-Đo ngày 02/12/2026 (giờ UTC trong bảng, giờ máy là UTC+7) trên stack đang chạy, compose project `wattprint` (tệp `docker-compose.yml` và `docker-compose.override.yml`). Token lấy từ luồng khách demo (`POST /demo/homes/2/guest`), không dùng tài khoản thật. Đầu ra thô này là nguồn của các số trong chương 4, 5 và 6.
+Đo ngày 02/12/2026 (giờ UTC trong bảng, giờ máy là UTC+7) trên stack đang chạy, compose project `wattprint` (tệp `docker-compose.yml`). Token lấy từ luồng khách demo (`POST /demo/homes/2/guest`), không dùng tài khoản thật. Đầu ra thô này là nguồn của các số trong chương 4, 5 và 6.
 
 Quy ước:
 - Cột "min / trung vị / max" tính bằng giây, từ `curl -w '%{http_code} %{time_total}'`.

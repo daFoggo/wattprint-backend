@@ -52,6 +52,6 @@ Copilot nhận `/copilot/chat` (SSE), gọi tối đa 4 lượt công cụ rồi
 
 | Giới hạn | Nguồn |
 |---|---|
-| `CONSENT_ENFORCED` và `RETENTION_TIERS` mặc định `false` | `docker-compose.yml` |
+| `RETENTION_TIERS` mặc định `false`; `CONSENT_ENFORCED` mặc định `true` trong compose, `false` trong `config.py` | `docker-compose.yml`, `services/core/app/config.py` |
 | Account chết thì mọi route đăng nhập trả 503 | [fault-results.md](../../course/soa/api/fault-results.md) |
 | Không có endpoint tạo nhà, gắn công tơ hay nhận số đo thật; nhà demo tạo bằng script | `services/core/scripts/seed_demo_homes.py` |

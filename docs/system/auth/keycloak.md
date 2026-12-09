@@ -18,7 +18,7 @@ Realm settings that matter:
 | Setting | Value |
 |---|---|
 | Sign-up | on (`registrationAllowed`), email as username, email verification and password reset on |
-| Login theme | `wattprint` from `wattprint-nextjs/apps/keycloak-theme` (Keycloakify), mounted from `keycloak/providers/`. Dark, except client `wattprint-mobile`, which follows the device (`prefers-color-scheme`). The jar is not committed: run `pnpm --filter keycloak-theme build:jar` there, then restart Keycloak |
+| Login theme | `wattprint` from `wattprint-nextjs/apps/keycloak-theme` (Keycloakify), mounted from `keycloak/providers/`. Dark, except client `wattprint-mobile`, which follows the device (`prefers-color-scheme`). The jar is committed (`keycloak/providers/wattprint-keycloak-theme.jar`); after a theme change run `pnpm --filter keycloak-theme build:jar` there, then restart Keycloak |
 | Languages | `vi` (default) and `en`, picked by `ui_locales` |
 | Google | identity provider `google`. Clients that send `kc_idp_hint=google` skip the login page |
 | Default roles | `default-roles-wattprint` = `user`, `offline_access`, `uma_authorization`. The role `admin` exists for staff |

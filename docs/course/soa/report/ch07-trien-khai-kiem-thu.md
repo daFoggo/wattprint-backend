@@ -50,7 +50,7 @@ Bảng 7.1 đối chiếu các khác biệt giữa hai chế độ.
 
 Chạy lại kiểm tra hợp đồng compose: `uv run pytest tests/contract/test_prod_compose.py tests/contract/test_demo_env.py tests/contract/test_backup_script.py -q --noconftest`.
 
-Ghi nhận trung thực: bản máy chủ `docker-compose.prod.yml` mới được xác minh bằng `docker compose config` với bí mật giả và 8 contract test trong `tests/contract/test_prod_compose.py` và `test_demo_env.py`, cùng test cho `deploy/backup.sh` trong `tests/contract/test_backup_script.py`; hệ thống chưa được khởi động thử trên một máy chủ sản xuất có PostgreSQL ngoài thật (`docs/system/deploy.md:3,66`).
+Ghi nhận trung thực: bản máy chủ `docker-compose.prod.yml` mới được xác minh bằng `docker compose config` với bí mật giả và 8 contract test trong `tests/contract/test_prod_compose.py` và `test_demo_env.py`, cùng test cho `deploy/backup.sh` trong `tests/contract/test_backup_script.py`; bản này đã chạy trên máy chủ thật từ ngày 09/12/2026 với cơ sở dữ liệu energy vẫn là container `db` của compose, chưa thử với PostgreSQL ngoài (`docs/system/deploy.md:3,66`).
 
 ## 7.2. Quy trình CI tự động
 
@@ -66,7 +66,7 @@ Kiểm tra trạng thái CI trên GitHub bằng `gh run list --limit 5` ngày 09
 
 Chạy lại: `gh run list --limit 5` và bốn lệnh `lint` ở `.github/workflows/ci.yml:18-21`.
 
-Giới hạn của CI: bộ kiểm thử Postman (Newman) chưa nằm trong CI (`docs/debt.md:105`) vì các collection cần toàn bộ stack 22 container cùng dữ liệu nhà demo đã nạp. Ngoài ra, hệ thống chưa cài công cụ gom log tập trung (như Loki hoặc ELK), chỉ xuất log chuẩn ra stdout của từng container và access log của Envoy (`envoy/envoy.yaml:41-47`).
+Giới hạn của CI: bộ kiểm thử Postman (Newman) chưa nằm trong CI (`docs/debt.md:110`) vì các collection cần toàn bộ stack 22 container cùng dữ liệu nhà demo đã nạp. Ngoài ra, hệ thống chưa cài công cụ gom log tập trung (như Loki hoặc ELK), chỉ xuất log chuẩn ra stdout của từng container và access log của Envoy (`envoy/envoy.yaml:41-47`).
 
 ## 7.3. Kiểm thử hợp đồng API với 4 bộ Postman (Newman)
 

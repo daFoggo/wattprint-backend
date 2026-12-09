@@ -86,7 +86,7 @@ Script in từng bước: độ sâu queue, phát một tin không phải JSON, 
 ## 7. Chưa đo, chưa chạy lại
 
 - Các lệnh ở mục 1, 3, 4, 5 lấy kết quả từ tệp thô đã lưu; lần soạn tài liệu này không dừng hay pause container nào.
-- `docker-compose.prod.yml` chưa được khởi động; chỉ kiểm bằng `docker compose config` và `tests/contract/test_prod_compose.py`.
+- Lần soạn tài liệu này không khởi động `docker-compose.prod.yml`, chỉ kiểm bằng `docker compose config` và `tests/contract/test_prod_compose.py`; máy chủ thật đã chạy tệp này từ ngày 09/12/2026 (`docs/system/deploy.md:3,66`).
 - Bộ Postman chạy lại cùng `CONSENT_ENFORCED=true` thuộc BE-5.
 
 ## 8. Câu hỏi bảo vệ và người trả lời

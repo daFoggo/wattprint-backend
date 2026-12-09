@@ -224,7 +224,7 @@ services/core/app/
   consumers.py       người nhận sự kiện RabbitMQ của energy
 services/core/alembic/             migration viết tay (3 revision nền ở gốc, versions/public, ai, updates)
 keycloak/realm/      realm xuất sẵn, nạp ở lần chạy đầu
-keycloak/providers/  jar giao diện đăng nhập, build từ wattprint-web, không commit
+keycloak/providers/  jar giao diện đăng nhập, build từ wattprint-web, đã commit sẵn
 services/core/scripts/             nạp demo, replay, đánh giá NILM và Wappi (xem services/core/scripts/README.md)
 dataset/             mô hình NILM, mã huấn luyện, kết quả nghiên cứu; CSV thô không nằm trong git
 docs/                thiết kế, đánh giá, nguồn văn bản pháp luật, sơ đồ (thư mục diagrams/ cạnh tài liệu)

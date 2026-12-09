@@ -6,7 +6,7 @@ Danh sách xuất khẩu và phụ thuộc dưới đây đọc từ `api.py` v�
 | Mô-đun | Tiền tố route | Vai trò | Import qua api.py của |
 |---|---|---|---|
 | `home` | `/homes` | Nhà (hồ sơ), thiết bị, công tơ, tỉnh thành | `billing`, `energy` |
-| `energy` | `/energy` | Chuỗi công suất, tổng hợp theo thiết bị, thời tiết, tổng quan, luồng SSE `/energy/stream` | `home`, `nilm`, `ops` |
+| `energy` | `/energy` | Chuỗi công suất, tổng hợp theo thiết bị, thời tiết, tổng quan, luồng SSE `/energy/stream` | `home`, `insight`, `nilm`, `ops` |
 | `billing` | `/billing` | Biểu giá bậc thang, hóa đơn kỳ này và lịch sử, dự báo cuối kỳ, dự báo theo thiết bị | `energy`, `expect`, `home`, `ops` |
 | `expect` | `/expected` | Mô hình mức dùng kỳ vọng theo giờ (LightGBM), khoảng P10–P90 | `energy`, `home`, `ops` |
 | `insight` | `/insights` | Cảnh báo, so sánh nhóm nhà (chỉ khi có ít nhất `MIN_COHORT_HOMES` nhà), lệnh theo dõi (`watch`), kế hoạch tiết kiệm; có worker nền | `billing`, `energy`, `expect`, `home`, `nilm`, `ops` |
