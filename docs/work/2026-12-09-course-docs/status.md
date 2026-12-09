@@ -181,3 +181,8 @@ SOA-A (2026-12-09), repo FA, commit cab147a. Xong:
 - Not verified: Ch7 task rows are inferred from commit scopes, not self-declared; the team must confirm the percentages. Ch1 must cite ch2-8 headings. Perf numbers were copied from `evidence.md` (not re-measured). Dev server I started on 11092 was stopped.
 
 SOA-C (2026-12-09), repo FA, commit 047236e. Xong: viết `docs/course/soa/report/{ch06-do-tin-cay,ch07-trien-khai-kiem-thu,ch08-danh-gia,phu-luc}.md` và sơ đồ máy trạng thái `img/breaker-states.{html,svg,png}` (tất cả chữ >= 11px, qua `self_check.py`, `verify_geometry.py` 0 finding, đã xem ảnh PNG). Đã áp chỉ đạo bổ sung: bỏ phần phân công hỏi đáp vấn đáp khỏi `phu-luc.md` (chỉ giữ bảng Postman 60 request, hướng dẫn chạy và danh mục 5 tệp OpenAPI 129 op), giữ ngày báo cáo 09/12/2026. Kiểm chứng trên HEAD: `ruff check`, `ruff format --check` (785 files), `check_boundaries.py`, `check_ownership.py` (0/0/0), `docker compose config --services` (22), `pytest --collect-only` trong container `api` (1360/1385, 25 deselected), `gh run list --limit 5` (run `48171174316` xanh). Chưa làm: không dựng `.docx`, không chạy lại dừng/pause container hay dựng máy sạch.
+
+## SOA-B (ch 4, 5) xong
+- Files: `docs/course/soa/report/ch04-api-gateway.md`, `ch05-giao-tiep.md`, `img/h4-1-*`, `img/h5-1..4-*`, `docs/course/soa/api/count_openapi.py` (đếm Bảng 4.1).
+- Đã chạy lại: 23 test (`test_http_client`, `test_events`), curl vào gateway, `count_openapi.py`. Không chạy lại: `fault_*.sh` (pause/stop container dùng chung), DLQ BE-4; số lấy từ `fault-results.md`, `evidence.md`.
+- `requirement-map.md` ghi lỗi gateway là `{code, message}`; thực tế `{code, detail}`. Có thể trùng `img/breaker-states.*` của worker khác với Hình 5.1.
