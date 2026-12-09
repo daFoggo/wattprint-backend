@@ -1,4 +1,4 @@
-# Trạng thái chạy (cập nhật sau mỗi gói)
+﻿# Trạng thái chạy (cập nhật sau mỗi gói)
 
 ## Nạp lại sau compact hoặc /clear (làm đủ trước khi tiếp tục)
 
@@ -106,6 +106,6 @@ WEB-5 (2026-12-09), repo NX, commits d102938, 5cf2a70, 86a9313. Xong:
 |---|---|---|---|
 | BE-1b `docker-compose.prod.yml`, `tests/contract/test_prod_compose.py`, `docs/system/deploy.md` | d3d6cec | `docker compose -f docker-compose.yml -f docker-compose.prod.yml config` với bí mật giả; 8 contract test qua (`uv run pytest tests/contract/test_prod_compose.py tests/contract/test_demo_env.py -q --noconftest`); đột biến (đưa lại giá trị demo) làm test đỏ; ruff sạch | Chưa khởi động stack prod; chưa thử với database ngoài thật |
 | BE-6 sửa tài liệu backend | 9f64cb7 | Từng dòng sửa đối chiếu với code (path:line); số op đếm lại (account 18, energy 30, copilot 9, notification 4, text2sql 63); link tương đối của 8 tệp md, 0 hỏng | Không chạy lại Newman; không đo lại thời gian |
-| BE-7 `docs/course/soa/demo-runbook.md` | commit kế tiếp | Mọi số lấy từ `api/fault-results.md`, `fault-energy-raw.txt`, `fault_breaker.py`; path:line đã mở | Không dừng, pause container nào; thời gian dựng máy sạch và phát lại DLQ chưa đo; tên người trả lời bảo vệ để trống (chỉ có mảng A/B/C) |
+| BE-7 `docs/course/soa/demo-runbook.md` | 0283e50 | Mọi số lấy từ `api/fault-results.md`, `fault-energy-raw.txt`, `fault_breaker.py`; path:line đã mở | Không dừng, pause container nào; thời gian dựng máy sạch và phát lại DLQ chưa đo; tên người trả lời bảo vệ để trống (chỉ có mảng A/B/C) |
 
 Còn lại: BE-5 (Newman với `CONSENT_ENFORCED=true`, chạy lại lỗi) thuộc gói khác.
