@@ -25,7 +25,7 @@ Trạng thái (2026-12-04): **M0-M7 đã làm**; newman chưa chạy trong CI. P
 
 | Service | Sở hữu | Route công khai | Process | Ghi chú |
 |---|---|---|---|---|
-| **account** | người dùng, đồng ý, thành viên, lời mời, khách demo, xóa tài khoản, Keycloak admin, **tra quyền cho gateway** | 15: demo 3, `/users/me` và đồng ý 6, lời mời/thành viên 6 | account-api (vòng outbox, quét saga, quét khách trong lifespan) | từ mô-đun auth và nửa thành viên của home |
+| **account** | người dùng, đồng ý, thành viên, lời mời, khách demo, xóa tài khoản, Keycloak admin, **tra quyền cho gateway** | 18 trong OpenAPI: demo 6, `/users/me` và đồng ý 6, nhà, lời mời, thành viên 6 (thêm 3 route `/internal` ngoài OpenAPI; đếm lại: `rg -c '^@router\.' services/account/account_service/routes`) | account-api (vòng outbox, quét saga, quét khách trong lifespan) | từ mô-đun auth và nửa thành viên của home |
 | **energy** | nhà, thiết bị, số đo, hóa đơn, dự báo, NILM, cảnh báo, theo dõi, kế hoạch tiết kiệm, thời tiết | 30: home 5, energy 7, billing 4, expect 1, insight 13 | energy-api, insight, nilm, replay | từ home (hồ sơ), energy, billing, expect, ops, nilm, insight |
 | **copilot** | hội thoại Wappi, tin nhắn, công cụ, giọng nói, tài liệu (pgvector), gợi ý | 9 | copilot-api | công cụ dữ liệu gọi energy qua HTTP |
 | **notification** | tùy chọn thông báo, hàng gửi, nhật ký gửi ra ngoài, SMTP, Telegram, (sau này push) | 4: GET/PATCH `/users/me/preferences`, GET `/notifications`, POST `/notifications/test` | notification (consumer + vòng gửi trong lifespan) | **chỉ service này nói chuyện với SMTP và Telegram** |
@@ -33,7 +33,7 @@ Trạng thái (2026-12-04): **M0-M7 đã làm**; newman chưa chạy trong CI. P
 
 Phân công gợi ý cho nhóm 3 người (để mỗi người trả lời vấn đáp phần của mình): một người giữ account và notification (danh tính, saga, RabbitMQ), một người giữ energy (nặng nhất, nhưng phần lớn là mã sẵn có), một người giữ copilot và text2sql. Chỉ là gợi ý.
 
-Route công khai hiện có là 56 (57 trừ `/health`): 15 + 2 + 30 + 9 = 56, cộng 2 route mới của notification. Hai route tùy chọn thông báo giữ nguyên đường dẫn nên web và Expo không đổi.
+Route công khai sau khi tách, không kể `/health`: account 18 + energy 30 + copilot 9 + notification 4 = 61; text2sql khai thêm 63 route riêng (đếm lại bằng `docs/course/soa/api/openapi-*.json`). Hai route tùy chọn thông báo giữ nguyên đường dẫn nên web và Expo không đổi.
 
 ## 3. Dữ liệu
 
@@ -311,7 +311,7 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 |---|---|---|
 | M1 bài toán, ≥5 quy tắc | 9 quy tắc nghiệp vụ hiện có (`requirement-map.md`) | có sẵn |
 | M2 ≥3 service, mã và dữ liệu riêng, giải thích | 5 service, 5 DB, mục 1 và 3 giải thích bằng bằng chứng | M3, M4, M5 |
-| M3 ≥4 endpoint/service, ≥1 4xx, OpenAPI riêng | account 15, energy 30, copilot 9, notification 4; 4xx ví dụ `already_has_home`, `detail_restricted`, `copilot_rate_limited`, `consent_required` | M7.1 |
+| M3 ≥4 endpoint/service, ≥1 4xx, OpenAPI riêng | account 18, energy 30, copilot 9, notification 4; 4xx ví dụ `already_has_home`, `detail_restricted`, `copilot_rate_limited`, `consent_required` | M7.1 |
 | M4 gateway là điểm vào duy nhất | Envoy | M1 |
 | M5 timeout, thử lại, 4xx ≠ 503/504, URL từ env, `/health` | `http.py`, bảng mục 4, `/health` mỗi service | M1 |
 | M6 luồng ≥2 service có hoàn tác/trạng thái chờ | xóa tài khoản (account, energy, copilot, notification, Keycloak); khách demo (`ORPHAN`) | M3 |
@@ -345,7 +345,7 @@ Báo cáo ≥30 trang, slide ≤10 trang và vấn đáp không thuộc tài li�
 | Rủi ro | Giảm thiểu |
 |---|---|
 | Account chết thì mọi route đăng nhập 503 (`ext_authz`) | tra cứu có chỉ mục, ≥2 bản ở HA, đo ở M7.3, nói rõ khi bảo vệ |
-| 20 container nặng máy nhóm | chưa có profile rút gọn |
+| 22 container nặng máy nhóm (`docker compose config --services \| wc -l`) | chưa có profile rút gọn |
 | 1074 test được chọn (1070 xanh, 4 bỏ qua) giả định một process, một DB | bộ kiểm sở hữu từ M0; chạy đủ bộ sau mỗi bước; fixture đổi ở M5.5 |
 | M4.1 lớn nhất: công cụ dài mất tiến độ từng bước | `shortcut:` truyền NDJSON nếu thấy thiếu |
 | Dọn dữ liệu cá nhân thành bất đồng bộ | quyền truy cập cắt ngay; sự kiện không mất nhờ outbox và quorum |
