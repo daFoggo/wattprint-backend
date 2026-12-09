@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Máy trạng thái circuit breaker trong ServiceClient</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #ffffff;
+      --color-ink: #16392c;
+      --color-muted: #526b5e;
+      --color-accent: #155737;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .frame { max-width: 1080px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 1.85rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+    svg { width: 100%; min-width: 1080px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">State machine · libs/wattprint_common/wattprint_common/http.py</p>
+    <h1>Máy trạng thái circuit breaker trong ServiceClient</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1080 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="breaker-states-title breaker-states-desc">
+        <title id="breaker-states-title">Máy trạng thái circuit breaker trong ServiceClient</title>
+        <desc id="breaker-states-desc">Ba trạng thái Closed, Open và Half-Open của circuit breaker trong ServiceClient. Sau 5 lần thử hỏng liên tiếp breaker chuyển từ Closed sang Open, từ chối ngay 503 trong 30 giây, rồi mở 1 lần thử Half-Open để đóng lại khi thành công hoặc mở lại ngay khi hỏng.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#526b5e"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#155737"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/>
+          </marker>
+        </defs>
+
+        <!-- Clean paper background -->
+        <rect width="1080" height="460" fill="#ffffff"/>
+
+        <!-- Transitions (drawn before boxes) -->
+        <!-- 1. Start -> Closed -->
+        <line x1="56" y1="216" x2="108" y2="216" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- 2. Closed self-loop (top): 1..4 consecutive failures -->
+        <path d="M 192 164 L 192 112 Q 192 104 200 104 L 264 104 Q 272 104 272 112 L 272 164" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- 3. Closed -> Open (focal transition: 5 consecutive failed attempts) -->
+        <line x1="356" y1="216" x2="452" y2="216" stroke="#155737" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+        <!-- 4. Open -> Half-Open (after breaker_open_s = 30 s) -->
+        <line x1="700" y1="216" x2="796" y2="216" stroke="#526b5e" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- 5. Half-Open -> Open (top return, dashed: 1 failed trial reopens immediately) -->
+        <path d="M 920 164 L 920 112 Q 920 104 912 104 L 584 104 Q 576 104 576 112 L 576 164" fill="none" stroke="#155737" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+
+        <!-- 6. Half-Open -> Closed (bottom return, link: trial < 500 closes breaker) -->
+        <path d="M 920 268 L 920 336 Q 920 344 912 344 L 240 344 Q 232 344 232 336 L 232 268" fill="none" stroke="#0f6b62" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+
+        <!-- Transition labels (all >= 11px, on opaque paper mask, >= 8px gap from strokes) -->
+        <!-- Closed self-loop label -->
+        <rect x="116" y="76" width="232" height="20" rx="2" fill="#ffffff"/>
+        <text x="232" y="90" fill="#526b5e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">LỖI 1..4 · _FAILURES += 1</text>
+
+        <!-- Closed -> Open label -->
+        <rect x="360" y="188" width="88" height="20" rx="2" fill="#ffffff"/>
+        <text x="404" y="202" fill="#155737" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">5 LỖI THỬ</text>
+        <rect x="360" y="224" width="88" height="20" rx="2" fill="#ffffff"/>
+        <text x="404" y="238" fill="#5b6b63" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">dừng retry</text>
+
+        <!-- Open -> Half-Open label -->
+        <rect x="704" y="188" width="88" height="20" rx="2" fill="#ffffff"/>
+        <text x="748" y="202" fill="#526b5e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">HẾT 30 S</text>
+        <rect x="704" y="224" width="88" height="20" rx="2" fill="#ffffff"/>
+        <text x="748" y="238" fill="#5b6b63" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">10 s khi đo</text>
+
+        <!-- Half-Open -> Open label -->
+        <rect x="608" y="76" width="280" height="20" rx="2" fill="#ffffff"/>
+        <text x="748" y="90" fill="#155737" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">1 LẦN THỬ HỎNG · MỞ LẠI NGAY</text>
+
+        <!-- Half-Open -> Closed label -->
+        <rect x="392" y="352" width="368" height="20" rx="2" fill="#ffffff"/>
+        <text x="576" y="366" fill="#0f6b62" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">LẦN THỬ ĐẠT (&lt; 500) · ĐẶT LẠI _FAILURES = 0</text>
+
+        <!-- Start dot -->
+        <circle cx="48" cy="216" r="6" fill="#16392c"/>
+        <text x="48" y="244" fill="#5b6b63" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">INIT</text>
+
+        <!-- State 1: Closed -->
+        <rect x="108" y="164" width="248" height="104" rx="8" fill="#ffffff"/>
+        <rect x="108" y="164" width="248" height="104" rx="8" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
+        <rect x="120" y="176" width="60" height="20" rx="2" fill="#ffffff" stroke="rgba(22,57,44,0.35)" stroke-width="0.8"/>
+        <text x="150" y="190" fill="#16392c" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">STATE</text>
+        <text x="232" y="220" fill="#16392c" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Closed (Đóng)</text>
+        <text x="232" y="240" fill="#526b5e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">gọi bình thường · 4xx reset 0</text>
+        <text x="232" y="256" fill="#5b6b63" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bulkhead max_concurrent=32</text>
+
+        <!-- State 2: Open (focal) -->
+        <rect x="452" y="164" width="248" height="104" rx="8" fill="#ffffff"/>
+        <rect x="452" y="164" width="248" height="104" rx="8" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.2"/>
+        <rect x="464" y="176" width="60" height="20" rx="2" fill="#ffffff" stroke="#155737" stroke-width="0.8"/>
+        <text x="494" y="190" fill="#155737" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">FOCAL</text>
+        <text x="576" y="220" fill="#16392c" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Open (Mở)</text>
+        <text x="576" y="240" fill="#155737" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">trả 503 (0 ms) + Retry-After</text>
+        <text x="576" y="256" fill="#526b5e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">không gọi đích trong 30 s</text>
+
+        <!-- State 3: Half-Open -->
+        <rect x="796" y="164" width="248" height="104" rx="8" fill="#ffffff"/>
+        <rect x="796" y="164" width="248" height="104" rx="8" fill="rgba(22,57,44,0.04)" stroke="#526b5e" stroke-width="1"/>
+        <rect x="808" y="176" width="60" height="20" rx="2" fill="#ffffff" stroke="rgba(22,57,44,0.35)" stroke-width="0.8"/>
+        <text x="838" y="190" fill="#526b5e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PROBE</text>
+        <text x="920" y="220" fill="#16392c" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Half-Open (Nửa mở)</text>
+        <text x="920" y="240" fill="#526b5e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">cho qua 1 lần thử (_trial)</text>
+        <text x="920" y="256" fill="#5b6b63" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lời gọi khác nhận 503 (1 s)</text>
+
+        <!-- Bottom Legend strip -->
+        <line x1="44" y1="396" x2="1036" y2="396" stroke="rgba(22,57,44,0.12)" stroke-width="1"/>
+        <text x="44" y="424" fill="#526b5e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.10em">CHÚ GIẢI</text>
+        <line x1="136" y1="420" x2="168" y2="420" stroke="#155737" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="176" y="424" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">mở breaker (timeout, connect, 5xx)</text>
+        <line x1="464" y1="420" x2="496" y2="420" stroke="#0f6b62" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+        <text x="504" y="424" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">hồi phục (mã &lt; 500)</text>
+        <line x1="680" y1="420" x2="712" y2="420" stroke="#155737" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+        <text x="720" y="424" fill="#526b5e" font-size="11" font-family="'Geist', system-ui, sans-serif">thử half-open hỏng, mở lại ngay</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
