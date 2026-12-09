@@ -2,7 +2,7 @@
 
 Kiến trúc đang chạy của backend WattPrint, đối chiếu với `docker-compose.yml`, `envoy/envoy.yaml` và mã ngày 04/12/2026.
 
-Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `replay`), copilot, notification, và text2sql (`services/text2sql`: `text2sql`, `text2sql-worker`, `text2sql-db`, `qdrant`). Envoy là cổng vào duy nhất, RabbitMQ chở sự kiện, mỗi service một database. Lý do chia và lộ trình: [target.md](target.md). Gateway, sự kiện, saga: [chương 7](../../course/soa/report/07-gateway-envoy.md), [chương 8](../../course/soa/report/08-kien-truc-muc-tieu.md).
+Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `replay`), copilot, notification, và text2sql (`services/text2sql`: `text2sql`, `text2sql-worker`, `text2sql-db`, `qdrant`). Envoy là cổng vào duy nhất, RabbitMQ chở sự kiện, mỗi service một database. Lý do chia và lộ trình: [target.md](target.md). Gateway, sự kiện, saga: mục 6, 5 và 7 của [target.md](target.md).
 
 ## Sơ đồ
 

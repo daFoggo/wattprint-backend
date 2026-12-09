@@ -139,7 +139,7 @@ Bước này chỉ cần khi đổi giá trị: `docker-compose.yml` đã mang s
 docker compose up --build -d
 ```
 
-Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). `account`, `copilot`, `notification`, `text2sql`, `text2sql-worker` không gắn mã nguồn: sửa mã của chúng thì `docker compose up -d --build <tên>`. Kiểm tra: http://localhost:21093/docs và http://localhost:21095 (Keycloak, người dùng `admin`).
+Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). `account`, `copilot`, `notification`, `text2sql`, `text2sql-worker` không gắn mã nguồn: sửa mã của chúng thì `docker compose up -d --build <tên>`. Kiểm tra: http://localhost:21093/api/v1/health (qua Envoy; `/docs`, `/redoc`, `/openapi.json` bị Envoy trả 404, `envoy.yaml:152`) và http://localhost:21095 (Keycloak, người dùng `admin`).
 
 ### Nạp nhà demo
 

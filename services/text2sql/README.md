@@ -45,6 +45,10 @@ docker compose exec text2sql python -m text2sql_service.analytics_setup
 docker compose up -d api copilot
 ```
 
+## Lỗi: khuôn riêng có chủ ý
+
+`main.py:66-75` đăng ký hai handler đè lên handler chung của `wattprint_common`: lỗi validate trả 422 với thân cố định `{"detail": "Dữ liệu yêu cầu không hợp lệ.", "code": "validation_error"}` (không có danh sách `loc`/`msg` như bốn service còn lại), lỗi không lường trước trả 500 `{"detail": "Đã xảy ra lỗi hệ thống.", "code": "internal_error"}`. Lý do: dịch vụ chỉ nhận lời gọi nội bộ và luật client-safe ([.claude/rules/text2sql.md](../../.claude/rules/text2sql.md)) cấm lộ SQL, URI hay mật khẩu trong thông báo lỗi. Hai handler không ghi log lỗi gốc (`main.py:66-75`). Thiếu hoặc sai `X-Service-Key` vẫn là 401, không đổi. Mọi route khai 401, 503 và 422 trong OpenAPI (`main.py:42-45`).
+
 ## Biến môi trường
 
 Danh sách đầy đủ và mặc định: `text2sql_service/settings.py`.
