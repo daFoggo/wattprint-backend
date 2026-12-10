@@ -70,7 +70,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 960 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gui-cau-hoi-title gui-cau-hoi-desc">
         <title id="gui-cau-hoi-title">Một lượt hỏi Copilot</title>
-        <desc id="gui-cau-hoi-desc">Copilot kiểm quyền và đồng ý, lưu câu hỏi đã che dữ liệu rồi truyền kết quả hoặc lỗi về Dashboard. Ở chế độ giọng, lời nói được chuyển thành chữ trước khi gửi và câu trả lời được đọc to từng câu.</desc>
+        <desc id="gui-cau-hoi-desc">Copilot kiểm quyền, hộ, đồng ý và hạn mức, lưu câu hỏi đã che dữ liệu rồi truyền kết quả hoặc lỗi về Dashboard. Ở chế độ giọng, lời nói được chuyển thành chữ trước khi gửi và câu trả lời được đọc to từng câu.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
 
@@ -86,17 +86,17 @@
         <g><rect x="424" y="268" width="52" height="20" rx="4" fill="#ffffff"/><text x="450" y="281" text-anchor="middle" class="edge-label">Không</text></g>
         <g><rect x="556" y="444" width="88" height="20" rx="4" fill="#ffffff"/><text x="600" y="457" text-anchor="middle" class="edge-label">Lỗi giữa luồng</text></g>
         <g><rect x="296" y="24" width="240" height="80" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="416" y="60" class="name" text-anchor="middle">Gửi câu hỏi từ Dashboard</text><text x="416" y="80" class="sub" text-anchor="middle">POST /api/copilot/chat</text></g>
-        <g><polygon points="416,144 576,200 416,256 256,200" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.2"/><text x="416" y="204" class="name" text-anchor="middle">Thiếu quyền, hộ hoặc đồng ý?</text></g>
+        <g><polygon points="416,144 576,200 416,256 256,200" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.2"/><text x="416" y="204" class="name" text-anchor="middle">Request bị từ chối?</text><text x="416" y="222" class="sub" text-anchor="middle">quyền, hộ, đồng ý, hạn mức</text></g>
         <g><rect x="664" y="160" width="200" height="80" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="764" y="204" class="name" text-anchor="middle">Trả lỗi HTTP</text></g>
         <g><rect x="296" y="304" width="240" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="416" y="340" class="name" text-anchor="middle">Che dữ liệu, lưu câu hỏi</text><text x="416" y="360" class="sub" text-anchor="middle">SSE meta</text></g>
         <g><rect x="296" y="432" width="240" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="416" y="468" class="name" text-anchor="middle">Chạy công cụ và soạn trả lời</text><text x="416" y="488" class="sub" text-anchor="middle">SSE step / token</text></g>
         <g><rect x="664" y="432" width="200" height="80" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="764" y="468" class="name" text-anchor="middle">Trả lỗi và phần có sẵn</text><text x="764" y="488" class="sub" text-anchor="middle">SSE error</text></g>
         <g><rect x="296" y="560" width="240" height="80" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="416" y="596" class="name" text-anchor="middle">Lưu và trả câu trả lời</text><text x="416" y="616" class="sub" text-anchor="middle">SSE done</text></g>
-        <path d="M536 600 H664" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
-        <g><rect x="552" y="574" width="96" height="20" rx="4" fill="#ffffff"/><text x="600" y="587" text-anchor="middle" class="edge-label">Chế độ giọng</text></g>
+        <path d="M512 512 V536 H764 V560" fill="none" stroke="#526b5e" stroke-width="1" marker-end="url(#arrow)"/>
+        <g><rect x="592" y="526" width="96" height="20" rx="4" fill="#ffffff"/><text x="640" y="539" text-anchor="middle" class="edge-label">Chế độ giọng</text></g>
         <g><rect x="664" y="560" width="200" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="764" y="590" class="name" text-anchor="middle">Đọc to từng câu</text><text x="764" y="608" class="sub" text-anchor="middle">POST /copilot/voice/speak</text><text x="764" y="624" class="sub" text-anchor="middle">Safari: đọc bản đã lưu</text></g>
         <g><rect x="24" y="560" width="200" height="80" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/><text x="124" y="590" class="name" text-anchor="middle">Nói thay gõ</text><text x="124" y="608" class="sub" text-anchor="middle">POST /copilot/voice/transcribe</text><text x="124" y="624" class="sub" text-anchor="middle">WAV, im 700 ms thì gửi</text></g>
-        <path d="M124 560 V104 H296" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+        <path d="M124 560 V92 H296" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
         <g><line x1="96" y1="656" x2="864" y2="656" stroke="#cbdace"/><rect x="104" y="678" width="16" height="14" rx="7" fill="#ffffff" stroke="#16392c"/><text x="129" y="689" class="legend">Bắt đầu hoặc kết thúc</text><rect x="312" y="678" width="16" height="14" rx="4" fill="#ffffff" stroke="#16392c"/><text x="337" y="689" class="legend">Bước xử lý</text><polygon points="528,677 536,685 528,693 520,685" fill="rgba(21,87,55,0.08)" stroke="#155737"/><text x="545" y="689" class="legend">Điều kiện rẽ nhánh</text></g>
       </svg>
     </div>
