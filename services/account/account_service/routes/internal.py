@@ -125,6 +125,7 @@ async def recipient(user_id: uuid.UUID, db: DbSession) -> dict:
         "email": user.email,
         "active": user.is_active,
         "role": member.role if member else None,
+        "detail": member.detail if member else None,
         "email_consent": bool(consented),
         "home_id": member.home_id if member else None,
         "home_name": home.name if home else None,

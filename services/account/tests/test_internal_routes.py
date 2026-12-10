@@ -54,6 +54,7 @@ async def test_recipient_has_the_home_and_404s_for_an_unknown_user(
     assert r.status_code == 200
     assert body["user_id"] == str(me.user_id) and body["email"]
     assert (body["active"], body["role"], body["email_consent"]) == (True, "owner", True)
+    assert body["detail"] == "full"
     assert (body["home_id"], body["home_name"]) == (str(me.home_id), "Nhà Lan")
     async with SessionLocal() as s, s.begin():
         await s.execute(

@@ -3,7 +3,7 @@
 For each meter seeded by scripts/seed_demo_homes.py (etl.tb_watermark segment 'demo'): fill the gap
 from its newest main reading to now, then tail every TAIL_S seconds. Every sample goes through
 ops.ingest_readings, like a sensor batch would. Time mapping: scripts/refit.py. Past the end of
-a recording it keeps replaying its last week; a recording gap shows as no data.
+a recording it plays it again from its start; a recording gap shows as no data.
 
 Runs inside the api container, where the app, the database and the CSVs (/data) are available:
     docker compose exec -T api python -m scripts.replay_refit            # gap + tail

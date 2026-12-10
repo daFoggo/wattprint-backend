@@ -208,6 +208,16 @@ async def test_consent_withdrawn_between_event_and_send_sends_nothing(world):
     assert (await rows("user_id = :u".replace(":u", f"'{uid}'")))[0]["status"] == "SKIPPED"
 
 
+async def test_a_member_cut_to_daily_after_queueing_gets_the_generic_text(world):
+    await one_member(world, detail="full")
+    await receive(alert())
+    await sender.expand_parents(NOW)
+    world.members[0]["detail"] = "daily"
+    await sender.deliver(NOW)
+    ((_, subject, body),) = world.sent
+    assert subject == "WattPrint: Nhà bạn có cảnh báo mới" and "Ấm" not in body
+
+
 async def test_daily_member_gets_the_generic_text_without_device(world):
     await one_member(world, detail="daily")
     await one_member(world, detail="hourly")
@@ -602,6 +612,12 @@ async def test_a_guest_expiry_erases_their_rows_once(world):
                 ),
                 {"u": u},
             )
+    async with SessionLocal() as s, s.begin():
+        for u in (uid, other):  # a test mail's repeat guard is keyed by its sender
+            await s.execute(
+                text("INSERT INTO tb_idempotency (key, response) VALUES (:k, '{}')"),
+                {"k": f"{u}:k1"},
+            )
     body = {"event_id": str(uuid.uuid4()), "user_id": str(uid)}
     left = text(
         "SELECT (SELECT count(*) FROM tb_preference WHERE user_id = :u) + "
@@ -615,6 +631,9 @@ async def test_a_guest_expiry_erases_their_rows_once(world):
     assert await receive(body, consumers.on_guest, "notification.guest") == "done"
     assert await receive(body, consumers.on_guest, "notification.guest") == "duplicate"
     assert (await count(uid), await count(other)) == (0, 2)
+    async with SessionLocal() as s:
+        keys = (await s.scalars(text("SELECT key FROM tb_idempotency"))).all()
+    assert keys == [f"{other}:k1"]
     async with SessionLocal() as s, s.begin():
         await s.execute(text("DELETE FROM tb_preference WHERE user_id = :u"), {"u": other})
         await s.execute(text("DELETE FROM tb_outbound_log WHERE user_id = :u"), {"u": other})

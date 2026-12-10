@@ -143,7 +143,7 @@ async def _expand(s: AsyncSession, n: Notification, now: datetime) -> None:
                 user_id=uid,
                 ref=n.ref,
                 parent_id=n.id,
-                payload=generic if m["detail"] == "daily" else full,
+                payload=generic if m["detail"] == "daily" else {**full, "generic": generic},
                 next_attempt_at=now,
             )
             .on_conflict_do_nothing()
@@ -246,9 +246,12 @@ async def _deliver_one(n: Notification, now: datetime) -> None:
         ):
             await _finish(n, status="SKIPPED")  # consent withdrawn or left the home since
             return
+        mail = n.payload
+        if rec.get("detail") == "daily":  # cut after this row was queued: nothing finer leaves
+            mail = mail.get("generic", mail)
         data = ["weekly summary" if n.kind == "weekly" else n.kind]
         await _record("smtp", "email", ["email address", *data], n.user_id)
-        await send_email(rec["email"], n.payload["subject"], n.payload["body"])
+        await send_email(rec["email"], mail["subject"], mail["body"])
     await _finish(n, status="SENT", sent_at=now, last_error=None)
 
 

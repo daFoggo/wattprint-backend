@@ -3168,7 +3168,7 @@
               {
                 "type": "number",
                 "maximum": 10000.0,
-                "exclusiveMinimum": 0.0
+                "minimum": 1.0
               },
               {
                 "type": "string"

@@ -52,6 +52,7 @@ async def test_invalid_changes_are_rejected(client, make_member):
         {"occupants": 0},
         {"home_type": "castle"},
         {"floor_area_m2": -1},
+        {"floor_area_m2": 0.5},
         {"name": ""},
         {"timezone": "UTC"},  # not a field the API accepts
     ):

@@ -25,7 +25,7 @@ from .watches import check_due, prune_watches
 
 log = logging.getLogger("insight.jobs")
 
-NILM_LAG = timedelta(days=20)  # raw readings are kept 30 days: past that, estimates are lost
+NILM_LAG = timedelta(days=20)  # raw is kept 400 days, 30 once the tiers are applied
 # Ordinary tables by age (privacy spec R1.2); the hypertables have policies instead.
 _OLDER = "< CAST(:now AS timestamptz) - interval"
 CLEANUP = (
