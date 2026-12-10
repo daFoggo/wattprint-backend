@@ -179,6 +179,20 @@ async def test_old_tool_calls_go_and_the_messages_stay(make_member, monkeypatch)
     assert (await scalar(messages, c=conv), await scalar(calls, c=conv)) == (2, 1)
 
 
+async def test_upkeep_keeps_the_outbound_log_for_90_days(make_member):
+    m = await make_member()
+    for days in (91, 89):
+        await run(
+            "INSERT INTO public.tb_outbound_log (user_id, party, purpose, data, created_at) "
+            "VALUES (:u, 'llm', 'wappi', ARRAY['x'], :t)",
+            u=m.user_id,
+            t=datetime.now(UTC) - timedelta(days=days),
+        )
+    await upkeep.upkeep()  # runs with retention_tiers off too: the privacy page promises it
+    assert await scalar(LOG, u=m.user_id) == 1
+    await run("DELETE FROM public.tb_outbound_log WHERE user_id = :u", u=m.user_id)
+
+
 async def test_outbound_lists_one_users_rows_for_the_service_key_only(client, make_member):
     me, other = await make_member("owner"), await make_member("owner")
     await outbound_row(me.user_id)

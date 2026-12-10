@@ -4,6 +4,7 @@ import asyncio
 import logging
 
 from sqlalchemy import text
+from wattprint_common import outbound
 
 from copilot_service.database import SessionLocal
 from copilot_service.settings import settings
@@ -19,7 +20,8 @@ TOOL_CALLS = (
 
 
 async def upkeep() -> None:
-    """Old speech out; old tool calls out when retention_tiers is on."""
+    """Old speech and outbound log rows out; old tool calls out when retention_tiers is on."""
+    await outbound.prune()  # the privacy page promises 90 days
     async with SessionLocal() as s, s.begin():
         await prune_speech(s)
         if settings.retention_tiers:

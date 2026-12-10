@@ -143,7 +143,7 @@ Việc dọn bảng thường của insight worker (`services/core/app/modules/i
 | `cleanup` | chỉ khi `RETENTION_TIERS=true` (mặc định `false` trong compose) | Xóa `tb_expect_hourly` và `tb_alert` quá 400 ngày, `tb_inference_run` và `tb_ingest_batch` quá 90 ngày (giữ lượt chạy tốt mới nhất của mỗi nhà) |
 | `upkeep` | luôn chạy | Xóa `tb_scope_token` hết hạn, `tb_watch` đã kết thúc lâu, nhật ký gửi ra ngoài quá 90 ngày |
 
-Copilot tự dọn âm thanh cũ và, khi `RETENTION_TIERS=true`, `ai_tool_call` quá 30 ngày (`services/copilot/copilot_service/services/upkeep.py`).
+Copilot tự dọn âm thanh cũ, nhật ký gửi ra ngoài quá 90 ngày và, khi `RETENTION_TIERS=true`, `ai_tool_call` quá 30 ngày (`services/copilot/copilot_service/services/upkeep.py`).
 
 Hóa đơn giữ tối đa 25 kỳ (`MAX_CYCLES` ở `billing/services/history.py`).
 
