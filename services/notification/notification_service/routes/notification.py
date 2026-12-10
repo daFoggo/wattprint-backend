@@ -1,12 +1,13 @@
+import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Header, Response
 from wattprint_common.exceptions import errors, upstream
 
 from .. import services
 from ..database import DbSession
 from ..dependencies import CALLER_ERRORS, CallerId
-from ..schemas import NotificationRead
+from ..schemas import DeviceTokenDelete, DeviceTokenPut, NotificationRead
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
@@ -19,6 +20,54 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 async def list_my_notifications(user_id: CallerId, db: DbSession) -> list[NotificationRead]:
     rows = await services.list_notifications(db, user_id)
     return [NotificationRead.model_validate(n) for n in rows]
+
+
+@router.put(
+    "/devices",
+    status_code=204,
+    summary="Register or transfer a push device token for the caller",
+    responses=errors(CALLER_ERRORS),
+)
+async def put_device_token(body: DeviceTokenPut, user_id: CallerId, db: DbSession) -> Response:
+    await services.register_device(db, user_id, body.token, body.platform)
+    return Response(status_code=204)
+
+
+@router.delete(
+    "/devices",
+    status_code=204,
+    summary="Remove a push device token owned by the caller",
+    responses=errors(CALLER_ERRORS),
+)
+async def delete_device_token(
+    body: DeviceTokenDelete, user_id: CallerId, db: DbSession
+) -> Response:
+    await services.unregister_device(db, user_id, body.token)
+    return Response(status_code=204)
+
+
+@router.post(
+    "/read-all",
+    status_code=204,
+    summary="Mark all of the caller's notifications read",
+    responses=errors(CALLER_ERRORS),
+)
+async def read_all_notifications(user_id: CallerId, db: DbSession) -> Response:
+    await services.mark_all_read(db, user_id)
+    return Response(status_code=204)
+
+
+@router.post(
+    "/{notification_id}/read",
+    status_code=204,
+    summary="Mark one notification read",
+    responses=errors(CALLER_ERRORS, {404: "notification_not_found"}),
+)
+async def read_one_notification(
+    notification_id: uuid.UUID, user_id: CallerId, db: DbSession
+) -> Response:
+    await services.mark_read(db, user_id, notification_id)
+    return Response(status_code=204)
 
 
 @router.post(

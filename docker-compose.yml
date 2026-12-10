@@ -346,6 +346,14 @@ services:
       SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
       FEEDBACK_TELEGRAM_TOKEN: ${FEEDBACK_TELEGRAM_TOKEN:-}
       FEEDBACK_TELEGRAM_CHAT: ${FEEDBACK_TELEGRAM_CHAT:-}
+      # Phone push (FCM HTTP v1): off when FCM_PROJECT_ID or the credentials file is unset/empty.
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+      FCM_CREDENTIALS_FILE: ${FCM_CREDENTIALS_FILE:-}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/fcm-adc.json
+    volumes:
+      # Optional read-only mount of host ADC (gcloud application_default_credentials.json)
+      # or a service-account JSON file; defaults to an empty file so the stack starts without it.
+      - ${FCM_CREDENTIALS_HOST_FILE:-./services/notification/fcm.empty}:/run/secrets/fcm-adc.json:ro
     expose: ["11093"]
     depends_on:
       notification-db:

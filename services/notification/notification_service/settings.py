@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     telegram_api_url: str = "https://api.telegram.org"
     feedback_telegram_token: str = ""
     feedback_telegram_chat: str = ""
+    fcm_api_url: str = "https://fcm.googleapis.com"
+    fcm_project_id: str = ""
+    # Service-account or ADC JSON path; falls back to GOOGLE_APPLICATION_CREDENTIALS.
+    fcm_credentials_file: str = ""
 
 
 settings = Settings()

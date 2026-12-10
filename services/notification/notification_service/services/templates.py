@@ -131,15 +131,20 @@ def alert_text(kind: str, p: dict, device: str | None) -> tuple[str, str]:
 
 
 GENERIC_TITLE = "Nhà bạn có cảnh báo mới"
+GENERIC_BODY = "Nhà bạn có một cảnh báo mới."
+
+
+def alert_nav_target(kind: str) -> str:
+    return "bill" if kind == "tier_near" else "alerts"
 
 
 def generic_body(link: str) -> str:
     """What a 'daily' member gets: no device, power or time (R4.3)."""
-    return f"Nhà bạn có một cảnh báo mới. Xem trên WattPrint: {link}\n"
+    return f"{GENERIC_BODY} Xem trên WattPrint: {link}\n"
 
 
-def weekly_text(summary: dict, home_name: str, link: str) -> tuple[str, str]:
-    """Subject and body of the Monday mail from energy's weekly-summary answer."""
+def weekly_summary_text(summary: dict, home_name: str) -> tuple[str, str]:
+    """Title and plain body of the Monday summary (used in-app and in push notifications)."""
     last, before = float(summary["kwh_last"]), float(summary["kwh_before"])
     first = f"Tuần qua nhà dùng {num(last)} kWh"
     if before:
@@ -154,5 +159,10 @@ def weekly_text(summary: dict, home_name: str, link: str) -> tuple[str, str]:
         )
     if summary.get("open_alerts"):
         lines.append(f"{summary['open_alerts']} cảnh báo đang mở.")
-    body = "\n".join(lines) + f"\n\nXem trên WattPrint: {link}\n"
-    return f"WattPrint: tóm tắt tuần của {home_name}", body
+    return f"Tóm tắt tuần của {home_name}", "\n".join(lines)
+
+
+def weekly_text(summary: dict, home_name: str, link: str) -> tuple[str, str]:
+    """Subject and body of the Monday mail from energy's weekly-summary answer."""
+    _, plain = weekly_summary_text(summary, home_name)
+    return f"WattPrint: tóm tắt tuần của {home_name}", plain + f"\n\nXem trên WattPrint: {link}\n"

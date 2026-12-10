@@ -121,6 +121,9 @@ services:
       SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
       SMTP_PORT: ${SMTP_PORT:?set SMTP_PORT}
       SMTP_STARTTLS: ${SMTP_STARTTLS:?set SMTP_STARTTLS (true or false)}
+      # Phone push (FCM HTTP v1) is optional: off when FCM_PROJECT_ID or FCM_CREDENTIALS_HOST_FILE is unset.
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+      FCM_CREDENTIALS_FILE: ${FCM_CREDENTIALS_FILE:-}
     depends_on:
       mailpit: !reset null
 

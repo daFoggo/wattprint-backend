@@ -73,7 +73,7 @@ async def clean_notification_db():
     async with engine.begin() as c:
         await c.execute(
             text(
-                "TRUNCATE tb_notification, tb_preference, tb_processed_message, "
+                "TRUNCATE tb_device_token, tb_notification, tb_preference, tb_processed_message, "
                 "tb_outbound_log, tb_idempotency CASCADE"
             )
         )

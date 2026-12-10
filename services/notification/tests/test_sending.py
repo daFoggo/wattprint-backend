@@ -13,7 +13,7 @@ from sqlalchemy import text
 from wattprint_common import events
 
 from notification_service.database import SessionLocal
-from notification_service.services import clients, consumers, sender, weekly
+from notification_service.services import clients, consumers, fcm, sender, weekly
 from notification_service.settings import settings
 
 HOME = uuid.uuid4()
@@ -216,6 +216,8 @@ async def test_a_member_cut_to_daily_after_queueing_gets_the_generic_text(world)
     await sender.deliver(NOW)
     ((_, subject, body),) = world.sent
     assert subject == "WattPrint: Nhà bạn có cảnh báo mới" and "Ấm" not in body
+    (listed,) = await rows("user_id IS NOT NULL AND channel = 'email'")
+    assert listed["title"] == "Nhà bạn có cảnh báo mới" and "Ấm" not in listed["body"]
 
 
 async def test_daily_member_gets_the_generic_text_without_device(world):
@@ -550,8 +552,15 @@ async def _seed_user_rows(uid):
     async with SessionLocal() as s, s.begin():
         await s.execute(
             text(
+                "INSERT INTO tb_device_token (token, user_id, platform) "
+                "VALUES (:tok, :u, 'android')"
+            ),
+            {"tok": f"tok-{uid}", "u": uid},
+        )
+        await s.execute(
+            text(
                 "INSERT INTO tb_notification (kind, channel, target, user_id, ref) "
-                "VALUES ('weekly', 'email', :t, :u, 'r')"
+                "VALUES ('weekly', 'email', :t, :u, 'r'), ('weekly', 'push', :t, :u, 'r')"
             ),
             {"t": f"user:{uid}", "u": uid},
         )
@@ -566,7 +575,7 @@ async def _counts(uid):
     async with SessionLocal() as s:
         return [
             await s.scalar(text(f"SELECT count(*) FROM {t} WHERE user_id = :u"), {"u": uid})
-            for t in ("tb_preference", "tb_notification", "tb_outbound_log")
+            for t in ("tb_device_token", "tb_preference", "tb_notification", "tb_outbound_log")
         ]
 
 
@@ -578,12 +587,12 @@ async def test_erase_removes_one_users_rows_and_twice_is_fine(world, client):
     for headers in ({}, {"X-Service-Key": "wrong"}):
         r = await client.post(url, headers=headers)
         assert r.status_code == 403 and r.json()["code"] == "service_key_invalid"
-    assert await _counts(gone) == [1, 1, 1]  # a refused call erased nothing
+    assert await _counts(gone) == [1, 1, 2, 1]  # a refused call erased nothing
     for key in ("k1", "k1", None):  # a repeat, and a call with nothing left to delete
         h = {"X-Service-Key": "svc-key", **({"Idempotency-Key": key} if key else {})}
         assert (await client.post(url, headers=h)).status_code == 200
-    assert await _counts(gone) == [0, 0, 0]
-    assert await _counts(kept) == [1, 1, 1]
+    assert await _counts(gone) == [0, 0, 0, 0]
+    assert await _counts(kept) == [1, 1, 2, 1]
 
 
 async def test_prune_drops_outbound_rows_older_than_90_days(world):
@@ -637,3 +646,412 @@ async def test_a_guest_expiry_erases_their_rows_once(world):
     async with SessionLocal() as s, s.begin():
         await s.execute(text("DELETE FROM tb_preference WHERE user_id = :u"), {"u": other})
         await s.execute(text("DELETE FROM tb_outbound_log WHERE user_id = :u"), {"u": other})
+
+
+# --- Push / FCM --------------------------------------------------------------------------------
+
+
+async def _add_device(uid, token="tok-1"):
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO tb_device_token (token, user_id, platform) VALUES (:t, :u, 'android')"
+            ),
+            {"t": token, "u": uid},
+        )
+
+
+async def _devices(uid):
+    async with SessionLocal() as s:
+        return list(
+            await s.scalars(
+                text("SELECT token FROM tb_device_token WHERE user_id = :u ORDER BY token"),
+                {"u": uid},
+            )
+        )
+
+
+def _write_adc(tmp_path, name="adc.json", payload=None):
+    p = tmp_path / name
+    p.write_text(
+        json.dumps(
+            payload
+            or {
+                "type": "authorized_user",
+                "client_id": "cid",
+                "client_secret": "SECRET-CLIENT",
+                "refresh_token": "SECRET-REFRESH",
+                "quota_project_id": "wattprint-8de4f",
+            }
+        ),
+        encoding="utf-8",
+    )
+    return p
+
+
+async def test_alert_creates_push_for_device_and_inbox_row_without_consent_or_device(
+    world, client, as_user, monkeypatch, tmp_path
+):
+    both = await one_member(world, consent=True)
+    push_only = await one_member(world, consent=False)
+    inbox_only = await one_member(world, consent=False)
+    await _add_device(both, "tok-both")
+    await _add_device(push_only, "tok-push")
+
+    adc = _write_adc(tmp_path)
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", "")
+    monkeypatch.setenv("GOOGLE_APPLICATION_CREDENTIALS", str(adc))
+    monkeypatch.setattr(fcm, "_token_cache", {})
+
+    fcm_reqs = []
+    oauth_calls = 0
+
+    def handle_fcm(req: httpx.Request) -> httpx.Response:
+        nonlocal oauth_calls
+        if req.url.host == "oauth2.googleapis.com":
+            oauth_calls += 1
+            return httpx.Response(200, json={"access_token": "SECRET-ACCESS", "expires_in": 3600})
+        fcm_reqs.append(req)
+        return httpx.Response(200, json={"name": "projects/wattprint-8de4f/messages/1"})
+
+    monkeypatch.setattr(fcm, "_transport", httpx.MockTransport(handle_fcm))
+
+    await receive(alert())
+    await sender.run_once(NOW)
+
+    # Email went only to the user with email consent; push went to both device owners
+    assert [to for to, *_ in world.sent] == [f"{both}@example.com"]
+    assert oauth_calls == 1  # cached across sends
+    assert len(fcm_reqs) == 2
+    sent_by_tok = {}
+    for req in fcm_reqs:
+        assert req.url.path == "/v1/projects/wattprint-8de4f/messages:send"
+        assert req.headers["authorization"] == "Bearer SECRET-ACCESS"
+        assert req.headers["x-goog-user-project"] == "wattprint-8de4f"
+        msg = json.loads(req.content)["message"]
+        sent_by_tok[msg["token"]] = msg
+    assert set(sent_by_tok) == {"tok-both", "tok-push"}
+    for msg in sent_by_tok.values():
+        assert msg["notification"]["title"] == "Điện dùng cao bất thường hôm nay"
+        assert msg["data"]["target"] == "alerts"
+        assert uuid.UUID(msg["data"]["notification_id"])
+
+    # Every eligible user sees exactly one row in GET /notifications (including inbox_only)
+    for uid in (both, push_only, inbox_only):
+        got = (await client.get("/api/v1/notifications", headers=as_user(uid))).json()
+        assert len(got) == 1
+        assert got[0]["title"] == "Điện dùng cao bất thường hôm nay"
+        assert got[0]["target"] == "alerts"
+
+    # Outbound log records smtp (both) and fcm (both + push_only), nothing for inbox_only
+    async with SessionLocal() as s:
+        out = (
+            await s.execute(text("SELECT user_id, party, purpose, data FROM tb_outbound_log"))
+        ).all()
+    assert {(r[0], r[1], r[2], tuple(r[3])) for r in out} == {
+        (both, "smtp", "email", ("email address", "alert")),
+        (both, "fcm", "push", ("device token", "alert")),
+        (push_only, "fcm", "push", ("device token", "alert")),
+    }
+
+
+async def test_fcm_unset_or_empty_file_marks_push_skipped_without_outbound_log(
+    world, monkeypatch, tmp_path
+):
+    uid = await one_member(world, consent=False)
+    await _add_device(uid, "tok-1")
+    empty = tmp_path / "empty.json"
+    empty.write_text("", encoding="utf-8")
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(empty))
+    assert not fcm.is_enabled()
+
+    await receive(alert())
+    await sender.run_once(NOW)
+    (c,) = await rows("user_id IS NOT NULL")
+    assert (c["channel"], c["status"]) == ("push", "SKIPPED")
+    async with SessionLocal() as s:
+        assert await s.scalar(text("SELECT count(*) FROM tb_outbound_log")) == 0
+
+
+async def test_fcm_service_account_and_impersonated_credentials(monkeypatch, tmp_path):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    pem = key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    ).decode()
+    sa = tmp_path / "sa.json"
+    sa.write_text(
+        json.dumps(
+            {
+                "type": "service_account",
+                "client_email": "fcm@wattprint-8de4f.iam.gserviceaccount.com",
+                "private_key": pem,
+                "token_uri": "https://oauth2.googleapis.com/token",
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(sa))
+    monkeypatch.setattr(fcm, "_token_cache", {})
+
+    seen = []
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        seen.append(req)
+        if req.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json={"access_token": "SA-TOKEN", "expires_in": 3600})
+        if req.url.host == "iamcredentials.googleapis.com":
+            return httpx.Response(
+                200,
+                json={"accessToken": "IMP-TOKEN", "expireTime": "2099-01-01T00:00:00Z"},
+            )
+        return httpx.Response(200, json={"name": "ok"})
+
+    monkeypatch.setattr(fcm, "_transport", httpx.MockTransport(handle))
+    assert await fcm.send_push("t1", "T", "B", {"notification_id": "1", "target": "bill"}) == "ok"
+    assert seen[-1].headers["authorization"] == "Bearer SA-TOKEN"
+    assert "x-goog-user-project" not in seen[-1].headers
+
+    imp = tmp_path / "imp.json"
+    imp.write_text(
+        json.dumps(
+            {
+                "type": "impersonated_service_account",
+                "service_account_impersonation_url": (
+                    "https://iamcredentials.googleapis.com/v1/projects/-/"
+                    "serviceAccounts/fcm@wattprint-8de4f.iam.gserviceaccount.com:"
+                    "generateAccessToken"
+                ),
+                "source_credentials": {
+                    "type": "authorized_user",
+                    "client_id": "c",
+                    "client_secret": "s",
+                    "refresh_token": "r",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(imp))
+    assert await fcm.send_push("t2", "T", "B", {"notification_id": "2", "target": ""}) == "ok"
+    assert seen[-1].headers["authorization"] == "Bearer IMP-TOKEN"
+
+
+async def test_fcm_unregistered_token_is_deleted_and_valid_sibling_still_delivers(
+    world, monkeypatch, tmp_path
+):
+    a = await one_member(world, consent=False)
+    b = await one_member(world, consent=False)
+    await _add_device(a, "tok-bad")
+    await _add_device(a, "tok-good")
+    await _add_device(b, "tok-only-bad")
+
+    adc = _write_adc(tmp_path)
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(adc))
+    monkeypatch.setattr(fcm, "_token_cache", {})
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        if req.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json={"access_token": "AT", "expires_in": 3600})
+        tok = json.loads(req.content)["message"]["token"]
+        if tok == "tok-bad":
+            return httpx.Response(
+                404,
+                json={
+                    "error": {
+                        "status": "NOT_FOUND",
+                        "details": [{"errorCode": "UNREGISTERED"}],
+                    }
+                },
+            )
+        if tok == "tok-only-bad":
+            return httpx.Response(
+                400,
+                json={
+                    "error": {
+                        "status": "INVALID_ARGUMENT",
+                        "message": "The registration token is not a valid FCM registration token",
+                    }
+                },
+            )
+        return httpx.Response(200, json={"name": "ok"})
+
+    monkeypatch.setattr(fcm, "_transport", httpx.MockTransport(handle))
+    await receive(alert())
+    await sender.run_once(NOW)
+
+    assert await _devices(a) == ["tok-good"]
+    assert await _devices(b) == []
+    by_user = {r["user_id"]: r["status"] for r in await rows("user_id IS NOT NULL")}
+    assert by_user == {a: "SENT", b: "SKIPPED"}
+
+
+async def test_fcm_transient_failure_retries_and_never_leaks_tokens(
+    world, monkeypatch, tmp_path, caplog
+):
+    uid = await one_member(world, consent=False)
+    await _add_device(uid, "tok-secret-device")
+    adc = _write_adc(tmp_path)
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(adc))
+    monkeypatch.setattr(fcm, "_token_cache", {})
+
+    def boom(req: httpx.Request) -> httpx.Response:
+        if req.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json={"access_token": "SECRET-AT", "expires_in": 3600})
+        return httpx.Response(503, json={"error": {"status": "UNAVAILABLE"}})
+
+    monkeypatch.setattr(fcm, "_transport", httpx.MockTransport(boom))
+    with caplog.at_level(logging.DEBUG):
+        await receive(alert())
+        await sender.run_once(NOW)
+    (c,) = await rows("user_id IS NOT NULL")
+    assert (c["status"], c["attempts"], c["last_error"]) == ("PENDING", 1, "FcmRefusedError")
+    assert await _devices(uid) == ["tok-secret-device"]  # transient error keeps the token
+    for secret in ("SECRET-AT", "SECRET-CLIENT", "SECRET-REFRESH", "tok-secret-device"):
+        assert secret not in caplog.text
+
+
+async def test_push_respects_daily_downgrade_and_home_removal_at_send_time(
+    world, monkeypatch, tmp_path
+):
+    downgraded = await one_member(world, consent=False, detail="full")
+    removed = await one_member(world, consent=False, detail="full")
+    await _add_device(downgraded, "tok-down")
+    await _add_device(removed, "tok-rem")
+    adc = _write_adc(tmp_path)
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(adc))
+    monkeypatch.setattr(fcm, "_token_cache", {})
+
+    pushed = []
+
+    async def fake_push(tok, title, body, data):
+        pushed.append((tok, title, body, data))
+        return "ok"
+
+    monkeypatch.setattr(sender, "send_push", fake_push)
+    await receive(alert())
+    await sender.expand_parents(NOW)
+    world.members[0]["detail"] = "daily"
+    world.homeless.add(str(removed))
+    await sender.deliver(NOW)
+
+    assert len(pushed) == 1
+    tok, title, body, data = pushed[0]
+    assert tok == "tok-down" and title == "Nhà bạn có cảnh báo mới" and "Ấm" not in body
+    assert data["target"] == "alerts"
+    by_user = {r["user_id"]: r["status"] for r in await rows("user_id IS NOT NULL")}
+    assert by_user == {downgraded: "SENT", removed: "SKIPPED"}
+
+
+async def test_weekly_queues_push_without_email_consent_and_inbox_row_without_device(
+    world, client, as_user, monkeypatch, tmp_path
+):
+    push_user = await one_member(world, consent=False, pref={"weekly_summary": True})
+    inbox_user = await one_member(world, consent=False, pref={"weekly_summary": True})
+    await _add_device(push_user, "tok-w")
+    adc = _write_adc(tmp_path)
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(adc))
+
+    pushed = []
+
+    async def fake_push(tok, title, body, data):
+        pushed.append((tok, title, body, data))
+        return "ok"
+
+    monkeypatch.setattr(sender, "send_push", fake_push)
+    await weekly.run_once(MONDAY_9)
+    await sender.run_once(MONDAY_9)
+
+    assert world.sent == []
+    assert len(pushed) == 1 and pushed[0][0] == "tok-w" and pushed[0][3]["target"] == "stats"
+    for uid in (push_user, inbox_user):
+        got = (await client.get("/api/v1/notifications", headers=as_user(uid))).json()
+        assert len(got) == 1 and got[0]["kind"] == "weekly" and got[0]["target"] == "stats"
+    async with SessionLocal() as s:
+        out = (
+            await s.execute(text("SELECT user_id, party, purpose, data FROM tb_outbound_log"))
+        ).all()
+    assert [tuple(r) for r in out] == [
+        (push_user, "fcm", "push", ["device token", "weekly summary"])
+    ]
+
+
+async def test_tier_near_alert_sets_bill_target_on_push_and_list(
+    world, client, as_user, monkeypatch, tmp_path
+):
+    uid = await one_member(world, consent=False, pref={"notify_tier": True})
+    await _add_device(uid, "tok-tier")
+    adc = _write_adc(tmp_path)
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(adc))
+
+    pushed = []
+
+    async def fake_push(tok, title, body, data):
+        pushed.append(data)
+        return "ok"
+
+    monkeypatch.setattr(sender, "send_push", fake_push)
+    tier = {"days": 2, "tier_no": 4, "from_kwh": 200, "price_per_kwh": 2900}
+    await receive(alert(kind="tier_near", payload=tier))
+    await sender.run_once(NOW)
+
+    assert len(pushed) == 1 and pushed[0]["target"] == "bill"
+    got = (await client.get("/api/v1/notifications", headers=as_user(uid))).json()
+    assert len(got) == 1 and got[0]["target"] == "bill"
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(403, json={"error": {"details": [{"errorCode": "SENDER_ID_MISMATCH"}]}}),
+        httpx.Response(404, json={"error": {"status": "NOT_FOUND"}}),
+        httpx.Response(404, text="not found"),
+        httpx.Response(401, json={"error": {"status": "UNAUTHENTICATED"}}),
+        httpx.Response(500, json={"error": {"status": "INTERNAL"}}),
+    ],
+    ids=["wrong-project", "bare-404", "wrong-url", "revoked", "server-error"],
+)
+async def test_fcm_errors_that_are_not_about_the_token_keep_it(
+    world, monkeypatch, tmp_path, response
+):
+    uid = await one_member(world, consent=False)
+    await _add_device(uid, "tok-kept")
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(_write_adc(tmp_path)))
+    monkeypatch.setattr(fcm, "_token_cache", {})
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        if req.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json={"access_token": "AT", "expires_in": 3600})
+        return response
+
+    monkeypatch.setattr(fcm, "_transport", httpx.MockTransport(handle))
+    await receive(alert())
+    await sender.run_once(NOW)
+    assert await _devices(uid) == ["tok-kept"]
+    assert bool(fcm._token_cache) == (response.status_code != 401)
+
+
+async def test_a_downgrade_hides_the_listed_text_even_when_push_is_off(world, monkeypatch):
+    uid = await one_member(world, consent=False, detail="full")
+    await _add_device(uid, "tok-off")
+    monkeypatch.setattr(settings, "fcm_project_id", "")
+    await receive(alert())
+    await sender.expand_parents(NOW)
+    world.members[0]["detail"] = "daily"
+    await sender.deliver(NOW)
+    (row,) = await rows("user_id IS NOT NULL")
+    assert row["status"] == "SKIPPED"
+    assert row["title"] == "Nhà bạn có cảnh báo mới" and "Ấm" not in row["body"]

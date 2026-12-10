@@ -114,12 +114,14 @@ def test_notification_routes_come_after_the_internal_404_and_before_the_defaults
         i for i, r in enumerate(routes) if r["match"].get("prefix") == "/api/v1/internal"
     )
     mine = [i for i, r in enumerate(routes) if r.get("route", {}).get("cluster") == "notification"]
-    assert {routes[i]["match"]["path"] for i in mine} == {
-        "/api/v1/users/me/preferences",
-        "/api/v1/notifications",
-        "/api/v1/notifications/test",
+    patterns = {
+        routes[i]["match"].get("path") or routes[i]["match"]["safe_regex"]["regex"] for i in mine
     }
-    assert len(mine) == 5  # GET (retried) and plain, per path, plus the POST test route
+    assert patterns == {
+        "/api/v1/users/me/preferences",
+        "^/api/v1/notifications(/.*)?$",
+    }
+    assert len(mine) == 4  # GET (retried) and plain, for preferences and notifications
     assert all(routes[i]["route"]["timeout"] == "5s" for i in mine)
     first_default = next(
         i
@@ -131,13 +133,24 @@ def test_notification_routes_come_after_the_internal_404_and_before_the_defaults
 
 
 def test_every_notification_service_path_has_a_route():
-    """Paths match exactly: a service path with no route falls to the api and 404s there."""
+    """Every notification path reaches the notification cluster; anything missed 404s on api."""
+    import re
+
     from notification_service.main import app
 
+    routes = _routes()
+    rules = [
+        (re.compile(r["match"]["safe_regex"]["regex"]), r["route"]["cluster"])
+        for r in routes
+        if "safe_regex" in r["match"] and "route" in r
+    ]
+    exact = {r["match"]["path"]: r["route"]["cluster"] for r in routes if "path" in r["match"]}
     paths = set(app.openapi()["paths"]) - {"/api/v1/health"}
-    mine = [r for r in _routes() if r.get("route", {}).get("cluster") == "notification"]
-    routed = {r["match"]["path"] for r in mine}
-    assert paths and paths <= routed, paths - routed
+    assert paths
+    for path in paths:
+        concrete = re.sub(r"\{[^}]+\}", "x", path)
+        got = exact.get(concrete) or next((c for rx, c in rules if rx.match(concrete)), None)
+        assert got == "notification", (path, got)
 
 
 def test_streams_match_before_the_general_copilot_and_default_routes():
@@ -218,6 +231,8 @@ def test_slow_calls_get_more_than_the_default_timeout():
 
     speech = first("GET", "/api/v1/copilot/messages/x/speech")
     assert speech["cluster"] == "copilot" and speech["timeout"] == "0s" and speech["idle_timeout"]
+    speak = first("POST", "/api/v1/copilot/voice/speak")
+    assert speak == speech
     heard = first("POST", "/api/v1/copilot/voice/transcribe")
     assert heard["cluster"] == "copilot" and heard["timeout"] == "90s"
     erase = first("DELETE", "/api/v1/homes/current/history")

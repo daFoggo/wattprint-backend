@@ -13,16 +13,16 @@ from datetime import UTC, datetime, timedelta, timezone
 from email.message import EmailMessage
 
 import httpx
-from sqlalchemy import select, text, update
+from sqlalchemy import delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from notification_service.settings import settings
 
 from ..database import SessionLocal
-from ..models import Notification, Preference
-from . import clients
-from .templates import GENERIC_TITLE, alert_text, generic_body
+from ..models import DeviceToken, Notification, Preference
+from . import clients, fcm
+from .templates import GENERIC_BODY, GENERIC_TITLE, alert_nav_target, alert_text, generic_body
 
 log = logging.getLogger("notification.sender")
 ICT = timezone(timedelta(hours=7))
@@ -56,6 +56,10 @@ def _smtp(to: str, subject: str, body: str) -> None:
 
 async def send_email(to: str, subject: str, body: str) -> None:
     await asyncio.to_thread(_smtp, to, subject, body)
+
+
+async def send_push(token: str, title: str, body: str, data: dict[str, str]) -> str:
+    return await fcm.send_push(token, title, body, data)
 
 
 async def send_telegram(message: str) -> None:
@@ -110,8 +114,12 @@ async def _expand(s: AsyncSession, n: Notification, now: datetime) -> None:
     prefs = {
         p.user_id: p for p in await s.scalars(select(Preference).where(Preference.user_id.in_(ids)))
     }
+    with_device = set(
+        await s.scalars(select(DeviceToken.user_id).where(DeviceToken.user_id.in_(ids)).distinct())
+    )
     link = f"{settings.dashboard_url}/dashboard/alerts"
     subject, body = alert_text(ev["kind"], ev["payload"], ev.get("device_name") or "Một thiết bị")
+    nav_target = alert_nav_target(ev["kind"])
     home = {"home_id": ev["home_id"]}  # checked again at send time: a removed member gets nothing
     full = {
         "subject": f"WattPrint: {subject}",
@@ -119,9 +127,11 @@ async def _expand(s: AsyncSession, n: Notification, now: datetime) -> None:
         **home,
     }
     generic = {"subject": f"WattPrint: {GENERIC_TITLE}", "body": generic_body(link), **home}
+    push_generic = {"title": GENERIC_TITLE, "body": GENERIC_BODY, **home}
+    push_full = {"title": subject, "body": body, "generic": push_generic, **home}
     sent = 0
     for m in members:
-        if not m["active"] or not m["email_consent"] or m["role"] == "viewer":
+        if not m["active"] or m["role"] == "viewer":
             continue
         uid = uuid.UUID(m["user_id"])
         pref = prefs.get(uid)
@@ -133,21 +143,69 @@ async def _expand(s: AsyncSession, n: Notification, now: datetime) -> None:
             wants = bool(pref and pref.notify_anomaly)
         if not wants:
             continue
-        sent += 1
-        await s.execute(
-            insert(Notification)
-            .values(
-                kind=n.kind,
-                channel="email",
-                target=f"user:{uid}",
-                user_id=uid,
-                ref=n.ref,
-                parent_id=n.id,
-                payload=generic if m["detail"] == "daily" else {**full, "generic": generic},
-                next_attempt_at=now,
+        is_daily = m["detail"] == "daily"
+        row_title = GENERIC_TITLE if is_daily else subject
+        row_body = GENERIC_BODY if is_daily else body
+        has_email = bool(m["email_consent"])
+        has_device = uid in with_device
+        if has_email:
+            sent += 1
+            await s.execute(
+                insert(Notification)
+                .values(
+                    kind=n.kind,
+                    channel="email",
+                    target=f"user:{uid}",
+                    user_id=uid,
+                    ref=n.ref,
+                    parent_id=n.id,
+                    title=row_title,
+                    body=row_body,
+                    nav_target=nav_target,
+                    payload=generic if is_daily else {**full, "generic": generic},
+                    next_attempt_at=now,
+                )
+                .on_conflict_do_nothing()
             )
-            .on_conflict_do_nothing()
-        )
+        if has_device:
+            sent += 1
+            await s.execute(
+                insert(Notification)
+                .values(
+                    kind=n.kind,
+                    channel="push",
+                    target=f"user:{uid}",
+                    user_id=uid,
+                    ref=n.ref,
+                    parent_id=n.id,
+                    title=row_title,
+                    body=row_body,
+                    nav_target=nav_target,
+                    payload=push_generic if is_daily else push_full,
+                    next_attempt_at=now,
+                )
+                .on_conflict_do_nothing()
+            )
+        elif not has_email:
+            # Visible in GET /notifications when polling without email consent or a device token.
+            await s.execute(
+                insert(Notification)
+                .values(
+                    kind=n.kind,
+                    channel="push",
+                    target=f"user:{uid}",
+                    user_id=uid,
+                    ref=n.ref,
+                    parent_id=n.id,
+                    title=row_title,
+                    body=row_body,
+                    nav_target=nav_target,
+                    status="SKIPPED",
+                    payload=push_generic if is_daily else push_full,
+                    next_attempt_at=now,
+                )
+                .on_conflict_do_nothing()
+            )
     n.status, n.sent_at = ("SENT", now) if sent else ("SKIPPED", None)
 
 
@@ -223,6 +281,20 @@ async def _finish(n: Notification, **values) -> None:
         )
 
 
+async def _hide_if_daily(n: Notification, rec: dict | None) -> None:
+    """A member cut to daily after queueing: the app list must not keep the finer text either,
+    even when the row ends up not sent."""
+    if not (rec and rec.get("detail") == "daily" and "generic" in n.payload):
+        return
+    n.title, n.body = GENERIC_TITLE, GENERIC_BODY
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            update(Notification)
+            .where(Notification.id == n.id)
+            .values(title=GENERIC_TITLE, body=GENERIC_BODY)
+        )
+
+
 async def _deliver_one(n: Notification, now: datetime) -> None:
     if n.channel == "telegram":
         if not (settings.feedback_telegram_token and settings.feedback_telegram_chat):
@@ -231,12 +303,62 @@ async def _deliver_one(n: Notification, now: datetime) -> None:
         p = n.payload
         await _record("telegram", p.get("purpose", "ops"), p.get("data", [n.kind]), n.user_id)
         await send_telegram(n.payload["text"])
+    elif n.channel == "push":
+        try:
+            rec = await clients.recipient(n.user_id)
+        except clients.UNAVAILABLE:
+            await _finish(n, status="PENDING", next_attempt_at=now + UNAVAILABLE_RETRY)
+            return
+        await _hide_if_daily(n, rec)
+        if (
+            not fcm.is_enabled()
+            or rec is None
+            or not rec["active"]
+            or (n.kind == "alert" and rec["home_id"] != n.payload.get("home_id"))
+        ):
+            await _finish(n, status="SKIPPED")
+            return
+        async with SessionLocal() as s:
+            tokens = list(
+                await s.scalars(select(DeviceToken.token).where(DeviceToken.user_id == n.user_id))
+            )
+        if not tokens:
+            await _finish(n, status="SKIPPED")
+            return
+        msg = n.payload
+        if rec.get("detail") == "daily":
+            msg = msg.get("generic", msg)
+        push_title = msg.get("title") or n.title
+        push_body = msg.get("body") or n.body
+        push_data = {"notification_id": str(n.id), "target": n.nav_target or ""}
+        data_labels = ["weekly summary" if n.kind == "weekly" else n.kind]
+        await _record("fcm", "push", ["device token", *data_labels], n.user_id)
+        delivered = 0
+        bad_tokens: list[str] = []
+        last_exc: Exception | None = None
+        for tok in tokens:
+            try:
+                if await send_push(tok, push_title, push_body, push_data) == "unregistered":
+                    bad_tokens.append(tok)
+                else:
+                    delivered += 1
+            except Exception as exc:
+                last_exc = exc
+        if bad_tokens:
+            async with SessionLocal() as s, s.begin():
+                await s.execute(delete(DeviceToken).where(DeviceToken.token.in_(bad_tokens)))
+        if delivered == 0:
+            if last_exc is not None:
+                raise last_exc
+            await _finish(n, status="SKIPPED")
+            return
     else:
         try:
             rec = await clients.recipient(n.user_id)
         except clients.UNAVAILABLE:
             await _finish(n, status="PENDING", next_attempt_at=now + UNAVAILABLE_RETRY)
             return
+        await _hide_if_daily(n, rec)
         if (
             rec is None
             or not rec["active"]

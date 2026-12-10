@@ -17,8 +17,8 @@ OPS = ("notification.ops", ("energy.nilm.lagging", "copilot.feedback.negative"))
 
 
 async def forget_user(s: AsyncSession, user_id) -> None:
-    """This user's messages, choices and outbound log, in the caller's transaction."""
-    for table in ("tb_notification", "tb_preference", "tb_outbound_log"):
+    """This user's devices, messages, choices and outbound log, in the caller's transaction."""
+    for table in ("tb_device_token", "tb_notification", "tb_preference", "tb_outbound_log"):
         await s.execute(text(f"DELETE FROM {table} WHERE user_id = :u"), {"u": user_id})  # noqa: S608
     # A test mail's repeat guard has no user_id: the sender is the head of its key.
     await s.execute(text("DELETE FROM tb_idempotency WHERE key LIKE :k"), {"k": f"{user_id}:%"})

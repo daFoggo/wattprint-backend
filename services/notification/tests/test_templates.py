@@ -2,7 +2,12 @@ import re
 
 import pytest
 
-from notification_service.services.templates import alert_text, weekly_text
+from notification_service.services.templates import (
+    alert_nav_target,
+    alert_text,
+    weekly_summary_text,
+    weekly_text,
+)
 
 CLOCK = re.compile(r"\d{1,2}[:h]\d{2}|\d{1,2} ?giờ|\bAM\b|\bPM\b")
 AT = "2026-11-21T03:30:00+00:00"
@@ -79,3 +84,21 @@ def test_a_long_run_names_its_numbers_and_a_watch_follows_its_direction():
         None,
     )  # fmt: skip
     assert "vượt" not in below[1] and "dưới" in below[1]
+
+
+def test_nav_target_and_weekly_summary_text():
+    assert alert_nav_target("tier_near") == "bill"
+    assert alert_nav_target("usage_anomaly") == "alerts"
+    assert alert_nav_target("watch_hit") == "alerts"
+    title, body = weekly_summary_text(
+        {
+            "kwh_last": 50.0,
+            "kwh_before": 40.0,
+            "bill_kwh": None,
+            "bill_amount_vnd": None,
+            "open_alerts": 1,
+        },
+        "Nhà A",
+    )
+    assert title == "Tóm tắt tuần của Nhà A"
+    assert "http" not in body and "50,0 kWh" in body and "1 cảnh báo" in body

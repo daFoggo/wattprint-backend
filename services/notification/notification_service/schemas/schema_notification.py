@@ -1,7 +1,12 @@
 import uuid
 from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+DeviceTokenStr = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4096)
+]
 
 
 class NotificationRead(BaseModel):
@@ -13,5 +18,22 @@ class NotificationRead(BaseModel):
     kind: str
     channel: str
     status: str
+    title: str
+    body: str
+    target: str | None = Field(validation_alias="nav_target")
     created_at: datetime
     sent_at: datetime | None
+    read_at: datetime | None
+
+
+class DeviceTokenPut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    token: DeviceTokenStr
+    platform: Literal["android"]
+
+
+class DeviceTokenDelete(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    token: DeviceTokenStr

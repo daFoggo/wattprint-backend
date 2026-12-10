@@ -11,9 +11,9 @@ from sqlalchemy.dialects.postgresql import insert
 from notification_service.settings import settings
 
 from ..database import SessionLocal
-from ..models import Notification, Preference
+from ..models import DeviceToken, Notification, Preference
 from . import clients
-from .templates import weekly_text
+from .templates import weekly_summary_text, weekly_text
 
 log = logging.getLogger("notification.weekly")
 ICT = timezone(timedelta(hours=7))
@@ -33,7 +33,7 @@ async def _queue(user_id: uuid.UUID, year: int, week: int, now: datetime) -> Non
     if done:
         return
     rec = await clients.recipient(user_id)
-    if not rec or not rec["active"] or not rec["email_consent"] or rec["role"] == "viewer":
+    if not rec or not rec["active"] or rec["role"] == "viewer":
         return
     home_id = rec["home_id"]
     if home_id is None:  # no home, no summary (and no 422 from energy)
@@ -42,21 +42,69 @@ async def _queue(user_id: uuid.UUID, year: int, week: int, now: datetime) -> Non
         "GET", f"/internal/homes/{home_id}/weekly-summary", params={"week": f"{year}-W{week:02d}"}
     )
     r.raise_for_status()
-    subject, body = weekly_text(r.json(), rec["home_name"], f"{settings.dashboard_url}/dashboard")
+    summary = r.json()
+    link = f"{settings.dashboard_url}/dashboard"
+    subject, email_body = weekly_text(summary, rec["home_name"], link)
+    title, body = weekly_summary_text(summary, rec["home_name"])
+    ref = f"{year}-W{week:02d}:{home_id}"
     async with SessionLocal() as s, s.begin():
-        await s.execute(
-            insert(Notification)
-            .values(
-                kind="weekly",
-                channel="email",
-                target=f"user:{user_id}",
-                user_id=user_id,
-                ref=f"{year}-W{week:02d}:{home_id}",
-                payload={"subject": subject, "body": body},
-                next_attempt_at=now,
-            )
-            .on_conflict_do_nothing()
+        has_device = (
+            await s.scalar(select(DeviceToken.token).where(DeviceToken.user_id == user_id).limit(1))
+            is not None
         )
+        has_email = bool(rec["email_consent"])
+        if has_email:
+            await s.execute(
+                insert(Notification)
+                .values(
+                    kind="weekly",
+                    channel="email",
+                    target=f"user:{user_id}",
+                    user_id=user_id,
+                    ref=ref,
+                    title=title,
+                    body=body,
+                    nav_target="stats",
+                    payload={"subject": subject, "body": email_body},
+                    next_attempt_at=now,
+                )
+                .on_conflict_do_nothing()
+            )
+        if has_device:
+            await s.execute(
+                insert(Notification)
+                .values(
+                    kind="weekly",
+                    channel="push",
+                    target=f"user:{user_id}",
+                    user_id=user_id,
+                    ref=ref,
+                    title=title,
+                    body=body,
+                    nav_target="stats",
+                    payload={"title": title, "body": body},
+                    next_attempt_at=now,
+                )
+                .on_conflict_do_nothing()
+            )
+        elif not has_email:
+            await s.execute(
+                insert(Notification)
+                .values(
+                    kind="weekly",
+                    channel="push",
+                    target=f"user:{user_id}",
+                    user_id=user_id,
+                    ref=ref,
+                    title=title,
+                    body=body,
+                    nav_target="stats",
+                    status="SKIPPED",
+                    payload={"title": title, "body": body},
+                    next_attempt_at=now,
+                )
+                .on_conflict_do_nothing()
+            )
 
 
 async def run_once(now: datetime | None = None) -> None:

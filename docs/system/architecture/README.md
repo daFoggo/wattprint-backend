@@ -19,7 +19,7 @@ Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `repla
 | `insight` | Các tác vụ ở bảng dưới, mỗi tác vụ một khóa advisory | `services/core/app/modules/insight/worker.py` |
 | `nilm` | Chạy mô hình trên công tơ chính, ghi `tb_device_estimate`. Nhà lỗi lùi 60 giây, gấp đôi, tối đa 600 giây | `services/core/app/modules/nilm/worker.py` |
 | `copilot` | Wappi: vòng lặp LLM, hội thoại, tài liệu; số liệu từ energy. `copilot-db` | `services/copilot` |
-| `notification` | Tùy chọn, hàng gửi, thư cảnh báo, thư tuần, Telegram. `notification-db` | `services/notification` |
+| `notification` | Tùy chọn, mã thiết bị, hàng gửi, thư cảnh báo, thư tuần, đẩy FCM HTTP v1, Telegram. `notification-db` | `services/notification` |
 | `db` | TimescaleDB của energy | `docker-compose.yml` |
 | `rabbitmq` | Exchange `wattprint.events` | `libs/wattprint_common/wattprint_common/events.py` |
 | Keycloak | Realm `wattprint`, Postgres riêng. Chi tiết: [keycloak.md](../auth/keycloak.md) | `keycloak/realm/` |

@@ -24,7 +24,9 @@ SERVICE_TABLES = {
     "account": (
         "tb_users tb_consent tb_home_member tb_home_invite tb_deletion_saga tb_guest_provision "
     ),
-    "notification": ("tb_user_preference tb_notification_log tb_preference tb_notification "),
+    "notification": (
+        "tb_user_preference tb_notification_log tb_preference tb_notification tb_device_token "
+    ),
     "copilot": ("ai_conversation ai_message ai_speech ai_tool_call tb_document tb_chunk "),
     "energy": (
         "tb_home tb_meter tb_device tb_device_alert_rule tb_series tb_reading "

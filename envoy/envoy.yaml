@@ -169,15 +169,13 @@ static_resources:
                             retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
                         - match: { path: /api/v1/users/me/preferences }
                           route: { cluster: notification, timeout: 5s }
-                        - match: { path: /api/v1/notifications, headers: [{ name: ":method", string_match: { exact: GET } }] }
+                        - match: { safe_regex: { regex: "^/api/v1/notifications(/.*)?$" }, headers: [{ name: ":method", string_match: { exact: GET } }] }
                           route:
                             cluster: notification
                             timeout: 5s
                             # reset: the upstream dropped the connection before it answered a GET
                             retry_policy: { retry_on: "connect-failure,refused-stream,reset", num_retries: 1 }
-                        - match: { path: /api/v1/notifications }
-                          route: { cluster: notification, timeout: 5s }
-                        - match: { path: /api/v1/notifications/test, headers: [{ name: ":method", string_match: { exact: POST } }] }
+                        - match: { safe_regex: { regex: "^/api/v1/notifications(/.*)?$" } }
                           route: { cluster: notification, timeout: 5s }
                         # The account service: users, demo, invites, members (GET retried once, like the default).
                         - match: { safe_regex: { regex: "^/api/v1/(users|demo|homes/invites|homes/current/(invites|members|membership))(/.*)?$" }, headers: [{ name: ":method", string_match: { exact: GET } }] }
@@ -195,6 +193,8 @@ static_resources:
                           route: { cluster: copilot, timeout: 0s, idle_timeout: 150s }
                         # Voice: the MP3 streams sentence by sentence; a recording is uploaded, then transcribed.
                         - match: { safe_regex: { regex: "^/api/v1/copilot/messages/[^/]+/speech$" } }
+                          route: { cluster: copilot, timeout: 0s, idle_timeout: 60s }
+                        - match: { path: /api/v1/copilot/voice/speak }
                           route: { cluster: copilot, timeout: 0s, idle_timeout: 60s }
                         - match: { path: /api/v1/copilot/voice/transcribe }
                           route: { cluster: copilot, timeout: 90s }
