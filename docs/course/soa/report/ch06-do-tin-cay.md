@@ -1,10 +1,8 @@
 # Chương 6. Độ tin cậy và thí nghiệm lỗi
 
-Chương này trình bày cơ chế bảo vệ giao tiếp liên dịch vụ của WattPrint và kết quả thực nghiệm khi các thành phần dừng hoặc treo. Mọi số liệu trong chương lấy từ kết quả đo thật trong `docs/course/soa/api/fault-results.md`, `docs/work/2026-12-09-course-docs/baseline-fa.md` và bốn tệp đầu ra thô `docs/work/2026-12-09-course-docs/fault-*-raw.txt`.
+Các phép đo ghi thời gian phản hồi khi service dừng hoặc tạm ngưng. [Kết quả đo](../api/fault-results.md).
 
 ## 6.1. Bảng timeout, quy tắc thử lại và phân loại lỗi
-
-Đáp ứng M5.
 
 Hệ thống đặt giới hạn thời gian cho mọi lời gọi mạng ở cả hai tầng: cổng Envoy và từng dịch vụ phía sau. Mọi địa chỉ dịch vụ trong mạng nội bộ lấy từ biến môi trường của từng service, như `settings.account_url`, `settings.energy_url`, `settings.notification_url` và `settings.text2sql_url`. Riêng danh sách cluster phía sau cổng Envoy được khai báo tĩnh trong `envoy/envoy.yaml:215-257` vì các container chia sẻ cùng mạng Docker Compose.
 
@@ -29,14 +27,13 @@ Bảng 6.1 tổng hợp cấu hình timeout, quy tắc thử lại và cách ph�
 | `account` lấy JWKS từ Keycloak | Tổng 5 s | Không thử lại | Trả `503 identity_provider_unavailable` | `services/account/account_service/services/token.py:9` |
 | `account` tạo khách demo và xóa user Keycloak | Tổng 10 s | Quét lại nền với backoff từ 1 phút đến 1 giờ | Khách demo trả `503 demo_unavailable`; xóa tài khoản trả `202` theo saga | `services/account/account_service/services/demo.py:318`, `services/account/account_service/services/account.py:132` |
 | `notification` gửi thư SMTP | Tổng 20 s | Thử lại sau 1, 5, 30 phút, tối đa 5 lần | Chuyển trạng thái sang `DEAD` | `services/notification/notification_service/services/sender.py:31-34,49` |
+| `notification` gửi FCM | Timeout theo lời gọi OAuth và FCM HTTP v1 | Dùng hàng gửi chung | Lỗi tạm thời được thử lại. `notification` gỡ token FCM đã hủy đăng ký. | `services/notification/notification_service/services/fcm.py` |
 | `notification` gửi Telegram | Tổng 5 s | Dùng chung hàng đợi thử lại với SMTP | Chuyển trạng thái sang `DEAD` | `services/notification/notification_service/services/sender.py:64-72` |
 | Mất kết nối cơ sở dữ liệu | Theo pool kết nối | Không thử lại | Trả `503 database_unavailable` kèm header `Retry-After: 5` | `libs/wattprint_common/wattprint_common/exceptions.py:136-155` |
 
 Hệ thống phân tách rõ lỗi nghiệp vụ và lỗi hạ tầng trong `libs/wattprint_common/wattprint_common/http.py:126-131` và `libs/wattprint_common/wattprint_common/exceptions.py:97-155`. Khi dịch vụ đích trả mã `4xx`, `ServiceClient` chuyển nguyên trạng phản hồi về nơi gọi, không thử lại và đặt lại bộ đếm lỗi của breaker về `0`. Khi dịch vụ đích quá giờ, từ chối kết nối hoặc trả `5xx`, `ServiceClient` tăng bộ đếm lỗi và phát `504 <tên>_timeout` hoặc `503 <tên>_unavailable` kèm header `Retry-After`. Thân phản hồi lỗi của các service thống nhất theo định dạng `{"detail", "code"}`, còn lỗi do Envoy tự sinh cho `401`, `429` và `503` cũng giữ hai trường `code` và `detail` tại `envoy/envoy.yaml:19-32`.
 
 ## 6.2. Cơ chế circuit breaker và bulkhead
-
-Đáp ứng M5, B3.
 
 Cơ chế ngắt mạch và giới hạn đồng thời nằm trong lớp `ServiceClient` tại `libs/wattprint_common/wattprint_common/http.py:30-133`. Mỗi cặp gọi tạo một thực thể `ServiceClient` riêng cho từng dịch vụ đích nên sự cố ở một đích không làm ngắt kết nối tới các đích khác.
 
@@ -56,8 +53,6 @@ Một giới hạn thiết kế cần nêu rõ là ba đường gọi không đi
 
 ## 6.3. Thí nghiệm lỗi trước khi tách service (K1 đến K6)
 
-Đáp ứng M8.
-
 Nhóm tiến hành sáu thí nghiệm lỗi K1 đến K6 vào ngày 02/12/2026 trên kiến trúc một API cũ trước khi tách năm service (`docs/course/soa/api/fault-results.md:1-118`). Kết quả này là mốc đối chiếu "trước" để đánh giá hiệu quả cô lập lỗi sau khi tách service ở Mục 6.4. Token kiểm thử lấy từ luồng khách demo (`POST /demo/homes/2/guest`), không dùng tài khoản thật.
 
 Điều kiện nền cần ghi nhận trung thực ở phép đo ngày 02/12: dịch vụ `text2sql` lúc đo chưa đăng ký kết nối cơ sở dữ liệu (`GET :11101/api/v1/database-connections` trả `[]`), nên công cụ `query_data` đã trả `ok=false` ngay từ trạng thái "trước" (`fault-results.md:12`). Vì vậy K1 và K2 chỉ phản ánh sự khác biệt khi `text2sql` chạy, treo hoặc dừng, không đo được một câu trả lời SQL thành công.
@@ -75,11 +70,7 @@ Bảng 6.2 tóm tắt kết quả sáu kịch bản trên kiến trúc một API
 | K5. Lỗi nhà cung cấp LLM | Container riêng `OPENROUTER_API_KEY` sai | API chính `200` (12,928 s và 12,072 s), sự kiện `done` | 5 lượt đầu `200` (0,127 s đến 0,474 s), sự kiện SSE `error` `copilot_unavailable`; sau 65 s vẫn `200` (0,119 s đến 0,339 s) | Không áp dụng (chạy trên container thử riêng) | Không trả `503` vì luồng SSE đã mở; khi mọi provider đều đang nghỉ, `llm.stream` vẫn thử lại (`llm.py:102`, `fault-results.md:74-88`) |
 | K6. Dừng TimescaleDB | `docker stop -t 2` trong 50 s | Mọi route `200×20` (trung vị 0,005 s đến 0,019 s) | Toàn bộ `health`, `demo/homes`, `provinces`, `overview`, `users/me` trả `500` văn bản thuần sau 3,86 s đến 4,00 s | `health` `200` sau 1,3 s, `overview` `200` sau 2,8 s; 3 worker thoát và tự khởi động lại | Không cô lập được lỗi; 2 048 dòng log lỗi ASGI; SSE đóng đột ngột ở giây 9,88 (`fault-results.md:94-107`) |
 
-Chạy lại: K1 đến K6 là mốc lịch sử ngày 02/12/2026 trên nhánh đơn khối trước khi tách service nên không chạy lại trực tiếp trên cây mã hiện tại; bản ghi đầy đủ lưu tại `docs/course/soa/api/fault-results.md:1-118`.
-
 ## 6.4. Thí nghiệm lỗi sau khi tách service (M7)
-
-Đáp ứng M8.
 
 Sau khi tách hệ thống thành năm service độc lập sau cổng Envoy, nhóm chạy lại các kịch bản dừng từng container bằng script `docs/course/soa/api/fault_m7.sh` vào ngày 03/12/2026 (`fault-results.md:119-168`) và bổ sung hai kịch bản dừng `energy` và `text2sql` vào ngày 09/12/2026 (`baseline-fa.md:45-88`). Mỗi trạng thái đo 10 mẫu mỗi route đi qua cổng Envoy. Trước khi dừng và sau khi bật lại container, toàn bộ route trong bảng đều trả `200` với độ trễ trung vị từ `0,005 s` đến `0,06 s`.
 
@@ -97,8 +88,6 @@ Bảng 6.3 so sánh phản hồi của sáu route chính khi dừng từng thàn
 | `GET /users/me` | `503`, 0,003 | `200`, 0,013 | `200`, 0,012 | `200×10`, 0,013 | `200×10`, 0,011 |
 | `GET /notifications` | `503`, 0,003 | `200`, 0,013 | `200`, 0,012 | `200×10`, 0,016 | `200×10`, 0,011 |
 | `GET /copilot/conversations` | `503`, 0,003 | `503`, 3,883 | `503×3` `200×7`, 0,013 | `503×2` `200×8`, 0,063 | `200×10`, 0,018 |
-
-Chạy lại: `& "C:\Program Files\Git\bin\bash.exe" docs/course/soa/api/fault_m7.sh energy` và thay đối số bằng `text2sql`, `account`, `copilotdb`, `db` trên stack `btl-wattprint`.
 
 Kết quả chỉ ra ba điểm thay đổi rõ rệt so với K6 trên kiến trúc cũ:
 
@@ -122,15 +111,9 @@ Nhóm đo thêm năm kịch bản cho luồng bất đồng bộ RabbitMQ, tách
 | Dừng `energy`, hỏi `text2sql` "How many devices does this home have?" | `200`, `29,0 s`, `answered`, 5 thiết bị | `200`, `34,7 s`, `answered`, 5 thiết bị (từ bản đọc riêng của `text2sql`) | `200`, `21,2 s`, `answered`, 5 thiết bị | `fault-results.md:155-159` |
 | Treo Keycloak (`docker pause`) khi `DELETE /users/me` | K4 cũ: `503` sau `10,0 s`, bỏ lại user Keycloak | Saga mới: `202` kèm `saga_id` sau `8,0 s`, trạng thái `NOTIFICATION_ERASED`; token cũ nhận `409` | Saga tự quét và chuyển sang `DONE` trong khoảng 2 phút (vòng quét 60 s, ngưỡng treo 120 s) | `fault-results.md:163-167` |
 
-Chạy lại: `& "C:\Program Files\Git\bin\bash.exe" docs/course/soa/api/fault_m7.sh rabbitmq` và thay đối số bằng `notification`, `smtp`, `energy`, `keycloak`. Trạng thái `DEAD` sau 5 lần thử lại kéo dài hơn 1 giờ nên không đo trực tiếp trên stack mà được kiểm chứng bằng unit test trong `services/notification/tests/test_sending.py` (`fault-results.md:149`).
-
-Ngoài các kịch bản trên, kịch bản hàng đợi chết (DLQ) được kiểm chứng thực tế qua script `services/core/scripts/demo_dlq.py` ngày 09/12/2026 (`docs/work/2026-12-09-course-docs/evidence.md:148-159`). Script đẩy một tin nhắn hỏng không phải JSON qua exchange `events` với khóa `demo.dlq` gắn tạm vào hàng đợi thật `core.energy.member`. Consumer từ chối tin nhắn đủ 6 lần giao (`x-delivery-limit = 5` lần giao lại sau lần đầu, `libs/wattprint_common/wattprint_common/events.py:29,40`), đưa tin sang `core.energy.member.dlq` (`depth = 1`). Khi chạy `replay_dlq`, tin nhắn quay lại hàng đợi chính, thất bại thêm 6 lần rồi trở về DLQ thay vì biến mất; cờ `--cleanup` gỡ binding tạm và xóa tin nhắn demo (`{"removed": 1}`).
-
-Chạy lại: `docker compose exec -T api sh -c 'cd services/core && python -m scripts.demo_dlq'` rồi `docker compose exec -T api sh -c 'cd services/core && python -m scripts.demo_dlq --cleanup'`.
+Ngoài các kịch bản trên, kịch bản hàng đợi chết (DLQ) được kiểm chứng thực tế qua script `services/core/scripts/demo_dlq.py` ngày 09/12/2026. Script đẩy một tin nhắn hỏng không phải JSON qua exchange `events` với khóa `demo.dlq` gắn tạm vào hàng đợi thật `core.energy.member`. Consumer từ chối tin nhắn đủ 6 lần giao (`x-delivery-limit = 5` lần giao lại sau lần đầu, `libs/wattprint_common/wattprint_common/events.py:29,40`), đưa tin sang `core.energy.member.dlq` (`depth = 1`). Khi chạy `replay_dlq`, tin nhắn quay lại hàng đợi chính, thất bại thêm 6 lần rồi trở về DLQ thay vì biến mất; cờ `--cleanup` gỡ binding tạm và xóa tin nhắn demo (`{"removed": 1}`).
 
 ## 6.5. Thí nghiệm circuit breaker, half-open và bulkhead khi container bị treo (M8)
-
-Đáp ứng M5, M8, B3.
 
 Ngày 09/12/2026, nhóm đo riêng hành vi của `ServiceClient` khi container đích bị đóng băng bằng `docker pause` trên hai dịch vụ `energy` (`btl-wattprint-api`) và `text2sql` (`btl-wattprint-text2sql`). Script đo là `docs/course/soa/api/fault_breaker.sh` gọi `docs/course/soa/api/fault_breaker.py`.
 
@@ -157,11 +140,9 @@ Bảng 6.5 đối chiếu kết quả đo trước và sau bản sửa half-open
 | Bulkhead: 10 lời gọi đồng thời, `max_concurrent=4`, `retries=0` | 4× `504` (2 002–2 003 ms), 6× `503` (0 ms) | 4× `504` (2 003 ms), 6× `503` (0 ms) | 4× `504` (2 002–2 003 ms), 6× `503` (0 ms) | 4× `504` (2 003–2 004 ms), 6× `503` (0 ms) |
 | Sau `unpause` (lượt đầu và 3 lượt đóng) | `200`, 8 ms rồi 3–4 ms, đóng sau `0,0 s` | `200`, 5 ms rồi 3–4 ms, đóng sau `0,0 s` | `200`, 5 ms rồi 2–3 ms, đóng sau `0,0 s` | `200`, 5 ms rồi 2–3 ms, đóng sau `0,0 s` |
 
-Chạy lại (trên PowerShell với Git Bash và stack `btl-wattprint`): `$env:MSYS_NO_PATHCONV='1'; & "C:\Program Files\Git\bin\bash.exe" docs/course/soa/api/fault_breaker.sh energy` và thay `energy` bằng `text2sql` (`docs/work/2026-12-09-course-docs/evidence.md:192-196`).
+Chạy lại (trên PowerShell với Git Bash và stack `btl-wattprint`): `$env:MSYS_NO_PATHCONV='1'; & "C:\Program Files\Git\bin\bash.exe" docs/course/soa/api/fault_breaker.sh energy` và thay `energy` bằng `text2sql`.
 
 ## 6.6. Phân tích kết quả và giới hạn độ tin cậy
-
-Đáp ứng M5, M8, B3.
 
 Các con số đo được ở Bảng 6.5 khớp chính xác với thuật toán trong `libs/wattprint_common/wattprint_common/http.py:103-132`:
 

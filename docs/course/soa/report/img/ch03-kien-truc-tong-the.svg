@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1280 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ch03-kien-truc-title ch03-kien-truc-desc" id="ch03-kien-truc-tong-the-root">
         <title id="ch03-kien-truc-title">Kiến trúc tổng thể năm dịch vụ sau Envoy</title>
-        <desc id="ch03-kien-truc-desc">Web Next.js và app Expo gọi Envoy ở cổng 21093. Envoy kiểm JWT qua JWKS của Keycloak, gọi ext_authz tới account rồi định tuyến tới account, energy, copilot và notification. Copilot gọi energy và text2sql; text2sql kéo dữ liệu tổng hợp từ energy vào bản đọc riêng. RabbitMQ vận chuyển sự kiện giữa bốn dịch vụ chính. Mỗi dịch vụ sở hữu một cơ sở dữ liệu độc lập.</desc>
+        <desc id="ch03-kien-truc-desc">Web Next.js và Android Expo dùng chung API production qua Envoy. Envoy kiểm JWT qua JWKS của Keycloak, gọi ext_authz tới account rồi định tuyến tới account, energy, copilot và notification. Copilot gọi energy và text2sql; text2sql kéo dữ liệu tổng hợp từ energy vào bản đọc riêng. RabbitMQ vận chuyển sự kiện giữa bốn dịch vụ chính. Mỗi dịch vụ sở hữu một cơ sở dữ liệu độc lập.</desc>
         <defs>
       <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
       #ch03-kien-truc-tong-the-root { --color-paper:#ffffff; --color-ink:#16392c; --color-muted:#526b5e; --color-accent:#155737; --font-sans:'Geist', system-ui, sans-serif; --font-mono:'Geist Mono', ui-monospace, monospace; }
@@ -17,7 +17,7 @@
         <rect width="100%" height="100%" fill="#ffffff"/>
 
         <!-- Callout note -->
-        <text x="748" y="456" fill="#16392c" font-size="13" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Chỉ vẽ luồng chính (61 route qua Envoy, 63 route text2sql).</text>
+        <text x="748" y="456" fill="#16392c" font-size="13" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">79 thao tác qua Envoy. Text2sql có 63 thao tác nội bộ.</text>
         <text x="748" y="476" fill="#16392c" font-size="13" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Saga xóa tài khoản: account gọi erase tới 3 dịch vụ và Keycloak.</text>
 
         <!-- Connectors (drawn before nodes, all orthogonal) -->
@@ -96,12 +96,12 @@
         <!-- Top tier: Clients + Keycloak -->
         <rect x="476" y="44" width="248" height="64" rx="6" fill="#ffffff"/>
         <rect x="476" y="44" width="248" height="64" rx="6" fill="#526b5e" stroke="#5b6b63" stroke-width="1" fill-opacity="0.10"/>
-        <text x="600" y="72" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Web (Next.js BFF) và App Expo</text>
+        <text x="600" y="72" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Web Next.js và Android Expo</text>
         <text x="600" y="88" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Next gọi từ server · Expo gọi trực tiếp</text>
 
         <rect x="1048" y="44" width="184" height="64" rx="6" fill="#ffffff"/>
         <rect x="1048" y="44" width="184" height="64" rx="6" fill="#16392c" stroke="#16392c" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
-        <text x="1140" y="72" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Keycloak 26.2</text>
+        <text x="1140" y="72" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Keycloak 26.4.7</text>
         <text x="1140" y="88" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OIDC · JWKS · keycloak-db</text>
 
         <!-- Gateway (Focal) -->
@@ -114,32 +114,32 @@
         <rect x="48" y="328" width="184" height="76" rx="6" fill="#ffffff"/>
         <rect x="48" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
         <text x="140" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">account</text>
-        <text x="140" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">danh tính, thành viên, saga</text>
-        <text x="140" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">18 route · account-db (PG18)</text>
+        <text x="140" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tài khoản, quyền, saga</text>
+        <text x="140" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">31 thao tác · account-db (PG18)</text>
 
         <rect x="292" y="328" width="208" height="76" rx="6" fill="#ffffff"/>
         <rect x="292" y="328" width="208" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
         <text x="396" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">energy (4 tiến trình)</text>
         <text x="396" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">nhà, số đo, hóa đơn, cảnh báo</text>
-        <text x="396" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">30 route · db (TimescaleDB)</text>
+        <text x="396" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">30 thao tác · db (TimescaleDB)</text>
 
         <rect x="560" y="328" width="184" height="76" rx="6" fill="#ffffff"/>
         <rect x="560" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
         <text x="652" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">copilot</text>
         <text x="652" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chat Wappi, công cụ, RAG</text>
-        <text x="652" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">9 route · copilot-db (pgvector)</text>
+        <text x="652" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">10 thao tác · copilot-db</text>
 
         <rect x="804" y="328" width="184" height="76" rx="6" fill="#ffffff"/>
         <rect x="804" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
         <text x="896" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">text2sql (+ worker)</text>
         <text x="896" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">sinh SQL trên bản đọc riêng</text>
-        <text x="896" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">63 route · text2sql-db + Qdrant</text>
+        <text x="896" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">63 thao tác · text2sql-db</text>
 
         <rect x="1048" y="328" width="184" height="76" rx="6" fill="#ffffff"/>
         <rect x="1048" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
         <text x="1140" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">notification</text>
-        <text x="1140" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">hàng gửi, SMTP, Telegram</text>
-        <text x="1140" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4 route · notification-db (PG18)</text>
+        <text x="1140" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SMTP, FCM, Telegram</text>
+        <text x="1140" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">8 thao tác · notification-db</text>
 
         <!-- RabbitMQ -->
         <rect x="48" y="544" width="1184" height="56" rx="6" fill="#ffffff"/>

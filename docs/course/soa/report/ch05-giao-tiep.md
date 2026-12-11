@@ -4,8 +4,6 @@ Chương này mô tả bốn cách các service nói chuyện với nhau và v�
 
 ## 5.1 Gọi đồng bộ: timeout, thử lại, breaker, bulkhead
 
-Đáp ứng M5 và B3.
-
 Mọi lời gọi HTTP giữa các service đi qua một lớp dùng chung, `ServiceClient` (`L/http.py:30`). Mỗi service được gọi (callee) có một đối tượng riêng, nên một callee chết không kéo callee khác xuống. Lớp này ghép bốn cơ chế.
 
 | Cơ chế | Giá trị | Dòng |
@@ -41,13 +39,9 @@ Phép đo ngày 2026-12-09 dùng `docker pause` trên container callee (energy h
 
 *Bảng 5.2. Callee bị treo (`docs/course/soa/api/fault-results.md:185-194`, cột "Sau").*
 
-Chạy lại: `bash docs/course/soa/api/fault_breaker.sh energy` (và `text2sql`). Tôi không chạy lại lệnh này khi viết chương vì nó `pause` container của stack dùng chung; số liệu lấy từ lần đo đã ghi. Phần logic của breaker, retry và bulkhead được kiểm bằng test đơn vị. Chạy lại: `docker compose exec -T api pytest -q services/core/tests/test_http_client.py services/core/tests/test_events.py`, kết quả khi viết chương: 23 passed.
-
 Lần đo cũ cho thấy một lỗi đã sửa. Ở image ngày 2026-12-04, lời gọi 2 vẫn thử đủ 3 lượt (6,6 s) dù breaker đã mở, và lượt half-open chờ 6,6 s. Bản sửa `04255f2` dừng thử lại khi breaker mở và cho lượt half-open không thử lại (`fault-results.md:196`).
 
 ## 5.2 Sự kiện qua RabbitMQ
-
-Đáp ứng B1.
 
 Khi một việc xảy ra ở service này mà service khác phải biết, service đầu phát một sự kiện. Hai yêu cầu quyết định thiết kế: không mất sự kiện khi RabbitMQ tạm chết, và không làm một việc hai lần khi sự kiện đến hai lần.
 
@@ -66,13 +60,9 @@ Giới hạn, nói rõ:
 
 - Giao tin ít nhất một lần, không đảm bảo thứ tự toàn cục. Handler phải chịu được sự kiện lặp và đến lệch thứ tự.
 - Không đặt cờ `mandatory`: sự kiện không có hàng đợi nào gắn vào bị broker bỏ (`L/events.py:80-82`, ghi `shortcut:` trong mã).
-- Việc gửi tới broker chưa được kiểm thử trên một broker thật trong phần chạy lại của chương này. Test đơn vị dùng nơi gửi giả. Đo DLQ thật nằm trong bằng chứng BE-4 (`docs/work/2026-12-09-course-docs/evidence.md`); tôi không chạy lại.
-
 ## 5.3 Saga xóa tài khoản
 
-Đáp ứng M6.
-
-Xóa một tài khoản chạm bốn nơi: dữ liệu năng lượng, hội thoại của Wappi, thông báo và tài khoản Keycloak. Không có giao dịch nào bao được cả bốn, nên account điều phối một saga.
+Trước khi tạo saga, `account` yêu cầu xác minh thao tác xóa bằng token step-up hoặc lần đăng nhập trong vòng 300 giây. Saga xóa dữ liệu năng lượng, hội thoại Wappi, thông báo và danh tính Keycloak. Không có giao dịch nào bao được cả bốn, nên account điều phối một saga.
 
 ![Hình 5.3 Các trạng thái của saga xóa tài khoản.](img/h5-3-saga.png)
 
@@ -94,19 +84,13 @@ Trạng thái lưu trong `tb_deletion_saga`: `REQUESTED`, `ENERGY_ERASED`, `COPI
 
 *Bảng 5.3. Xóa tài khoản khi Keycloak treo (`fault-results.md:57-65,163-167`).*
 
-Chạy lại: `bash docs/course/soa/api/fault_m7.sh keycloak` (đã ghi sẵn kịch bản K4; tôi không chạy lại vì nó `pause` Keycloak dùng chung).
-
 ## 5.4 Khách demo
-
-Đáp ứng M6.
 
 Người xem demo không cần đăng ký. Account tạo một người dùng Keycloak thật cho khách, tồn tại 24 giờ, nên các bước kiểm tra quyền chạy y hệt người dùng thật. Hạn mức: 500 khách, trong đó 100 khách mobile, 20 lượt tạo mỗi phút và 5 khách mỗi người xem (`A/services/demo.py:49,335,341`); vượt thì 503 `demo_full` hoặc 429 `demo_rate_limited`.
 
 Hai hệ thống phải nhất quán: Keycloak và bảng `tb_guest_provision`. Mã ghi một dòng `PROVISIONING` trước khi gọi Keycloak (`A/models/model_guest_provision.py:8`). Gọi Keycloak lỗi thì hoàn tác. Hoàn tác cũng lỗi thì dòng thành `ORPHAN` và vòng quét xóa tiếp với lùi 1, 5, 15, 60 phút (`A/services/demo.py:236-300`). Khách hết hạn sinh sự kiện `account.guest.expired` để core và copilot dọn dữ liệu của khách (mục 5.2). Khách demo chỉ có vai trò xem trên nhà demo, và không vào được nhà thật (`guest_cannot_join`, bảng 4.2).
 
 ## 5.5 Wappi: chat gọi công cụ
-
-Đáp ứng M5 (đường gọi đồng bộ copilot sang energy) và B3.
 
 ![Hình 5.4 Một lượt chat của Wappi.](img/h5-4-wappi.png)
 
@@ -125,6 +109,6 @@ Mô hình ngôn ngữ chỉ lập kế hoạch và diễn giải. Mọi con số
 
 Giới hạn trung thực:
 
-- Công cụ chat không dùng giả lập: các câu trả lời có số đến từ energy thật. Giọng nói chạy qua OpenRouter; khi thiếu khóa hoặc OpenRouter lỗi, ba route giọng nói của copilot trả 503 `voice_unavailable` sau khi qua các kiểm tra (`C/routes/copilot.py`).
+- Wappi lấy số liệu từ `energy` và dùng OpenRouter cho giọng nói. ElevenLabs dự phòng cho phần đọc khi giọng chính không khởi động. Khi API giọng nói trả `503 voice_unavailable`, ứng dụng giữ luồng trò chuyện văn bản. `copilot` dọn nhật ký gửi dữ liệu ra ngoài sau 90 ngày.
 - Agent text2sql trên máy đo K1 đến K5 chưa đăng ký kết nối cơ sở dữ liệu, nên `query_data` ở trạng thái "trước" đã lỗi (`fault-results.md:12`). Các phép thử K1 và K2 đo đúng phần dừng và treo, không đo một câu trả lời `query_data` thành công.
-- Ứng dụng Expo là một phần của hệ thống. Màn hình thanh toán và thiết bị chỉ đọc API thật; chưa chạy trên điện thoại (quyết định D25).
+- Android dùng cùng API với web cho Wappi văn bản qua SSE. Ứng dụng hỗ trợ thu âm, đọc câu trả lời và chế độ rảnh tay.

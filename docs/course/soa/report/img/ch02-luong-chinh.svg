@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1120 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ch02-luong-chinh-title ch02-luong-chinh-desc" id="ch02-luong-chinh-root">
         <title id="ch02-luong-chinh-title">Luồng nghiệp vụ chính của WattPrint</title>
-        <desc id="ch02-luong-chinh-desc">Sơ đồ ba chặng từ số đo công tơ qua replay và NILM vào dịch vụ energy, sau đó phân nhánh tới bảng điều khiển người dùng, gửi cảnh báo qua RabbitMQ và notification, và hỏi đáp dữ liệu qua trợ lý Wappi cùng text2sql.</desc>
+        <desc id="ch02-luong-chinh-desc">Sơ đồ ba chặng từ số đo công tơ qua replay và NILM vào dịch vụ energy, sau đó phân nhánh tới bảng điều khiển người dùng, gửi cảnh báo qua RabbitMQ rồi gửi email hoặc FCM qua notification, và hỏi đáp dữ liệu qua trợ lý Wappi cùng text2sql.</desc>
         <defs>
       <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
       #ch02-luong-chinh-root { --color-paper:#ffffff; --color-ink:#16392c; --color-muted:#526b5e; --color-accent:#155737; --font-sans:'Geist', system-ui, sans-serif; --font-mono:'Geist Mono', ui-monospace, monospace; }
@@ -71,7 +71,7 @@
         <text x="670" y="261" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">RABBITMQ</text>
 
         <rect x="984" y="180" width="52" height="12" rx="2" fill="#ffffff"/>
-        <text x="1010" y="189" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">EMAIL/TG</text>
+        <text x="1010" y="189" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SMTP/FCM</text>
 
         <!-- Nodes -->
         <!-- 1. replay -->
@@ -114,7 +114,7 @@
         <rect x="740" y="240" width="240" height="64" rx="6" fill="#ffffff"/>
         <rect x="740" y="240" width="240" height="64" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
         <text x="860" y="268" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Thông báo (notification)</text>
-        <text x="860" y="284" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">hàng gửi 2 pha · kiểm consent lúc gửi</text>
+        <text x="860" y="284" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">hàng gửi 2 pha · email và FCM</text>
 
         <!-- Legend -->
         <line x1="24" y1="396" x2="1096" y2="396" stroke="#16392c" stroke-width="0.8" stroke-opacity="0.12"/>
@@ -124,5 +124,5 @@
         <line x1="252" y1="421" x2="280" y2="421" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow)"/>
         <text x="288" y="424" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">luồng dữ liệu và HTTP đồng bộ</text>
         <line x1="468" y1="421" x2="496" y2="421" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch02-luong-chinh-arrow)"/>
-        <text x="504" y="424" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">sự kiện bất đồng bộ (RabbitMQ, SMTP, Telegram)</text>
+        <text x="504" y="424" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">sự kiện RabbitMQ và gửi email hoặc FCM</text>
       </svg>

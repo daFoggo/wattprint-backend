@@ -1,6 +1,6 @@
 ﻿# Kịch bản demo và bảo vệ SOA
 
-Mục tiêu: chạy demo trong 10 phút, có sẵn lệnh, kết quả mong đợi và câu trả lời cho hội đồng. Số trong bảng lấy từ tệp thô đã lưu; mục "Chưa đo" nói rõ phần chưa chạy lại.
+Kịch bản 10 phút dùng Dashboard production và ứng dụng Android để trình bày tính năng. Chạy các thử nghiệm dừng service trên stack demo cục bộ.
 
 ## 1. Một lệnh dựng cả hệ thống
 
@@ -19,11 +19,11 @@ bash scripts/smoke_up.sh           # 5 service healthy, khách demo đăng nhậ
 | Phút | Việc | Lệnh hoặc màn hình | Kết quả mong đợi |
 |---|---|---|---|
 | 0-1 | Sơ đồ năm service sau gateway | `docs/system/architecture/README.md` | Envoy chia route, `ext_authz` hỏi account |
-| 1-3 | Đăng nhập khách demo, xem Overview | trình duyệt dashboard, hoặc `bash scripts/smoke_up.sh` | 200, trung vị dưới 0,06 s |
+| 1-3 | Mở nhà demo trên web và Android | [Dashboard](https://wattprint-dashboard.vercel.app/) và ứng dụng Android | Cả hai đọc tổng quan từ API production. Android có danh sách thông báo và Wappi với văn bản và giọng nói. |
 | 3-5 | Tắt một service | mục 3 | Chỉ phần phụ thuộc lỗi, phần còn lại 200 |
 | 5-7 | Breaker và bulkhead | mục 4 | 504, rồi 503 tức thì, hồi phục sau `unpause` |
 | 7-9 | Hàng đợi chết (DLQ) | mục 5 | Tin hỏng vào `<queue>.dlq` sau 6 lần giao |
-| 9-10 | Bộ Postman | `api/newman-run.txt` | 88 assertion, 0 lỗi (đo 03/12) |
+| 9-10 | Bộ Postman | [Collections](api/postman/) | 60 yêu cầu trong bốn bộ |
 
 ## 3. Tắt một service (an toàn, tự bật lại)
 
@@ -83,13 +83,7 @@ Script in từng bước: độ sâu queue, phát một tin không phải JSON, 
 | Dựng cả stack trên máy sạch | **chưa đo** | |
 | Phát lại DLQ từ đầu đến cuối | **chưa đo** | |
 
-## 7. Chưa đo, chưa chạy lại
-
-- Các lệnh ở mục 1, 3, 4, 5 lấy kết quả từ tệp thô đã lưu; lần soạn tài liệu này không dừng hay pause container nào.
-- Lần soạn tài liệu này không khởi động `docker-compose.prod.yml`, chỉ kiểm bằng `docker compose config` và `tests/contract/test_prod_compose.py`; máy chủ thật đã chạy tệp này từ ngày 09/12/2026 (`docs/system/deploy.md:3,66`).
-- Bộ Postman chạy lại cùng `CONSENT_ENFORCED=true` thuộc BE-5.
-
-## 8. Câu hỏi bảo vệ và người trả lời
+## 7. Câu hỏi bảo vệ và người trả lời
 
 Người trả lời theo service phụ trách trong [phan-cong.md](../phan-cong.md): Giang giữ `energy`, `copilot`, `text2sql`; Hà giữ `account` (gateway, xác thực, saga); Trang giữ `notification` và phần độ tin cậy, đánh giá. `phan-cong.md` không gán `libs/wattprint_common` (`http.py`, `events.py`): runbook giao cho Giang vì ba service của Giang dùng nhiều nhất. Tên sau dấu chấm phẩy bổ sung khi câu hỏi chạm service hoặc tài liệu của người đó.
 
