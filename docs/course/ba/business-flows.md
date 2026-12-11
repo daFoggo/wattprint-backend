@@ -1,16 +1,16 @@
 # Luồng nghiệp vụ WattPrint
 
-Doc này cho môn BA: ai làm gì trong WattPrint, và luồng nào của client gọi luồng nào của backend. Mọi luồng dưới đây có trong code ngày 2026-12-04. Luồng chưa làm nằm ở mục "Khoảng trống". Mã lỗi và con số của từng quy tắc nằm ở [soa/requirement-map.md](../soa/requirement-map.md).
+Web và ứng dụng Android dùng cùng cổng Envoy, vai trò và quyền theo hộ. Android đăng nhập qua Keycloak PKCE hoặc vào nhà demo với tư cách khách. [Bảng quy tắc và mã lỗi](../soa/requirement-map.md).
 
-Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client (C1 đến C15). Trong bảng, đường dẫn có tiền tố `web:` nằm trong repo wattprint-nextjs, `expo:` trong wattprint-expo.
+Quy ước: **B** là luồng backend (B1 đến B25), **C** là luồng client (C1 đến C15). Trong bảng, đường dẫn có tiền tố `web:` nằm trong repo wattprint-nextjs, `expo:` trong wattprint-expo.
 
 ## Tác nhân và luồng
 
-![Khách vãng lai xem landing, đăng nhập hoặc xem nhà demo; người dùng đã đăng nhập chuyển sang nhà demo qua backend](diagrams/ba-flows-access.svg)
+![Khách xem landing trên web. Web và Android đăng nhập Keycloak hoặc vào nhà demo qua Envoy](diagrams/ba-flows-access.svg)
 
 *Hình 1. Truy cập: khách và người dùng.*
 
-![Bốn màn hình của thành viên gọi bốn luồng backend: bảng điều khiển, hóa đơn, cảnh báo và chat Wappi](diagrams/ba-flows-member-views.svg)
+![Bốn màn hình trên web và Android gọi bốn luồng backend: bảng điều khiển, hóa đơn, cảnh báo và chat Wappi](diagrams/ba-flows-member-views.svg)
 
 *Hình 2. Thành viên và người xem.*
 
@@ -23,7 +23,7 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 | # | Luồng | Kích hoạt | Nguồn |
 |---|---|---|---|
 | B1 | Đăng nhập, tạo hồ sơ lần đầu | gọi API với token Keycloak | `services/account/account_service/dependencies.py:55-67` |
-| B2 | Khách demo | `POST /demo/homes/{key}/guest` kèm `X-Demo-Secret` | `services/account/account_service/services/demo.py:305` |
+| B2 | Khách demo | Web gọi `POST /demo/homes/{key}/guest` qua máy chủ Next. Android gọi `POST /demo/homes/{key}/guest/mobile` | `services/account/account_service/services/demo.py:305` |
 | B3 | Tài khoản thật xem nhà demo | `POST /demo/homes/{key}/view` | `services/account/account_service/services/demo.py:108` |
 | B4 | Số đo vào | container `replay` mỗi 5 giây (nhà demo) | `services/core/scripts/replay_refit.py`, `services/core/app/modules/ops/services/ingest.py:87` |
 | B5 | Tách điện năng theo thiết bị (NILM) | worker `nilm` mỗi 60 giây | `services/core/app/modules/nilm/worker.py:21-58` |
@@ -41,10 +41,12 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 | B17 | Đồng ý và minh bạch dữ liệu gửi ra ngoài | `PUT /users/me/consents/{purpose}`, `GET /users/me/outbound` | `libs/wattprint_common/wattprint_common/outbound.py` |
 | B18 | Chia sẻ nhà bằng mã mời | `POST /homes/current/invites`, `POST /homes/invites/accept` | `services/account/account_service/services/members.py:46-115` |
 | B19 | Quyền riêng tư: mức chi tiết, xóa lịch sử | `GET /homes/current/privacy`, `DELETE /homes/current/history` | `services/core/app/modules/home/services/home.py:67-108` |
-| B20 | Xóa tài khoản | `DELETE /users/me` | `services/account/account_service/services/account.py:49-233` |
+| B20 | Xóa tài khoản | `DELETE /users/me` sau step-up | `services/account/account_service/services/account.py:49-233` |
 | B21 | Thời tiết | `GET /energy/weather` | `services/core/app/modules/energy/services/weather.py` |
 | B22 | Cảnh báo vận hành tới người bảo trì | job `nilm_lag`, đánh giá kém câu trả lời | `services/core/app/modules/insight/worker.py:41`, `services/notification/notification_service/services/consumers.py`, `sender.py` |
-| B23 | Quản trị text2sql | người vận hành gọi API quản trị ở `127.0.0.1:21101` | `services/text2sql/text2sql_service/main.py:44-51` |
+| B23 | Quản trị text2sql | Người vận hành gọi API trong mạng nội bộ | `services/text2sql/text2sql_service/main.py:44-51` |
+| B24 | Cài đặt tài khoản | `account` gọi Keycloak Admin API. Thao tác nhạy cảm cần step-up. | `services/account/account_service/routes/account.py` |
+| B25 | Thông báo Android | Đăng ký token FCM, đọc và đánh dấu đã đọc | `services/notification/notification_service/routes/notification.py` |
 
 ## Luồng client và luồng backend tương ứng
 
@@ -58,15 +60,14 @@ Quy ước: **B** là luồng backend (B1 đến B23), **C** là luồng client 
 | C6 Hóa đơn, dự báo | owner, member, viewer | B7 | | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/bill/page.tsx` |
 | C7 Cảnh báo, watch | owner, member | B8, B9, B10 | viewer chỉ đọc (403 `home_read_only`) | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/alerts/page.tsx` |
 | C8 Kế hoạch tiết kiệm | owner, member | B11 | viewer cũng tạo được kế hoạch của riêng mình | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/plan/page.tsx` |
-| C9 Wappi | owner, member, viewer | B13 đến B17 | giọng nói qua OpenRouter (503 `voice_unavailable` khi thiếu khóa) | `web:apps/dashboard/features/copilot/actions.ts:34` |
+| C9 Wappi | owner, member, viewer | B13 đến B17 | Giọng nói qua OpenRouter với ElevenLabs dự phòng cho phần đọc. Chat văn bản vẫn dùng được khi giọng nói trả 503. | `web:apps/dashboard/features/copilot/actions.ts:34` |
 | C10 Cài đặt nhà, tùy chọn | owner | `GET,PATCH /homes/current`, `/users/me/preferences` | | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/settings/page.tsx` |
 | C11 Quyền riêng tư, thành viên | owner, member | B17, B18, B19 | | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/settings/privacy/page.tsx` |
 | C12 Xóa tài khoản | người dùng | B20 | còn thành viên thì bị từ chối (409 `home_has_members`) | `web:apps/dashboard/features/auth/actions.ts:110` |
 | C13 Đăng xuất, hết phiên | người dùng | B1 | | `web:apps/dashboard/features/auth/actions.ts:133`, `web:apps/dashboard/app/auth/expired/route.ts` |
-| C14 Mobile: đăng nhập, hồ sơ | người dùng | B1 (`/users/me`) | chỉ Google (`kc_idp_hint: 'google'`) | `expo:src/lib/auth-client.ts:40` |
-| C15 Mobile: tab dữ liệu giả | người dùng | không có | khoảng trống: số liệu lấy từ `mock-data` | `expo:src/features/energy/hooks/use-energy-summary.ts:1` |
+| C14 Android: đăng nhập, demo và tài khoản | Người dùng, khách | B1, B2, B24 | Đăng nhập PKCE hoặc vào nhà demo. Cài đặt đổi tên, phiên, email, mật khẩu, Google và xác thực hai lớp. | `expo:src/lib/auth-client.ts`, `expo:src/screens/settings/account.tsx` |
+| C15 Android: các màn hình theo hộ và danh sách thông báo | `owner`, `member`, `viewer` | B5 đến B17, B25 | Tổng quan, tiền điện, thiết bị, thống kê, cảnh báo, theo dõi, kế hoạch và Wappi dùng API production. Android nhận FCM theo tùy chọn và xem trạng thái đọc. | `expo:src/screens/now/index.tsx`, `expo:src/features/notifications/api.ts` |
 | (không có giao diện) | job hệ thống, vận hành | B4, B5, B22, B23 | | bảng backend |
-| (chưa làm) | owner | tạo nhà, gắn công tơ, nhận số đo thật | khoảng trống | xem cuối doc |
 
 ## Ba luồng khó
 
@@ -88,7 +89,7 @@ Nguồn: `services/account/account_service/services/members.py:37-115`.
 
 ### B20: xóa tài khoản
 
-![Xóa tài khoản: bị từ chối nếu thiếu khóa Keycloak hoặc chủ nhà còn thành viên, ngược lại saga khóa tài khoản, xóa lần lượt ở energy, copilot, notification rồi Keycloak, trả 204, hoặc 202 nếu chưa xong](diagrams/ba-b20-account-delete.svg)
+![Xóa tài khoản: kiểm tra step-up và quyền của chủ nhà, ngược lại saga khóa tài khoản, xóa lần lượt ở energy, copilot, notification rồi Keycloak, trả 204, hoặc 202 nếu chưa xong](diagrams/ba-b20-account-delete.svg)
 
 *Hình 6. B20, xóa tài khoản.*
 
@@ -106,12 +107,10 @@ Nguồn: `services/account/account_service/services/account.py`. Dữ liệu ở
 | Chủ nhà còn thành viên không xóa được tài khoản | owner | B20 |
 | Khách demo 24 giờ, tối đa 500 | khách vãng lai | B2 |
 | Tài khoản thật đã là thành viên không chuyển sang nhà demo | người dùng | B3 |
-| Đồng ý trước khi gửi dữ liệu cho AI (mặc định chưa ép buộc) | mọi người dùng Wappi | B13, B17 |
+| Đồng ý trước khi gửi dữ liệu cho AI | mọi người dùng Wappi | B13, B17 |
 
 ## Khoảng trống
 
 | Khoảng trống | Bằng chứng |
 |---|---|
 | Không có endpoint tạo nhà, gắn công tơ hay nhận số đo thật. Nhà chỉ có từ `services/core/scripts/seed_demo_homes.py`; số đo duy nhất là `replay` phát lại REFIT. Luồng "đăng ký nhà mới" là chưa làm | `/openapi.json` chỉ có `GET,PATCH /homes/current` và nhóm `/demo`, không có `POST /homes` |
-| Mobile chưa có dữ liệu thật ngoài hồ sơ | `expo:src/features/energy/hooks/use-energy-summary.ts:1` |
-| Landing không gọi backend | C1 |
