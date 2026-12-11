@@ -90,6 +90,8 @@ services:
       WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-demo-web-client-secret-0123456789abcdef}
       # Secret of the service account `wattprint-demo-admin` (creates and deletes demo guests).
       DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-demo-admin-client-secret-0123456789abcdef}
+      # Secret of the service account `wattprint-account-admin` (native account settings).
+      ACCOUNT_ADMIN_CLIENT_SECRET: ${ACCOUNT_ADMIN_CLIENT_SECRET:-demo-account-admin-secret-0123456789abcdef}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-demo-google-client-id-unused}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-demo-google-client-secret-unused}
       KC_DB: postgres
@@ -393,6 +395,13 @@ services:
       CONSENT_ENFORCED: ${CONSENT_ENFORCED:-true} # recipients: who may be mailed
       WATTPRINT_WEB_CLIENT_SECRET: ${WATTPRINT_WEB_CLIENT_SECRET:-demo-web-client-secret-0123456789abcdef}
       DEMO_ADMIN_CLIENT_SECRET: ${DEMO_ADMIN_CLIENT_SECRET:-demo-admin-client-secret-0123456789abcdef}
+      ACCOUNT_ADMIN_CLIENT_SECRET: ${ACCOUNT_ADMIN_CLIENT_SECRET:-demo-account-admin-secret-0123456789abcdef}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@wattprint.local}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
     expose: ["11093"]
     depends_on:
       account-db:

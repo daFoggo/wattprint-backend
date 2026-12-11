@@ -32,6 +32,16 @@ class Settings(BaseSettings):
     # accounts. Either empty = 503.
     wattprint_web_client_secret: str = ""
     demo_admin_client_secret: str = ""
+    # Service account `wattprint-account-admin` (manage-users, view-users) for account settings.
+    account_admin_client_secret: str = ""
+
+    # SMTP for verification codes and security notices (same env names as notification/Keycloak).
+    smtp_host: str = "mailpit"
+    smtp_port: int = 1025
+    smtp_from: str = "no-reply@wattprint.local"
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_starttls: bool = False
 
     # Behind the gateway: trust the X-Account-Id headers only on a request carrying gateway_key.
     trust_gateway_headers: bool = False

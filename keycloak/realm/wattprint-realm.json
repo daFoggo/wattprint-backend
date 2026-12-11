@@ -150,6 +150,19 @@
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": true,
       "protocol": "openid-connect"
+    },
+    {
+      "clientId": "wattprint-account-admin",
+      "name": "Wattprint account settings",
+      "description": "Service account of the account service: native account settings (profile, credentials, sessions, reset).",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${ACCOUNT_ADMIN_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
     }
   ],
   "users": [
@@ -157,6 +170,14 @@
       "username": "service-account-wattprint-demo-admin",
       "enabled": true,
       "serviceAccountClientId": "wattprint-demo-admin",
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users"]
+      }
+    },
+    {
+      "username": "service-account-wattprint-account-admin",
+      "enabled": true,
+      "serviceAccountClientId": "wattprint-account-admin",
       "clientRoles": {
         "realm-management": ["manage-users", "view-users"]
       }

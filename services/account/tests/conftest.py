@@ -465,6 +465,172 @@ def keycloak(monkeypatch, make_token):
     demo._sessions.clear()
 
 
+@pytest.fixture
+def kc_admin(monkeypatch):
+    """Keycloak Admin API for `wattprint-account-admin`, backed by MockTransport."""
+    from urllib.parse import parse_qs
+
+    from account_service.services import keycloak_admin
+
+    class Fake:
+        calls: list[httpx.Request] = []
+        users: dict[str, dict] = {}
+        has_password = True
+        totp = False
+        creds: list[dict] | None = None
+        google = False
+        sessions: list[dict] = []
+        deleted_sessions: list[str] = []
+        deleted_creds: list[str] = []
+        unlinked: list[str] = []
+        actions_emailed: list[tuple[str, list[str]]] = []
+        password_error: tuple[str, str] | None = None
+        fail_next_auth = False
+        down = False
+        delete_session_status = 204
+        token_counter = 0
+
+    def _user_rep(sub: str) -> dict:
+        if sub not in Fake.users:
+            Fake.users[sub] = {
+                "id": sub,
+                "username": f"{sub}@example.com",
+                "email": f"{sub}@example.com",
+                "emailVerified": True,
+                "firstName": "Test",
+                "lastName": "User",
+                "attributes": {"locale": ["vi"]},
+            }
+        return Fake.users[sub]
+
+    def _creds() -> list[dict]:
+        if Fake.creds is not None:
+            return list(Fake.creds)
+        out = []
+        if Fake.has_password:
+            out.append({"id": "pw", "type": "password"})
+        if Fake.totp:
+            out.append({"id": "otp1", "type": "otp"})
+        return out
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        Fake.calls.append(request)
+        if Fake.down:
+            raise httpx.ConnectError("down")
+        path = request.url.path
+        if path.endswith("/token"):
+            form = parse_qs(request.content.decode())
+            if form.get("grant_type") == ["client_credentials"]:
+                Fake.token_counter += 1
+                return httpx.Response(
+                    200,
+                    json={
+                        "access_token": f"acct-admin-token-{Fake.token_counter}",
+                        "expires_in": 300,
+                    },
+                )
+            return httpx.Response(400, json={"error": "unsupported_grant_type"})
+        if Fake.fail_next_auth:
+            Fake.fail_next_auth = False
+            return httpx.Response(401, json={"error": "invalid_token"})
+        if "/admin/realms/" not in path:
+            return httpx.Response(404)
+        tail = path.split("/admin/realms/wattprint/", 1)[-1]
+        parts = tail.split("/")
+        if parts == ["users"] and request.method == "GET":
+            email = request.url.params.get("email")
+            matches = [
+                u
+                for u in Fake.users.values()
+                if email and u.get("email", "").lower() == email.lower()
+            ]
+            return httpx.Response(200, json=matches)
+        if len(parts) == 2 and parts[0] == "users":
+            sub = parts[1]
+            if request.method == "GET":
+                return httpx.Response(200, json=dict(_user_rep(sub)))
+            if request.method == "PUT":
+                Fake.users[sub] = json.loads(request.content)
+                return httpx.Response(204)
+        if len(parts) == 3 and parts[0] == "users":
+            sub, leaf = parts[1], parts[2]
+            if leaf == "credentials" and request.method == "GET":
+                return httpx.Response(200, json=_creds())
+            if leaf == "reset-password" and request.method == "PUT":
+                if Fake.password_error:
+                    err, desc = Fake.password_error
+                    return httpx.Response(400, json={"error": err, "error_description": desc})
+                return httpx.Response(204)
+            if leaf == "federated-identity" and request.method == "GET":
+                if Fake.google:
+                    return httpx.Response(
+                        200,
+                        json=[
+                            {
+                                "identityProvider": "google",
+                                "userId": "google-sub",
+                                "userName": _user_rep(sub)["email"],
+                            }
+                        ],
+                    )
+                return httpx.Response(200, json=[])
+            if leaf == "sessions" and request.method == "GET":
+                return httpx.Response(200, json=list(Fake.sessions))
+            if leaf == "execute-actions-email" and request.method == "PUT":
+                Fake.actions_emailed.append((sub, json.loads(request.content)))
+                return httpx.Response(204)
+        if (
+            len(parts) == 4
+            and parts[0] == "users"
+            and parts[2] == "credentials"
+            and request.method == "DELETE"
+        ):
+            Fake.deleted_creds.append(parts[3])
+            if Fake.creds is not None:
+                Fake.creds = [c for c in Fake.creds if c["id"] != parts[3]]
+            elif parts[3] == "otp1":
+                Fake.totp = False
+            return httpx.Response(204)
+        if (
+            len(parts) == 4
+            and parts[0] == "users"
+            and parts[2] == "federated-identity"
+            and request.method == "DELETE"
+        ):
+            Fake.unlinked.append(parts[3])
+            if parts[3] == "google":
+                Fake.google = False
+            return httpx.Response(204)
+        if len(parts) == 2 and parts[0] == "sessions" and request.method == "DELETE":
+            if Fake.delete_session_status in (204, 404):
+                Fake.deleted_sessions.append(parts[1])
+            return httpx.Response(Fake.delete_session_status)
+        return httpx.Response(404)
+
+    Fake.calls = []
+    Fake.users = {}
+    Fake.has_password = True
+    Fake.totp = False
+    Fake.creds = None
+    Fake.google = False
+    Fake.sessions = []
+    Fake.deleted_sessions = []
+    Fake.deleted_creds = []
+    Fake.unlinked = []
+    Fake.actions_emailed = []
+    Fake.password_error = None
+    Fake.fail_next_auth = False
+    Fake.down = False
+    Fake.delete_session_status = 204
+    Fake.token_counter = 0
+
+    monkeypatch.setattr(keycloak_admin, "_transport", httpx.MockTransport(handle))
+    monkeypatch.setattr(settings, "account_admin_client_secret", "account-admin-secret")
+    keycloak_admin._reset_token_cache()
+    yield Fake
+    keycloak_admin._reset_token_cache()
+
+
 async def _drop_guests():
     from account_service.database import SessionLocal
 

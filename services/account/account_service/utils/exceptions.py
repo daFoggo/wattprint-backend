@@ -22,6 +22,11 @@ class IdentityProviderUnavailableError(ServiceUnavailableError):
     message = "Identity provider unreachable"
 
 
+class AccountAdminUnavailableError(ServiceUnavailableError):
+    code = "account_admin_unavailable"
+    message = "Account service temporarily unavailable; try again shortly"
+
+
 class EmailTakenError(ConflictError):
     code = "email_taken"
     message = "Email belongs to another account"
