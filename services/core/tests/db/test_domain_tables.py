@@ -590,10 +590,15 @@ async def test_model_and_migration_indexes_agree(vdb):
             {"s": list(schemas)},
         )
     }
+    # Core's own tables only: account, copilot and notification share `Base` but live in other
+    # databases, and their models are loaded when the whole suite runs in one process.
+    other_services = {
+        m.local_table for m in Base.registry.mappers if not m.class_.__module__.startswith("app.")
+    }
     declared = {
         (t.schema, i.name)
         for t in Base.metadata.sorted_tables
-        if t.schema in schemas
+        if t.schema in schemas and t not in other_services
         for i in t.indexes
     }
     assert declared <= in_db

@@ -270,16 +270,28 @@ async def _account_answers(request: httpx.Request) -> httpx.Response:
                 200, json={"role": row.role, "detail": row.detail, "home_id": str(row.home_id)}
             )
         if parts[-1] == "recipients":  # /internal/homes/{id}/recipients
+            # Like the real route: every member, with the mail consent as a flag (not a filter).
             rows = await s.execute(
                 text(
-                    "SELECT u.id AS user_id, m.role FROM public.tb_home_member m "
+                    "SELECT u.id AS user_id, m.role, "
+                    f"{consented_sql('u.id', 'email')} AS email_consent "
+                    "FROM public.tb_home_member m "
                     "JOIN public.tb_users u ON u.id = m.user_id WHERE m.home_id = :h"
-                    f" AND {consented_sql('u.id', 'email')}"
                 ),
                 {"h": parts[-2]},
             )
             return httpx.Response(
-                200, json={"members": [{"user_id": str(r.user_id), "role": r.role} for r in rows]}
+                200,
+                json={
+                    "members": [
+                        {
+                            "user_id": str(r.user_id),
+                            "role": r.role,
+                            "email_consent": bool(r.email_consent),
+                        }
+                        for r in rows
+                    ]
+                },
             )
     return httpx.Response(404)
 
