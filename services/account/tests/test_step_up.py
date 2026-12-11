@@ -1,4 +1,5 @@
 import asyncio
+import uuid
 from datetime import timedelta
 
 from sqlalchemy import select, update
@@ -174,7 +175,7 @@ async def test_totp_user_is_sent_to_the_browser(client, make_member, kc_admin, m
 
 
 async def test_guest_is_refused(client, make_token, kc_admin, mailbox):
-    token = make_token(email=f"guest-ab12@{GUEST_DOMAIN}")
+    token = make_token(email=f"guest-{uuid.uuid4().hex[:8]}@{GUEST_DOMAIN}")
     r = await client.post(
         "/api/v1/users/me/step-up",
         headers={"Authorization": f"Bearer {token}"},

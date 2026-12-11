@@ -6,11 +6,39 @@ from wattprint_common.exceptions import errors
 from account_service.database import DbSession
 
 from ..dependencies import REAL_USER_ERRORS, RealUser, client_ip
-from ..schemas.schema_account import StepUpRequest, StepUpToken, StepUpVerify
+from ..schemas import UserRead
+from ..schemas.schema_account import (
+    AccountRead,
+    NameUpdate,
+    StepUpRequest,
+    StepUpToken,
+    StepUpVerify,
+)
 from ..services import account_settings, keycloak_admin, mail, step_up
 from ..utils.exceptions import StepUpBrowserError
 
 router = APIRouter(prefix="/users", tags=["account"])
+
+
+@router.get(
+    "/me/account",
+    summary="Read account security and sign-in methods",
+    responses=errors(REAL_USER_ERRORS, {503: "account_admin_unavailable"}),
+)
+async def read_my_account(user: RealUser) -> AccountRead:
+    return await account_settings.read_account(user)
+
+
+@router.patch(
+    "/me",
+    summary="Update the caller's display name",
+    responses=errors(REAL_USER_ERRORS, {422: "validation_error", 503: "account_admin_unavailable"}),
+)
+async def update_my_name(
+    body: NameUpdate, user: RealUser, db: DbSession, request: Request
+) -> UserRead:
+    updated = await account_settings.rename(db, user, body.full_name, client_ip(request))
+    return UserRead.model_validate(updated)
 
 
 @router.post(
