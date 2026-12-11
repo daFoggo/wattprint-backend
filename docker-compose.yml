@@ -76,7 +76,7 @@ services:
       retries: 10
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.2
+    image: quay.io/keycloak/keycloak:26.4.7
     container_name: btl-wattprint-keycloak
     restart: unless-stopped
     # Production mode. TLS ends at a reverse proxy in front (KC_HTTP_ENABLED + KC_PROXY_HEADERS); KC_HOSTNAME fixes the issuer.

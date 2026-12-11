@@ -4,7 +4,7 @@ How WattPrint signs users in and checks who they are: the realm, the five client
 
 ## Containers and clients
 
-Keycloak 26.2 runs in `docker-compose.yml` (`keycloak` and `keycloak-db`) with `start --import-realm`. It imports realm `wattprint` from `keycloak/realm/wattprint-realm.json`. Dev port is 11095 (`KEYCLOAK_PORT`).
+Keycloak 26.4 (pinned to `quay.io/keycloak/keycloak:26.4.7` for `kc_action=idp_link:google`) runs in `docker-compose.yml` (`keycloak` and `keycloak-db`) with `start --import-realm`. It imports realm `wattprint` from `keycloak/realm/wattprint-realm.json`. Dev port is 11095 (`KEYCLOAK_PORT`). Upgrading from 26.2 to 26.4.7 runs Liquibase schema migrations automatically on startup; database schema upgrades are not reversible in place, so always take a `pg_dump` of `keycloak-db` before upgrading.
 
 | Client | Type | Used by | Notes |
 |---|---|---|---|
