@@ -37,6 +37,34 @@ if [[ -z "${KEYCLOAK_ADMIN_PASSWORD:-}" ]]; then
 fi
 KEYCLOAK_ADMIN_PASSWORD="${KEYCLOAK_ADMIN_PASSWORD:-demo-keycloak-admin-pw}"
 
+# before any compose call: the prod overlay refuses every command while the secret is unset
+if ! PY_BIN="$(command -v python3 || command -v python)"; then
+  echo "Python is required to encode the account admin client JSON." >&2
+  exit 1
+fi
+
+if [[ -z "${ACCOUNT_ADMIN_CLIENT_SECRET:-}" && "$WRITE_ENV" -eq 1 ]]; then
+  ACCOUNT_ADMIN_CLIENT_SECRET="$(read_env_var ACCOUNT_ADMIN_CLIENT_SECRET)"
+  if [[ -z "$ACCOUNT_ADMIN_CLIENT_SECRET" ]]; then
+    if command -v openssl >/dev/null 2>&1; then
+      ACCOUNT_ADMIN_CLIENT_SECRET="$(openssl rand -hex 32)"
+    else
+      ACCOUNT_ADMIN_CLIENT_SECRET="$("$PY_BIN" -c 'import secrets; print(secrets.token_hex(32))')"
+    fi
+    if [[ -f "$ENV_FILE" ]] && grep -q '^ACCOUNT_ADMIN_CLIENT_SECRET=' "$ENV_FILE"; then
+      tmp_env="${ENV_FILE}.tmp.$$"
+      ACCOUNT_ADMIN_CLIENT_SECRET="$ACCOUNT_ADMIN_CLIENT_SECRET" awk '
+        /^ACCOUNT_ADMIN_CLIENT_SECRET=/ { print "ACCOUNT_ADMIN_CLIENT_SECRET=" ENVIRON["ACCOUNT_ADMIN_CLIENT_SECRET"]; next }
+        { print }
+      ' "$ENV_FILE" > "$tmp_env"
+      mv "$tmp_env" "$ENV_FILE"
+    else
+      printf '\nACCOUNT_ADMIN_CLIENT_SECRET=%s\n' "$ACCOUNT_ADMIN_CLIENT_SECRET" >> "$ENV_FILE"
+    fi
+    echo "Stored generated ACCOUNT_ADMIN_CLIENT_SECRET in ${ENV_FILE}."
+  fi
+fi
+
 kcadm() {
   docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@"
 }
@@ -70,33 +98,6 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
   echo "=== User profile: lastName ==="
   kcadm get users/profile -r wattprint
   exit 0
-fi
-
-if ! PY_BIN="$(command -v python3 || command -v python)"; then
-  echo "Python is required to encode the account admin client JSON." >&2
-  exit 1
-fi
-
-if [[ -z "${ACCOUNT_ADMIN_CLIENT_SECRET:-}" && "$WRITE_ENV" -eq 1 ]]; then
-  ACCOUNT_ADMIN_CLIENT_SECRET="$(read_env_var ACCOUNT_ADMIN_CLIENT_SECRET)"
-  if [[ -z "$ACCOUNT_ADMIN_CLIENT_SECRET" ]]; then
-    if command -v openssl >/dev/null 2>&1; then
-      ACCOUNT_ADMIN_CLIENT_SECRET="$(openssl rand -hex 32)"
-    else
-      ACCOUNT_ADMIN_CLIENT_SECRET="$("$PY_BIN" -c 'import secrets; print(secrets.token_hex(32))')"
-    fi
-    if [[ -f "$ENV_FILE" ]] && grep -q '^ACCOUNT_ADMIN_CLIENT_SECRET=' "$ENV_FILE"; then
-      tmp_env="${ENV_FILE}.tmp.$$"
-      ACCOUNT_ADMIN_CLIENT_SECRET="$ACCOUNT_ADMIN_CLIENT_SECRET" awk '
-        /^ACCOUNT_ADMIN_CLIENT_SECRET=/ { print "ACCOUNT_ADMIN_CLIENT_SECRET=" ENVIRON["ACCOUNT_ADMIN_CLIENT_SECRET"]; next }
-        { print }
-      ' "$ENV_FILE" > "$tmp_env"
-      mv "$tmp_env" "$ENV_FILE"
-    else
-      printf '\nACCOUNT_ADMIN_CLIENT_SECRET=%s\n' "$ACCOUNT_ADMIN_CLIENT_SECRET" >> "$ENV_FILE"
-    fi
-    echo "Stored generated ACCOUNT_ADMIN_CLIENT_SECRET in ${ENV_FILE}."
-  fi
 fi
 
 if [[ -z "${ACCOUNT_ADMIN_CLIENT_SECRET:-}" ]]; then
