@@ -16,6 +16,8 @@ from ..dependencies import (
 from ..schemas import UserRead
 from ..schemas.schema_account import (
     AccountRead,
+    EmailChange,
+    EmailConfirm,
     NameUpdate,
     PasswordUpdate,
     SessionRead,
@@ -168,6 +170,65 @@ async def update_my_password(
     )
     background.add_task(account_settings.send_notice_mail, user.email, "password_changed", locale)
     return Response(status_code=204)
+
+
+@router.post(
+    "/me/email",
+    status_code=202,
+    summary="Send a 6-digit verification code to the requested new email (requires step-up)",
+    responses=errors(
+        REAL_USER_ERRORS,
+        {
+            403: "step_up_required",
+            409: "email_taken",
+            429: "rate_limited",
+            503: "account_admin_unavailable, mail_unavailable",
+        },
+    ),
+)
+async def request_my_email_change(
+    body: EmailChange,
+    user: RealUser,
+    db: DbSession,
+    request: Request,
+    _: Annotated[None, Depends(require_step_up("email"))],
+) -> Response:
+    await account_settings.request_email_change(db, user, body.new_email, client_ip(request))
+    return Response(status_code=202)
+
+
+@router.post(
+    "/me/email/confirm",
+    summary="Confirm the new email with the mailed 6-digit code",
+    responses=errors(
+        REAL_USER_ERRORS,
+        {
+            400: "code_invalid",
+            409: "email_taken",
+            503: "account_admin_unavailable",
+        },
+    ),
+)
+async def confirm_my_email_change(
+    body: EmailConfirm,
+    user: RealUser,
+    claims: TokenClaims,
+    db: DbSession,
+    request: Request,
+    background: BackgroundTasks,
+) -> UserRead:
+    sid = claims.get("sid")
+    updated, old_email, locale = await account_settings.confirm_email_change(
+        db, user, body.code, sid if isinstance(sid, str) else None, client_ip(request)
+    )
+    background.add_task(
+        account_settings.send_notice_mail,
+        old_email,
+        "email_changed",
+        locale,
+        new_email=updated.email,
+    )
+    return UserRead.model_validate(updated)
 
 
 @router.delete(

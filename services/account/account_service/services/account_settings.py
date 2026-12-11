@@ -5,17 +5,21 @@ import logging
 import uuid
 from datetime import UTC, datetime
 
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models import AccountAudit, User
 from ..schemas.schema_account import AccountRead, SessionRead
 from ..utils.exceptions import (
     AccountAdminUnavailableError,
+    CodeInvalidError,
+    EmailTakenError,
     LastCredentialError,
     PasswordPolicyRefusedError,
     SessionNotFoundError,
 )
-from . import keycloak_admin, mail
+from . import keycloak_admin, mail, step_up
 
 log = logging.getLogger(__name__)
 
@@ -149,3 +153,66 @@ async def disable_totp(db: AsyncSession, user: User, ip: str) -> None:
             await keycloak_admin.delete_credential(user.keycloak_sub, str(cred["id"]))
     await audit(db, user.id, "totp_removed", ip)
     await db.commit()
+
+
+async def request_email_change(db: AsyncSession, user: User, new_email: str, ip: str) -> None:
+    assert user.keycloak_sub is not None
+    target = new_email.strip().lower()
+    if target == user.email.lower():
+        raise EmailTakenError
+    taken_db = await db.scalar(select(User.id).where(User.email == target, User.id != user.id))
+    if taken_db is not None:
+        raise EmailTakenError
+    if await keycloak_admin.find_by_email(target):
+        raise EmailTakenError
+    rep = await keycloak_admin.get_user(user.keycloak_sub)
+    code = await step_up.issue_code(db, user, "email_change", target=target)
+    try:
+        await mail.send(target, "code", keycloak_admin.user_locale(rep), code=code)
+    except Exception:
+        await db.rollback()
+        raise
+    await audit(db, user.id, "email_change_requested", ip)
+    await db.commit()
+
+
+async def confirm_email_change(
+    db: AsyncSession, user: User, code: str, sid: str | None, ip: str
+) -> tuple[User, str, str]:
+    """Verify code, move email in Keycloak then DB (rolling Keycloak back on DB conflict).
+
+    Returns (updated_user, old_email, mail_locale).
+    """
+    assert user.keycloak_sub is not None
+    sub = user.keycloak_sub
+    user_id = user.id
+    old_email = user.email
+
+    row = await step_up.check_code(db, user_id, "email_change", code)
+    new_email = (row.target or "").strip().lower()
+    if not new_email:
+        await db.commit()
+        raise CodeInvalidError(extra={"attempts_left": 0})
+    await db.commit()
+
+    rep = await keycloak_admin.get_user(sub)
+    locale = keycloak_admin.user_locale(rep)
+    await keycloak_admin.update_user(sub, {"email": new_email, "emailVerified": True})
+    try:
+        user.email = new_email
+        await audit(db, user_id, "email_changed", ip)
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        try:
+            await keycloak_admin.update_user(sub, {"email": old_email, "emailVerified": True})
+        except Exception:
+            log.exception("email confirm rollback in Keycloak failed for user %s", user_id)
+        raise EmailTakenError from None
+
+    await db.refresh(user)
+    try:
+        await revoke_others(user, sid)
+    except AccountAdminUnavailableError:
+        log.warning("post-email-change session revoke failed")
+    return user, old_email, locale

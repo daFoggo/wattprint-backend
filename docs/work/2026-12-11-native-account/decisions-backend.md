@@ -16,3 +16,8 @@
 | `test_email_change_moves_the_username` | **PASS** — With `registrationEmailAsUsername: true`, `update_user(sub, {"email": new, "emailVerified": True})` automatically moves `username` to `new`. | B8 does not need to send `username` separately. |
 | `test_single_word_name_needs_no_profile_update` | **FAILED initially, then FIXED -> PASS** — Keycloak's default declarative User Profile required `lastName` for role `user`, so setting `lastName=""` left the account failing login with `Account is not fully set up`. | Removed `required` from `lastName` in the running realm's User Profile via `keycloak/scripts/account-admin-client.sh` (`kcadm.sh update users/profile -r wattprint -f -`) and persisted `org.keycloak.userprofile.UserProfileProvider` in `keycloak/realm/wattprint-realm.json` for fresh stacks. B5 splits single-word names to `firstName=name, lastName=""` without repeating the word. |
 | `test_unknown_email_lookup_is_empty` | **PASS** — `find_by_email` returns `[]` for an unknown email. | B8/B10 work as planned. |
+
+## B8/B10: Email validation without `email-validator`
+
+- `email-validator` (for `pydantic.EmailStr`) is not installed in `pyproject.toml` or the service Docker images (`schema_user.py` already documents Keycloak as the validator of record).
+- `schema_account.py` defines `EmailAddress` with `StringConstraints(strip_whitespace=True, to_lower=True, min_length=3, max_length=320, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")`, matching the frozen Zod contract (`z.string().email().max(320)`) and returning FastAPI 422 `validation_error` on malformed addresses without adding a package.

@@ -6,6 +6,16 @@ from pydantic import BaseModel, StringConstraints
 from ..services.step_up import Purpose
 
 Code6 = Annotated[str, StringConstraints(pattern=r"^\d{6}$")]
+EmailAddress = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        to_lower=True,
+        min_length=3,
+        max_length=320,
+        pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$",
+    ),
+]
 
 
 class AccountRead(BaseModel):
@@ -48,3 +58,11 @@ class SessionRead(BaseModel):
 
 class PasswordUpdate(BaseModel):
     new_password: Annotated[str, StringConstraints(min_length=1, max_length=256)]
+
+
+class EmailChange(BaseModel):
+    new_email: EmailAddress
+
+
+class EmailConfirm(BaseModel):
+    code: Code6

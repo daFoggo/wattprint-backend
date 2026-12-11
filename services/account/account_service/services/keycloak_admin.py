@@ -8,7 +8,7 @@ import httpx
 
 from account_service.settings import settings
 
-from ..utils.exceptions import AccountAdminUnavailableError
+from ..utils.exceptions import AccountAdminUnavailableError, EmailTakenError
 
 log = logging.getLogger(__name__)
 
@@ -82,6 +82,7 @@ async def _request(
     json_body: Any = None,
     ok_statuses: tuple[int, ...] = (200, 204),
     allow_400: bool = False,
+    allow_409: bool = False,
 ) -> httpx.Response:
     if not settings.account_admin_client_secret:
         raise AccountAdminUnavailableError()
@@ -103,7 +104,11 @@ async def _request(
             if r.status_code == 401 and attempt == 0:
                 _reset_token_cache()
                 continue
-            if r.status_code in ok_statuses or (allow_400 and r.status_code == 400):
+            if (
+                r.status_code in ok_statuses
+                or (allow_400 and r.status_code == 400)
+                or (allow_409 and r.status_code == 409)
+            ):
                 return r
             log.warning("account admin: %s %s answered %s", method, path, r.status_code)
             raise AccountAdminUnavailableError()
@@ -119,7 +124,9 @@ async def update_user(sub: str, changes: dict[str, Any]) -> None:
     """GET full representation, merge changes, PUT back (Keycloak 24+ drops omitted attributes)."""
     rep = await get_user(sub)
     rep.update(changes)
-    await _request("PUT", f"/users/{sub}", json_body=rep, ok_statuses=(204,))
+    r = await _request("PUT", f"/users/{sub}", json_body=rep, ok_statuses=(204,), allow_409=True)
+    if r.status_code == 409:
+        raise EmailTakenError
 
 
 async def find_by_email(email: str) -> list[dict[str, Any]]:
