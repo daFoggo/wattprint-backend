@@ -108,3 +108,7 @@ Chi tiết: wattprint-backend `docs/eval/legal/privacy.md` mục "Chưa làm", `
 - `copilot_service/idempotency.py` copies core's erase helper (`app/common/erase.py`); `scripts/eval_wappi.py` imports both services (EXEMPT in check_boundaries).
 
 - M7.2: newman is not in CI. The collections need the whole stack plus demo homes, and `seed_demo_homes.py` needs the REFIT CSVs; add a CI job when a small committed seed exists.
+
+## Prod update (2026-12-11)
+- `tests/contract/test_account_admin_client_script.py` covers only `--write-env` with no key in `.env`; the empty-key replace branch and "a rerun keeps a stored secret" are untested (the replace branch ran for real on the server on 2026-12-11).
+- The post-update smoke check for real-user endpoints has no script: it needs a temporary Keycloak user, and deleting that user takes a step-up token, since password-grant tokens carry no `auth_time` (`docs/work/2026-12-11-prod-update/notes.md`).
