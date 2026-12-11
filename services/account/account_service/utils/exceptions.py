@@ -152,3 +152,29 @@ class InviteRateLimitedError(AppError):
     status_code = 429
     code = "invite_rate_limited"
     message = "Too many tries, wait a quarter of an hour"
+
+
+class GuestAccountError(ForbiddenError):
+    code = "guest_account"
+    message = "Guest accounts cannot manage account settings"
+
+
+class StepUpRequiredError(ForbiddenError):
+    code = "step_up_required"
+    message = "Fresh identity verification is required"
+
+
+class StepUpBrowserError(ConflictError):
+    code = "step_up_browser"
+    message = "Accounts with two-factor authentication must re-verify in the browser"
+
+
+class CodeInvalidError(BadRequestError):
+    code = "code_invalid"
+    message = "The verification code is wrong, expired, or already used"
+
+
+class RateLimitedError(AppError):
+    status_code = 429
+    code = "rate_limited"
+    message = "Too many requests; please wait before trying again"

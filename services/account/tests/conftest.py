@@ -168,7 +168,7 @@ async def _as_gateway(request):
         granted = [c.purpose for c in await consent.consents(s, row.id) if c.granted]
         demo = row.home_id is not None and await homes.is_demo_home(s, row.home_id)
     none = "none"
-    del request.headers["authorization"]
+    # Envoy forwards Authorization (`forward: true`): keep it for `sid` and `auth_time`.
     request.headers.update(
         {
             "x-gateway-key": settings.gateway_key,
@@ -629,6 +629,41 @@ def kc_admin(monkeypatch):
     keycloak_admin._reset_token_cache()
     yield Fake
     keycloak_admin._reset_token_cache()
+
+
+@pytest.fixture
+def mailbox(monkeypatch):
+    """Capture account mails without touching SMTP; `fail = True` raises MailUnavailableError."""
+    from account_service.services import mail
+    from account_service.utils.exceptions import MailUnavailableError
+
+    class Box:
+        sent: list[tuple[str, str, dict]] = []
+        fail = False
+
+    async def fake_send(to: str, kind: str, lang: str, **values):
+        if Box.fail:
+            raise MailUnavailableError()
+        Box.sent.append((to, kind, values))
+
+    Box.sent = []
+    Box.fail = False
+    monkeypatch.setattr(mail, "send", fake_send)
+    return Box
+
+
+@pytest.fixture
+def step_up():
+    """Insert a valid step-up token for (member, purpose) and return its X-Step-Up header dict."""
+    from account_service.database import SessionLocal
+    from account_service.services import step_up as step_up_svc
+
+    async def make(member, purpose: str) -> dict[str, str]:
+        async with SessionLocal() as s, s.begin():
+            tok = await step_up_svc.issue_token(s, member.user_id, purpose)
+        return {"X-Step-Up": tok}
+
+    return make
 
 
 async def _drop_guests():
