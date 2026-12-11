@@ -33,12 +33,15 @@ def test_only_the_named_routes_skip_the_token_check():
         "/api/v1/demo/homes",
         "^/api/v1/demo/homes/[^/]+/guest(/mobile)?$",
         "^/api/v1/demo/guest/(refresh|logout)$",
+        "/api/v1/users/password-reset",
         DOCS,  # a 404, never forwarded (below)
         "/",  # OPTIONS preflight only (checked below)
         "/api/v1/internal",  # a 404, never forwarded
     ]
     options = next(m for m in open_routes if m.get("prefix") == "/")
     assert options["headers"][0]["string_match"]["exact"] == "OPTIONS"
+    reset = next(m for m in open_routes if m.get("path") == "/api/v1/users/password-reset")
+    assert reset["headers"][0]["string_match"]["exact"] == "POST"
 
 
 def test_the_api_docs_are_never_served_through_the_gateway():

@@ -147,6 +147,11 @@ static_resources:
                           route: { cluster: account, timeout: 15s }
                           typed_per_filter_config: *public
                           request_headers_to_remove: *forged
+                        # Native forgot password (public; rate-limited in account).
+                        - match: { path: /api/v1/users/password-reset, headers: [{ name: ":method", string_match: { exact: POST } }] }
+                          route: { cluster: account, timeout: 10s }
+                          typed_per_filter_config: *public
+                          request_headers_to_remove: *forged
                         # The API map (Swagger UI, ReDoc, OpenAPI) is never served through the gateway.
                         - match: { safe_regex: { regex: "^/(docs|redoc|openapi[.]json)(/.*)?$" } }
                           direct_response: { status: 404 }

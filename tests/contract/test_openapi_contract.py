@@ -39,6 +39,17 @@ CALLS_PROVIDER = {
         ("post", "/api/v1/demo/guest/refresh"),
         ("post", "/api/v1/demo/guest/logout"),
         ("get", "/api/v1/users/me"),  # the identity provider's keys, outside the gateway
+        ("get", "/api/v1/users/me/account"),
+        ("patch", "/api/v1/users/me"),
+        ("get", "/api/v1/users/me/sessions"),
+        ("delete", "/api/v1/users/me/sessions/{session_id}"),
+        ("post", "/api/v1/users/me/sessions/sign-out-others"),
+        ("post", "/api/v1/users/me/step-up"),
+        ("put", "/api/v1/users/me/password"),
+        ("post", "/api/v1/users/me/email"),
+        ("post", "/api/v1/users/me/email/confirm"),
+        ("delete", "/api/v1/users/me/identities/google"),
+        ("delete", "/api/v1/users/me/totp"),
     ],
     "copilot": [
         ("post", "/api/v1/copilot/voice/transcribe"),

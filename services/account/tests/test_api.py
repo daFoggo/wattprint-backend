@@ -193,6 +193,7 @@ PUBLIC = {
     ("POST", "/api/v1/demo/homes/{key}/guest/mobile"): 404,
     ("POST", "/api/v1/demo/guest/refresh"): 400,
     ("POST", "/api/v1/demo/guest/logout"): 400,
+    ("POST", "/api/v1/users/password-reset"): 422,
 }
 
 

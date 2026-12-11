@@ -14,6 +14,7 @@ APPS = {
         "/api/v1/demo/homes/{key}/guest/mobile",
         "/api/v1/demo/guest/refresh",
         "/api/v1/demo/guest/logout",
+        "/api/v1/users/password-reset",
     },
     "copilot_service.main": {"/api/v1/health"},
     "notification_service.main": {"/api/v1/health"},

@@ -24,7 +24,7 @@ Mỗi dòng có `shortcut:` trong code; đếm lại bằng `rg "shortcut:" serv
 - Sự kiện không đặt cờ `mandatory`: sự kiện không có queue gắn bị broker bỏ im lặng (`libs/wattprint_common/wattprint_common/events.py:80`). Trả khi thêm event type mới mà chưa chắc queue đã gắn.
 - `created_at` của outbox là giờ bắt đầu transaction, hai transaction đồng thời có thể commit lệch thứ tự (`events.py:97`). Trả khi consumer cần thứ tự chặt.
 - Consumer xử lý từng message một (`events.py:243`). Trả khi một handler chậm.
-- Giới hạn tần suất đếm theo process API (`account_service/services/demo.py:46`, `members.py:33`, `copilot_service/routes/copilot.py:149`): N worker cho phép gấp N lần. Trả khi chạy nhiều worker API.
+- Giới hạn tần suất đếm theo process API (`account_service/services/demo.py:46`, `account_settings.py`, `members.py:33`, `copilot_service/routes/copilot.py:149`): N worker cho phép gấp N lần. Trả khi chạy nhiều worker API.
 - `replay_dlq.py:22`: message không có `x-death` rơi về tên queue. Trả khi phát lại DLQ ngoài quorum queue.
 
 ### Quyền riêng tư: phần còn hoãn (2026-11-28)

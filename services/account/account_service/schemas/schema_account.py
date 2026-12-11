@@ -66,3 +66,7 @@ class EmailChange(BaseModel):
 
 class EmailConfirm(BaseModel):
     code: Code6
+
+
+class PasswordReset(BaseModel):
+    email: EmailAddress

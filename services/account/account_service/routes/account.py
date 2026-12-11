@@ -1,10 +1,12 @@
 import asyncio
+import hmac
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, Request, Response
 from wattprint_common.exceptions import errors
 
 from account_service.database import DbSession
+from account_service.settings import settings
 
 from ..dependencies import (
     REAL_USER_ERRORS,
@@ -19,6 +21,7 @@ from ..schemas.schema_account import (
     EmailChange,
     EmailConfirm,
     NameUpdate,
+    PasswordReset,
     PasswordUpdate,
     SessionRead,
     StepUpRequest,
@@ -271,3 +274,32 @@ async def disable_my_totp(
 ) -> Response:
     await account_settings.disable_totp(db, user, client_ip(request))
     return Response(status_code=204)
+
+
+@router.post(
+    "/password-reset",
+    status_code=202,
+    summary="Request a password-reset email (public; always answers 202 unless rate-limited)",
+    responses=errors({422: "validation_error", 429: "rate_limited"}),
+)
+async def request_password_reset(
+    body: PasswordReset,
+    request: Request,
+    background: BackgroundTasks,
+    x_demo_secret: Annotated[str, Header(alias="X-Demo-Secret")] = "",
+    x_demo_visitor: Annotated[str, Header(alias="X-Demo-Visitor", max_length=64)] = "",
+) -> Response:
+    visitor = x_demo_visitor.strip()
+    if (
+        visitor
+        and settings.wattprint_web_client_secret
+        and hmac.compare_digest(
+            x_demo_secret.encode(), settings.wattprint_web_client_secret.encode()
+        )
+    ):
+        ip = visitor
+    else:
+        ip = client_ip(request)
+    account_settings.check_reset_rate_limit(body.email, ip)
+    background.add_task(account_settings.send_reset, body.email, ip)
+    return Response(status_code=202)

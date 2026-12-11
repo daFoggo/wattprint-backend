@@ -2,12 +2,17 @@
 
 import asyncio
 import logging
+import time
 import uuid
+from collections import defaultdict, deque
 from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common.demo import GUEST_DOMAIN
+
+from account_service.database import SessionLocal
 
 from ..models import AccountAudit, User
 from ..schemas.schema_account import AccountRead, SessionRead
@@ -17,11 +22,51 @@ from ..utils.exceptions import (
     EmailTakenError,
     LastCredentialError,
     PasswordPolicyRefusedError,
+    RateLimitedError,
     SessionNotFoundError,
 )
 from . import keycloak_admin, mail, step_up
 
 log = logging.getLogger(__name__)
+
+# shortcut: counts per API process (N workers allow N times as much); move to
+# the database or Redis when the account service runs several workers.
+RESET_EMAIL_PER_HOUR = 3
+RESET_IP_PER_HOUR = 20
+RESET_WINDOW_S = 3600
+_reset_windows: defaultdict[str, deque[float]] = defaultdict(deque)
+
+
+def hit(key: str, cap: int, window_s: int) -> bool:
+    """Record a hit in a per-process sliding window; return False if `cap` is already reached."""
+    now = time.monotonic()
+    for stale in [k for k, q in _reset_windows.items() if not q or now - q[-1] > window_s]:
+        del _reset_windows[stale]
+    q = _reset_windows[key]
+    while q and now - q[0] > window_s:
+        q.popleft()
+    if len(q) >= cap:
+        return False
+    q.append(now)
+    return True
+
+
+def check_reset_rate_limit(email: str, ip: str) -> None:
+    """Enforce per-email (3/h) and per-IP (20/h) sliding windows for forgot password."""
+    now = time.monotonic()
+    for stale in [k for k, q in _reset_windows.items() if not q or now - q[-1] > RESET_WINDOW_S]:
+        del _reset_windows[stale]
+    windows = [(f"email:{email}", RESET_EMAIL_PER_HOUR)]
+    if ip:
+        windows.append((f"ip:{ip}", RESET_IP_PER_HOUR))
+    for key, cap in windows:
+        q = _reset_windows[key]
+        while q and now - q[0] > RESET_WINDOW_S:
+            q.popleft()
+        if len(q) >= cap:
+            raise RateLimitedError(headers={"Retry-After": str(RESET_WINDOW_S)})
+    for key, _ in windows:
+        _reset_windows[key].append(now)
 
 
 async def audit(db: AsyncSession, user_id: uuid.UUID | None, action: str, ip: str) -> None:
@@ -216,3 +261,22 @@ async def confirm_email_change(
     except AccountAdminUnavailableError:
         log.warning("post-email-change session revoke failed")
     return user, old_email, locale
+
+
+async def send_reset(email: str, ip: str) -> None:
+    """Background task for POST /users/password-reset: never reveals existence or raises."""
+    normalized = email.strip().lower()
+    try:
+        if not normalized.endswith(f"@{GUEST_DOMAIN}"):
+            matches = await keycloak_admin.find_by_email(normalized)
+            for rep in matches:
+                rep_email = str(rep.get("email") or "").lower()
+                sub = rep.get("id")
+                if sub and not rep_email.endswith(f"@{GUEST_DOMAIN}"):
+                    await keycloak_admin.execute_actions_email(str(sub), ["UPDATE_PASSWORD"])
+        async with SessionLocal() as db:
+            user_id = await db.scalar(select(User.id).where(User.email == normalized))
+            await audit(db, user_id, "password_reset_requested", ip)
+            await db.commit()
+    except Exception as e:
+        log.warning("password reset task failed: %s", type(e).__name__)
