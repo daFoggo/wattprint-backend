@@ -83,6 +83,15 @@ AnyUser = Annotated[User, Depends(get_any_user)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+async def get_real_any_user(user: AnyUser) -> User:
+    if user.email.lower().endswith(f"@{GUEST_DOMAIN}"):
+        raise GuestAccountError
+    return user
+
+
+RealAnyUser = Annotated[User, Depends(get_real_any_user)]
+
+
 async def get_real_user(user: CurrentUser) -> User:
     if user.email.lower().endswith(f"@{GUEST_DOMAIN}"):
         raise GuestAccountError

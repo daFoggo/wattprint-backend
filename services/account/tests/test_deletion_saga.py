@@ -89,11 +89,12 @@ async def accept(client, make_token, code):
 
 
 async def test_success_deletes_everything_and_calls_each_service_with_its_key(
-    client, make_member, keycloak, energy, copilot_erase, notification_erase
+    client, make_member, keycloak, energy, copilot_erase, notification_erase, step_up
 ):
     owner = await make_member()
+    proof = await step_up(owner, "delete")
 
-    r = await client.delete("/api/v1/users/me", headers=owner.headers)
+    r = await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
 
     assert r.status_code == 204
     saga_id, state = await saga_of(owner.user_id)
@@ -111,11 +112,14 @@ async def test_success_deletes_everything_and_calls_each_service_with_its_key(
     assert await scalar("SELECT count(*) FROM public.tb_home WHERE id = :h", h=owner.home_id) == 0
 
 
-async def test_keycloak_down_gives_202_and_the_sweeper_completes_it(client, make_member, keycloak):
+async def test_keycloak_down_gives_202_and_the_sweeper_completes_it(
+    client, make_member, keycloak, step_up
+):
     owner = await make_member()
     keycloak.status = 500
+    proof = await step_up(owner, "delete")
 
-    r = await client.delete("/api/v1/users/me", headers=owner.headers)
+    r = await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
 
     assert r.status_code == 202
     saga_id, state = await saga_of(owner.user_id)
@@ -131,13 +135,14 @@ async def test_keycloak_down_gives_202_and_the_sweeper_completes_it(client, make
 
 
 async def test_energy_refusing_compensates_and_reopens_the_invites(
-    client, make_member, make_token, keycloak, energy
+    client, make_member, make_token, keycloak, energy, step_up
 ):
     owner = await make_member()
     code = await invite(client, owner)
     energy.status = 409
+    proof = await step_up(owner, "delete")
 
-    r = await client.delete("/api/v1/users/me", headers=owner.headers)
+    r = await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
 
     assert r.status_code == 503 and r.json()["code"] == "account_delete_unavailable"
     assert (await saga_of(owner.user_id))[1] == "COMPENSATED"
@@ -147,11 +152,14 @@ async def test_energy_refusing_compensates_and_reopens_the_invites(
     assert (await accept(client, make_token, code)).status_code == 200  # the invite works again
 
 
-async def test_energy_down_waits_and_completes_when_back(client, make_member, keycloak, energy):
+async def test_energy_down_waits_and_completes_when_back(
+    client, make_member, keycloak, energy, step_up
+):
     owner = await make_member()
     energy.down = True
+    proof = await step_up(owner, "delete")
 
-    r = await client.delete("/api/v1/users/me", headers=owner.headers)
+    r = await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
 
     assert r.status_code == 202
     assert (await saga_of(owner.user_id))[1] == "REQUESTED"  # kept, not compensated
@@ -163,12 +171,15 @@ async def test_energy_down_waits_and_completes_when_back(client, make_member, ke
 
 
 async def test_energy_still_running_is_asked_again_with_the_same_key_until_done(
-    client, make_member, keycloak, energy
+    client, make_member, keycloak, energy, step_up
 ):
     owner = await make_member()
     energy.status = 202
+    proof = await step_up(owner, "delete")
 
-    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 202
+    assert (
+        await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
+    ).status_code == 202
     assert (await saga_of(owner.user_id))[1] == "REQUESTED"
     assert len(energy.keys) > 1 and len(set(energy.keys)) == 1
 
@@ -179,34 +190,44 @@ async def test_energy_still_running_is_asked_again_with_the_same_key_until_done(
 
 
 async def test_accepting_an_invite_during_the_deletion_is_409_home_closing(
-    client, make_member, make_token, keycloak, energy
+    client, make_member, make_token, keycloak, energy, step_up
 ):
     owner = await make_member()
     code = await invite(client, owner)
     energy.down = True
-    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 202
+    proof = await step_up(owner, "delete")
+    assert (
+        await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
+    ).status_code == 202
 
     r = await accept(client, make_token, code)
 
     assert r.status_code == 409 and r.json()["code"] == "home_closing"
 
 
-async def test_a_second_delete_while_one_is_open_is_409(client, make_member, keycloak, energy):
+async def test_a_second_delete_while_one_is_open_is_409(
+    client, make_member, keycloak, energy, step_up
+):
     owner = await make_member()
     energy.down = True
-    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 202
+    proof1 = await step_up(owner, "delete")
+    assert (
+        await client.delete("/api/v1/users/me", headers={**owner.headers, **proof1})
+    ).status_code == 202
 
-    r = await client.delete("/api/v1/users/me", headers=owner.headers)
+    proof2 = await step_up(owner, "delete")
+    r = await client.delete("/api/v1/users/me", headers={**owner.headers, **proof2})
 
     assert r.status_code == 409 and r.json()["code"] == "account_deleting"
     sql = "SELECT count(*) FROM public.tb_deletion_saga WHERE user_id = :u"
     assert await scalar(sql, u=owner.user_id) == 1
 
 
-async def test_a_saga_another_worker_holds_is_left_alone(client, make_member, keycloak):
+async def test_a_saga_another_worker_holds_is_left_alone(client, make_member, keycloak, step_up):
     owner = await make_member()
     keycloak.status = 500
-    await client.delete("/api/v1/users/me", headers=owner.headers)
+    proof = await step_up(owner, "delete")
+    await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
     saga_id, _ = await saga_of(owner.user_id)
     keycloak.status = 204
 
@@ -219,12 +240,15 @@ async def test_a_saga_another_worker_holds_is_left_alone(client, make_member, ke
 
 
 async def test_the_gateway_sees_a_deletion_in_progress_not_a_disabled_account(
-    client, make_member, keycloak, energy, monkeypatch
+    client, make_member, keycloak, energy, monkeypatch, step_up
 ):
     monkeypatch.setattr(settings, "internal_service_key", "svc-key")
     owner = await make_member()
     energy.down = True
-    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 202
+    proof = await step_up(owner, "delete")
+    assert (
+        await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
+    ).status_code == 202
 
     claims = jwt.decode(owner.token, options={"verify_signature": False})
     payload = base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip("=")
@@ -237,14 +261,17 @@ async def test_the_gateway_sees_a_deletion_in_progress_not_a_disabled_account(
 
 
 async def test_deleting_a_homes_only_member_removes_its_invites(
-    client, make_member, keycloak, energy
+    client, make_member, keycloak, energy, step_up
 ):
     """Once energy has its own database, no cascade from the home row removes them."""
     owner = await make_member()
     await invite(client, owner)
     energy.keep_home = True
+    proof = await step_up(owner, "delete")
 
-    assert (await client.delete("/api/v1/users/me", headers=owner.headers)).status_code == 204
+    assert (
+        await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
+    ).status_code == 204
 
     sql = "SELECT count(*) FROM public.tb_home_invite WHERE home_id = :h"
     assert await scalar(sql, h=owner.home_id) == 0

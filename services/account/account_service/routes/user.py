@@ -1,12 +1,20 @@
 import asyncio
+from typing import Annotated
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 from wattprint_common.exceptions import errors
 
 from account_service.database import DbSession
 
-from ..dependencies import USER_ERRORS, AdminUser, AnyUser, Claims, CurrentUser
+from ..dependencies import (
+    USER_ERRORS,
+    AdminUser,
+    Claims,
+    CurrentUser,
+    RealAnyUser,
+    require_step_up,
+)
 from ..schemas import Me, UserRead
 from ..schemas.schema_consent import Consent, ConsentUpdate, OutboundRow, Purpose
 from ..services import account, clients, consent
@@ -83,13 +91,21 @@ async def read_my_outbound(user: CurrentUser, response: Response) -> list[Outbou
     responses={
         **errors(
             USER_ERRORS,
-            {409: "home_has_members, account_deleting", 503: "account_delete_unavailable"},
+            {
+                403: "guest_account, step_up_required",
+                409: "home_has_members, account_deleting",
+                503: "account_delete_unavailable",
+            },
         ),
         202: {"description": "Not finished yet: it completes in the background"},
     },
     summary="Delete the account, and its home with all readings when its owner is the only member",
 )
-async def delete_me(user: AnyUser, db: DbSession) -> Response:
+async def delete_me(
+    user: RealAnyUser,
+    db: DbSession,
+    _: Annotated[None, Depends(require_step_up("delete"))],
+) -> Response:
     state, saga_id = await account.delete_account(db, user)
     if state == "DONE":
         return Response(status_code=204)

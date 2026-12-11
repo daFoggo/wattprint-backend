@@ -16,7 +16,21 @@ RUN_ORDER = ("anonymous", "other_owner", "viewer", "daily_member", "member", "ad
 REQUESTS: dict[tuple[str, str], dict] = {
     ("GET", "/api/v1/health"): {},
     ("GET", "/api/v1/users/me"): {},
+    ("PATCH", "/api/v1/users/me"): {"json": {"full_name": "Updated Name"}},
     ("DELETE", "/api/v1/users/me"): {},
+    ("GET", "/api/v1/users/me/account"): {},
+    ("GET", "/api/v1/users/me/sessions"): {},
+    ("DELETE", "/api/v1/users/me/sessions/{session_id}"): {},
+    ("POST", "/api/v1/users/me/sessions/sign-out-others"): {},
+    ("POST", "/api/v1/users/me/step-up"): {"json": {"purpose": "password"}},
+    ("POST", "/api/v1/users/me/step-up/verify"): {
+        "json": {"purpose": "password", "code": "000000"}
+    },
+    ("PUT", "/api/v1/users/me/password"): {"json": {"new_password": "Strong-Password-2026!"}},
+    ("POST", "/api/v1/users/me/email"): {"json": {"new_email": "new@example.com"}},
+    ("POST", "/api/v1/users/me/email/confirm"): {"json": {"code": "000000"}},
+    ("DELETE", "/api/v1/users/me/identities/google"): {},
+    ("DELETE", "/api/v1/users/me/totp"): {},
     ("GET", "/api/v1/users"): {},
     ("GET", "/api/v1/users/me/consents"): {},
     ("PUT", "/api/v1/users/me/consents/{purpose}"): {"json": {"granted": True}},
@@ -44,8 +58,20 @@ EXPECTED: dict[tuple[str, str], tuple[int, ...]] = {
     ("POST", "/api/v1/demo/guest/logout"): (400, 400, 400, 400, 400, 400, 400),
     ("POST", "/api/v1/demo/homes/{key}/view"): (401, 404, 404, 404, 404, 404, 404),
     ("GET", "/api/v1/users"): (401, 403, 403, 403, 403, 403, 200),
-    ("DELETE", "/api/v1/users/me"): (401, 204, 204, 204, 204, 204, 204),
+    ("DELETE", "/api/v1/users/me"): (401, 403, 403, 403, 403, 403, 403),
     ("GET", "/api/v1/users/me"): (401, 200, 200, 200, 200, 200, 200),
+    ("PATCH", "/api/v1/users/me"): (401, 200, 200, 200, 200, 200, 200),
+    ("GET", "/api/v1/users/me/account"): (401, 200, 200, 200, 200, 200, 200),
+    ("GET", "/api/v1/users/me/sessions"): (401, 200, 200, 200, 200, 200, 200),
+    ("DELETE", "/api/v1/users/me/sessions/{session_id}"): (401, 404, 404, 404, 404, 404, 404),
+    ("POST", "/api/v1/users/me/sessions/sign-out-others"): (401, 204, 204, 204, 204, 204, 204),
+    ("POST", "/api/v1/users/me/step-up"): (401, 202, 202, 202, 202, 202, 202),
+    ("POST", "/api/v1/users/me/step-up/verify"): (401, 400, 400, 400, 400, 400, 400),
+    ("PUT", "/api/v1/users/me/password"): (401, 403, 403, 403, 403, 403, 403),
+    ("POST", "/api/v1/users/me/email"): (401, 403, 403, 403, 403, 403, 403),
+    ("POST", "/api/v1/users/me/email/confirm"): (401, 400, 400, 400, 400, 400, 400),
+    ("DELETE", "/api/v1/users/me/identities/google"): (401, 403, 403, 403, 403, 403, 403),
+    ("DELETE", "/api/v1/users/me/totp"): (401, 403, 403, 403, 403, 403, 403),
     ("GET", "/api/v1/users/me/consents"): (401, 200, 200, 200, 200, 200, 200),
     ("PUT", "/api/v1/users/me/consents/{purpose}"): (401, 200, 200, 200, 200, 200, 200),
     ("GET", "/api/v1/users/me/outbound"): (401, 200, 200, 200, 200, 200, 200),
@@ -59,8 +85,8 @@ EXPECTED: dict[tuple[str, str], tuple[int, ...]] = {
 
 
 @pytest.fixture
-def stubs(monkeypatch):
-    """No call leaves the test: Keycloak answers locally."""
+def stubs(monkeypatch, kc_admin, mailbox):
+    """No call leaves the test: Keycloak and mail answer locally."""
 
     def keycloak(request: httpx.Request) -> httpx.Response:
         if request.method == "POST":  # the service account signs in
@@ -86,7 +112,12 @@ async def world(client, make_member, make_token, stubs):
     other = await make_member("owner")
     admin = {"Authorization": f"Bearer {make_token(roles=['admin'])}"}
     assert (await client.get("/api/v1/users/me", headers=admin)).status_code == 200
-    ids = {"key": "not-a-demo-home", "purpose": "wappi", "user_id": member.user_id}
+    ids = {
+        "key": "not-a-demo-home",
+        "purpose": "wappi",
+        "user_id": member.user_id,
+        "session_id": "no-such-session",
+    }
     headers = {
         "anonymous": {},
         "other_owner": other.headers,
