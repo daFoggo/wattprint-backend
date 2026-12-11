@@ -19,8 +19,10 @@ from ..schemas import UserRead
 from ..schemas.schema_account import (
     AccountRead,
     EmailChange,
+    EmailChangeResult,
     EmailConfirm,
     NameUpdate,
+    PasswordChangeResult,
     PasswordReset,
     PasswordUpdate,
     SessionRead,
@@ -147,7 +149,6 @@ async def verify_step_up(
 
 @router.put(
     "/me/password",
-    status_code=204,
     summary="Set or change the account password (requires step-up)",
     responses=errors(
         REAL_USER_ERRORS,
@@ -166,13 +167,19 @@ async def update_my_password(
     request: Request,
     background: BackgroundTasks,
     _: Annotated[None, Depends(require_step_up("password"))],
-) -> Response:
+) -> PasswordChangeResult:
     sid = claims.get("sid")
-    locale = await account_settings.change_password(
+    locale, sessions_revoked = await account_settings.change_password(
         db, user, body.new_password, sid if isinstance(sid, str) else None, client_ip(request)
     )
-    background.add_task(account_settings.send_notice_mail, user.email, "password_changed", locale)
-    return Response(status_code=204)
+    background.add_task(
+        account_settings.send_notice_mail,
+        user.email,
+        "password_changed",
+        locale,
+        sessions_revoked=sessions_revoked,
+    )
+    return PasswordChangeResult(sessions_revoked=sessions_revoked)
 
 
 @router.post(
@@ -219,9 +226,9 @@ async def confirm_my_email_change(
     db: DbSession,
     request: Request,
     background: BackgroundTasks,
-) -> UserRead:
+) -> EmailChangeResult:
     sid = claims.get("sid")
-    updated, old_email, locale = await account_settings.confirm_email_change(
+    updated, old_email, locale, sessions_revoked = await account_settings.confirm_email_change(
         db, user, body.code, sid if isinstance(sid, str) else None, client_ip(request)
     )
     background.add_task(
@@ -230,8 +237,12 @@ async def confirm_my_email_change(
         "email_changed",
         locale,
         new_email=updated.email,
+        sessions_revoked=sessions_revoked,
     )
-    return UserRead.model_validate(updated)
+    return EmailChangeResult(
+        **UserRead.model_validate(updated).model_dump(),
+        sessions_revoked=sessions_revoked,
+    )
 
 
 @router.delete(

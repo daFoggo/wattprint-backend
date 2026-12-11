@@ -7,7 +7,7 @@ import uuid
 from datetime import timedelta
 from typing import Literal
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from wattprint_common.base_model import utcnow
 
@@ -30,6 +30,11 @@ def hash_secret(user_id: uuid.UUID, purpose: str, secret: str) -> str:
 
 async def issue_code(db: AsyncSession, user: User, purpose: str, target: str | None = None) -> str:
     """Create a 6-digit code in the caller's transaction (no commit; rollback on mail failure)."""
+    # Serialize concurrent code issuance per user so parallel requests cannot bypass the hourly cap.
+    await db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"account_code:{user.id}"},
+    )
     since = utcnow() - timedelta(hours=1)
     sent_last_hour = (
         await db.scalar(
@@ -70,8 +75,20 @@ async def issue_code(db: AsyncSession, user: User, purpose: str, target: str | N
     return code
 
 
-async def check_code(db: AsyncSession, user_id: uuid.UUID, purpose: str, code: str) -> AccountCode:
-    """Verify the newest unused unexpired code with an atomic 5-try counter."""
+async def check_code(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    purpose: str,
+    code: str,
+    *,
+    consume: bool = True,
+) -> AccountCode:
+    """Verify the newest unused unexpired code with an atomic 5-try counter.
+
+    When `consume=False`, commits the attempt increment without marking `used_at` so callers that
+    perform external side effects (Keycloak) can consume the code atomically on final commit via
+    `consume_code`.
+    """
     now = utcnow()
     row_id = await db.scalar(
         select(AccountCode.id)
@@ -109,19 +126,30 @@ async def check_code(db: AsyncSession, user_id: uuid.UUID, purpose: str, code: s
         await db.commit()
         raise CodeInvalidError(extra={"attempts_left": max(0, MAX_TRIES - attempts)})
 
-    claimed = await db.scalar(
-        update(AccountCode)
-        .where(AccountCode.id == row_id, AccountCode.used_at.is_(None))
-        .values(used_at=func.now())
-        .returning(AccountCode.id)
-    )
-    if claimed is None:
+    if consume:
+        await consume_code(db, row_id)
+    else:
         await db.commit()
-        raise CodeInvalidError(extra={"attempts_left": 0})
 
     row = await db.get(AccountCode, row_id)
     assert row is not None
     return row
+
+
+async def consume_code(db: AsyncSession, code_id: uuid.UUID) -> None:
+    """Atomically mark a verified code row used in the caller's transaction (no commit)."""
+    claimed = await db.scalar(
+        update(AccountCode)
+        .where(
+            AccountCode.id == code_id,
+            AccountCode.used_at.is_(None),
+            AccountCode.expires_at > func.now(),
+        )
+        .values(used_at=func.now())
+        .returning(AccountCode.id)
+    )
+    if claimed is None:
+        raise CodeInvalidError(extra={"attempts_left": 0})
 
 
 async def issue_token(db: AsyncSession, user_id: uuid.UUID, purpose: Purpose) -> str:

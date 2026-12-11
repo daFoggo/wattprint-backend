@@ -72,18 +72,23 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
   exit 0
 fi
 
+if ! PY_BIN="$(command -v python3 || command -v python)"; then
+  echo "Python is required to encode the account admin client JSON." >&2
+  exit 1
+fi
+
 if [[ -z "${ACCOUNT_ADMIN_CLIENT_SECRET:-}" && "$WRITE_ENV" -eq 1 ]]; then
   ACCOUNT_ADMIN_CLIENT_SECRET="$(read_env_var ACCOUNT_ADMIN_CLIENT_SECRET)"
   if [[ -z "$ACCOUNT_ADMIN_CLIENT_SECRET" ]]; then
     if command -v openssl >/dev/null 2>&1; then
       ACCOUNT_ADMIN_CLIENT_SECRET="$(openssl rand -hex 32)"
     else
-      ACCOUNT_ADMIN_CLIENT_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+      ACCOUNT_ADMIN_CLIENT_SECRET="$("$PY_BIN" -c 'import secrets; print(secrets.token_hex(32))')"
     fi
     if [[ -f "$ENV_FILE" ]] && grep -q '^ACCOUNT_ADMIN_CLIENT_SECRET=' "$ENV_FILE"; then
       tmp_env="${ENV_FILE}.tmp.$$"
-      awk -v val="$ACCOUNT_ADMIN_CLIENT_SECRET" '
-        /^ACCOUNT_ADMIN_CLIENT_SECRET=/ { print "ACCOUNT_ADMIN_CLIENT_SECRET=" val; next }
+      ACCOUNT_ADMIN_CLIENT_SECRET="$ACCOUNT_ADMIN_CLIENT_SECRET" awk '
+        /^ACCOUNT_ADMIN_CLIENT_SECRET=/ { print "ACCOUNT_ADMIN_CLIENT_SECRET=" ENVIRON["ACCOUNT_ADMIN_CLIENT_SECRET"]; next }
         { print }
       ' "$ENV_FILE" > "$tmp_env"
       mv "$tmp_env" "$ENV_FILE"
@@ -99,12 +104,19 @@ if [[ -z "${ACCOUNT_ADMIN_CLIENT_SECRET:-}" ]]; then
   exit 1
 fi
 
+client_secret_json() {
+  ACCOUNT_ADMIN_CLIENT_SECRET="$ACCOUNT_ADMIN_CLIENT_SECRET" "$PY_BIN" -c '
+import json, os, sys
+json.dump({"secret": os.environ["ACCOUNT_ADMIN_CLIENT_SECRET"]}, sys.stdout)
+'
+}
+
 CLIENT_ID_UUID="$(kcadm get clients -r wattprint -q clientId=wattprint-account-admin --fields id \
   | tr -d '\r' \
   | awk -F'"' '/"id"/ { print $4; exit }')"
 
 if [[ -z "$CLIENT_ID_UUID" ]]; then
-  kcadm create clients -r wattprint \
+  client_secret_json | kcadm create clients -r wattprint -f - \
     -s clientId=wattprint-account-admin \
     -s name="Wattprint account settings" \
     -s description="Service account of the account service: native account settings (profile, credentials, sessions, reset)." \
@@ -114,18 +126,16 @@ if [[ -z "$CLIENT_ID_UUID" ]]; then
     -s standardFlowEnabled=false \
     -s directAccessGrantsEnabled=false \
     -s implicitFlowEnabled=false \
-    -s protocol=openid-connect \
-    -s "secret=${ACCOUNT_ADMIN_CLIENT_SECRET}" >/dev/null
+    -s protocol=openid-connect >/dev/null
   echo "Created client wattprint-account-admin."
 else
-  kcadm update "clients/${CLIENT_ID_UUID}" -r wattprint \
+  client_secret_json | kcadm update "clients/${CLIENT_ID_UUID}" -r wattprint -f - \
     -s enabled=true \
     -s publicClient=false \
     -s serviceAccountsEnabled=true \
     -s standardFlowEnabled=false \
     -s directAccessGrantsEnabled=false \
-    -s implicitFlowEnabled=false \
-    -s "secret=${ACCOUNT_ADMIN_CLIENT_SECRET}" >/dev/null
+    -s implicitFlowEnabled=false >/dev/null
   echo "Updated client wattprint-account-admin."
 fi
 
@@ -139,15 +149,8 @@ echo "Assigned realm-management roles (manage-users, view-users) to service-acco
 
 # Allow single-word names (PATCH /users/me sets lastName="" when there is no space):
 # make lastName optional in the realm's User Profile (idempotent).
-PY_BIN=""
-if command -v python3 >/dev/null 2>&1; then
-  PY_BIN="python3"
-elif command -v python >/dev/null 2>&1; then
-  PY_BIN="python"
-fi
-if [[ -n "$PY_BIN" ]]; then
-  PROFILE_JSON="$(kcadm get users/profile -r wattprint)"
-  UPDATED_PROFILE="$(printf '%s' "$PROFILE_JSON" | "$PY_BIN" -c '
+PROFILE_JSON="$(kcadm get users/profile -r wattprint)"
+UPDATED_PROFILE="$(printf '%s' "$PROFILE_JSON" | "$PY_BIN" -c '
 import json, sys
 data = json.load(sys.stdin)
 changed = False
@@ -158,12 +161,9 @@ for attr in data.get("attributes", []):
 if changed:
     json.dump(data, sys.stdout)
 ')"
-  if [[ -n "$UPDATED_PROFILE" ]]; then
-    printf '%s' "$UPDATED_PROFILE" | kcadm update users/profile -r wattprint -f - >/dev/null
-    echo "Updated realm user profile: lastName is now optional."
-  else
-    echo "Realm user profile: lastName is already optional."
-  fi
+if [[ -n "$UPDATED_PROFILE" ]]; then
+  printf '%s' "$UPDATED_PROFILE" | kcadm update users/profile -r wattprint -f - >/dev/null
+  echo "Updated realm user profile: lastName is now optional."
 else
-  echo "Warning: python not found; skipping lastName optional user-profile check." >&2
+  echo "Realm user profile: lastName is already optional."
 fi

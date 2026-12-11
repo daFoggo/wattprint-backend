@@ -52,6 +52,11 @@ where they differ.
    Keycloak has no "all but one" call (`POST users/{id}/logout` ends the current one too).
 10. **Forgot password does its Keycloak work after the answer** (FastAPI `BackgroundTasks`), so a known and an
     unknown email return in the same time.
+11. **Password and email changes report session revocation separately.** Both return 200 after the change with
+    `sessions_revoked`. When false, show that the change succeeded and that the user may need to end other sessions
+    from Account settings. The security notice follows the same result.
+12. **Email confirmation counts attempts on failures.** A Keycloak 409 or 503 or a database email conflict leaves
+    the code usable while it is still within its attempt and expiry limits.
 
 ## Global constraints
 
@@ -103,9 +108,11 @@ export const AccountSchema = z.object({
   totp_enabled: z.boolean(),
   google_linked: z.boolean(),
 })
-export const UserSchema = z.object({            // PATCH /users/me, POST /users/me/email/confirm
+export const UserSchema = z.object({            // PATCH /users/me
   id: z.string().uuid(), email: z.string(), full_name: z.string().nullable(), is_active: z.boolean(),
 })
+export const PasswordChangeResultSchema = z.object({ sessions_revoked: z.boolean() })
+export const EmailChangeResultSchema = UserSchema.extend({ sessions_revoked: z.boolean() })
 export const SessionSchema = z.object({
   id: z.string(),
   ip: z.string(),
@@ -132,15 +139,15 @@ export const ResetBody = z.object({ email: z.string().email().max(320) })
 | Route | Success | Errors (code) |
 | --- | --- | --- |
 | `GET /users/me/account` | 200 `AccountSchema` | 403 `guest_account`, 503 `account_admin_unavailable` |
-| `PATCH /users/me` `NameBody` | 200 `UserSchema` | 403 `guest_account`, 422 `validation_error`, 503 |
+| `PATCH /users/me` `NameBody` | 200 `UserSchema` | 403 `guest_account`, 422 `validation_error` (Keycloak refusals carry its `errorMessage` as `detail`), 503 |
 | `GET /users/me/sessions` | 200 `SessionsSchema` | 403 `guest_account`, 503 |
 | `DELETE /users/me/sessions/{id}` | 204 | 404 `session_not_found`, 503 |
 | `POST /users/me/sessions/sign-out-others` | 204 | 503 |
 | `POST /users/me/step-up` `StepUpBody` | 202 (no body) | 409 `step_up_browser`, 429 `rate_limited`, 503 `mail_unavailable` |
 | `POST /users/me/step-up/verify` `VerifyBody` | 200 `StepUpTokenSchema` | 400 `code_invalid` (+`attempts_left`) |
-| `PUT /users/me/password` `PasswordBody` + `X-Step-Up` | 204 | 403 `step_up_required`, 422 `password_policy` (detail is the reason) |
+| `PUT /users/me/password` `PasswordBody` + `X-Step-Up` | 200 `PasswordChangeResultSchema` | 403 `step_up_required`, 422 `password_policy` (detail is the reason), 503 `account_admin_unavailable` |
 | `POST /users/me/email` `EmailBody` + `X-Step-Up` | 202 | 403 `step_up_required`, 409 `email_taken`, 503 `mail_unavailable` |
-| `POST /users/me/email/confirm` `CodeBody` | 200 `UserSchema` | 400 `code_invalid`, 409 `email_taken` |
+| `POST /users/me/email/confirm` `CodeBody` | 200 `EmailChangeResultSchema` | 400 `code_invalid`, 409 `email_taken`, 503 `account_admin_unavailable` |
 | `DELETE /users/me/identities/google` + `X-Step-Up` | 204 | 403 `step_up_required`, 409 `last_credential` |
 | `DELETE /users/me/totp` + `X-Step-Up` | 204 | 403 `step_up_required` |
 | `DELETE /users/me` + `X-Step-Up` | 204, or 202 `{saga_id}` | 403 `step_up_required`, 409 `home_has_members`/`account_deleting`, 503 `account_delete_unavailable` |
@@ -465,9 +472,9 @@ inserts a token with `issue_token` and returns `{"X-Step-Up": token}`. `kc_admin
 - [ ] **Step 1: failing tests:** `test_password_without_proof_is_403` (403 `step_up_required`, no reset call);
   `test_password_change_revokes_other_sessions_and_mails` (step-up header, sid s1 → reset body `temporary is False`,
   s2 deleted, `mailbox` has `password_changed`); `test_policy_refusal_is_422_with_keycloaks_reason`;
-  `test_policy_refusal_keeps_the_step_up_token` (422, then the same header with a good password → 204);
+  `test_policy_refusal_keeps_the_step_up_token` (422, then the same header with a good password → 200);
   `test_token_for_another_purpose_is_refused` (`delete` token on password → 403);
-  `test_fresh_auth_time_is_proof` (`auth_time = now - 60`, no header → 204) and `test_stale_auth_time_is_not`
+  `test_fresh_auth_time_is_proof` (`auth_time = now - 60`, no header → 200) and `test_stale_auth_time_is_not`
   (`now - 400` → 403); `test_a_token_works_once` (second call with the same header → 403);
   `test_unlink_google_without_password_is_409`; `test_unlink_google`; `test_totp_off_removes_every_otp_credential`
   (two otp → two DELETEs).
@@ -484,11 +491,12 @@ inserts a token with `issue_token` and returns `{"X-Step-Up": token}`. `kc_admin
 - `POST /users/me/email` (`EmailChange{new_email: EmailStr}`, lowercased, `require_step_up("email")`): same as current
   → 409 `email_taken`; taken in `tb_users` (another id) or `find_by_email` non-empty → 409 `email_taken`;
   `issue_code(db, user, "email_change", target=new_email)` (counts toward the hourly mail limit), `mail.send(new_email, "code", locale)`, audit `email_change_requested`, commit → 202.
-- `POST /users/me/email/confirm` (`EmailConfirm{code}`, `RealUser`, `TokenClaims`): `check_code(…, "email_change",
-  code)` and commit the attempt; then `update_user(sub, {"email": new, "emailVerified": True})` (+ `username` if B2
-  said so); then `tb_users.email = new` and commit; on `IntegrityError` → rollback, `update_user` back to the old
-  email (verified), 409 `email_taken`. After success: `revoke_others`, audit `email_changed`, `email_changed` mail to
-  the OLD address in `BackgroundTasks` → `UserRead`.
+- `POST /users/me/email/confirm` (`EmailConfirm{code}`, `RealUser`, `TokenClaims`) commits the verification
+  attempt and claims the code in a new transaction. Update the address in Keycloak and then write
+  `tb_users.email` and the `email_changed` audit entry. Commit those writes with the code claim. On a local
+  email conflict, restore the old Keycloak address, release the claim, and return 409 `email_taken`.
+  After success, revoke other sessions and send the old address an `email_changed` background notice.
+  Return `EmailChangeResultSchema` with the revocation result.
 
 - [ ] **Step 1: failing tests:** `test_email_change_mails_a_code_to_the_new_address`; `test_taken_email_is_409`
   (another `tb_users` row; and Keycloak `find_by_email` non-empty); `test_confirm_moves_keycloak_then_the_database`
@@ -673,7 +681,8 @@ two-factor-row,google-row}.tsx`; Test `features/auth/__tests__/account-actions.t
 **Interfaces:**
 - `renameAction(fullName)`, `requestEmailChangeAction(email, stepUp: string | null)`, `confirmEmailChangeAction(code)`,
   `changePasswordAction(password, stepUp)`, `disableTotpAction(stepUp)`, `unlinkGoogleAction(stepUp)`; each ends with
-  `refresh()`; `confirmEmailChangeAction` also `updateTag(SESSION_TAG)`.
+  `refresh()`. `confirmEmailChangeAction` also calls `updateTag(SESSION_TAG)`. The password and email actions use
+  the response flag to show when the user may need to end other sessions from Account settings.
 - Rows: name = Hairline `InlineEdit` (`onSave` throws the action's error text to reopen); email = `Dialog` with
   `Field` + `Input` → `CodeInput`; password = `Dialog` with `PasswordInput strength` ("Đặt mật khẩu" when
   `has_password` is false); 2FA on = existing `IntentButton intent="external"` form on `accountAction("twoFactor")`,
@@ -775,6 +784,8 @@ passwords), `Button`, `Banner`, `Badge`, `ConfirmDialog`, `showSnackbar`, states
   code)`, `changePassword(password, stepUp?)`, `requestEmailChange(email, stepUp?)`, `confirmEmailChange(code)`,
   `unlinkGoogle(stepUp?)`, `disableTotp(stepUp?)`, `deleteMe(stepUp?)` (signature change, keeps
   `beforeAccountDeletion`). `stepUp` → header `X-Step-Up` only when given. 204/202 bodies: `z.undefined()`.
+  Password and email confirmation parse their 200 response schemas. Use the response flag to show when the user
+  may need to end other sessions from Account settings.
 - `queries.ts`: `profileKeys.account = ['profile', 'account']`, `profileKeys.sessions = ['profile', 'sessions']`,
   `accountQuery()`, `sessionsQuery()`.
 - [ ] **Step 1: failing tests:** `sends X-Step-Up only when given`; `fetchSessions throws ContractError on a bad

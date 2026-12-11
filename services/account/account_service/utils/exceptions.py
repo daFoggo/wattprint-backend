@@ -186,6 +186,10 @@ class SessionNotFoundError(NotFoundError):
     message = "No such active session"
 
 
+class ProfileValidationError(UnprocessableError):
+    code = "validation_error"
+
+
 class PasswordPolicyRefusedError(UnprocessableError):
     code = "password_policy"
     message = "Password does not meet security requirements"

@@ -161,6 +161,27 @@ async def test_sixth_mail_in_an_hour_is_rate_limited(client, make_member, kc_adm
     assert int(r.headers["retry-after"]) > 0
 
 
+async def test_parallel_step_up_mails_never_exceed_hourly_cap(
+    client, make_member, kc_admin, mailbox
+):
+    member = await make_member()
+    mailbox.delay = 0.03
+    results = await asyncio.gather(
+        *(
+            client.post(
+                "/api/v1/users/me/step-up",
+                headers=member.headers,
+                json={"purpose": "password"},
+            )
+            for _ in range(10)
+        )
+    )
+    statuses = [r.status_code for r in results]
+    assert statuses.count(202) == 5
+    assert statuses.count(429) == 5
+    assert len(mailbox.sent) == 5
+
+
 async def test_totp_user_is_sent_to_the_browser(client, make_member, kc_admin, mailbox):
     member = await make_member()
     kc_admin.totp = True

@@ -95,6 +95,29 @@ async def test_rename_fails_cleanly_when_keycloak_is_down(client, make_member, k
     assert me.json()["full_name"] == "Test User"
 
 
+async def test_rename_with_keycloak_400_returns_422_with_reason(client, make_member, kc_admin):
+    member = await make_member()
+    kc_admin.update_user_error = (
+        400,
+        {
+            "field": "firstName",
+            "errorMessage": "error-person-name-invalid-character",
+            "params": ["firstName"],
+        },
+    )
+    r = await client.patch(
+        "/api/v1/users/me",
+        headers=member.headers,
+        json={"full_name": "Hùng & Lan"},
+    )
+    assert r.status_code == 422
+    assert r.json()["code"] == "validation_error"
+    assert r.json()["detail"] == "error-person-name-invalid-character"
+
+    me = await client.get("/api/v1/users/me", headers=member.headers)
+    assert me.json()["full_name"] == "Test User"
+
+
 async def test_guest_cannot_read_account_or_rename(client, make_token, kc_admin):
     guest_email = f"guest-{uuid.uuid4().hex[:8]}@{GUEST_DOMAIN}"
     headers = {"Authorization": f"Bearer {make_token(email=guest_email)}"}

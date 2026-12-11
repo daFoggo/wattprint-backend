@@ -485,6 +485,8 @@ def kc_admin(monkeypatch):
         unlinked: list[str] = []
         actions_emailed: list[tuple[str, list[str]]] = []
         password_error: tuple[str, str] | None = None
+        update_user_error: tuple[int, dict] | None = None
+        sessions_failures = 0
         fail_next_auth = False
         down = False
         delete_session_status = 204
@@ -550,6 +552,9 @@ def kc_admin(monkeypatch):
             if request.method == "GET":
                 return httpx.Response(200, json=dict(_user_rep(sub)))
             if request.method == "PUT":
+                if Fake.update_user_error:
+                    st, body = Fake.update_user_error
+                    return httpx.Response(st, json=body)
                 Fake.users[sub] = json.loads(request.content)
                 return httpx.Response(204)
         if len(parts) == 3 and parts[0] == "users":
@@ -575,6 +580,9 @@ def kc_admin(monkeypatch):
                     )
                 return httpx.Response(200, json=[])
             if leaf == "sessions" and request.method == "GET":
+                if Fake.sessions_failures > 0:
+                    Fake.sessions_failures -= 1
+                    return httpx.Response(500, json={"error": "sessions_down"})
                 return httpx.Response(200, json=list(Fake.sessions))
             if leaf == "execute-actions-email" and request.method == "PUT":
                 Fake.actions_emailed.append((sub, json.loads(request.content)))
@@ -619,6 +627,8 @@ def kc_admin(monkeypatch):
     Fake.unlinked = []
     Fake.actions_emailed = []
     Fake.password_error = None
+    Fake.update_user_error = None
+    Fake.sessions_failures = 0
     Fake.fail_next_auth = False
     Fake.down = False
     Fake.delete_session_status = 204
@@ -640,14 +650,18 @@ def mailbox(monkeypatch):
     class Box:
         sent: list[tuple[str, str, dict]] = []
         fail = False
+        delay = 0.0
 
     async def fake_send(to: str, kind: str, lang: str, **values):
+        if Box.delay:
+            await asyncio.sleep(Box.delay)
         if Box.fail:
             raise MailUnavailableError()
         Box.sent.append((to, kind, values))
 
     Box.sent = []
     Box.fail = False
+    Box.delay = 0.0
     monkeypatch.setattr(mail, "send", fake_send)
     return Box
 

@@ -4,7 +4,7 @@ Read by the sdlc reviewer before every review of this repo. Keep it under a page
 
 ## What blocks a merge (Must fix)
 - Behavior breaks, data leaks across homes or is lost, or a rule card in `.claude/rules/` is broken.
-- Auth: an endpoint other than health, provinces, `GET /demo/homes`, `POST /demo/homes/{key}/guest` (guarded by the dashboard's client secret), `POST /demo/homes/{key}/guest/mobile` (capped) and `POST /demo/guest/{refresh,logout}` (guests' refresh tokens only) reachable without a token, reading another home's data, or a write to a home's shared state a demo `viewer` can reach (it must take `WritableMembership`).
+- Auth: an endpoint other than health, provinces, `GET /demo/homes`, `POST /demo/homes/{key}/guest` (guarded by the dashboard's client secret), `POST /demo/homes/{key}/guest/mobile` (capped), `POST /demo/guest/{refresh,logout}` (guests' refresh tokens only), and `POST /users/password-reset` (rate-limited) reachable without a token, reading another home's data, or a write to a home's shared state a demo `viewer` can reach (it must take `WritableMembership`).
 - Data: an edited or reformatted applied migration, a write that bypasses `ingest_readings`, a change to
   `tb_reading` from NILM, a number computed by the LLM instead of a tool, personal data reaching storage or the LLM
   unmasked.

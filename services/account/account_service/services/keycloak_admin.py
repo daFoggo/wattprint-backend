@@ -30,6 +30,14 @@ class PasswordPolicyError(Exception):
         super().__init__(message)
 
 
+class UserValidationError(Exception):
+    """Keycloak refused a profile field value (400, e.g. prohibited characters)."""
+
+    def __init__(self, message: str) -> None:
+        self.message = message
+        super().__init__(message)
+
+
 def _reset_token_cache() -> None:
     global _cached_token, _token_expires_at
     _cached_token = None
@@ -120,11 +128,25 @@ async def get_user(sub: str) -> dict[str, Any]:
     return r.json()
 
 
-async def update_user(sub: str, changes: dict[str, Any]) -> None:
+async def update_user(sub: str, changes: dict[str, Any], *, allow_400: bool = False) -> None:
     """GET full representation, merge changes, PUT back (Keycloak 24+ drops omitted attributes)."""
     rep = await get_user(sub)
     rep.update(changes)
-    r = await _request("PUT", f"/users/{sub}", json_body=rep, ok_statuses=(204,), allow_409=True)
+    r = await _request(
+        "PUT",
+        f"/users/{sub}",
+        json_body=rep,
+        ok_statuses=(204,),
+        allow_400=allow_400,
+        allow_409=True,
+    )
+    if r.status_code == 400:
+        try:
+            body = r.json()
+        except ValueError:
+            body = {}
+        message = body.get("errorMessage") if isinstance(body, dict) else None
+        raise UserValidationError(message if isinstance(message, str) else "Invalid profile value")
     if r.status_code == 409:
         raise EmailTakenError
 

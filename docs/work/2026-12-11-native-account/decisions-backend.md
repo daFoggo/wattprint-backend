@@ -21,3 +21,18 @@
 
 - `email-validator` (for `pydantic.EmailStr`) is not installed in `pyproject.toml` or the service Docker images (`schema_user.py` already documents Keycloak as the validator of record).
 - `schema_account.py` defines `EmailAddress` with `StringConstraints(strip_whitespace=True, to_lower=True, min_length=3, max_length=320, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")`, matching the frozen Zod contract (`z.string().email().max(320)`) and returning FastAPI 422 `validation_error` on malformed addresses without adding a package.
+
+## R1: Account changes and session revocation
+
+- Password changes return 200 with `sessions_revoked`. Email confirmations return the updated user with the same
+  flag. A credential change can succeed before Keycloak fails to end another session. The 200 tells clients the
+  change took effect. A false flag after one retry, or when the token has no `sid`, tells clients and security
+  notices that the user may need to end other sessions from Account settings.
+- Email confirmation commits the attempt count first. It claims the code before updating Keycloak and commits the
+  claim with the account change. A Keycloak 409 or 503 or a local email conflict releases the claim on rollback.
+  Holding the code lock during conflict recovery prevents a retry from racing the Keycloak rollback.
+- Keycloak 26.4.7 refused the split name `Hùng & Lan` with HTTP 400 and
+  `errorMessage: error-person-name-invalid-character`. The rename route returns that message as 422
+  `validation_error`.
+- The admin provisioning script uses Python to encode the client secret as JSON on stdin. Python is required
+  when creating or updating the client. The read-only `--check` still works without it.

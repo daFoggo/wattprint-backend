@@ -30,14 +30,12 @@ _TEMPLATES: dict[Kind, dict[str, tuple[str, str]]] = {
     "password_changed": {
         "vi": (
             "Mật khẩu WattPrint đã được thay đổi",
-            "Mật khẩu tài khoản WattPrint của bạn vừa được thay đổi và các phiên đăng nhập khác "
-            "đã bị đăng xuất.\n\n"
+            "Mật khẩu tài khoản WattPrint của bạn vừa được thay đổi. {session_note}\n\n"
             "Nếu đây không phải là bạn, hãy đặt lại mật khẩu ngay lập tức.\n",
         ),
         "en": (
             "Your WattPrint password was changed",
-            "Your WattPrint account password was just changed and all other sessions were "
-            "signed out.\n\n"
+            "Your WattPrint account password was just changed. {session_note}\n\n"
             "If this was not you, reset your password immediately.\n",
         ),
     },
@@ -45,15 +43,26 @@ _TEMPLATES: dict[Kind, dict[str, tuple[str, str]]] = {
         "vi": (
             "Email tài khoản WattPrint đã được thay đổi",
             "Email đăng nhập của tài khoản WattPrint vừa được đổi sang: {new_email}\n\n"
-            "Các phiên đăng nhập khác đã bị đăng xuất. Nếu đây không phải là bạn, hãy liên hệ "
-            "hỗ trợ ngay.\n",
+            "{session_note} Nếu đây không phải là bạn, hãy liên hệ hỗ trợ ngay.\n",
         ),
         "en": (
             "Your WattPrint email was changed",
             "The email address on your WattPrint account was just changed to: {new_email}\n\n"
-            "All other sessions were signed out. If this was not you, contact support "
-            "immediately.\n",
+            "{session_note} If this was not you, contact support immediately.\n",
         ),
+    },
+}
+
+_SESSION_NOTES: dict[bool, dict[str, str]] = {
+    True: {
+        "vi": "Các phiên đăng nhập khác đã bị đăng xuất.",
+        "en": "All other sessions were signed out.",
+    },
+    False: {
+        "vi": "Không thể tự động đăng xuất các phiên khác. Hãy kiểm tra và đăng xuất thủ công "
+        "trong phần Cài đặt tài khoản.",
+        "en": "We could not confirm that all other sessions ended. Review and end them "
+        "from Account settings.",
     },
 }
 
@@ -61,6 +70,8 @@ _TEMPLATES: dict[Kind, dict[str, tuple[str, str]]] = {
 def _render(kind: Kind, lang: str, values: dict[str, object]) -> tuple[str, str]:
     locale = lang if lang in ("vi", "en") else "vi"
     subject, body_tpl = _TEMPLATES[kind][locale]
+    if kind in ("password_changed", "email_changed"):
+        values["session_note"] = _SESSION_NOTES[values.get("sessions_revoked") is True][locale]
     return subject, body_tpl.format(**values)
 
 

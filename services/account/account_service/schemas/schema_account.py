@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, StringConstraints
 
 from ..services.step_up import Purpose
+from .schema_user import UserRead
 
 Code6 = Annotated[str, StringConstraints(pattern=r"^\d{6}$")]
 EmailAddress = Annotated[
@@ -60,12 +61,20 @@ class PasswordUpdate(BaseModel):
     new_password: Annotated[str, StringConstraints(min_length=1, max_length=256)]
 
 
+class PasswordChangeResult(BaseModel):
+    sessions_revoked: bool
+
+
 class EmailChange(BaseModel):
     new_email: EmailAddress
 
 
 class EmailConfirm(BaseModel):
     code: Code6
+
+
+class EmailChangeResult(UserRead):
+    sessions_revoked: bool
 
 
 class PasswordReset(BaseModel):

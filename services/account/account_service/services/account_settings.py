@@ -22,6 +22,7 @@ from ..utils.exceptions import (
     EmailTakenError,
     LastCredentialError,
     PasswordPolicyRefusedError,
+    ProfileValidationError,
     RateLimitedError,
     SessionNotFoundError,
 )
@@ -35,20 +36,6 @@ RESET_EMAIL_PER_HOUR = 3
 RESET_IP_PER_HOUR = 20
 RESET_WINDOW_S = 3600
 _reset_windows: defaultdict[str, deque[float]] = defaultdict(deque)
-
-
-def hit(key: str, cap: int, window_s: int) -> bool:
-    """Record a hit in a per-process sliding window; return False if `cap` is already reached."""
-    now = time.monotonic()
-    for stale in [k for k, q in _reset_windows.items() if not q or now - q[-1] > window_s]:
-        del _reset_windows[stale]
-    q = _reset_windows[key]
-    while q and now - q[0] > window_s:
-        q.popleft()
-    if len(q) >= cap:
-        return False
-    q.append(now)
-    return True
 
 
 def check_reset_rate_limit(email: str, ip: str) -> None:
@@ -97,9 +84,12 @@ async def rename(db: AsyncSession, user: User, full_name: str, ip: str) -> User:
         first_name, last_name = full_name.rsplit(" ", 1)
     else:
         first_name, last_name = full_name, ""
-    await keycloak_admin.update_user(
-        user.keycloak_sub, {"firstName": first_name, "lastName": last_name}
-    )
+    try:
+        await keycloak_admin.update_user(
+            user.keycloak_sub, {"firstName": first_name, "lastName": last_name}, allow_400=True
+        )
+    except keycloak_admin.UserValidationError as e:
+        raise ProfileValidationError(e.message) from None
     user.full_name = full_name
     await audit(db, user.id, "name_changed", ip)
     await db.commit()
@@ -151,6 +141,22 @@ async def revoke_others(user: User, sid: str | None) -> int:
     return len(other_ids)
 
 
+async def _revoke_others_with_retry(user: User, sid: str | None) -> bool:
+    """Revoke all other sessions with one retry; returns True only when revocation completed."""
+    if not sid:
+        log.warning("revoke_others skipped: token missing sid claim")
+        return False
+    for attempt in range(2):
+        try:
+            await revoke_others(user, sid)
+            return True
+        except AccountAdminUnavailableError:
+            if attempt == 0:
+                log.warning("revoke_others failed on first try; retrying once")
+    log.warning("revoke_others failed after retry; other sessions may remain active")
+    return False
+
+
 async def send_notice_mail(to: str, kind: mail.Kind, lang: str, **values: object) -> None:
     """Best-effort security notice sent in BackgroundTasks (never raises)."""
     try:
@@ -161,8 +167,11 @@ async def send_notice_mail(to: str, kind: mail.Kind, lang: str, **values: object
 
 async def change_password(
     db: AsyncSession, user: User, new_password: str, sid: str | None, ip: str
-) -> str:
-    """Reset password in Keycloak, revoke other sessions, audit and commit; returns mail locale."""
+) -> tuple[str, bool]:
+    """Reset password in Keycloak, revoke other sessions, audit and commit.
+
+    Returns (mail_locale, sessions_revoked).
+    """
     assert user.keycloak_sub is not None
     try:
         await keycloak_admin.reset_password(user.keycloak_sub, new_password)
@@ -172,12 +181,12 @@ async def change_password(
     try:
         rep = await keycloak_admin.get_user(user.keycloak_sub)
         locale = keycloak_admin.user_locale(rep)
-        await revoke_others(user, sid)
     except AccountAdminUnavailableError:
-        log.warning("post-password-change Keycloak cleanup failed")
+        log.warning("post-password-change locale lookup failed; defaulting to vi")
+    sessions_revoked = await _revoke_others_with_retry(user, sid)
     await audit(db, user.id, "password_changed", ip)
     await db.commit()
-    return locale
+    return locale, sessions_revoked
 
 
 async def unlink_google(db: AsyncSession, user: User, ip: str) -> None:
@@ -223,44 +232,48 @@ async def request_email_change(db: AsyncSession, user: User, new_email: str, ip:
 
 async def confirm_email_change(
     db: AsyncSession, user: User, code: str, sid: str | None, ip: str
-) -> tuple[User, str, str]:
+) -> tuple[User, str, str, bool]:
     """Verify code, move email in Keycloak then DB (rolling Keycloak back on DB conflict).
 
-    Returns (updated_user, old_email, mail_locale).
+    Consumes the verification code only when both Keycloak and the DB write succeed; a 409 or 503
+    leaves the code usable while keeping the attempt counted.
+    Returns (updated_user, old_email, mail_locale, sessions_revoked).
     """
     assert user.keycloak_sub is not None
     sub = user.keycloak_sub
     user_id = user.id
-    old_email = user.email
 
-    row = await step_up.check_code(db, user_id, "email_change", code)
+    row = await step_up.check_code(db, user_id, "email_change", code, consume=False)
     new_email = (row.target or "").strip().lower()
     if not new_email:
-        await db.commit()
         raise CodeInvalidError(extra={"attempts_left": 0})
-    await db.commit()
+    # Claim the code before Keycloak sees the change. This claim rolls back if either write fails.
+    await step_up.consume_code(db, row.id)
+    await db.refresh(user)
+    old_email = user.email
 
     rep = await keycloak_admin.get_user(sub)
     locale = keycloak_admin.user_locale(rep)
     await keycloak_admin.update_user(sub, {"email": new_email, "emailVerified": True})
     try:
-        user.email = new_email
-        await audit(db, user_id, "email_changed", ip)
-        await db.commit()
+        # Keep the code locked while undoing the Keycloak change on a local conflict.
+        async with db.begin_nested():
+            user.email = new_email
+            await audit(db, user_id, "email_changed", ip)
     except IntegrityError:
-        await db.rollback()
         try:
-            await keycloak_admin.update_user(sub, {"email": old_email, "emailVerified": True})
+            await keycloak_admin.update_user(
+                sub, {"email": old_email, "emailVerified": rep.get("emailVerified", False)}
+            )
         except Exception:
             log.exception("email confirm rollback in Keycloak failed for user %s", user_id)
+        await db.rollback()
         raise EmailTakenError from None
 
+    await db.commit()
     await db.refresh(user)
-    try:
-        await revoke_others(user, sid)
-    except AccountAdminUnavailableError:
-        log.warning("post-email-change session revoke failed")
-    return user, old_email, locale
+    sessions_revoked = await _revoke_others_with_retry(user, sid)
+    return user, old_email, locale, sessions_revoked
 
 
 async def send_reset(email: str, ip: str) -> None:

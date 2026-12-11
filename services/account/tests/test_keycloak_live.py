@@ -214,3 +214,12 @@ async def test_single_word_name_needs_no_profile_update():
 
 async def test_unknown_email_lookup_is_empty():
     assert await keycloak_admin.find_by_email(f"nobody-{secrets.token_hex(6)}@example.com") == []
+
+
+async def test_prohibited_name_characters_raise_user_validation_error():
+    async with _throwaway_user() as (sub, _email, _pw):
+        with pytest.raises(keycloak_admin.UserValidationError) as exc_info:
+            await keycloak_admin.update_user(
+                sub, {"firstName": "Hùng &", "lastName": "Lan"}, allow_400=True
+            )
+        assert exc_info.value.message == "error-person-name-invalid-character"

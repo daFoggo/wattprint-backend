@@ -722,8 +722,15 @@
           }
         },
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordChangeResult"
+                }
+              }
+            }
           },
           "401": {
             "description": "invalid_credentials",
@@ -911,7 +918,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserRead"
+                  "$ref": "#/components/schemas/EmailChangeResult"
                 }
               }
             }
@@ -2636,6 +2643,47 @@
         ],
         "title": "EmailChange"
       },
+      "EmailChangeResult": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "sessions_revoked": {
+            "type": "boolean",
+            "title": "Sessions Revoked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "full_name",
+          "is_active",
+          "sessions_revoked"
+        ],
+        "title": "EmailChangeResult"
+      },
       "EmailConfirm": {
         "properties": {
           "code": {
@@ -3014,6 +3062,19 @@
           "detail"
         ],
         "title": "OutboundRow"
+      },
+      "PasswordChangeResult": {
+        "properties": {
+          "sessions_revoked": {
+            "type": "boolean",
+            "title": "Sessions Revoked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessions_revoked"
+        ],
+        "title": "PasswordChangeResult"
       },
       "PasswordReset": {
         "properties": {

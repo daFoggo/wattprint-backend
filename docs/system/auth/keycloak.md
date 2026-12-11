@@ -121,14 +121,17 @@ TOTP users receive 409 `step_up_browser` on `POST /api/v1/users/me/step-up` and 
 | `POST /api/v1/users/me/sessions/sign-out-others` | Bearer | 204 | 503 `account_admin_unavailable` |
 | `POST /api/v1/users/me/step-up` | Bearer | 202 | 409 `step_up_browser`, 429 `rate_limited`, 503 `account_admin_unavailable`, `mail_unavailable` |
 | `POST /api/v1/users/me/step-up/verify` | Bearer | 200 `{token, expires_in: 300}` | 400 `code_invalid` (`attempts_left`) |
-| `PUT /api/v1/users/me/password` | Step-up (`password`) | 204 | 403 `step_up_required`, 422 `password_policy`, 503 `account_admin_unavailable` |
+| `PUT /api/v1/users/me/password` | Step-up (`password`) | 200 `{sessions_revoked}` | 403 `step_up_required`, 422 `password_policy`, 503 `account_admin_unavailable` |
 | `POST /api/v1/users/me/email` | Step-up (`email`) | 202 | 403 `step_up_required`, 409 `email_taken`, 429 `rate_limited`, 503 `mail_unavailable` |
-| `POST /api/v1/users/me/email/confirm` | Bearer | 200 user | 400 `code_invalid`, 409 `email_taken`, 503 `account_admin_unavailable` |
+| `POST /api/v1/users/me/email/confirm` | Bearer | 200 user with `sessions_revoked` | 400 `code_invalid`, 409 `email_taken`, 503 `account_admin_unavailable` |
 | `DELETE /api/v1/users/me/identities/google` | Step-up (`unlink_google`) | 204 | 403 `step_up_required`, 409 `last_credential`, 503 `account_admin_unavailable` |
 | `DELETE /api/v1/users/me/totp` | Step-up (`totp_off`) | 204 | 403 `step_up_required`, 503 `account_admin_unavailable` |
 | `POST /api/v1/users/password-reset` | Public (no token) | 202 always | 422 `validation_error`, 429 `rate_limited` |
 
 `DELETE /api/v1/users/me/sessions/{session_id}` lists the caller's own sessions first and returns 404 `session_not_found` without calling Keycloak DELETE if the id is absent (IDOR protection). `POST /api/v1/users/me/sessions/sign-out-others` loops `DELETE /admin/realms/wattprint/sessions/{id}` for every session whose id differs from the token's `sid`.
+
+A false `sessions_revoked` means the password or email changed and the user may need to end other sessions
+from Account settings.
 
 ### Rate limits and mail
 

@@ -36,14 +36,67 @@ async def test_password_change_revokes_other_sessions_and_mails(
         headers={**headers, **proof},
         json={"new_password": "Strong-Password-2026!"},
     )
-    assert r.status_code == 204
+    assert r.status_code == 200
+    assert r.json() == {"sessions_revoked": True}
     resets = [req for req in kc_admin.calls if req.url.path.endswith("/reset-password")]
     assert len(resets) == 1
     body = json.loads(resets[0].content)
     assert body["temporary"] is False
     assert body["value"] == "Strong-Password-2026!"
     assert kc_admin.deleted_sessions == ["s2"]
-    assert any(kind == "password_changed" for _to, kind, _vals in mailbox.sent)
+    notice = [m for m in mailbox.sent if m[1] == "password_changed"]
+    assert len(notice) == 1
+    assert notice[0][2].get("sessions_revoked", True) is True
+
+
+async def test_password_change_retries_session_revoke_once(
+    client, make_token, kc_admin, mailbox, step_up
+):
+    import uuid
+
+    token = make_token(sid="s1")
+    headers = {"Authorization": f"Bearer {token}"}
+    me = await client.get("/api/v1/users/me", headers=headers)
+    member_stub = type("M", (), {"user_id": uuid.UUID(me.json()["id"])})()
+    proof = await step_up(member_stub, "password")
+    kc_admin.sessions = [
+        {"id": "s1", "ipAddress": "1.1.1.1", "start": 1000, "lastAccess": 2000, "clients": {}},
+        {"id": "s2", "ipAddress": "2.2.2.2", "start": 1000, "lastAccess": 2000, "clients": {}},
+    ]
+    kc_admin.sessions_failures = 1
+
+    r = await client.put(
+        "/api/v1/users/me/password",
+        headers={**headers, **proof},
+        json={"new_password": "Strong-Password-2026!"},
+    )
+    assert r.status_code == 200
+    assert r.json() == {"sessions_revoked": True}
+    assert kc_admin.deleted_sessions == ["s2"]
+
+
+async def test_password_change_reports_unrevoked_sessions_truthfully(
+    client, make_token, kc_admin, mailbox, step_up
+):
+    import uuid
+
+    token = make_token(sid="s1")
+    headers = {"Authorization": f"Bearer {token}"}
+    me = await client.get("/api/v1/users/me", headers=headers)
+    member_stub = type("M", (), {"user_id": uuid.UUID(me.json()["id"])})()
+    proof = await step_up(member_stub, "password")
+    kc_admin.sessions_failures = 2
+
+    r = await client.put(
+        "/api/v1/users/me/password",
+        headers={**headers, **proof},
+        json={"new_password": "Strong-Password-2026!"},
+    )
+    assert r.status_code == 200
+    assert r.json() == {"sessions_revoked": False}
+    notice = [m for m in mailbox.sent if m[1] == "password_changed"]
+    assert len(notice) == 1
+    assert notice[0][2]["sessions_revoked"] is False
 
 
 async def test_policy_refusal_is_422_with_keycloaks_reason(
@@ -86,7 +139,7 @@ async def test_policy_refusal_keeps_the_step_up_token(
         headers={**member.headers, **proof},
         json={"new_password": "Valid-Password-2026!"},
     )
-    assert r2.status_code == 204
+    assert r2.status_code == 200
 
 
 async def test_token_for_another_purpose_is_refused(
@@ -104,13 +157,14 @@ async def test_token_for_another_purpose_is_refused(
 
 
 async def test_fresh_auth_time_is_proof(client, make_token, kc_admin, mailbox):
-    token = make_token(auth_time=int(time.time()) - 60)
+    token = make_token(auth_time=int(time.time()) - 60, sid="s1")
     r = await client.put(
         "/api/v1/users/me/password",
         headers={"Authorization": f"Bearer {token}"},
         json={"new_password": "Valid-Password-2026!"},
     )
-    assert r.status_code == 204
+    assert r.status_code == 200
+    assert r.json() == {"sessions_revoked": True}
 
 
 async def test_stale_auth_time_is_not(client, make_token, kc_admin, mailbox):
@@ -132,7 +186,7 @@ async def test_a_token_works_once(client, make_member, kc_admin, mailbox, step_u
         headers={**member.headers, **proof},
         json={"new_password": "First-Password-2026!"},
     )
-    assert r1.status_code == 204
+    assert r1.status_code == 200
     r2 = await client.put(
         "/api/v1/users/me/password",
         headers={**member.headers, **proof},
