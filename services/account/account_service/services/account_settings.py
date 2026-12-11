@@ -1,13 +1,18 @@
 """Account settings services: audit trail, profile, sessions, credentials, email, password reset."""
 
 import asyncio
+import logging
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models import AccountAudit, User
-from ..schemas.schema_account import AccountRead
+from ..schemas.schema_account import AccountRead, SessionRead
+from ..utils.exceptions import SessionNotFoundError
 from . import keycloak_admin
+
+log = logging.getLogger(__name__)
 
 
 async def audit(db: AsyncSession, user_id: uuid.UUID | None, action: str, ip: str) -> None:
@@ -46,3 +51,47 @@ async def rename(db: AsyncSession, user: User, full_name: str, ip: str) -> User:
     await db.commit()
     await db.refresh(user)
     return user
+
+
+def _from_ms(ms: int | float) -> datetime:
+    return datetime.fromtimestamp(ms / 1000.0, tz=UTC)
+
+
+async def list_sessions(user: User, sid: str | None) -> list[SessionRead]:
+    assert user.keycloak_sub is not None
+    raw = await keycloak_admin.sessions(user.keycloak_sub)
+    items = [
+        SessionRead(
+            id=str(s["id"]),
+            ip=str(s.get("ipAddress") or ""),
+            started=_from_ms(s.get("start", 0)),
+            last_access=_from_ms(s.get("lastAccess", 0)),
+            clients=sorted(str(v) for v in (s.get("clients") or {}).values()),
+            current=bool(sid and s["id"] == sid),
+        )
+        for s in raw
+    ]
+    items.sort(key=lambda s: s.last_access, reverse=True)
+    return items
+
+
+async def revoke_session(db: AsyncSession, user: User, session_id: str, ip: str) -> None:
+    assert user.keycloak_sub is not None
+    raw = await keycloak_admin.sessions(user.keycloak_sub)
+    if not any(s.get("id") == session_id for s in raw):
+        raise SessionNotFoundError
+    await keycloak_admin.delete_session(session_id)
+    await audit(db, user.id, "session_revoked", ip)
+    await db.commit()
+
+
+async def revoke_others(user: User, sid: str | None) -> int:
+    assert user.keycloak_sub is not None
+    if not sid:
+        log.warning("revoke_others skipped: token missing sid claim")
+        return 0
+    raw = await keycloak_admin.sessions(user.keycloak_sub)
+    other_ids = [str(s["id"]) for s in raw if s.get("id") and s["id"] != sid]
+    for other_id in other_ids:
+        await keycloak_admin.delete_session(other_id)
+    return len(other_ids)

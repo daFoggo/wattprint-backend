@@ -178,3 +178,8 @@ class RateLimitedError(AppError):
     status_code = 429
     code = "rate_limited"
     message = "Too many requests; please wait before trying again"
+
+
+class SessionNotFoundError(NotFoundError):
+    code = "session_not_found"
+    message = "No such active session"

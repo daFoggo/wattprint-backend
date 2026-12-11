@@ -5,11 +5,12 @@ from wattprint_common.exceptions import errors
 
 from account_service.database import DbSession
 
-from ..dependencies import REAL_USER_ERRORS, RealUser, client_ip
+from ..dependencies import REAL_USER_ERRORS, RealUser, TokenClaims, client_ip
 from ..schemas import UserRead
 from ..schemas.schema_account import (
     AccountRead,
     NameUpdate,
+    SessionRead,
     StepUpRequest,
     StepUpToken,
     StepUpVerify,
@@ -39,6 +40,47 @@ async def update_my_name(
 ) -> UserRead:
     updated = await account_settings.rename(db, user, body.full_name, client_ip(request))
     return UserRead.model_validate(updated)
+
+
+@router.get(
+    "/me/sessions",
+    summary="List active Keycloak sessions for the caller",
+    responses=errors(REAL_USER_ERRORS, {503: "account_admin_unavailable"}),
+)
+async def list_my_sessions(user: RealUser, claims: TokenClaims) -> list[SessionRead]:
+    sid = claims.get("sid")
+    return await account_settings.list_sessions(user, sid if isinstance(sid, str) else None)
+
+
+@router.delete(
+    "/me/sessions/{session_id}",
+    status_code=204,
+    summary="End one of the caller's active sessions",
+    responses=errors(
+        REAL_USER_ERRORS, {404: "session_not_found", 503: "account_admin_unavailable"}
+    ),
+)
+async def delete_my_session(
+    session_id: str, user: RealUser, db: DbSession, request: Request
+) -> Response:
+    await account_settings.revoke_session(db, user, session_id, client_ip(request))
+    return Response(status_code=204)
+
+
+@router.post(
+    "/me/sessions/sign-out-others",
+    status_code=204,
+    summary="End every active session except the current one",
+    responses=errors(REAL_USER_ERRORS, {503: "account_admin_unavailable"}),
+)
+async def sign_out_other_sessions(
+    user: RealUser, claims: TokenClaims, db: DbSession, request: Request
+) -> Response:
+    sid = claims.get("sid")
+    await account_settings.revoke_others(user, sid if isinstance(sid, str) else None)
+    await account_settings.audit(db, user.id, "sessions_revoked", client_ip(request))
+    await db.commit()
+    return Response(status_code=204)
 
 
 @router.post(

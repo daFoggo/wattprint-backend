@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, StringConstraints
@@ -34,3 +35,12 @@ class StepUpVerify(BaseModel):
 class StepUpToken(BaseModel):
     token: str
     expires_in: Literal[300] = 300
+
+
+class SessionRead(BaseModel):
+    id: str
+    ip: str
+    started: datetime
+    last_access: datetime
+    clients: list[str]
+    current: bool
