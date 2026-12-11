@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Từ cảnh báo đến hộp thư</title>
+  <title>Từ cảnh báo đến thông báo</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -68,12 +68,12 @@
 <body>
   <div class="frame">
     <p class="eyebrow">Lưu đồ</p>
-    <h1>Từ cảnh báo đến hộp thư</h1>
+    <h1>Từ cảnh báo đến thông báo</h1>
 
     <div class="diagram-container">
       <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gui-thu-canh-bao-title gui-thu-canh-bao-desc">
-        <title id="gui-thu-canh-bao-title">Từ cảnh báo đến hộp thư</title>
-        <desc id="gui-thu-canh-bao-desc">Worker xác minh cảnh báo và người nhận trước khi xếp thư, rồi kiểm lại người nhận ngay trước khi gửi.</desc>
+        <title id="gui-thu-canh-bao-title">Từ cảnh báo đến thông báo</title>
+        <desc id="gui-thu-canh-bao-desc">Worker kiểm tra cảnh báo và quyền trước khi xếp email hoặc thông báo FCM. Danh sách Android giữ trạng thái đọc.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
@@ -123,7 +123,7 @@
         <rect x="628" y="188" width="232" height="48" rx="20" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
         <text x="744" y="216" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Bỏ qua người này</text>
         <rect x="182" y="276" width="324" height="48" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="344" y="300" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Xếp thư theo mức chi tiết của người nhận</text>
+        <text x="344" y="300" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Xếp email hoặc FCM theo quyền</text>
         <text x="344" y="316" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">PENDING</text>
         <polygon points="344,356 528,388 344,420 160,388" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
         <text x="344" y="392" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Người nhận đã mất điều kiện?</text>
@@ -131,8 +131,8 @@
         <text x="744" y="388" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Bỏ bản ghi của người nhận</text>
         <text x="744" y="404" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">SKIPPED</text>
         <rect x="220" y="464" width="248" height="48" rx="20" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1"/>
-        <text x="344" y="488" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Ghi log và gửi SMTP</text>
-        <text x="344" y="504" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">SENT khi SMTP thành công</text>
+        <text x="344" y="488" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600" text-anchor="middle">Ghi log và gửi SMTP hoặc FCM</text>
+        <text x="344" y="504" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" font-weight="400" text-anchor="middle">SENT khi gửi thành công</text>
         <line x1="56" y1="556" x2="904" y2="556" stroke="rgba(22,57,44,0.12)" stroke-width="0.8"/>
         <rect x="56" y="568" width="28" height="14" rx="6" fill="#ffffff" stroke="#16392c"/>
         <text x="92" y="580" fill="#526b5e" font-size="10" font-family="'Geist', system-ui, sans-serif" font-weight="400" text-anchor="start">Bắt đầu / kết thúc</text>

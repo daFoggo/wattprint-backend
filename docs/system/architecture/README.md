@@ -2,7 +2,7 @@
 
 Kiến trúc đang chạy của backend WattPrint, đối chiếu với `docker-compose.yml`, `envoy/envoy.yaml` và mã ngày 04/12/2026.
 
-Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `replay`), copilot, notification, và text2sql (`services/text2sql`: `text2sql`, `text2sql-worker`, `text2sql-db`, `qdrant`). Envoy là cổng vào duy nhất, RabbitMQ chở sự kiện, mỗi service một database. Lý do chia và lộ trình: [target.md](target.md). Gateway, sự kiện, saga: mục 6, 5 và 7 của [target.md](target.md).
+Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `replay`), copilot, notification, và text2sql (`services/text2sql`: `text2sql`, `text2sql-worker`, `text2sql-db`, `qdrant`). Envoy là cổng vào của 79 thao tác nghiệp vụ từ web và Android. RabbitMQ chở sự kiện, mỗi service sở hữu cơ sở dữ liệu riêng. Lý do chia và lộ trình: [target.md](target.md). Gateway, sự kiện, saga: mục 6, 5 và 7 của [target.md](target.md).
 
 ## Sơ đồ
 
@@ -22,7 +22,7 @@ Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `repla
 | `notification` | Tùy chọn, mã thiết bị, hàng gửi, thư cảnh báo, thư tuần, đẩy FCM HTTP v1, Telegram. `notification-db` | `services/notification` |
 | `db` | TimescaleDB của energy | `docker-compose.yml` |
 | `rabbitmq` | Exchange `wattprint.events` | `libs/wattprint_common/wattprint_common/events.py` |
-| Keycloak | Realm `wattprint`, Postgres riêng. Chi tiết: [keycloak.md](../auth/keycloak.md) | `keycloak/realm/` |
+| Keycloak | Keycloak 26.4.7 chạy realm `wattprint` với Postgres riêng. `account` dùng Keycloak Admin API cho cài đặt tài khoản trên web và Android. Chi tiết: [keycloak.md](../auth/keycloak.md) | `keycloak/realm/` |
 | `text2sql` | Hỏi đáp SQL trên bản đọc riêng; `text2sql-worker` kéo số liệu qua `/internal/export` và index vào `qdrant`. `text2sql-db`. Chi tiết: [README](../../../services/text2sql/README.md) | `services/text2sql` |
 
 ## Tác vụ nền
@@ -42,7 +42,7 @@ Worker `insight` kiểm tra mỗi `insight_poll_s` (60 giây) tác vụ nào đ�
 | `cleanup` | 24 giờ | Xóa dữ liệu theo bậc thời hạn, chỉ khi `RETENTION_TIERS=true` |
 | `nilm_lag` | 24 giờ | Phát sự kiện khi NILM chậm hơn công tơ 20 ngày; service notification báo Telegram cho người bảo trì |
 
-Nguồn: `services/core/app/modules/insight/worker.py`, `services/jobs.py` cùng mô-đun.
+Nguồn: `services/core/app/modules/insight/worker.py`, `services/core/app/modules/insight/services/jobs.py`.
 
 ## Wappi
 

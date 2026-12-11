@@ -21,7 +21,7 @@ Notification lưu tùy chọn thông báo và mã thiết bị của từng ngư
 
 - Consumer tạo một bản ghi cho mỗi nhà, nguyên nhân và ngày theo giờ Việt Nam.
 - Tiến trình gửi bỏ cảnh báo cũ hơn một ngày hoặc không còn mở.
-- Người nhận phải còn hoạt động, đã đồng ý email và không phải viewer.
+- Người nhận phải còn hoạt động, có vai trò khác `viewer` và đủ điều kiện theo tùy chọn hoặc sở hữu watch. Kênh email cần đồng ý gửi thư. Kênh đẩy dùng token Android đã đăng ký.
 - Cảnh báo từ watch chỉ tới chủ watch.
 - Cảnh báo sắp lên bậc cần `notify_tier`. Cảnh báo khác cần `notify_anomaly`.
 - Thành viên mức `daily` nhận thư chung, không có thiết bị, công suất hay thời gian. Thành viên mức `full` nhận chi tiết.
@@ -36,7 +36,7 @@ Notification lưu tùy chọn thông báo và mã thiết bị của từng ngư
 
 - Tiến trình kiểm mỗi 5 phút, từ 08:00 đến hết thứ Hai.
 - Mỗi người có một bản ghi cho mỗi tuần.
-- Người nhận cần đang hoạt động, đã đồng ý email, có nhà và không phải viewer.
+- Người nhận cần đang hoạt động, có nhà và có vai trò khác `viewer`. Email cần sự đồng ý. Android nhận thông báo qua FCM và xem lại trong danh sách.
 - Thư nêu điện năng tuần trước và mức đổi so với tuần trước đó nếu có số nền.
 - Thư thêm tiền điện đến nay và số cảnh báo đang mở khi có.
 - Lỗi của một người không chặn người khác và được thử lại ở lượt sau.
@@ -61,8 +61,8 @@ Máy chủ thư được cấu hình bằng các biến `SMTP_*`. Bản dev dùn
 
 | Tên | Việc làm | Nguồn |
 |---|---|---|
-| Sender | Mỗi 5 giây tách bản ghi của nhà thành thư và gửi. Mỗi ngày dọn nhật ký cũ | [Sender](../../../services/notification/notification_service/services/sender.py) |
-| Weekly | Mỗi 5 phút xếp thư tuần khi đến giờ | [Weekly](../../../services/notification/notification_service/services/weekly.py) |
+| Sender | Mỗi 5 giây xếp thông báo cho từng người nhận và gửi qua kênh đã đăng ký. Mỗi ngày dọn nhật ký cũ | [Sender](../../../services/notification/notification_service/services/sender.py) |
+| Weekly | Mỗi 5 phút kiểm tra thời điểm xếp tổng kết tuần | [Weekly](../../../services/notification/notification_service/services/weekly.py) |
 | `notification.alerts` | Nhận `energy.alert.opened` | [Consumers](../../../services/notification/notification_service/services/consumers.py) |
 | `notification.ops` | Nhận `energy.nilm.lagging` và `copilot.feedback.negative` | [Consumers](../../../services/notification/notification_service/services/consumers.py) |
 | `notification.guest` | Nhận `account.guest.expired` và xóa dữ liệu của khách | [Consumers](../../../services/notification/notification_service/services/consumers.py) |
@@ -71,7 +71,7 @@ Consumer chỉ chạy khi có `RABBITMQ_URL`. Khi broker lỗi, consumer chờ t
 
 ## API do module sở hữu
 
-Notification có 11 decorator trong `preference.py`, `notification.py`, `internal.py` và `health.py`. Tiền tố service là `/api/v1`. Envoy chuyển các route công khai đến Notification và chặn route nội bộ từ ngoài. [Service main](../../../services/notification/notification_service/main.py) · [Envoy](../../../envoy/envoy.yaml)
+Envoy chuyển 8 thao tác công khai đến `notification`. Service có 11 decorator trong `preference.py`, `notification.py`, `internal.py` và `health.py`. Tiền tố service là `/api/v1`. Envoy chuyển các route công khai đến Notification và chặn route nội bộ từ ngoài. [Service main](../../../services/notification/notification_service/main.py) · [Envoy](../../../envoy/envoy.yaml)
 
 | Method và đường dẫn | Handler | Quyền | Màn hoặc bên gọi |
 |---|---|---|---|
@@ -95,7 +95,7 @@ Notification có 11 decorator trong `preference.py`, `notification.py`, `interna
 | `GET /api/v1/internal/homes/{home_id}/recipients` · `GET /api/v1/internal/users/{user_id}/recipient` | Notification lấy người nhận và kiểm lại từng người, dùng `X-Service-Key` | [Account internal](../../../services/account/account_service/routes/internal.py) |
 | `GET /api/v1/internal/alerts/{alert_id}/status` · `GET /api/v1/internal/homes/{home_id}/weekly-summary` | Sender và weekly hỏi Core. `404` khi cảnh báo không còn, `422 bad_week` khi tuần sai định dạng | [Core internal](../../../services/core/app/modules/insight/routes/internal.py) |
 | SMTP | Gửi email | [Sender](../../../services/notification/notification_service/services/sender.py) |
-| FCM HTTP v1 | Gửi thông báo đẩy tới thiết bị Android, cần `FCM_PROJECT_ID` và tệp ADC/service-account (`GOOGLE_APPLICATION_CREDENTIALS` hoặc `FCM_CREDENTIALS_FILE`); tắt khi chưa cấu hình | [FCM](../../../services/notification/notification_service/services/fcm.py) |
+| FCM HTTP v1 | Gửi thông báo đẩy tới thiết bị Android, dùng Application Default Credentials cho dự án Firebase `wattprint-8de4f`. Cấu hình đọc đường dẫn ADC từ `FCM_CREDENTIALS_FILE` hoặc `GOOGLE_APPLICATION_CREDENTIALS` | [FCM](../../../services/notification/notification_service/services/fcm.py) |
 | Telegram `sendMessage` | Gửi tin cho vận hành, cần `FEEDBACK_TELEGRAM_TOKEN` và `FEEDBACK_TELEGRAM_CHAT` | [Sender](../../../services/notification/notification_service/services/sender.py) |
 
 <a id="man-hinh"></a>

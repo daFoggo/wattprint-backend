@@ -1,10 +1,10 @@
 # WattPrint backend
 
 API, worker và cơ sở dữ liệu của WattPrint: đọc công tơ tổng của hộ gia đình, tách điện từng thiết bị (NILM), tính hóa đơn theo biểu giá bậc thang, dự báo cuối kỳ, cảnh báo, và trợ lý Wappi trả lời bằng dữ liệu của chính nhà đó.
-FastAPI, TimescaleDB và Keycloak, chạy bằng Docker Compose.
+FastAPI, TimescaleDB và Keycloak chạy bằng Docker Compose. Web và ứng dụng Android dùng chung API production tại `https://api-wattprint.ript.vn` và Keycloak tại `https://auth-wattprint.ript.vn`. Mở [Dashboard](https://wattprint-dashboard.vercel.app/).
 
 - Repo này trên GitHub là `daFoggo/wattprint-backend`, thư mục local là `wattprint-fastapi`.
-- Web dashboard: repo `wattprint-web` (https://github.com/daFoggo/wattprint-nextjs). Trong bản nộp, cả hai nằm cạnh nhau và chạy chung bằng `./setup.sh` ở thư mục gốc.
+- Ứng dụng khách gồm [Dashboard Next.js](https://github.com/daFoggo/wattprint-nextjs) và Android Expo.
 - Dịch vụ text2sql mà Wappi dùng cho câu hỏi dữ liệu tự do nằm trong repo này: [services/text2sql](services/text2sql/README.md).
 
 ## Chạy nhanh
@@ -60,11 +60,13 @@ Chi tiết: [docs/system/architecture/README.md](docs/system/architecture/README
 | `account-db` | PostgreSQL 18 | 21112 (loopback) | Cơ sở dữ liệu riêng của account; container account tự chạy `alembic upgrade head` (`services/account/alembic`) |
 | `copilot-db` | PostgreSQL 18 + pgvector | 21113 (loopback) | Cơ sở dữ liệu riêng của copilot; container copilot tự chạy `alembic upgrade head` (`services/copilot/alembic`) |
 | `db` | TimescaleDB 2.31 trên PostgreSQL 18, pgvector | 21096 | Cơ sở dữ liệu của energy |
-| `keycloak` + `keycloak-db` | Keycloak 26.2 và Postgres riêng | 21095 | Đăng nhập, người dùng, vai trò. Realm `wattprint` được nạp từ `keycloak/realm/` ở lần chạy đầu |
+| `keycloak` + `keycloak-db` | Keycloak 26.4.7 và Postgres riêng | 21095 | Đăng nhập, người dùng, vai trò. Realm `wattprint` được nạp từ `keycloak/realm/` ở lần chạy đầu |
 | `mailpit` | Mailpit | 21099 | Hộp thư thử: thư xác nhận, đặt lại mật khẩu, cảnh báo |
 | `replay` | `scripts.replay_refit` | không | Phát lại dữ liệu CSV của các nhà demo như công tơ thật, mỗi 5 giây |
 | `insight` | `app.modules.insight.worker` | không | Hóa đơn, dự báo, cảnh báo, kế hoạch. Mỗi việc chạy theo nhịp riêng và có khóa advisory để chỉ một bản chạy |
 | `nilm` | `app.modules.nilm.worker`, PyTorch CPU | không | Tách điện từng thiết bị từ công tơ tổng |
+
+Envoy phục vụ 79 thao tác nghiệp vụ. Web dùng Next.js App Router và React. Android dùng Expo SDK 58, React Native 0.88.2, React 19.3 và Hermes. Expo Router tổ chức màn hình, `expo-auth-session` mở Keycloak PKCE, `expo-notifications` nhận FCM và `expo-audio` thu và phát giọng nói. `account` cung cấp cài đặt tài khoản cho web và Android qua Keycloak Admin API. `notification` gửi thư cho web và thông báo FCM cho Android, đồng thời lưu danh sách thông báo và trạng thái đọc trong app.
 
 ### Đường đi của dữ liệu
 
@@ -81,9 +83,9 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 - **Công cụ trước, mô hình sau**: mọi con số đến từ 17 công cụ xác định (`services/copilot/copilot_service/services/tools.py`): `devices_breakdown`, `current_bill`, `bill_forecast`, `bill_history`, `device_forecast`, `explain_usage`, `compare_periods`, `weather`, `cohort`, `alerts`, `standby`, `query_data`, `search_documents`, `propose_plan`, `create_watch`, `list_watches`, `cancel_watch`. Mô hình chỉ lập kế hoạch và diễn đạt.
 - **Vòng lặp**: tối đa 4 lần gọi công cụ, rồi một lượt trả lời không có công cụ. Lịch sử giữ 12 tin nhắn, kết quả công cụ cắt ở 6.000 ký tự.
 - **Nhà cung cấp LLM** theo thứ tự `COPILOT_LLM_ORDER` (mặc định `openrouter`, tên lạ bị bỏ qua): nhà cung cấp lỗi cứng được nghỉ 60 giây; lỗi trước chữ đầu tiên thì chuyển sang nhà tiếp theo.
-- **An toàn**: dữ liệu cá nhân (email, thẻ, CCCD, số điện thoại, số tài khoản) trong câu hỏi gõ vào được thay bằng nhãn theo mẫu trước khi lưu hay gửi (`services/privacy.py`; không áp cho âm thanh gốc, không nhận ra tên và địa chỉ, câu trả lời cũ và kết quả công cụ gửi lại không che); regex chặn prompt injection chạy trước, Llama Guard (`COPILOT_GUARD_MODEL`) chạy song song với lượt LLM đầu và không chữ nào hiện ra trước khi guard trả lời (`services/guard.py`). Công cụ chỉ đọc nhà đang hỏi.
+- **An toàn**: dữ liệu cá nhân (email, thẻ, CCCD, số điện thoại, số tài khoản) trong câu hỏi gõ vào được thay bằng nhãn theo mẫu trước khi lưu hay gửi (`services/copilot/copilot_service/services/privacy.py`; không áp cho âm thanh gốc, không nhận ra tên và địa chỉ, câu trả lời cũ và kết quả công cụ gửi lại không che); regex chặn prompt injection chạy trước, Llama Guard (`COPILOT_GUARD_MODEL`) chạy song song với lượt LLM đầu và không chữ nào hiện ra trước khi guard trả lời (`services/copilot/copilot_service/services/guard.py`). Công cụ chỉ đọc nhà đang hỏi.
 - **Câu hỏi dữ liệu tự do** (`query_data`): gửi dịch vụ text2sql một claim ký (nhà, mức chi tiết, hạn 5 phút) cùng `X-Service-Key`. text2sql không chạm database nào ở đây: nó trả lời từ bản đọc riêng, kéo qua `GET /internal/export/{dataset}`; số theo giờ chỉ khi nhà đặt "theo giờ" (`ai_detail`, mặc định `COPILOT_AI_DETAIL_DEFAULT=daily`). View `copilot_ro` ở đây chỉ còn phục vụ SQL của theo dõi tùy chỉnh.
-- **Đồng ý và gửi ra ngoài**: lời gọi tới OpenRouter, OpenWeather, Telegram, text2sql đi qua `libs/wattprint_common/wattprint_common/outbound.py` (ghi `tb_outbound_log`, không ghi nội dung); thư cảnh báo, thư tuần và Telegram do service notification gửi và tự ghi nhật ký (`/users/me/outbound` ghép hai nguồn); đăng nhập và mail tài khoản của Keycloak/Google không ghi. Lời gọi OpenRouter yêu cầu không lưu, không huấn luyện. Giọng nói cũng chạy qua OpenRouter, kèm `provider: {zdr: true, data_collection: "deny"}`. Một đồng ý `wappi` phủ cả chat và giọng nói (các route kiểm `wappi`; `voice` còn trong bảng và API đồng ý nhưng không route nào kiểm), cùng `email` (`/users/me/consents`; phiên bản `2026-12-02`; chặn khi `CONSENT_ENFORCED=true`, đang bật trên prod; mặc định tắt); người dùng xem 30 ngày nhật ký ở `/users/me/outbound`, hệ thống giữ 90 ngày.
+- **Đồng ý và gửi ra ngoài**: lời gọi tới OpenRouter, OpenWeather, Telegram, text2sql đi qua `libs/wattprint_common/wattprint_common/outbound.py` (ghi `tb_outbound_log`, không ghi nội dung); email và FCM cho cảnh báo và tổng kết tuần, cùng Telegram vận hành, do `notification` gửi và tự ghi nhật ký (`account` ghép nhật ký các service tại `/users/me/outbound`); đăng nhập và mail tài khoản của Keycloak/Google không ghi. Lời gọi OpenRouter yêu cầu không lưu, không huấn luyện. Giọng nói cũng chạy qua OpenRouter, kèm `provider: {zdr: true, data_collection: "deny"}`. Một đồng ý `wappi` phủ cả chat và giọng nói (các route kiểm `wappi`; `voice` còn trong bảng và API đồng ý nhưng không route nào kiểm), cùng `email` (`/users/me/consents`; phiên bản `2026-12-02`; chặn khi `CONSENT_ENFORCED=true`, đang bật trên prod; mặc định tắt); người dùng xem 30 ngày nhật ký ở `/users/me/outbound`, hệ thống giữ 90 ngày.
 - **Xóa lịch sử**: `DELETE /homes/current/history?before=YYYY-MM-DD` (chủ nhà, không áp cho nhà demo), `DELETE /copilot/conversations` (trò chuyện của người gọi).
 - **Quyền riêng tư**: thời hạn theo bậc đã áp ngày 28/11/2026 (số thô 30 ngày, phút 90, giờ 400, ngày 800, lượt bật/tắt 90); việc dọn hằng đêm cho bảng thường bật bằng `RETENTION_TIERS=true` (đang bật trên prod, mặc định tắt). Hiện trạng và giới hạn: [docs/eval/legal/privacy.md](docs/eval/legal/privacy.md).
 - **Hỏi đáp văn bản pháp luật** (`search_documents`): tìm kết hợp từ khóa và vector trong `tb_chunk` (embedding `baai/bge-m3` qua OpenRouter), luôn ưu tiên biểu giá mới nhất. Chi tiết: `docs/eval/wappi/rag.md`. Nạp văn bản: `services/copilot/scripts/ingest_documents.py` (chạy trong container `copilot`) từ `docs/eval/legal/sources/`.
@@ -103,8 +105,6 @@ Phần này nói về database `db` của energy; account, copilot, notification
 - Migration viết tay (hypertable, bảng tổng hợp, quyền và view cần DDL tường minh): 3 revision nền ở `services/core/alembic/versions/` và các revision còn lại ở `services/core/alembic/versions/{public,ai,updates}`, cùng một chuỗi, một head. Đếm: `find services/core/alembic/versions -name "*.py" | wc -l`.
 
 ## Cài đặt và chạy
-
-> Trong bản nộp, bỏ qua phần này và chạy `./setup.sh` ở thư mục gốc: script tự làm các bước dưới đây, kể cả giải nén dữ liệu và nạp nhà demo.
 
 ### Yêu cầu
 
@@ -231,7 +231,7 @@ docs/                thiết kế, đánh giá, nguồn văn bản pháp luật,
 services/core/tests/ + tests/contract/
 ```
 
-Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `routes/__init__.py` xuất `router = APIRouter(prefix="/x", tags=["x"])`, thêm vào danh sách router ở `services/core/app/main.py`.
+Thêm mô-đun: thêm thư mục con trong `services/core/app/modules/`, `routes/__init__.py` xuất `router = APIRouter(prefix="/x", tags=["x"])`, thêm vào danh sách router ở `services/core/app/main.py`.
 
 ## Tài liệu
 
@@ -243,7 +243,7 @@ Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `
 - [docs/eval/wappi/eval.md](docs/eval/wappi/eval.md), [docs/eval/wappi/rag.md](docs/eval/wappi/rag.md): đánh giá Wappi và tìm kiếm văn bản.
 - [docs/eval/nilm/datasets.md](docs/eval/nilm/datasets.md), [docs/eval/nilm/eval.md](docs/eval/nilm/eval.md): dữ liệu và đánh giá NILM.
 - [docs/eval/legal/basis.md](docs/eval/legal/basis.md): căn cứ pháp lý của biểu giá và VAT.
-- Sơ đồ (`.html` nguồn kèm `.svg`) nằm trong thư mục `diagrams/` cạnh tài liệu dùng nó, xem [mục lục](docs/README.md).
+- Sơ đồ (`.html` nguồn kèm `.svg`) nằm trong thư mục sơ đồ cạnh tài liệu dùng nó, xem [mục lục](docs/README.md).
 
 ## Chi tiết kỹ thuật
 
@@ -278,7 +278,7 @@ Thêm mô-đun: tạo `services/core/app/modules/x/` như các mô-đun khác, `
 
 The gateway serves no Swagger UI or OpenAPI (`/docs`, `/redoc`, `/openapi.json` answer 404, on purpose); read the schema with `services/core/scripts/export_openapi.py` and call the API with an access token taken from a login through the web dashboard.
 
-#### Hardening before production
+#### Keycloak hardening
 
 Known deviations from Keycloak/OAuth best practice, kept on purpose for development:
 
@@ -291,9 +291,9 @@ Known deviations from Keycloak/OAuth best practice, kept on purpose for developm
 ### Migrations and tests
 
 Revisions are hand-written (not autogenerate), because hypertables, continuous aggregates, grants and
-cross-schema views need explicit DDL. Put new public business objects in `versions/public/`, new AI
-objects in `versions/ai/`, and changes to existing objects or the shared linear migration flow in
-`versions/updates/`. The three folders and the three base revisions in `services/core/alembic/versions/` feed the same Alembic revision chain.
+cross-schema views need explicit DDL. Put new public business objects in `services/core/alembic/versions/public/`, new AI
+objects in `services/core/alembic/versions/ai/`, and changes to existing objects or the shared linear migration flow in
+`services/core/alembic/versions/updates/`. The three folders and the three base revisions in `services/core/alembic/versions/` feed the same Alembic revision chain.
 
 ```bash
 docker compose exec api alembic -c services/core/alembic.ini revision -m "initial module" --version-path services/core/alembic/versions/public

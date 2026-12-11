@@ -4,7 +4,7 @@ How WattPrint signs users in and checks who they are: the realm, the five client
 
 ## Containers and clients
 
-Keycloak 26.4 (pinned to `quay.io/keycloak/keycloak:26.4.7` for `kc_action=idp_link:google`) runs in `docker-compose.yml` (`keycloak` and `keycloak-db`) with `start --import-realm`. It imports realm `wattprint` from `keycloak/realm/wattprint-realm.json`. Dev port is 11095 (`KEYCLOAK_PORT`). Upgrading from 26.2 to 26.4.7 runs Liquibase schema migrations automatically on startup; database schema upgrades are not reversible in place, so always take a `pg_dump` of `keycloak-db` before upgrading.
+Keycloak 26.4.7 (pinned to `quay.io/keycloak/keycloak:26.4.7` for `kc_action=idp_link:google`) runs in `docker-compose.yml` (`keycloak` and `keycloak-db`) with `start --import-realm`. It imports realm `wattprint` from `keycloak/realm/wattprint-realm.json`. Production uses `https://auth-wattprint.ript.vn`. The container listens on port 11095 (`KEYCLOAK_PORT`). Demo Compose publishes port 21095. Upgrading from 26.2 to 26.4.7 runs Liquibase schema migrations automatically on startup; database schema upgrades are not reversible in place, so always take a `pg_dump` of `keycloak-db` before upgrading.
 
 | Client | Type | Used by | Notes |
 |---|---|---|---|
@@ -37,9 +37,9 @@ Realm settings that matter:
 | Side | Checks | Source |
 |---|---|---|
 | Envoy | RS256 signature by JWKS, `iss`, `aud`, `exp` (`jwt_authn`) | `envoy/envoy.yaml` |
-| FastAPI | `typ` = `Bearer`, `azp` in `KEYCLOAK_CLIENT_IDS` in `/internal/authz`; without the gateway (`TRUST_GATEWAY_HEADERS` off) the full check, signature included | `services/account/account_service/routes/internal.py`, `services/token.py` |
-| Web | `iss`, `exp`, `sub`, `typ`, `azp` = `KEYCLOAK_CLIENT_ID`. It does not check `aud` | `wattprint-nextjs/packages/auth/src/keycloak/jwks.ts` |
-| Mobile | does not verify tokens. It stores the refresh token in SecureStore and sends the access token to the API | `wattprint-expo/src/lib/auth-client.ts`, `auth-service.ts` |
+| FastAPI | `typ` = `Bearer`, `azp` in `KEYCLOAK_CLIENT_IDS` in `/internal/authz`; without the gateway (`TRUST_GATEWAY_HEADERS` off) the full check, signature included | `services/account/account_service/routes/internal.py`, `services/account/account_service/services/token.py` |
+| Web | `iss`, `exp`, `sub`, `typ`, `azp` = `KEYCLOAK_CLIENT_ID`. It does not check `aud` | [JWKS client](../../../../wattprint-nextjs/packages/auth/src/keycloak/jwks.ts) |
+| Mobile | does not verify tokens. It stores the refresh token in SecureStore and sends the access token to the API | [Expo auth client](../../../../wattprint-expo/src/lib/auth-client.ts), [auth service](../../../../wattprint-expo/src/lib/auth-service.ts) |
 | text2sql | no JWT. Every route but health needs `X-Service-Key` (`TEXT2SQL_SERVICE_KEY`); an empty key stops the service from starting. Chat also checks the signed claim | `services/text2sql/text2sql_service/dependencies.py`, `modules/text2sql/services/claim_scope.py` |
 
 FastAPI on the first valid request makes the `tb_users` row with a local UUIDv7 `id` and stores `sub` in `keycloak_sub` (`provision_user`). Errors: behind Envoy a bad token or a JWKS that cannot be fetched gives 401 `invalid_credentials` from the gateway (a dead `/internal/authz` gives 503 `gateway_unavailable`); a bare api answers 503 for an unreachable JWKS and 401 for a bad token; an inactive user gives 403 `inactive_user`, an email that belongs to another `sub` gives 409 `email_taken`.
@@ -50,7 +50,7 @@ Roles come from `realm_access.roles`. The backend reads only `admin` (`GET /user
 
 | Client | Sign-in | Session | Sign-out |
 |---|---|---|---|
-| Web | server actions `signInWithGoogleAction` and `signInWithEmailAction`, callback `web:apps/dashboard/app/auth/callback/route.ts` | httpOnly cookies `nmb-dashboard-auth.{access,refresh,id}`. `proxy.ts` refreshes when under 60 s is left | RP-initiated: `id_token_hint` and `post_logout_redirect_uri` (`/sign-in`, `/en/sign-in` on the client). Back-channel POST when the id cookie is missing |
+| Web | server actions `signInWithGoogleAction` and `signInWithEmailAction`, callback `web:apps/dashboard/app/auth/callback/route.ts` | httpOnly cookies `nmb-dashboard-auth.{access,refresh,id}`. The [Dashboard proxy](../../../../wattprint-nextjs/apps/dashboard/proxy.ts) refreshes when under 60 s is left | RP-initiated: `id_token_hint` and `post_logout_redirect_uri` (`/sign-in`, `/en/sign-in` on the client). Back-channel POST when the id cookie is missing |
 | Mobile | system browser, PKCE, always `kc_idp_hint=google`; demo guests: no browser, see below | refresh token in SecureStore, access token in memory | back-channel POST of the refresh token, best effort |
 
 The web verifies the access token locally. It never calls Keycloak to learn who the user is. A 401 from FastAPI sends the user to `/auth/expired`, which clears the cookies. Details: [authentication.md](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/authentication.md).
@@ -68,7 +68,7 @@ The web verifies the access token locally. It never calls Keycloak to learn who 
 
 A viewer gets 403 `home_read_only` on every write to the home. No alert or weekly mail goes to a viewer.
 
-Guest flow, from `services/account/account_service/routes/demo.py` and `services/demo.py`:
+Guest flow, from `services/account/account_service/routes/demo.py` and `services/account/account_service/services/demo.py`:
 
 1. Web only. The dashboard sends `X-Demo-Secret` (the `wattprint-web` client secret). A wrong value gives 403 `demo_forbidden`. It also sends `X-Demo-Visitor`, the visitor address.
 2. FastAPI logs in as `wattprint-demo-admin` and creates the user `guest-<hex>@guest.wattprint.local` with a random password that is never stored.
@@ -172,7 +172,7 @@ To re-import the realm, remove the `keycloak` and `keycloak-db` containers and t
 
 ## Open items
 
-- Before production: rate-limit `/login-actions/registration` and `/login-actions/reset-credentials` at the reverse proxy, add a captcha to sign-up, set real `SMTP_*` with SPF and DKIM.
+- At the reverse proxy, rate-limit `/login-actions/registration` and `/login-actions/reset-credentials` at the reverse proxy, add a captcha to sign-up, set real `SMTP_*` with SPF and DKIM.
 - `default-roles-wattprint` keeps `offline_access`. Drop it if no client needs offline tokens.
 - `sslRequired` is `external`. Production needs a domain, HTTPS and `sslRequired=all`.
 - An access token stays valid until `exp` after sign-out. There is no revocation check.

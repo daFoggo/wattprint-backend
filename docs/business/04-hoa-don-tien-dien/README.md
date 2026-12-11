@@ -6,7 +6,7 @@ Thành viên hộ, kể cả viewer demo, xem tiền điện ước tính, các 
 
 | Mã | Nghiệp vụ và người thực hiện | Quy tắc | API | Màn |
 |---|---|---|---|---|
-| 04-NV-01 | Tính kỳ hiện tại. Thành viên. | Kỳ bắt đầu ở ngày chốt của hộ, mặc định ngày 1, theo giờ Việt Nam.<br>Core cộng kWh công tơ chính, áp giá bậc thang và VAT.<br>Tiền hôm nay là phần tiền kỳ tăng thêm nhờ điện hôm nay.<br>Khi giá đổi giữa kỳ, Core chia kWh và ngưỡng bậc theo số ngày của từng biểu giá.<br>Thang bậc trên màn dùng giá hiện hành, nên tổng các bậc có thể lệch.<br>Hộ thiếu biểu giá trả 404 `tariff_not_found`. [Tính tiền][bill] | `GET /billing/current` | 04-MH-01 |
+| 04-NV-01 | Tính kỳ hiện tại. Thành viên. | Kỳ bắt đầu ở ngày chốt của hộ, mặc định ngày 1, theo giờ Việt Nam.<br>Core cộng kWh công tơ chính, áp giá bậc thang và VAT.<br>Tiền hôm nay là phần tiền kỳ tăng thêm nhờ điện hôm nay.<br>Khi giá đổi giữa kỳ, Core chia kWh và ngưỡng bậc theo số ngày của từng biểu giá.<br>Web và Android ước tính tiền thiết bị và phòng bằng đơn giá bình quân, lấy tổng tiền chia cho kWh của chính kỳ hóa đơn.<br>Thang bậc trên màn dùng giá hiện hành, nên tổng các bậc có thể lệch.<br>Hộ thiếu biểu giá trả 404 `tariff_not_found`. [Tính tiền][bill] | `GET /billing/current` | 04-MH-01 |
 | 04-NV-02 | Lưu và xem kỳ đã kết thúc. Insight worker, thành viên. | Job `bills` chạy mỗi giờ và tính lại tối đa 25 kỳ, gồm kỳ đang chạy.<br>Mỗi hóa đơn lưu kèm phần phân bổ theo thiết bị.<br>Kỳ thiếu biểu giá bị bỏ qua.<br>Đổi ngày chốt làm worker xóa các kỳ không còn khớp.<br>Độ phủ dưới 95% cho trạng thái `partial`. Kỳ đủ phủ là `open` hoặc `closed`.<br>API trả các kỳ đã qua, cũ trước. [Tính tiền][bill] · [Lịch sử][history] · [Lịch job][worker] | `GET /billing/history` | 04-MH-01 |
 | 04-NV-03 | Dự báo tổng tiền cuối kỳ. Thành viên, insight worker. | Core cộng điện đã dùng với dự báo phần còn lại.<br>Cách `context` cần mô hình không thua trung bình theo thứ khi kiểm định.<br>Cách `weekday` lấy trung bình theo thứ của 28 ngày gần nhất.<br>Chi tiết ở [mục dự báo cuối kỳ](#du-bao). | `GET /billing/forecast` | 04-MH-01 |
 | 04-NV-04 | Dự báo và gợi ý theo thiết bị. Thành viên. | Core dự báo 7 ngày từ ngày mai và phần còn lại của kỳ.<br>Cần dự báo của hộ có kWh dương.<br>Thiết bị `other` và thiết bị không có mô hình bị bỏ.<br>Mô hình thua khi kiểm định thì Core dùng trung bình theo thứ và giờ.<br>Mỗi thiết bị có mức tin cậy và tối đa ba lý do thay đổi.<br>Gợi ý gồm giảm lượt giặt hoặc rửa, đun vừa đủ, kiểm tra tủ lạnh và chỉnh lò sưởi.<br>Core chỉ nêu gợi ý tiết kiệm từ 5.000 đồng theo cấu hình.<br>Mỗi thiết bị có tối đa ba gợi ý. [Dự báo thiết bị][devforecast] · [Chọn phương pháp][deviceoutlook] | `GET /billing/devices/forecast` | Thống kê, chi tiết thiết bị, Kế hoạch |
@@ -36,7 +36,7 @@ Thành viên hộ, kể cả viewer demo, xem tiền điện ước tính, các 
 | `GET /api/v1/billing/forecast` | [`bill.py:forecast`][route] | Thành viên | 04-MH-01, [Thống kê][stats], [Kế hoạch][plan] |
 | `GET /api/v1/billing/devices/forecast` | [`bill.py:device_forecast`][route] | Thành viên | [Thống kê][stats], [chi tiết thiết bị][device], [Kế hoạch][plan] |
 
-Web gọi qua [`billing/queries.ts`][queries] và [`billing/server.ts`][server]. [Watch][watches], [kế hoạch][plans] và [detector][detectors] gọi thẳng hàm tính hóa đơn trong Core.
+Web gọi qua [Truy vấn hóa đơn][queries] và [Trình gọi API][server]. [Watch][watches], [kế hoạch][plans] và [detector][detectors] gọi thẳng hàm tính hóa đơn trong Core.
 
 ## Màn hình
 

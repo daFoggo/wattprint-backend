@@ -7,7 +7,7 @@ Tài liệu này mô tả database as-built của backend: lưu gì, dữ liệu
 | Database | Service | Cây alembic | Bảng |
 |---|---|---|---|
 | `db` | energy (`api`, `replay`, `insight`, `nilm`) | `services/core/alembic` | mọi bảng còn lại |
-| `account-db` | account | `services/account/alembic` | `tb_users`, `tb_consent`, `tb_home_member`, `tb_home_invite`, `tb_deletion_saga`, `tb_guest_provision`, `tb_outbox`, `tb_processed_message` |
+| `account-db` | account | `services/account/alembic` | `tb_users`, `tb_consent`, `tb_account_codes`, `tb_account_audit`, `tb_home_member`, `tb_home_invite`, `tb_deletion_saga`, `tb_guest_provision`, `tb_outbox`, `tb_processed_message` |
 | `copilot-db` | copilot | `services/copilot/alembic` | `ai.ai_*`, `tb_document`, `tb_chunk`, `tb_outbound_log`, `tb_outbox`, `tb_processed_message`, `tb_idempotency` |
 | `notification-db` | notification | `services/notification/alembic` | tùy chọn, hàng chờ, sổ gửi |
 | `text2sql-db`, `qdrant` | text2sql (`text2sql`, `text2sql-worker`) | `services/text2sql/alembic` | metadata, từ điển, bản đọc `analytics`; vector nằm ở Qdrant |
@@ -38,10 +38,10 @@ Database `db`, đếm ngày 2026-12-04.
 | Hypertable | 3: `tb_reading` (chunk 1 ngày), `tb_device_estimate` (1 ngày), `tb_device_cycle` (30 ngày) | `timescaledb_information.dimensions` |
 | Continuous aggregate | 6: `reading_{1m,1h,1d}`, `device_estimate_{1m,1h,1d}` | `timescaledb_information.continuous_aggregates` |
 | Policy job | 14: 4 nén, 6 refresh, 4 retention | `timescaledb_information.jobs` |
-| Revision Alembic | 64 file: 3 ở gốc, 32 ở `public/`, 9 ở `ai/`, 20 ở `updates/` | `ls services/core/alembic/versions` |
+| Revision Alembic | 64 file: 3 ở gốc, 32 ở `services/core/alembic/versions/public/`, 9 ở `services/core/alembic/versions/ai/`, 20 ở `services/core/alembic/versions/updates/` | `ls services/core/alembic/versions` |
 | Head | `b4e1c7a9d302`, một head duy nhất; database dev đang ở head | `alembic heads`, `select version_num from alembic_version` |
 
-Chuỗi revision là một đường thẳng. Thư mục con chỉ phân loại file, không tạo nhánh. Revision mới đặt ở `updates/` (đổi đối tượng đã có) hoặc `public/` và `ai/` (đối tượng mới), `down_revision` là head hiện tại. Không sửa revision đã áp.
+Chuỗi revision là một đường thẳng. Thư mục con chỉ phân loại file, không tạo nhánh. Revision mới đặt ở `services/core/alembic/versions/updates/` (đổi đối tượng đã có) hoặc `services/core/alembic/versions/public/` và `services/core/alembic/versions/ai/` (đối tượng mới), `down_revision` là head hiện tại. Không sửa revision đã áp.
 
 ## Vì sao energy giữ một database
 
@@ -78,11 +78,13 @@ Các khóa ngoại khác (đọc từ `pg_constraint`):
 
 ## Các bảng theo nhóm
 
+Revision `b7e3c1a84d20` của `account` tạo `tb_account_codes` để lưu mã xác minh và token step-up đã băm, cùng `tb_account_audit` để ghi thao tác bảo mật. Revision `7f4c2a8e9b10` của `notification` tạo `tb_device_token` và thêm nội dung hiển thị, đích điều hướng và `read_at` vào `tb_notification`.
+
 Tên bảng của account (`tb_users`, `tb_consent`, thành viên, lời mời) và của copilot (`ai.ai_*`, `tb_document`, `tb_chunk`) nay sống ở database riêng. Cột ID dùng `uuid`, mặc định `uuidv7()` (ID lộ thời điểm tạo nên không phải bí mật). `tb_scope_token.token` cố ý là `gen_random_uuid()` (v4) vì là bearer token. Tiền là `numeric`, công suất `real` (W), năng lượng suy ra `double precision`, thời gian là `timestamptz` UTC, ngày cắt theo `Asia/Ho_Chi_Minh`.
 
 | Nhóm | Bảng | Ghi chú |
 |---|---|---|
-| Người dùng | `tb_outbound_log` | `tb_outbound_log` ghi mỗi lần gửi dữ liệu ra ngoài, không ghi nội dung. Tài khoản, đồng ý và thành viên (`tb_users`, `tb_consent`, `tb_home_member`, `tb_home_invite`) ở account-db; `tb_consent` chỉ ghi thêm trong mã (`services/consent.py` chỉ INSERT); vai CSDL `account_app` vẫn có thể sửa. Thư và Telegram do notification-db ghi (`tb_preference`, `tb_notification`, `tb_outbound_log` riêng). Các bảng cũ của account, copilot và notification đã bị xóa khỏi energy (revision `a8d3f6b1c4e7` và `c5e9a2d7f1b8`, 2026-12-09); xóa tài khoản gọi từng service xóa hàng của người đó |
+| Người dùng | `tb_outbound_log` | `tb_outbound_log` ghi mỗi lần gửi dữ liệu ra ngoài, không ghi nội dung. Tài khoản, đồng ý và thành viên (`tb_users`, `tb_consent`, `tb_account_codes`, `tb_account_audit`, `tb_home_member`, `tb_home_invite`) ở account-db; `tb_consent` chỉ ghi thêm trong mã (`services/account/account_service/services/consent.py` chỉ INSERT); vai CSDL `account_app` vẫn có thể sửa. `notification` lưu thông báo email, FCM và Telegram trong notification-db (`tb_preference`, `tb_notification`, `tb_device_token`, `tb_outbound_log` riêng). Các bảng cũ của account, copilot và notification đã bị xóa khỏi energy (revision `a8d3f6b1c4e7` và `c5e9a2d7f1b8`, 2026-12-09); xóa tài khoản gọi từng service xóa hàng của người đó |
 | Nhà | `tb_home`, `tb_meter`, `tb_device`, `tb_device_alert_rule`, `cat_province`, `cat_device_type`, `cat_metric` | Một tài khoản một nhà (`UNIQUE (user_id)` ở account-db). Mã ghép cặp meter chỉ lưu hash. `tb_home.timezone` có CHECK bằng `Asia/Ho_Chi_Minh` |
 | Số đo | `tb_series`, `tb_reading`, `tb_device_estimate`, `tb_inference_run`, `tb_nilm_model`, `tb_weather_hourly`, `tb_home_weather_hourly` | `tb_series.kind` là `main` (công tơ tổng), `plug` (ổ cắm đo riêng) hoặc `device` (kết quả NILM). `tb_reading.quality` là bit cờ, bit 1 là lỗi nguồn và bị loại khỏi aggregate |
 | Hóa đơn | `tb_tariff_plan`, `tb_tariff_version`, `tb_tariff_tier`, `tb_bill`, `tb_bill_item` | Home trỏ vào mã plan. EVN đổi giá thì thêm một version có ngày hiệu lực |
@@ -197,4 +199,4 @@ Giới hạn còn lại: role có thể tự đổi session setting của nó. M
 | `alembic check` | Tên index trong model và migration lệch nhau, doc cũ cho là không dùng được. Chưa chạy lại |
 | `device_breakdown` | Vẫn trả thiết bị đã xóa hoặc gộp, lọc ở tầng API |
 | Migration nén aggregate | Dùng tên option `timescaledb.compress*` cũ, xem lại khi nâng image |
-| Dọn migration | TimescaleDB bật ba lần (bootstrap, `a1c3f5b7d9e2`, foundation). Sửa grants bằng revision mới trong `updates/`, không sửa lịch sử |
+| Dọn migration | TimescaleDB bật ba lần (bootstrap, `a1c3f5b7d9e2`, foundation). Sửa grants bằng revision mới trong `services/core/alembic/versions/updates/`, không sửa lịch sử |

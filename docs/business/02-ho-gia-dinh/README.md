@@ -1,13 +1,13 @@
 # 02. Hộ gia đình
 
-Account quản lý thành viên và lời mời. Core giữ hồ sơ nhà, vị trí và lịch sử điện. Chủ nhà chỉnh hồ sơ, cấp mã mời và quản lý quyền. Thành viên đọc dữ liệu theo quyền được cấp. Khách demo có vai trò `viewer` và chỉ đọc. Core nhận định danh và quyền từ Envoy. [Account](../../../services/account/account_service/dependencies.py) · [Core](../../../services/core/app/modules/home/dependencies.py) · [Envoy](../../../envoy/envoy.yaml)
+Account quản lý thành viên và lời mời. Core giữ hồ sơ nhà, vị trí và lịch sử điện. Chủ nhà chỉnh hồ sơ, cấp mã mời và quản lý quyền. Thành viên đọc dữ liệu theo quyền được cấp. Khách demo có vai trò `viewer` và chỉ đọc. Web và Android dùng cùng quyền theo hộ. Core nhận định danh và quyền từ Envoy. [Account](../../../services/account/account_service/dependencies.py) · [Core](../../../services/core/app/modules/home/dependencies.py) · [Envoy](../../../envoy/envoy.yaml)
 
 ## Nghiệp vụ
 
 | Mã | Nghiệp vụ và người thực hiện | Quy tắc | API | Màn |
 |---|---|---|---|---|
 | 02-NV-01 | Xem hộ đang dùng · owner, member, viewer | Mỗi tài khoản có tối đa một nhà. Core trả hồ sơ, vai trò, mức chi tiết và mức AI hiệu lực. Chưa có nhà trả `404 home_not_found`. Thành viên mức `daily` luôn có mức AI là ngày. [Membership][member-model] · [Hồ sơ][home-service] | `GET /homes/current` | 02-MH-01, [01-MH-03](../01-tai-khoan-xac-thuc/README.md#man-hinh) và các trang Dashboard |
-| 02-NV-02 | Cập nhật hồ sơ · owner | Chỉ owner sửa được. Mã tỉnh phải tồn tại, nếu không trả `422 unknown_province`. Đổi ngày chốt làm mới bộ đệm dự báo thiết bị. Chi tiết ở [mục hồ sơ](#ho-so). | `PATCH /homes/current` · `GET /homes/provinces` | 02-MH-01 |
+| 02-NV-02 | Cập nhật hồ sơ · owner | Chỉ owner sửa được. Mã tỉnh phải tồn tại, nếu không trả `422 unknown_province`. Diện tích nhận từ 1 đến 10.000 m², tối đa hai chữ số thập phân. Đổi ngày chốt làm mới bộ đệm dự báo thiết bị. Chi tiết ở [mục hồ sơ](#ho-so). | `PATCH /homes/current` · `GET /homes/provinces` | 02-MH-01 |
 | 02-NV-03 | Tạo mã mời · owner | Mã có 10 ký tự, tránh ký tự dễ nhầm. Mã dùng một lần và hết hạn sau 7 ngày. Account chỉ lưu hash. Nhà demo bị chặn với `403 demo_home_read_only`. [Dịch vụ thành viên][members-service] · [Model lời mời](../../../services/account/account_service/models/model_home_invite.py) | `POST /homes/current/invites` | 02-MH-03 |
 | 02-NV-04 | Gia nhập bằng mã · người đăng nhập | Người gia nhập thành member mức `daily`. Khách demo bị chặn với `403 guest_cannot_join`. Chi tiết ở [mục gia nhập](#gia-nhap). | `POST /homes/invites/accept` | 02-MH-01, màn chưa có nhà |
 | 02-NV-05 | Xem thành viên · owner, member | Chủ nhà đứng đầu, sau đó theo thời điểm gia nhập. Danh sách không gồm viewer. Chỉ owner thấy email. Viewer nhận `403 home_read_only`. [Dịch vụ thành viên][members-service] | `GET /homes/current/members` | 02-MH-01, 02-MH-03 |

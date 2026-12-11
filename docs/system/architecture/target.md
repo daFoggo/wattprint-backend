@@ -1,15 +1,15 @@
 # Kiến trúc đích của WattPrint (bản chốt)
 
-Trạng thái (2026-12-04): **M0-M7 đã làm**; newman chưa chạy trong CI. Phần "hiện trạng" trong tài liệu là hệ thống **trước khi tách**, kiểm ngày 2026-12-02; hệ thống đang chạy: [README.md](README.md). Bằng chứng file:line ở [research.md](../../work/2026-12-02-soa-final/research.md). Mục 12 liệt kê điều chưa kiểm. Đề bài đòi: ≥3 service nghiệp vụ có mã và dữ liệu riêng, gateway, timeout/thử lại, luồng hoàn tác, Docker một lệnh, Postman, điểm cộng RabbitMQ/JWT/breaker/CI; ngôn ngữ và stack tự chọn. Mỗi quyết định dưới đây xuất phát từ một bài toán của sản phẩm, rồi mới đối chiếu với đề (mục 11).
+WattPrint vận hành với năm service nghiệp vụ, web Next.js và Android Expo. Các mục 1 đến 9 mô tả kiến trúc và giao tiếp. Mục 10 ghi lại quá trình tách service. [Kiến trúc vận hành](README.md).
 
 ## 1. Những điều đã chốt
 
 | # | Quyết định | Vì sao (bằng chứng) | Đã loại |
 |---|---|---|---|
-| D1 | Giữ Python/FastAPI và Keycloak | 1070 test xanh, web và Expo đã nối; viết lại không giải quyết bài toán nào | Node/Express |
+| D1 | Giữ Python, FastAPI và Keycloak 26.4.7 | Dùng chung thư viện backend và luồng đăng nhập OIDC cho web và Android | Node.js và Express |
 | D2 | **Năm service**: account, energy, copilot, notification, text2sql | Ranh giới dữ liệu thật: 12 khóa ngoại chéo database (sau khi đặt `tb_suggestion*` và `tb_savings_measure` cạnh dữ liệu chúng tham chiếu) và 14 câu SQL chéo nhóm (mục 3), không phải chia theo mô-đun cho đẹp | Ba service; tách nhỏ energy |
 | D3 | **Energy giữ nguyên một khối** (api, insight, nilm, replay là bốn process của một service) | NILM ghi ước tính, checkpoint và trạng thái chạy trong một giao dịch (runner.py:260-278); bốn mô-đun đọc ước tính; một nhà ~105k số đo/ngày (design.md:158, chưa đo lại). Tách là sao chép dữ liệu khối lượng lớn hai chiều | Tách nilm, insight, billing |
-| D4 | **Tách service thông báo** | SMTP chạy trong giao dịch có khóa dòng, 20 s mỗi người (mail.py:214-250); claim rồi mới gửi nên commit lỗi là gửi lại (:247-259); Telegram không thử lại và không kiểm đồng ý (notify.py:15-40); thư đọc thô bảng account và energy (mail.py:175,224,265,312); chưa có push, trạng thái gửi, locale | Để trong insight |
+| D4 | **Tách service thông báo** | SMTP chạy trong giao dịch có khóa dòng, 20 s mỗi người (mail.py:214-250); claim rồi mới gửi nên commit lỗi là gửi lại (:247-259); Telegram không thử lại và không kiểm đồng ý (notify.py:15-40); thư đọc thô bảng account và energy (mail.py:175,224,265,312); bản cũ thiếu trạng thái gửi và thông báo đẩy | Để trong insight |
 | D5 | **Mỗi service một database riêng** (4 Postgres + text2sql có DB sẵn) | Yêu cầu của đề và của người dùng; cho phép demo "tắt DB của một service, các service khác sống" | Một instance nhiều schema |
 | D6 | Gateway **Envoy**: định tuyến, JWT, tra quyền theo nhà (ext_authz), timeout theo route, breaker/bulkhead, request id | Tách service thì cần một cổng; membership hôm nay đọc DB ở một chỗ (home/dependencies.py:13-21) nên đổi một chỗ; chưa có request id nào | Kong, Nginx, mỗi service tự kiểm JWT |
 | D7 | **RabbitMQ** cho: cảnh báo → thông báo, phản hồi/NILM lag → Telegram, dọn dữ liệu cá nhân (rời nhà, hạ mức, khách hết hạn) | Bên phát không chờ bên nhận; không được mất; hôm nay là vòng poll 60 s và tác dụng phụ trong giao dịch. Không dùng cho số đo, SSE, dữ liệu cho text2sql | Poll DB; Kafka |
@@ -25,15 +25,13 @@ Trạng thái (2026-12-04): **M0-M7 đã làm**; newman chưa chạy trong CI. P
 
 | Service | Sở hữu | Route công khai | Process | Ghi chú |
 |---|---|---|---|---|
-| **account** | người dùng, đồng ý, thành viên, lời mời, khách demo, xóa tài khoản, Keycloak admin, **tra quyền cho gateway** | 18 trong OpenAPI: demo 6, `/users/me` và đồng ý 6, nhà, lời mời, thành viên 6 (thêm 3 route `/internal` ngoài OpenAPI; đếm lại: `rg -c '^@router\.' services/account/account_service/routes`) | account-api (vòng outbox, quét saga, quét khách trong lifespan) | từ mô-đun auth và nửa thành viên của home |
+| `account` | Danh tính, cài đặt tài khoản, đồng ý, thành viên, khách demo và saga xóa tài khoản | 31 thao tác | `account` | Tra quyền cho Envoy và gọi Keycloak Admin API qua client `wattprint-account-admin` |
 | **energy** | nhà, thiết bị, số đo, hóa đơn, dự báo, NILM, cảnh báo, theo dõi, kế hoạch tiết kiệm, thời tiết | 30: home 5, energy 7, billing 4, expect 1, insight 13 | energy-api, insight, nilm, replay | từ home (hồ sơ), energy, billing, expect, ops, nilm, insight |
-| **copilot** | hội thoại Wappi, tin nhắn, công cụ, giọng nói, tài liệu (pgvector), gợi ý | 9 | copilot-api | công cụ dữ liệu gọi energy qua HTTP |
-| **notification** | tùy chọn thông báo, hàng gửi, nhật ký gửi ra ngoài, SMTP, Telegram, (sau này push) | 4: GET/PATCH `/users/me/preferences`, GET `/notifications`, POST `/notifications/test` | notification (consumer + vòng gửi trong lifespan) | **chỉ service này nói chuyện với SMTP và Telegram** |
-| **text2sql** | sinh và chạy SQL, bản đọc số liệu, từ điển, vector | giữ nguyên API cũ | backend, ingestion-worker | `services/text2sql`; dữ liệu kéo từ energy |
+| `copilot` | Hội thoại Wappi, công cụ, giọng nói, tài liệu và gợi ý | 10 thao tác | `copilot` | Gọi `energy`, `text2sql` và OpenRouter |
+| `notification` | Tùy chọn, token thiết bị, hàng gửi, danh sách với trạng thái đọc và nhật ký gửi | 8 thao tác | `notification` | Gửi SMTP, FCM HTTP v1 và Telegram |
+| `text2sql` | Sinh và chạy SQL, bản đọc số liệu, từ điển và chỉ mục vector | 63 thao tác nội bộ | `text2sql`, `text2sql-worker` | Kéo dữ liệu từ `energy` |
 
-Phân công gợi ý cho nhóm 3 người (để mỗi người trả lời vấn đáp phần của mình): một người giữ account và notification (danh tính, saga, RabbitMQ), một người giữ energy (nặng nhất, nhưng phần lớn là mã sẵn có), một người giữ copilot và text2sql. Chỉ là gợi ý.
-
-Route công khai sau khi tách, không kể `/health`: account 18 + energy 30 + copilot 9 + notification 4 = 61; text2sql khai thêm 63 route riêng (đếm lại bằng `docs/course/soa/api/openapi-*.json`). Hai route tùy chọn thông báo giữ nguyên đường dẫn nên web và Expo không đổi.
+Envoy chuyển 79 thao tác nghiệp vụ. Số này là tổng OpenAPI của `account` (31), `energy` (30), `copilot` (10) và `notification` (8), bỏ `/health`. Dùng `uv run python docs/course/soa/api/count_openapi.py` để đếm.
 
 ## 3. Dữ liệu
 
@@ -43,10 +41,10 @@ Route công khai sau khi tách, không kể `/health`: account 18 + energy 30 + 
 
 | Database | Dịch vụ | Bảng |
 |---|---|---|
-| account-db (PostgreSQL) | account | tb_users, tb_consent, tb_home_member, tb_home_invite; mới: tb_deletion_saga, tb_guest_provision, tb_outbox |
+| account-db (PostgreSQL) | account | tb_users, tb_consent, tb_home_member, tb_home_invite, tb_account_codes, tb_account_audit, tb_deletion_saga, tb_guest_provision, tb_outbox |
 | energy-db (TimescaleDB) | energy | tb_home, tb_meter, tb_device, tb_series, tb_reading, tb_device_estimate, aggregate liên tục, hóa đơn, expect, nilm, ops, tb_alert, tb_alert_feedback, tb_watch, tb_savings_plan, tb_cohort_stat, thời tiết, cat_*, etl.*, tb_suggestion, tb_suggestion_feedback, tb_savings_measure (tham chiếu tb_suggestion, alert và device; view copilot_ro và `energy/services/erase.py:21` đã đọc/xóa chúng), tb_outbound_log (của energy); view nội bộ copilot_ro và tb_scope_token cho theo dõi tùy chỉnh (watches.py:96-130); mới: tb_outbox, tb_processed_message, tb_idempotency, tb_erased_home |
 | copilot-db (PostgreSQL + pgvector) | copilot | ai_conversation, ai_message, ai_speech, ai_tool_call, tb_document, tb_chunk, tb_outbound_log; mới: tb_outbox, tb_processed_message, tb_idempotency |
-| notification-db (PostgreSQL) | notification | tb_preference (từ tb_user_preference), tb_notification (từ tb_notification_log, thêm trạng thái), tb_outbound_log; mới: tb_processed_message, tb_idempotency |
+| notification-db (PostgreSQL) | notification | tb_preference (từ tb_user_preference), tb_notification (nội dung và trạng thái đọc), tb_device_token, tb_outbound_log, tb_processed_message, tb_idempotency |
 | text2sql-db (PostgreSQL 18 + Qdrant) | text2sql | bảng sẵn có của text2sql; mới: schema analytics (bản đọc) |
 
 **Mười hai khóa ngoại chéo database phải thành cột id thường** (kèm đường dọn khi xóa, vì mất xóa dây chuyền):
@@ -63,9 +61,9 @@ Route công khai sau khi tách, không kể `/health`: account 18 + energy 30 + 
 
 **Năm chỗ chéo bằng ORM** (bản kiểm đếm FK/SQL/import ở trên bỏ sót; M0.2 phải quét cả `select(Model)` của mô-đun khác):
 - `energy/routes/dashboard.py:79`: SSE đọc `HomeMember` mỗi 3 s để ngắt khi thành viên bị hạ xuống `daily`. Sau tách: gọi `GET /internal/users/{id}/membership` (cache 30 s); thành viên bị hạ mất quyền giờ trong tối đa 30 s trên luồng đang mở (luồng mới bị chặn ngay bởi `ext_authz`).
-- `copilot/services/chat.py:325,342`: copilot đọc `HomeMember` và `Home.ai_detail` (qua `ai_detail()`). Sau tách: mức chi tiết lấy từ `X-Home-Detail`; `ai_detail` do energy trả trong kết quả công cụ/hồ sơ nhà.
+- Mô-đun chat của copilot trước khi tách: copilot đọc `HomeMember` và `Home.ai_detail` (qua `ai_detail()`). Sau tách: mức chi tiết lấy từ `X-Home-Detail`; `ai_detail` do energy trả trong kết quả công cụ/hồ sơ nhà.
 
-- `auth/services/demo.py:131` (`read_home` của account trả `Home` của energy): đổi sang energy `GET /internal/homes/{id}` (hồ sơ + `ai_detail`).
+- mô-đun auth cũ (`read_home` của account trả `Home` của energy): đổi sang energy `GET /internal/homes/{id}` (hồ sơ + `ai_detail`).
 - `insight/services/jobs.py:14,178-182` (`upkeep` gọi `prune_speech`, `prune_scope_tokens`, `outbound.prune`): `prune_speech` về copilot, `prune_scope_tokens` ở energy, mỗi service tự dọn sổ gửi của mình.
 - `scripts/eval_wappi.py:24-28,295` đọc `Conversation` và `HomeMember` trong một script: tách theo service hoặc đọc qua API.
 
@@ -73,7 +71,7 @@ Route công khai sau khi tách, không kể `/health`: account 18 + energy 30 + 
 - Mô-đun home tách đôi: thành viên và lời mời sang account (mô-đun mới `membership`); hồ sơ nhà ở energy. GET `/homes/current` ghép hồ sơ với vai trò từ header gateway.
 - **Mart `ai.dim_*`/`ai.fact_*`** có người đọc là copilot cũ qua `ai.fact_estimate_1m` (design.md:78); với bản đọc riêng của text2sql, mart này có thể bỏ cùng đoạn xóa thô ở account.py:43-46. **Chưa kiểm ai còn đọc**: kiểm ở mốc M5 trước khi bỏ.
 - Tên bảng, hàm và role của copilot_ro giữ nguyên trong energy-db làm hợp đồng cho theo dõi tùy chỉnh (theo dõi chạy định kỳ trong `insight` ngay cạnh dữ liệu; gọi text2sql từ job nền 1 phút sẽ buộc job phụ thuộc một service LLM, nên chấp nhận hai bản view có test hợp đồng); schema analytics của text2sql dựng **cùng tên view, cùng cột**, có test hợp đồng so khớp (SQL đã lưu của theo dõi được sinh trên analytics nhưng chạy trên copilot_ro).
-- Chuyển dữ liệu: mỗi service một cây alembic riêng (`alembic/<service>/`), bản gốc là ảnh chụp lược đồ hiện tại của riêng nó; script `scripts/split_db.py` chép bảng theo danh sách và đối chiếu số dòng trước khi cắt (đã chạy ở M5 rồi gỡ, xem lịch sử git).
+- Chuyển dữ liệu: mỗi service một cây alembic riêng (`alembic/<service>/`), bản gốc là ảnh chụp lược đồ hiện tại của riêng nó; script migration dữ liệu đã đối chiếu số dòng trước khi chuyển, sau đó được gỡ.
 
 ## 4. Hợp đồng đồng bộ (HTTP trong mạng nội bộ)
 
@@ -113,19 +111,19 @@ Một exchange `wattprint.events` (topic, bền). Mỗi consumer có queue riên
 
 ## 6. Gateway
 
-Envoy là điểm vào duy nhất (cổng công bố 21093, web và Expo đặt `API_BASE_URL` tới đó). Web là BFF (trình duyệt gọi route của Next, máy chủ Next gọi API: `lib/http.ts:51-70`), Expo gọi thẳng API (`src/env.ts:10`): gateway đứng trước **API**, không đối diện trình duyệt.
+Web tại `https://wattprint-dashboard.vercel.app/` chuyển yêu cầu qua máy chủ Next. Android gọi thẳng Envoy tại `https://api-wattprint.ript.vn`. Cả hai dùng Keycloak tại `https://auth-wattprint.ript.vn`. Android dùng PKCE hoặc vào nhà với tài khoản khách demo và áp dụng cùng quyền theo hộ.
 
 | Việc | Cách |
 |---|---|
-| Kiểm JWT (RS256, `iss`, `aud`, JWKS Keycloak) | `jwt_authn` (**dời** chỗ kiểm từ `auth/services/token.py:9`, không thêm chỗ thứ hai; `azp ∈ KEYCLOAK_CLIENT_IDS` và `typ=Bearer` của `.claude/rules/auth.md` Envoy không kiểm được, nên `/internal/authz` kiểm hai điều này); cấu hình issuer/JWKS tách đôi cho compose (`config.py:15-22`) chuyển về Envoy |
+| Kiểm JWT (RS256, `iss`, `aud`, JWKS Keycloak) | `jwt_authn` (**dời** chỗ kiểm từ mô-đun auth cũ, không thêm chỗ thứ hai; `azp ∈ KEYCLOAK_CLIENT_IDS` và `typ=Bearer` của `.claude/rules/auth.md` Envoy không kiểm được, nên `/internal/authz` kiểm hai điều này); cấu hình issuer/JWKS tách đôi cho compose (`config.py:15-22`) chuyển về Envoy |
 | Quyền theo nhà | `ext_authz` → account `GET /internal/authz`; trả `X-Account-Id`, `X-Home-Id`, `X-Home-Role`, `X-Home-Detail`, `X-Home-Demo`, `X-Home-Owner`, `X-Consents`, `X-User-Roles` (giá trị `none` khi rỗng; Envoy **ghi đè** mọi header cùng tên client gửi). Service dựng lại `Membership*` từ header trong `home/dependencies.py` (một chỗ phục vụ 28+6+3+6 route) sau cờ `TRUST_GATEWAY_HEADERS` |
 | Route công khai | `/api/v1/health`, GET `/demo/homes`, POST `/demo/homes/{key}/guest`, GET `/homes/provinces`: không `requires`, `ExtAuthzPerRoute{disabled:true}` |
-| Đăng nhập lần đầu | `/internal/authz` nhận cả `authorization` vì lần đầu phải tạo dòng `tb_users` (`auth/services/user.py:11-43`): GET có ghi |
+| Đăng nhập lần đầu | `/internal/authz` nhận cả `authorization` vì lần đầu phải tạo dòng `tb_users` (mô-đun auth cũ): GET có ghi |
 | Định tuyến (thứ tự khớp) | `/users/me/preferences` → notification; `/notifications` → notification; `/users`, `/demo`, `/homes/invites`, `/homes/current/{invites,members,membership}` → account; `/copilot` → copilot; **còn lại → energy**; `/internal/*` → 404 |
 | Timeout theo route | 2 s health, 5 s đọc nhẹ, 15 s mặc định, 30 s `/copilot`; SSE: không timeout tổng, `idle_timeout` 300 s (energy stream, tối đa 10 phút ở `dashboard.py:21`) và 150 s (chat: 4 vòng công cụ + 120 s của text2sql) |
 | Thử lại | chỉ GET, 1 lần ở Envoy; thử lại giữa service do `http.py` lo; không để hai tầng cùng thử (tối đa 9 lần) |
 | Breaker, bulkhead | **Bulkhead**: `circuit_breakers` của Envoy (giới hạn đồng thời, hàng chờ). **Breaker**: ở `libs/wattprint_common/wattprint_common/http.py` cho từng đích gọi. Không dùng `outlier_detection` của Envoy: mỗi cluster chỉ một host nên Envoy vào chế độ panic và vẫn gửi tới host đã bị đẩy ra, còn nếu ép tắt panic thì năm lỗi 503 liên tiếp (ví dụ `demo_full` ở route công khai) cắt cả API 30 s |
-| Giới hạn tốc độ | `local_ratelimit` chỉ là **trần tải tổng**. Không đặt hạn mức theo IP: web đi qua BFF nên mọi yêu cầu mang IP máy chủ Next, Expo chỉ gọi `/users/me` (`profile/api.ts:6`). Hạn mức theo người giữ ở service vì cần danh tính và DB: 20 tin/phút ở copilot (`conversations.py:14`), giọng nói, khách demo (`demo.py:44-67`, IP người xem đi trong `X-Demo-Visitor` do máy chủ Next gửi kèm `x-demo-secret`) |
+| Giới hạn tốc độ | `local_ratelimit` chỉ là **trần tải tổng**. Không đặt hạn mức theo IP: web đi qua BFF nên mọi yêu cầu mang IP máy chủ Next, Android gọi trực tiếp API production. Hạn mức theo người giữ ở service vì cần danh tính và DB: 20 tin/phút ở copilot (`conversations.py:14`), giọng nói, khách demo (`demo.py:44-67`, IP người xem đi trong `X-Demo-Visitor` do máy chủ Next gửi kèm `x-demo-secret`) |
 | Mã yêu cầu | Envoy sinh `X-Request-Id` (hôm nay chưa có); service ghi log và chuyển tiếp; uvicorn `--proxy-headers` |
 
 **Chi phí thật:** `ext_authz` là một lời gọi thêm cho mọi yêu cầu có đăng nhập, và account chết thì mọi route đó trả 503 (route công khai và `/health` vẫn sống). Đây là **fail-closed có chủ ý**: `failure_mode_allow: false`, `status_on_error: ServiceUnavailable` (`envoy.yaml:82-84`); cho request đi tiếp khi account chết nghĩa là bỏ qua kiểm quyền theo nhà. Filter `ext_authz` của Envoy không có cache quyết định (chỉ `clear_route_cache`), nên "cache ngắn cho authz" ở mục 9 phải tự viết trong account. Đây là chi phí của việc gom quyền theo nhà vào một chỗ; nó được đo như một kịch bản lỗi (M7), không giấu. Hành vi đổi: hôm nay Keycloak chết thì API trả 503 (K3); sau gateway, JWKS không tải được lúc cache nguội thì `jwt_authn` trả 401.
@@ -134,19 +132,19 @@ Envoy là điểm vào duy nhất (cổng công bố 21093, web và Expo đặt 
 
 ### 7.1 Cảnh báo → thông báo (thay job mail 60 s)
 
-![Luồng cảnh báo: energy phát sự kiện, notification tạo hàng gửi, vòng gửi gọi SMTP ngoài giao dịch](../diagrams/target-alert-flow.svg)
+![Luồng cảnh báo: energy phát sự kiện, notification tạo hàng gửi, vòng gửi gọi SMTP hoặc FCM ngoài giao dịch](../diagrams/target-alert-flow.svg)
 
 *Hình 3. Hai pha: nhận sự kiện (nhanh, trong giao dịch) và gửi (chậm, ngoài giao dịch).*
 
 1. **Energy phát.** `insight` ghi `tb_alert` và `tb_outbox` trong một giao dịch (hôm nay: `detectors.py:324-347` và `watches.py:431-462`). Bộ lọc giữ như cũ: alert `open`, kind `tier_near` hoặc mức `warning`/`critical` (`mail.py:206-213`), **và còn mới trong 1 ngày** (`mail.py:20,222`: không gửi thư trễ; áp ở pha 2 để hàng tồn sau sự cố dài bị bỏ thay vì gửi cũ).
-2. **Nhận sự kiện (pha 1, không gọi account).** Consumer **chỉ** ghi, trong một giao dịch, inbox và một hàng `tb_notification` (`status=PENDING`, `target=home:<id>`, `ref = home:dedup_key:ngày ICT` như `mail.py:232`; `INSERT … ON CONFLICT DO NOTHING`, khóa duy nhất `(target, kind, ref)`) rồi ack. Không còn lời gọi nào có thể lỗi tạm thời ở pha này, nên requeue-và-DLQ chỉ còn dành cho tin hỏng thật (6 lần giao rồi DLQ, `events.py:229-262`; phát lại DLQ bằng `scripts/replay_dlq.py`, xem thử bằng `scripts/demo_dlq.py`).
-3. **Gửi (pha 2).** Vòng gửi nhận hàng `PENDING` đến hạn bằng `SKIP LOCKED`. Với hàng theo nhà, gọi account `recipients` (email, vai trò, mức chi tiết, đồng ý `email`, đang hoạt động) **ngay lúc gửi** (nên đồng ý bị rút giữa chừng thì không gửi) và **kiểm lại alert còn `open`** (`mail.py:210`; alert đã đóng trong lúc chờ thì bỏ) rồi áp quy tắc cũ: loại `viewer` (`mail.py:177`); theo dõi chỉ báo cho chủ theo dõi; `tier_near` theo `notify_tier`; còn lại theo `notify_anomaly`; mức `daily` nhận bản chung không nêu giờ/công suất/thiết bị. Mỗi người nhận thành một hàng con duy nhất `(user_id, kind, ref)`. Account lỗi → hẹn lại, **không tính vào `attempts`**. Mỗi hàng con: đặt `SENDING` kèm `lease_token` và hạn thuê **60 s** (lớn hơn timeout SMTP 20 s), **commit rồi mới gọi SMTP**, ghi sổ outbound trước khi gửi, rồi đặt `SENT` chỉ khi `WHERE lease_token = …` còn khớp. Lỗi SMTP hoặc hết hạn thuê đều tăng `attempts`, hẹn lại 1, 5, 30 phút, quá 5 lần là `DEAD` (người dùng thấy qua `GET /notifications`; hàng của người vận hành thấy qua log và chỉ số `notification_dead_total`). Khe hở trùng duy nhất còn lại là chết đúng giữa lúc SMTP vừa xong và chưa ghi `SENT`, hẹp hơn hôm nay (`mail.py:247-259`).
-4. **Thư tuần** (thứ Hai từ 8h ICT, `mail.py:302-331`): bộ lập lịch của notification liệt kê người có `weekly_summary`, hỏi account (`recipient`: email, hoạt động, vai trò ≠ viewer, đồng ý `email`) và energy (`weekly-summary`: tên nhà, kWh tuần từ `reading_1d`, hóa đơn hiện tại), ghi hàng với `ref = YYYY-Www:home`, rồi cùng vòng gửi. Hàng gửi được thử lại theo backoff, không phụ thuộc vào việc xong trong cùng giờ.
+2. **Nhận sự kiện.** Consumer ghi inbox và hàng `PENDING` cho nhà trong cùng giao dịch rồi xác nhận tin. `ref` gồm nhà, `dedup_key` và ngày theo giờ Việt Nam. Ràng buộc duy nhất theo đích, kênh, loại và `ref` chặn bản ghi trùng.
+3. **Gửi.** Worker kiểm tra cảnh báo còn mở, quyền theo hộ và tùy chọn. Cảnh báo theo dõi chỉ gửi cho chủ theo dõi. `tier_near` dùng `notify_tier`, các cảnh báo khác dùng `notify_anomaly`. Email cần sự đồng ý và kiểm tra lại trước khi gửi. Nếu quyền đã hạ xuống `daily`, email và thông báo đẩy dùng nội dung chung. FCM dùng token Android. Danh sách trong app gộp email và push theo sự việc và lưu trạng thái đọc. Worker commit lease trước khi gọi nhà cung cấp, rồi ghi `SENT`, hẹn thử lại hoặc ghi `DEAD`.
+4. **Tổng kết tuần.** Từ 08:00 thứ Hai giờ Việt Nam, worker đọc tùy chọn `weekly_summary`, kiểm tra người nhận, lấy kWh tuần và hóa đơn từ `energy`. Email cần sự đồng ý. Người dùng Android nhận FCM và có bản ghi trong app.
 5. **Telegram** (phản hồi xấu, NILM lag) đi cùng đường: hàng `channel=telegram`, người nhận là người vận hành, nội dung câu hỏi/câu trả lời chỉ có khi `share_content` là true.
 
 ### 7.2 Xóa tài khoản (saga, người dùng đang chờ 204)
 
-Hôm nay: một giao dịch xóa dữ liệu, commit (`account.py:63`), rồi mới gọi Keycloak (`:65-73`); Keycloak từ chối thì người gọi nhận 503 nhưng dữ liệu đã mất, và lần đăng nhập sau tạo lại hồ sơ rỗng (`user.py:31-35`). Account điều phối **bằng HTTP đồng bộ**, trạng thái ở `tb_deletion_saga`:
+`account` kiểm tra step-up trước khi tạo saga. Service điều phối qua HTTP, lưu tiến trình trong `tb_deletion_saga` và thử lại những bước chưa hoàn thành.
 
 | Bước | Việc | Hoàn tác được? |
 |---|---|---|
@@ -154,11 +152,11 @@ Hôm nay: một giao dịch xóa dữ liệu, commit (`account.py:63`), rồi m�
 | 1 | account: `is_active=false` (authz trả 403), thu hồi lời mời chưa dùng (nhận mời trả 409 `home_closing`), ghi saga `REQUESTED` | **có**: bật lại, mở lại lời mời |
 | 2 | account → energy `erase` (theo dõi, kế hoạch, phản hồi cảnh báo của người đó; nếu là chủ nhà không còn thành viên thì thêm số đo và nhà; ghi `tb_erased_home`) → `ENERGY_ERASED` | không (dữ liệu đã mất). Chỉ hoàn tác bước 1 khi energy trả **4xx rõ ràng**; 503/504 thì thử lại (có thể energy đã commit), kể cả khi dò thấy nhà còn nguyên |
 | 3 | account → copilot `erase` (hội thoại, nhật ký gửi ra ngoài) → `COPILOT_ERASED` | không: thử lại, lỗi mãi thì báo người vận hành |
-| 4 | account → notification `erase` (tùy chọn, hàng gửi, sổ) → `NOTIFICATION_ERASED` | như trên |
+| 4 | account → notification `erase` (tùy chọn, thiết bị, hàng gửi, sổ và khóa chống lặp của thư thử) → `NOTIFICATION_ERASED` | như trên |
 | 5 | account → Keycloak xóa (204 hoặc 404 đều thành công), backoff 1 phút đến 1 giờ → `IDENTITY_DELETED` | không: thử lại |
 | 6 | account xóa thành viên, đồng ý, người dùng → `DONE` | |
 
-`DELETE /users/me` chờ tối đa 8 s: xong thì 204 (web không đổi), chưa xong thì 202 kèm `saga_id`; tác vụ quét mỗi 60 s gửi lại cho saga treo quá 2 phút (hai mốc đặt bằng biến môi trường để demo rút ngắn). Mọi `erase` idempotent nhờ `Idempotency-Key = <saga_id>:<service>`. **Web cần chấp nhận 202** (`features/auth/server.ts:23-25` hôm nay chờ 204): việc nhỏ ở repo web, chưa kiểm cách xử lý.
+`DELETE /users/me` chờ tối đa 8 s: xong thì 204 (web không đổi), chưa xong thì 202 kèm `saga_id`; tác vụ quét mỗi 60 s gửi lại cho saga treo quá 2 phút (hai mốc đặt bằng biến môi trường để demo rút ngắn). Mọi `erase` idempotent nhờ `Idempotency-Key = <saga_id>:<service>`. Ứng dụng khách nhận `202` khi saga còn chạy.
 
 ### 7.3 Tạo khách demo (trạng thái chờ giữa account và Keycloak)
 
@@ -195,15 +193,15 @@ Text2SQL sinh SQL tự do nên cần bảng để truy vấn và không được
 
   | Khóa | Ai gửi → ai kiểm | Nơi trong code |
   |---|---|---|
-  | `GATEWAY_KEY` | Envoy thêm vào mỗi request chuyển tiếp (`x-gateway-key`) → service chỉ tin `X-Home-*` khi khớp | `envoy.yaml:116`, `libs/.../identity.py:37-40`, `core/app/config.py:95` |
-  | `INTERNAL_SERVICE_KEY` | service → `/internal/*` của service khác, và Envoy → `/internal/authz` (`X-Service-Key`) | `envoy.yaml:89`, `identity.py:72-73`, `account/.../clients.py:21`, `notification/.../clients.py:20`, `copilot/.../tool_client.py:32` |
-  | `TEXT2SQL_SERVICE_KEY` | copilot và energy → text2sql (`X-Service-Key`), cũng là khóa ký claim phạm vi | `text2sql_service/dependencies.py:11-26`, `copilot/.../tools.py:148-152`, `core/.../tools/services/tools.py:771-776` |
-  | `TEXT2SQL_EXPORT_KEY` | text2sql worker → `/internal/export` của energy | `core/.../tools/routes/export.py:19`, `analytics_sync.py:152` |
+  | `GATEWAY_KEY` | Envoy thêm vào mỗi request chuyển tiếp (`x-gateway-key`) → service chỉ tin `X-Home-*` khi khớp | `envoy.yaml:116`, `libs/wattprint_common/wattprint_common/identity.py`, `core/app/config.py:95` |
+  | `INTERNAL_SERVICE_KEY` | service → `/internal/*` của service khác, và Envoy → `/internal/authz` (`X-Service-Key`) | `envoy.yaml:89`, `identity.py:72-73`, `services/account/account_service/services/clients.py`, `services/notification/notification_service/services/clients.py`, `services/copilot/copilot_service/services/tool_client.py` |
+  | `TEXT2SQL_SERVICE_KEY` | copilot và energy → text2sql (`X-Service-Key`), cũng là khóa ký claim phạm vi | `text2sql_service/dependencies.py:11-26`, `services/copilot/copilot_service/services/tools.py`, `services/core/app/modules/tools/services/tools.py` |
+  | `TEXT2SQL_EXPORT_KEY` | text2sql worker → `/internal/export` của energy | `services/core/app/modules/tools/routes/export.py`, `analytics_sync.py:152` |
 
   Sai hoặc thiếu khóa thì 401 (giữ nguyên hợp đồng).
 - **Đồng ý** (`tb_consent` ở account): mỗi service gửi dữ liệu ra ngoài kiểm trước khi gửi (copilot kiểm `wappi` ở route, `copilot.py:54`, qua `X-Consents`; notification kiểm `email` qua `recipients` **lúc gửi**, vì đồng ý có thể đổi giữa sự kiện và lúc gửi). `CONSENT_ENFORCED` hôm nay mặc định tắt (`config.py:87`): bật trong compose và trong bộ test của đề.
 - **Mức chi tiết** (`daily`/`hourly`) giữ: header `X-Home-Detail` cho route, claim ký cho text2sql, `recipients` cho thông báo; lỗi liên lạc với account thì **đóng** (coi là `daily`).
-- **Sổ gửi ra ngoài**: mỗi service gửi ra ngoài (copilot→LLM, notification→SMTP/Telegram, energy→OpenWeather) giữ `tb_outbound_log` riêng, ghi **trước** khi gửi trong session riêng (như `outbound.py:105-133`); `GET /users/me/outbound` do account ghép từ các service, thiếu service nào thì trả phần có được kèm danh sách vắng. Giữ 90 ngày (`outbound.py:152-160`).
+- **Sổ gửi ra ngoài**: mỗi service gửi ra ngoài (copilot→LLM, notification→SMTP/FCM/Telegram, energy→OpenWeather) giữ `tb_outbound_log` riêng, ghi **trước** khi gửi trong session riêng (như `outbound.py:105-133`); `GET /users/me/outbound` do account ghép từ các service, thiếu service nào thì trả phần có được kèm danh sách vắng. Giữ 90 ngày (`outbound.py:152-160`).
 - **Xóa**: `erase` ở energy, copilot, notification; text2sql xóa theo `tb_erased_home`; thành viên rời nhà và khách hết hạn đi qua sự kiện (mục 5).
 
 ## 9. Vận hành và đường lên nhiều bản (HA)
@@ -227,7 +225,7 @@ Text2SQL sinh SQL tự do nên cần bảng để truy vấn và không được
 
 Khi số nhà lên hàng nghìn, luồng số đo → NILM hợp một log kiểu Kafka hơn (giữ lại, phát lại, chia theo nhà); với vài nhà và độ trễ 60-300 s, poll DB là đúng.
 
-## 10. Lộ trình triển khai
+## 10. Các mốc tách service
 
 Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (một người, gồm sửa test). **Tổng khoảng 43 người-ngày**, sai số ±30% (chưa đo lại từng việc; M5 và M6 phụ thuộc điều chưa kiểm ở mục 12). Đường găng khoảng 31 ngày (M0 → M1 → M2 → M3 hoặc M4 → M5 → M7); với ba người làm song song M3, M4, M6 thì khoảng 3-4 tuần. Chuẩn xuất phát: 1070 test xanh, newman 14/14, `module boundaries ok`. Sau **mỗi** bước chạy đủ bộ test; không gộp bước.
 
@@ -248,7 +246,7 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 
 ### M0. Nền và lưới an toàn (3 ngày)
 - **0.1** Chạy đủ `pytest` trong Docker, ghi số đạt, số bỏ qua, thời gian vào `docs/work/<ngày>-soa-m0/baseline.md`. Test: bộ chạy xanh như AGENTS.md.
-- **0.2** `scripts/check_ownership.py`: bản đồ bảng → service (`SERVICE_TABLES`) và mô-đun → service; kiểm FK trong ORM, `select(Model)` của mô-đun khác (hai chỗ ở mục 3), tên bảng trong SQL thô và import; baseline đo bằng chính script theo bản đồ sở hữu đích (dự kiến **12 FK, 14 SQL, 28 import** chéo); CI fail nếu tăng, mục tiêu về 0 ở M5. Hôm nay `check_boundaries.py` chỉ quét `app/` và đường import (không thấy FK và SQL thô). Test: `tests/test_check_ownership.py` trên cây mẫu nhỏ.
+- **0.2** `scripts/check_ownership.py`: bản đồ bảng → service (`SERVICE_TABLES`) và mô-đun → service; kiểm FK trong ORM, `select(Model)` của mô-đun khác (hai chỗ ở mục 3), tên bảng trong SQL thô và import; baseline đo bằng chính script theo bản đồ sở hữu đích (dự kiến **12 FK, 14 SQL, 28 import** chéo); CI fail nếu tăng, mục tiêu về 0 ở M5. Hôm nay `check_boundaries.py` chỉ quét `services/core/app/` và đường import (không thấy FK và SQL thô). Test: `services/core/tests/test_check_ownership.py` trên cây mẫu nhỏ.
 - **0.3** Sửa ba lỗi không cần chờ tách: `cancel_watch` vào `WRITES` (`tools.py:1295`; test người xem demo hủy bị chặn); healthcheck cho api và `depends_on: service_healthy` cho insight, nilm (`docker-compose.yml:193-197,216-220`); Telegram ghi sổ outbound và kiểm đồng ý như đường thư (nội dung đã chỉ gửi khi `share_content`, `copilot.py:119`).
 - **0.4** CI thêm job pytest với service container TimescaleDB (`ci.yml` hôm nay chỉ ruff và ranh giới, `:20-22`): để mọi mốc sau có lưới an toàn.
 
@@ -267,7 +265,7 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 - **Dừng ở đây được gì:** điểm cộng RabbitMQ (+0,5) và một service tách thật, có bằng chứng nghiệp vụ.
 
 ### M3. Account và saga (7 ngày)
-- **3.1** Tách `home` thành `membership` (thành viên, lời mời; sang account) và hồ sơ nhà (energy); entry `app/services/account/main.py`, `docker/account.Dockerfile`; cụm Envoy. Thay import trễ `members.py:138-150` bằng `account.member.*` (cần 2.1). Test: bộ test thành viên/lời mời xanh trên service account. Consumer `account.member.*` của **energy** (xóa theo dõi, kế hoạch) và của **copilot** (xóa hội thoại; copilot còn trong cùng tiến trình đến M4) đặt ở đây, để lời gọi trực tiếp cũ chỉ bị gỡ khi cả hai consumer đã chạy.
+- **3.1** Tách `home` thành `membership` (thành viên, lời mời; sang account) và hồ sơ nhà (energy); entry `services/account/account_service/main.py`, `services/account/Dockerfile`; cụm Envoy. Thay import trễ `members.py:138-150` bằng `account.member.*` (cần 2.1). Test: bộ test thành viên/lời mời xanh trên service account. Consumer `account.member.*` của **energy** (xóa theo dõi, kế hoạch) và của **copilot** (xóa hội thoại; copilot còn trong cùng tiến trình đến M4) đặt ở đây, để lời gọi trực tiếp cũ chỉ bị gỡ khi cả hai consumer đã chạy.
 - **3.2** `POST /internal/users/{id}/erase` ở energy, copilot, notification (idempotent). Test: gọi hai lần, kết quả như một.
 - **3.3** Saga xóa tài khoản (mục 7.2): `tb_deletion_saga`, tác vụ quét, 204/202; web chấp nhận 202. Test: thành công 204; Keycloak chết → 202 rồi quét hoàn tất; energy trả 4xx → `COMPENSATED`; energy tắt → 202, chờ, bật lại thì hoàn tất; nhận mời khi đang xóa → 409.
 - **3.4** Khách demo (mục 7.3): `tb_guest_provision`, `ORPHAN`, quét; `account.guest.expired`. Test: tắt Keycloak khi tạo → `ORPHAN`, bật lại thì dọn.
@@ -276,17 +274,17 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 
 ### M4. Copilot (6 ngày)
 - **4.1** Energy `POST /internal/tools/{name}` cho 15 công cụ (`tools.py:1140-1290`) với `Idempotency-Key` cho ghi; copilot giữ `search_documents` và vòng LLM. Bước lớn nhất. Test: từng công cụ cho cùng kết quả như hôm nay; công cụ dài mất tiến độ `ctx.report` (chấp nhận, `shortcut:`).
-- **4.2** Entry và Dockerfile copilot; `tb_document`/`tb_chunk` (`app/models/knowledge.py`) sang copilot; `tb_suggestion*` và `tb_savings_measure` ở lại energy-db. (Consumer xóa hội thoại đã có từ 3.1.)
+- **4.2** Entry và Dockerfile copilot; `tb_document`/`tb_chunk` sang copilot; `tb_suggestion*` và `tb_savings_measure` ở lại energy-db. (Consumer xóa hội thoại đã có từ 3.1.)
 - **4.3** (cập nhật `.claude/rules/copilot.md` cùng bước) Claim ký thay `tb_scope_token` phía copilot; đường tạm `query_data/scope` (mục 7.5).
 - **Đạt:** service thứ ba tách mã.
 
 ### M5. Tách database (6 ngày)
 - **Đã làm (2026-12-03):** `docs/work/2026-12-03-soa-m5`. Khác bản đề: bỏ 5 FK thật (không phải 12); chưa tách role trong database mới; script seed và eval dừng khi thiếu URL của service, không rơi về `DATABASE_URL`; bản cũ của bảng account, copilot chưa xóa (`docs/debt.md`).
 - **5.1** `alembic/<service>/`: mỗi cây một revision gốc dựng từ lược đồ hiện tại **của riêng service đó**.
-- **5.2** `scripts/split_db.py`: chép bảng theo danh sách, đối chiếu số dòng trước khi cắt; chạy trên dữ liệu seed (đã gỡ sau khi cắt).
+- **5.2** Script chuyển dữ liệu chép bảng theo danh sách, đối chiếu số dòng trước khi cắt; chạy trên dữ liệu seed (đã gỡ sau khi cắt).
 - **5.3** Bỏ 12 FK (mục 3) cùng kiểm mồ côi; bộ kiểm sở hữu về 0.
 - **5.4** Compose: bốn Postgres, role và `DATABASE_URL` riêng, mật khẩu riêng (hôm nay bốn process đăng nhập bằng superuser nên phân quyền không có tác dụng); sửa `scripts/seed_demo_homes.py:130-206` và `seed_demo_plans.py` (ghi account-db và energy-db bằng hai kết nối). Kiểm mart `ai.*` còn ai đọc, bỏ nếu không. Chuyển job `cleanup` xóa `ai.ai_tool_call` (`jobs.py:34`) sang copilot; nếu không, job này lỗi vì thiếu bảng.
-- **5.5** Test theo service (`tests/<service>/`, fixture `make_member` ghi `tb_home`, `tb_home_member`, `tb_consent` ở nhiều DB); `tests/db/test_roles.py` thêm ca `svc_*`. Test: service account không kết nối được energy-db; `docker compose up` mọi container healthy.
+- **5.5** Test theo service (`tests/<service>/`, fixture `make_member` ghi `tb_home`, `tb_home_member`, `tb_consent` ở nhiều DB); `services/core/tests/db/test_roles.py` thêm ca `svc_*`. Test: service account không kết nối được energy-db; `docker compose up` mọi container healthy.
 - **Đạt:** M2 (dữ liệu riêng), M7 (Docker một lệnh).
 
 ### M6. Text2SQL (6 ngày)
@@ -311,7 +309,7 @@ Cỡ: S dưới nửa ngày, M một đến hai ngày, L ba ngày trở lên (m�
 |---|---|---|
 | M1 bài toán, ≥5 quy tắc | 9 quy tắc nghiệp vụ hiện có (`requirement-map.md`) | có sẵn |
 | M2 ≥3 service, mã và dữ liệu riêng, giải thích | 5 service, 5 DB, mục 1 và 3 giải thích bằng bằng chứng | M3, M4, M5 |
-| M3 ≥4 endpoint/service, ≥1 4xx, OpenAPI riêng | account 18, energy 30, copilot 9, notification 4; 4xx ví dụ `already_has_home`, `detail_restricted`, `copilot_rate_limited`, `consent_required` | M7.1 |
+| M3 ≥4 endpoint/service, ≥1 4xx, OpenAPI riêng | account 31, energy 30, copilot 10, notification 8 và text2sql 63 thao tác nội bộ; 4xx ví dụ `already_has_home`, `detail_restricted`, `copilot_rate_limited`, `consent_required` | M7.1 |
 | M4 gateway là điểm vào duy nhất | Envoy | M1 |
 | M5 timeout, thử lại, 4xx ≠ 503/504, URL từ env, `/health` | `http.py`, bảng mục 4, `/health` mỗi service | M1 |
 | M6 luồng ≥2 service có hoàn tác/trạng thái chờ | xóa tài khoản (account, energy, copilot, notification, Keycloak); khách demo (`ORPHAN`) | M3 |
@@ -349,4 +347,3 @@ Báo cáo ≥30 trang, slide ≤10 trang và vấn đáp không thuộc tài li�
 | 1074 test được chọn (1070 xanh, 4 bỏ qua) giả định một process, một DB | bộ kiểm sở hữu từ M0; chạy đủ bộ sau mỗi bước; fixture đổi ở M5.5 |
 | M4.1 lớn nhất: công cụ dài mất tiến độ từng bước | `shortcut:` truyền NDJSON nếu thấy thiếu |
 | Dọn dữ liệu cá nhân thành bất đồng bộ | quyền truy cập cắt ngay; sự kiện không mất nhờ outbox và quorum |
-| Hai nguồn thiết kế gateway mâu thuẫn | đã xóa `envoy-gateway-design.md` và các chương báo cáo cũ; mục 6 là bản duy nhất |
