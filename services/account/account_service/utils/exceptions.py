@@ -6,6 +6,7 @@ from wattprint_common.exceptions import (
     NotFoundError,
     ServiceUnavailableError,
     UnauthorizedError,
+    UnprocessableError,
 )
 
 
@@ -183,3 +184,13 @@ class RateLimitedError(AppError):
 class SessionNotFoundError(NotFoundError):
     code = "session_not_found"
     message = "No such active session"
+
+
+class PasswordPolicyRefusedError(UnprocessableError):
+    code = "password_policy"
+    message = "Password does not meet security requirements"
+
+
+class LastCredentialError(ConflictError):
+    code = "last_credential"
+    message = "Set a password before unlinking Google"

@@ -44,3 +44,7 @@ class SessionRead(BaseModel):
     last_access: datetime
     clients: list[str]
     current: bool
+
+
+class PasswordUpdate(BaseModel):
+    new_password: Annotated[str, StringConstraints(min_length=1, max_length=256)]

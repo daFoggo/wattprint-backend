@@ -1,15 +1,23 @@
 import asyncio
+from typing import Annotated
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from wattprint_common.exceptions import errors
 
 from account_service.database import DbSession
 
-from ..dependencies import REAL_USER_ERRORS, RealUser, TokenClaims, client_ip
+from ..dependencies import (
+    REAL_USER_ERRORS,
+    RealUser,
+    TokenClaims,
+    client_ip,
+    require_step_up,
+)
 from ..schemas import UserRead
 from ..schemas.schema_account import (
     AccountRead,
     NameUpdate,
+    PasswordUpdate,
     SessionRead,
     StepUpRequest,
     StepUpToken,
@@ -130,3 +138,75 @@ async def verify_step_up(
     await account_settings.audit(db, user.id, "step_up_verified", client_ip(request))
     await db.commit()
     return StepUpToken(token=token, expires_in=300)
+
+
+@router.put(
+    "/me/password",
+    status_code=204,
+    summary="Set or change the account password (requires step-up)",
+    responses=errors(
+        REAL_USER_ERRORS,
+        {
+            403: "step_up_required",
+            422: "password_policy",
+            503: "account_admin_unavailable",
+        },
+    ),
+)
+async def update_my_password(
+    body: PasswordUpdate,
+    user: RealUser,
+    claims: TokenClaims,
+    db: DbSession,
+    request: Request,
+    background: BackgroundTasks,
+    _: Annotated[None, Depends(require_step_up("password"))],
+) -> Response:
+    sid = claims.get("sid")
+    locale = await account_settings.change_password(
+        db, user, body.new_password, sid if isinstance(sid, str) else None, client_ip(request)
+    )
+    background.add_task(account_settings.send_notice_mail, user.email, "password_changed", locale)
+    return Response(status_code=204)
+
+
+@router.delete(
+    "/me/identities/google",
+    status_code=204,
+    summary="Unlink Google from the account (requires a password and step-up)",
+    responses=errors(
+        REAL_USER_ERRORS,
+        {
+            403: "step_up_required",
+            409: "last_credential",
+            503: "account_admin_unavailable",
+        },
+    ),
+)
+async def unlink_my_google(
+    user: RealUser,
+    db: DbSession,
+    request: Request,
+    _: Annotated[None, Depends(require_step_up("unlink_google"))],
+) -> Response:
+    await account_settings.unlink_google(db, user, client_ip(request))
+    return Response(status_code=204)
+
+
+@router.delete(
+    "/me/totp",
+    status_code=204,
+    summary="Turn off two-factor authentication (requires step-up)",
+    responses=errors(
+        REAL_USER_ERRORS,
+        {403: "step_up_required", 503: "account_admin_unavailable"},
+    ),
+)
+async def disable_my_totp(
+    user: RealUser,
+    db: DbSession,
+    request: Request,
+    _: Annotated[None, Depends(require_step_up("totp_off"))],
+) -> Response:
+    await account_settings.disable_totp(db, user, client_ip(request))
+    return Response(status_code=204)

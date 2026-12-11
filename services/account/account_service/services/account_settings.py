@@ -9,8 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models import AccountAudit, User
 from ..schemas.schema_account import AccountRead, SessionRead
-from ..utils.exceptions import SessionNotFoundError
-from . import keycloak_admin
+from ..utils.exceptions import (
+    AccountAdminUnavailableError,
+    LastCredentialError,
+    PasswordPolicyRefusedError,
+    SessionNotFoundError,
+)
+from . import keycloak_admin, mail
 
 log = logging.getLogger(__name__)
 
@@ -95,3 +100,52 @@ async def revoke_others(user: User, sid: str | None) -> int:
     for other_id in other_ids:
         await keycloak_admin.delete_session(other_id)
     return len(other_ids)
+
+
+async def send_notice_mail(to: str, kind: mail.Kind, lang: str, **values: object) -> None:
+    """Best-effort security notice sent in BackgroundTasks (never raises)."""
+    try:
+        await mail.send(to, kind, lang, **values)
+    except Exception as e:
+        log.warning("security notice mail (%s) failed: %s", kind, type(e).__name__)
+
+
+async def change_password(
+    db: AsyncSession, user: User, new_password: str, sid: str | None, ip: str
+) -> str:
+    """Reset password in Keycloak, revoke other sessions, audit and commit; returns mail locale."""
+    assert user.keycloak_sub is not None
+    try:
+        await keycloak_admin.reset_password(user.keycloak_sub, new_password)
+    except keycloak_admin.PasswordPolicyError as e:
+        raise PasswordPolicyRefusedError(e.message) from None
+    locale = "vi"
+    try:
+        rep = await keycloak_admin.get_user(user.keycloak_sub)
+        locale = keycloak_admin.user_locale(rep)
+        await revoke_others(user, sid)
+    except AccountAdminUnavailableError:
+        log.warning("post-password-change Keycloak cleanup failed")
+    await audit(db, user.id, "password_changed", ip)
+    await db.commit()
+    return locale
+
+
+async def unlink_google(db: AsyncSession, user: User, ip: str) -> None:
+    assert user.keycloak_sub is not None
+    creds = await keycloak_admin.credentials(user.keycloak_sub)
+    if not any(c.get("type") == "password" for c in creds):
+        raise LastCredentialError
+    await keycloak_admin.unlink_identity(user.keycloak_sub, "google")
+    await audit(db, user.id, "google_unlinked", ip)
+    await db.commit()
+
+
+async def disable_totp(db: AsyncSession, user: User, ip: str) -> None:
+    assert user.keycloak_sub is not None
+    creds = await keycloak_admin.credentials(user.keycloak_sub)
+    for cred in creds:
+        if cred.get("type") == "otp" and cred.get("id"):
+            await keycloak_admin.delete_credential(user.keycloak_sub, str(cred["id"]))
+    await audit(db, user.id, "totp_removed", ip)
+    await db.commit()
