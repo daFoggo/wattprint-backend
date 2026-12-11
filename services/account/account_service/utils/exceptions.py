@@ -27,6 +27,11 @@ class AccountAdminUnavailableError(ServiceUnavailableError):
     message = "Account service temporarily unavailable; try again shortly"
 
 
+class MailUnavailableError(ServiceUnavailableError):
+    code = "mail_unavailable"
+    message = "Could not send verification email right now; try again shortly"
+
+
 class EmailTakenError(ConflictError):
     code = "email_taken"
     message = "Email belongs to another account"
