@@ -67,6 +67,8 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
   else
     echo "Scope 'basic' not found"
   fi
+  echo "=== User profile: lastName ==="
+  kcadm get users/profile -r wattprint
   exit 0
 fi
 
@@ -134,3 +136,34 @@ kcadm add-roles -r wattprint \
   --rolename view-users >/dev/null
 
 echo "Assigned realm-management roles (manage-users, view-users) to service-account-wattprint-account-admin."
+
+# Allow single-word names (PATCH /users/me sets lastName="" when there is no space):
+# make lastName optional in the realm's User Profile (idempotent).
+PY_BIN=""
+if command -v python3 >/dev/null 2>&1; then
+  PY_BIN="python3"
+elif command -v python >/dev/null 2>&1; then
+  PY_BIN="python"
+fi
+if [[ -n "$PY_BIN" ]]; then
+  PROFILE_JSON="$(kcadm get users/profile -r wattprint)"
+  UPDATED_PROFILE="$(printf '%s' "$PROFILE_JSON" | "$PY_BIN" -c '
+import json, sys
+data = json.load(sys.stdin)
+changed = False
+for attr in data.get("attributes", []):
+    if attr.get("name") == "lastName" and "required" in attr:
+        attr.pop("required", None)
+        changed = True
+if changed:
+    json.dump(data, sys.stdout)
+')"
+  if [[ -n "$UPDATED_PROFILE" ]]; then
+    printf '%s' "$UPDATED_PROFILE" | kcadm update users/profile -r wattprint -f - >/dev/null
+    echo "Updated realm user profile: lastName is now optional."
+  else
+    echo "Realm user profile: lastName is already optional."
+  fi
+else
+  echo "Warning: python not found; skipping lastName optional user-profile check." >&2
+fi

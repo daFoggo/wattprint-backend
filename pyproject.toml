@@ -85,4 +85,5 @@ addopts = "-m 'not audit' --import-mode=importlib"
 markers = [
     "audit: long-running database audit (run with -m audit against the audit server)",
     "migrations: downgrade/upgrade round trips and role grants (run with -m migrations)",
+    "keycloak_live: checks against the running Keycloak (KEYCLOAK_LIVE=1)",
 ]
