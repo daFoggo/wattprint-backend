@@ -136,7 +136,7 @@ services:
         - -c
         - >-
           exec 3<>/dev/tcp/127.0.0.1/11095;
-          echo -e "GET /realms/wattprint HTTP/1.1\nhost: localhost\nConnection: close\n" >&3;
+          printf "GET /realms/wattprint HTTP/1.1\r\nhost: localhost\r\nConnection: close\r\n\r\n" >&3;
           timeout --preserve-status 2 cat <&3 | grep -m 1 "200 OK"
       interval: 10s
       timeout: 5s
