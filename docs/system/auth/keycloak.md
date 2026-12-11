@@ -1,6 +1,6 @@
 # Keycloak auth
 
-How WattPrint signs users in and checks who they are: the realm, the four clients, and what each of the backend, the web dashboard, the mobile app and the text2sql service verifies. Database and home roles are in [design.md](../database/design.md).
+How WattPrint signs users in and checks who they are: the realm, the five clients, native account settings, and what each of the backend, the web dashboard, the mobile app and the text2sql service verifies. Database and home roles are in [design.md](../database/design.md).
 
 ## Containers and clients
 
@@ -12,6 +12,7 @@ Keycloak 26.2 runs in `docker-compose.yml` (`keycloak` and `keycloak-db`) with `
 | `wattprint-mobile` | public, PKCE S256 | Expo app | redirect `wattprint://auth`, `wattprint-dev://auth`, `wattprint-preview://auth` |
 | `wattprint-api` | bearer-only | FastAPI | its name is the token audience (`KEYCLOAK_AUDIENCE`) |
 | `wattprint-demo-admin` | service account | FastAPI | roles `manage-users` and `view-users` of `realm-management`. Secret is `DEMO_ADMIN_CLIENT_SECRET` |
+| `wattprint-account-admin` | service account | FastAPI (`account`) | roles `manage-users` and `view-users` of `realm-management` for native account settings. Secret is `ACCOUNT_ADMIN_CLIENT_SECRET`. Added to a running realm with `keycloak/scripts/account-admin-client.sh` |
 
 Realm settings that matter:
 
@@ -84,18 +85,72 @@ Mobile guests. The app cannot keep a secret and the tokens belong to `wattprint-
 
 ## Account deletion
 
-`DELETE /api/v1/users/me` runs a saga (`services/account/account_service/services/account.py`): the account stops working, then energy, copilot and notification erase their data in that order, then the Keycloak user is deleted and the account row last. It returns 204 when done, or 202 with `saga_id` when it is still running; a sweeper finishes it. Expired guests are purged through the same saga.
+`DELETE /api/v1/users/me` requires a fresh identity check (`X-Step-Up` for purpose `delete`, or `auth_time` at most 300 s old; missing proof answers 403 `step_up_required`) and refuses demo guests (403 `guest_account`). It runs a saga (`services/account/account_service/services/account.py`): the account stops working, then energy, copilot and notification erase their data in that order, then the Keycloak user is deleted and the account row last. It returns 204 when done, or 202 with `saga_id` when it is still running; a sweeper finishes it. Expired guests are purged through the same saga.
 
 | Case | Result |
 |---|---|
+| Missing or expired step-up proof | 403 `step_up_required`, nothing erased |
+| Demo guest | 403 `guest_account` |
 | `DEMO_ADMIN_CLIENT_SECRET` unset | 503 `account_delete_unavailable`, checked before anything is erased |
 | Owner while others belong to the home | 409 `home_has_members`, nothing erased. Viewers count as others |
 | A delete is already running | 409 `account_deleting` |
 | Energy refuses | 503 `account_delete_unavailable`, the account works again |
 | A service or Keycloak is down | 202; retried until it succeeds |
 
+## Account settings
+
+Every account task except sign-in, turning 2FA on (`kc_action=CONFIGURE_TOTP`), linking Google (`kc_action=idp_link:google`), and the link inside a forgot-password email runs through native routes in `services/account/account_service/routes/account.py`. All authenticated routes refuse demo guests (`@guest.wattprint.local`) with 403 `guest_account` and require `ACCOUNT_ADMIN_CLIENT_SECRET` (empty answers 503 `account_admin_unavailable`).
+
+### Step-up verification
+
+Sensitive changes (`password`, `email`, `unlink_google`, `totp_off`, `delete`) accept either of two proofs:
+
+1. A fresh browser sign-in whose verified access token carries `auth_time` at most 300 s old. Envoy forwards `Authorization` (`forward: true`), and `get_token_claims` verifies the bearer token and checks its `sub`.
+2. A single-use `X-Step-Up` token (5 min TTL, stored hashed in `tb_account_codes` under `step_up:<purpose>`). Non-TOTP users request a 6-digit code (`POST /api/v1/users/me/step-up`, 10 min TTL, 5 tries, atomic `attempts` counter) and exchange it at `POST /api/v1/users/me/step-up/verify`. The step-up token is consumed in the mutation's transaction and commits only when the change succeeds, so a 422 or 503 refusal leaves the token usable.
+
+TOTP users receive 409 `step_up_browser` on `POST /api/v1/users/me/step-up` and re-authenticate in the browser (`prompt=login&max_age=0`).
+
+### Routes and error codes
+
+| Route | Proof | Success | Errors (`code`) |
+|---|---|---|---|
+| `GET /api/v1/users/me/account` | Bearer | 200 account flags | 403 `guest_account`, 503 `account_admin_unavailable` |
+| `PATCH /api/v1/users/me` | Bearer | 200 user | 403 `guest_account`, 422 `validation_error`, 503 `account_admin_unavailable` |
+| `GET /api/v1/users/me/sessions` | Bearer | 200 sessions (`current` from `sid`) | 403 `guest_account`, 503 `account_admin_unavailable` |
+| `DELETE /api/v1/users/me/sessions/{session_id}` | Bearer | 204 | 404 `session_not_found`, 503 `account_admin_unavailable` |
+| `POST /api/v1/users/me/sessions/sign-out-others` | Bearer | 204 | 503 `account_admin_unavailable` |
+| `POST /api/v1/users/me/step-up` | Bearer | 202 | 409 `step_up_browser`, 429 `rate_limited`, 503 `account_admin_unavailable`, `mail_unavailable` |
+| `POST /api/v1/users/me/step-up/verify` | Bearer | 200 `{token, expires_in: 300}` | 400 `code_invalid` (`attempts_left`) |
+| `PUT /api/v1/users/me/password` | Step-up (`password`) | 204 | 403 `step_up_required`, 422 `password_policy`, 503 `account_admin_unavailable` |
+| `POST /api/v1/users/me/email` | Step-up (`email`) | 202 | 403 `step_up_required`, 409 `email_taken`, 429 `rate_limited`, 503 `mail_unavailable` |
+| `POST /api/v1/users/me/email/confirm` | Bearer | 200 user | 400 `code_invalid`, 409 `email_taken`, 503 `account_admin_unavailable` |
+| `DELETE /api/v1/users/me/identities/google` | Step-up (`unlink_google`) | 204 | 403 `step_up_required`, 409 `last_credential`, 503 `account_admin_unavailable` |
+| `DELETE /api/v1/users/me/totp` | Step-up (`totp_off`) | 204 | 403 `step_up_required`, 503 `account_admin_unavailable` |
+| `POST /api/v1/users/password-reset` | Public (no token) | 202 always | 422 `validation_error`, 429 `rate_limited` |
+
+`DELETE /api/v1/users/me/sessions/{session_id}` lists the caller's own sessions first and returns 404 `session_not_found` without calling Keycloak DELETE if the id is absent (IDOR protection). `POST /api/v1/users/me/sessions/sign-out-others` loops `DELETE /admin/realms/wattprint/sessions/{id}` for every session whose id differs from the token's `sid`.
+
+### Rate limits and mail
+
+- Step-up and email-change code mail: 5 per hour per account, counted from `tb_account_codes` rows (survives restarts). Failed SMTP sends roll back so they do not count.
+- Forgot password (`POST /api/v1/users/password-reset`): 3 per hour per email and 20 per hour per IP in per-process sliding windows (429 `rate_limited`, `Retry-After: 3600`). The dashboard sends `X-Demo-Secret` (the `wattprint-web` secret) and `X-Demo-Visitor` so web callers do not share one server IP bucket. Keycloak lookup and `execute-actions-email ["UPDATE_PASSWORD"]` run in FastAPI `BackgroundTasks` after answering 202 so known and unknown emails answer identically.
+- Mail language comes from Keycloak user attribute `locale` (`vi` or `en`, default `vi`). Every security change writes a row to `tb_account_audit`.
+
+### Verified Keycloak behavior (live checks)
+
+Run `KEYCLOAK_LIVE=1` with `services/account/tests/test_keycloak_live.py` to recheck these facts against the running realm:
+
+- Admin `PUT /users/{id}/reset-password` enforces the realm `passwordPolicy` and returns 400 with `error_description`.
+- Authorization Code + PKCE access tokens include both `sid` and `auth_time` through the default `basic` scope (`oidc-usersessionmodel-note-mapper` for `AUTH_TIME`); Direct Access Grant (demo guests only) omits `auth_time`.
+- `wattprint-account-admin` (`manage-users`, `view-users`) lists user sessions (`id == sid`) and revokes them immediately (`DELETE /sessions/{id}` causes 400 `invalid_grant` on refresh).
+- Updating `email` with `emailVerified: true` automatically moves `username` because `registrationEmailAsUsername` is enabled.
+- `lastName` is optional in the realm's declarative User Profile (`keycloak/scripts/account-admin-client.sh` and `wattprint-realm.json`) so single-word names store `firstName=<name>, lastName=""` without blocking sign-in.
+- `find_by_email` returns an empty list for an unknown address.
+
 ## Decisions
 
+- Step-up mail is refused to TOTP users (409 `step_up_browser`): a user who enabled 2FA expects email access alone never to bypass their authenticator app, so they re-verify in the browser instead.
+- `provision_user` sets `tb_users.full_name` from the token only when creating the row, never on subsequent requests. An access token lives 900 s and its old `name` claim would overwrite a rename made through `PATCH /api/v1/users/me`.
 - Google sign-in for an email that already has a password account links only after re-authentication (flow `first broker login (re-auth)`). Without it, someone could pre-register a victim's address, wait for the victim to link Google, and keep a working password. The victim uses "Forgot password", which replaces that password.
 - Change password rules only in the realm. The theme's sign-up checklist reads them from Keycloak.
 - Never set `KEYCLOAKIFY_SPA_DEV_SERVER_PORT` outside local theme work. The theme would load scripts from `localhost` on the visitor's machine.
@@ -106,8 +161,9 @@ Mobile guests. The app cannot keep a secret and the tokens belong to `wattprint-
 | Task | Command |
 |---|---|
 | Start | `docker compose up -d` |
+| Provision account admin client | `ACCOUNT_ADMIN_CLIENT_SECRET=<secret> bash keycloak/scripts/account-admin-client.sh` (or `--write-env` locally) |
 | Phone | `adb reverse tcp:11094 tcp:11094`, `tcp:21093`, `tcp:21095` |
-| Env | `.env.example`: `KEYCLOAK_ADMIN_PASSWORD` (12 or more characters), `WATTPRINT_WEB_CLIENT_SECRET`, `DEMO_ADMIN_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Env | `.env.example`: `KEYCLOAK_ADMIN_PASSWORD` (12 or more characters), `WATTPRINT_WEB_CLIENT_SECRET`, `DEMO_ADMIN_CLIENT_SECRET`, `ACCOUNT_ADMIN_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
 
 To re-import the realm, remove the `keycloak` and `keycloak-db` containers and the Keycloak database volume, then start again. A new realm gives users a new `sub`. Delete stale `tb_users` rows or they answer 409. The Google consent screen is in Testing mode: only listed test users can sign in.
 
