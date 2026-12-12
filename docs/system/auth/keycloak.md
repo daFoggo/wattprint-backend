@@ -165,6 +165,7 @@ Run `KEYCLOAK_LIVE=1` with `services/account/tests/test_keycloak_live.py` to rec
 |---|---|
 | Start | `docker compose up -d` |
 | Provision account admin client | `ACCOUNT_ADMIN_CLIENT_SECRET=<secret> bash keycloak/scripts/account-admin-client.sh` (or `--write-env` locally) |
+| Google photo on a running realm | `KEYCLOAK_ADMIN_PASSWORD=<password> bash keycloak/scripts/google-picture.sh` (the `picture` claim appears after the user's next Google sign-in) |
 | Phone | `adb reverse tcp:11094 tcp:11094`, `tcp:21093`, `tcp:21095` |
 | Env | `.env.example`: `KEYCLOAK_ADMIN_PASSWORD` (12 or more characters), `WATTPRINT_WEB_CLIENT_SECRET`, `DEMO_ADMIN_CLIENT_SECRET`, `ACCOUNT_ADMIN_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
 
