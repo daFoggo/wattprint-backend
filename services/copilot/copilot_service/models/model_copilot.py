@@ -10,6 +10,7 @@ from sqlalchemy import (
     Index,
     Integer,
     LargeBinary,
+    SmallInteger,
     String,
     Text,
     Uuid,
@@ -63,6 +64,38 @@ class Message(Base):
     usage: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     feedback: Mapped[str | None] = mapped_column(String(8))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_NOW)
+
+
+class ActionRow(Base):
+    """One of Wappi's actions (`wattprint_common.actions.Action` in `body`), proposed in an answer
+    or by the system; kind and status are columns so pending ones can be queried."""
+
+    __tablename__ = "ai_action"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('proposed','executing','succeeded','failed','cancelled','expired',"
+            "'undone')",
+            name="status",
+        ),
+        Index("ix_ai_action_message_id", "message_id", "ord"),
+        Index(
+            "ix_ai_action_pending",
+            "created_at",
+            postgresql_where=text("status IN ('proposed', 'executing')"),
+        ),
+        {"schema": "ai"},
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    message_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("ai.ai_message.id", ondelete="CASCADE")
+    )
+    ord: Mapped[int] = mapped_column(SmallInteger)  # its place among the answer's actions
+    kind: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text)
+    body: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_NOW)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_NOW)
 
 
 class Speech(Base):

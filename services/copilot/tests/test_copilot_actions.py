@@ -3,15 +3,16 @@ the model (docs/work/2026-12-17-wappi-actions/spec.md D1-D15)."""
 
 import asyncio
 import json
+import uuid
 from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import delete, select
 from wattprint_common.actions import KINDS
 
 from copilot_service.database import SessionLocal
-from copilot_service.models import Message, ToolCall
+from copilot_service.models import ActionRow, Message, ToolCall
 from copilot_service.services import guard, llm, tool_client, tools
 from copilot_service.services.toolkit import Outcome
 
@@ -274,6 +275,55 @@ async def test_a_double_confirm_creates_one_watch_and_history_keeps_it(
     assert action["status"] == "succeeded" and action["result"]["watch_id"] == WATCH_ID
 
 
+async def test_the_action_lives_in_its_table_not_in_the_reply(client, make_member, model):
+    me = await make_member("owner")
+    events, proposal = await propose_bill_watch(client, me, model)
+    assert events[-1][1]["reply"]["actions"] == [proposal]  # `done` streams it as before
+    async with SessionLocal() as s:
+        m = await s.get(Message, uuid.UUID(events[-1][1]["message_id"]))
+        assert "actions" not in m.reply  # stored once, in ai_action (P1)
+    assert [a["id"] for a in await _actions(proposal["id"])] == [proposal["id"]]
+
+
+async def test_an_answer_stored_before_the_table_still_confirms_and_moves_over(
+    client, make_member, model, energy
+):
+    # an answer written by code older than the ai_action revision (P3): actions in the reply
+    me = await make_member("owner")
+    events, proposal = await propose_bill_watch(client, me, model)
+    mid = uuid.UUID(events[-1][1]["message_id"])
+    async with SessionLocal() as s:
+        await s.execute(delete(ActionRow).where(ActionRow.message_id == mid))
+        m = await s.get(Message, mid)
+        m.reply = {**m.reply, "actions": [proposal]}
+        await s.commit()
+    conv = events[0][1]["conversation_id"]
+    r = await client.get(f"/api/v1/copilot/conversations/{conv}", headers=me.headers)
+    assert r.json()["messages"][-1]["reply"]["actions"] == [proposal]  # history still shows it
+    assert (await act(client, me, proposal["id"])).json()["status"] == "succeeded"
+    assert len(writes_to(energy, "create_watch")) == 1
+    async with SessionLocal() as s:
+        assert "actions" not in (await s.get(Message, mid)).reply
+    assert await _status(proposal["id"]) == "succeeded"
+    r = await client.get(f"/api/v1/copilot/conversations/{conv}", headers=me.headers)
+    assert r.json()["messages"][-1]["reply"]["actions"][0]["status"] == "succeeded"
+
+
+async def test_another_users_old_answer_is_not_adopted(client, make_member, model):
+    me = await make_member("owner")
+    other = await make_member("owner")
+    events, proposal = await propose_bill_watch(client, me, model)
+    mid = uuid.UUID(events[-1][1]["message_id"])
+    async with SessionLocal() as s:
+        await s.execute(delete(ActionRow).where(ActionRow.message_id == mid))
+        m = await s.get(Message, mid)
+        m.reply = {**m.reply, "actions": [proposal]}
+        await s.commit()
+    assert (await act(client, other, proposal["id"])).status_code == 404
+    async with SessionLocal() as s:
+        assert (await s.get(Message, mid)).reply["actions"] == [proposal]  # left as it was
+
+
 async def test_a_custom_watch_confirms_with_the_query_it_was_proposed_with(
     client, make_member, model, energy
 ):
@@ -523,31 +573,27 @@ async def test_a_bad_target_is_a_tool_error(client, make_member, model):
 
 async def _set(action_id, **changes):
     async with SessionLocal() as s:
-        has = Message.reply.contains({"actions": [{"id": action_id}]})
-        m = await s.scalar(select(Message).where(has))
-        actions = []
-        for a in m.reply["actions"]:
-            if a["id"] == action_id:
-                if "status" in changes:
-                    a["status"] = changes["status"]
-                if "updated_minutes_ago" in changes:
-                    ago = timedelta(minutes=changes["updated_minutes_ago"])
-                    a["updated_at"] = (datetime.now(UTC) - ago).isoformat()
-                if "expires_minutes_ago" in changes:
-                    ago = timedelta(minutes=changes["expires_minutes_ago"])
-                    a["expires_at"] = (datetime.now(UTC) - ago).isoformat()
-            actions.append(a)
-        await s.execute(
-            update(Message).where(Message.id == m.id).values(reply={**m.reply, "actions": actions})
-        )
+        r = await s.get(ActionRow, uuid.UUID(action_id))
+        a = dict(r.body)
+        if "status" in changes:
+            a["status"] = r.status = changes["status"]
+        if "updated_minutes_ago" in changes:
+            ago = timedelta(minutes=changes["updated_minutes_ago"])
+            a["updated_at"] = (datetime.now(UTC) - ago).isoformat()
+        if "expires_minutes_ago" in changes:
+            ago = timedelta(minutes=changes["expires_minutes_ago"])
+            a["expires_at"] = (datetime.now(UTC) - ago).isoformat()
+        if "undo_until" in changes:
+            a["undo"] = {"until": changes["undo_until"]}
+        r.body = a
         await s.commit()
 
 
 async def _status(action_id):
     async with SessionLocal() as s:
-        has = Message.reply.contains({"actions": [{"id": action_id}]})
-        m = await s.scalar(select(Message).where(has))
-        return next(a["status"] for a in m.reply["actions"] if a["id"] == action_id)
+        r = await s.get(ActionRow, uuid.UUID(action_id))
+        assert r.body["status"] == r.status  # the column follows the body
+        return r.status
 
 
 async def _age(action_id, minutes):
@@ -625,7 +671,9 @@ async def test_a_spoken_yes_is_classified_confirm_and_nothing_runs(
     assert "Báo tôi khi tiền điện vượt 1 triệu" not in text  # the question that led here
     async with SessionLocal() as s:
         m = await s.scalar(
-            select(Message).where(Message.reply.contains({"actions": [{"id": proposal["id"]}]}))
+            select(Message)
+            .join(ActionRow, ActionRow.message_id == Message.id)
+            .where(ActionRow.id == uuid.UUID(proposal["id"]))
         )
     assert m.usage["voice_reply"] == {"calls": 1, "prompt": 120, "completion": 9, "cost": 0.0001}
 
@@ -762,7 +810,9 @@ async def test_replies_hold_no_transaction_over_the_model_and_count_every_call(
     assert open_tx == [0, 0]  # the pool's connections are free while the model thinks
     async with SessionLocal() as s:
         m = await s.scalar(
-            select(Message).where(Message.reply.contains({"actions": [{"id": proposal["id"]}]}))
+            select(Message)
+            .join(ActionRow, ActionRow.message_id == Message.id)
+            .where(ActionRow.id == uuid.UUID(proposal["id"]))
         )
     assert m.usage["voice_reply"]["calls"] == 2 and m.usage["voice_reply"]["prompt"] == 20
 
@@ -792,10 +842,14 @@ async def propose(client, member, model, name, args, question="Lập kế hoạc
     return next(d for n, d in events if n == "action_proposal")
 
 
-async def _message(action_id):
+async def _actions(action_id):
+    """Every action stored with the answer that holds this one, in order."""
     async with SessionLocal() as s:
-        has = Message.reply.contains({"actions": [{"id": action_id}]})
-        return await s.scalar(select(Message).where(has))
+        mid = (await s.get(ActionRow, uuid.UUID(action_id))).message_id
+        rows = await s.scalars(
+            select(ActionRow).where(ActionRow.message_id == mid).order_by(ActionRow.ord)
+        )
+        return [r.body for r in rows]
 
 
 async def test_start_plan_is_a_dry_run_and_a_card_from_the_servers_figures(
@@ -835,8 +889,7 @@ async def test_a_started_plan_opens_its_record_and_offers_a_budget_as_a_new_prop
     assert follow["provenance"]["source"] == "follow_up"
     assert not writes_to(energy, "create_watch")  # only proposed: one write per confirm
     # stored with the answer: history shows it and it confirms like any proposal
-    m = await _message(p["id"])
-    assert [a["kind"] for a in m.reply["actions"]] == ["start_plan", "create_watch"]
+    assert [a["kind"] for a in await _actions(p["id"])] == ["start_plan", "create_watch"]
     again = await act(client, me, p["id"])  # a double tap: the same answer, the same follow-up
     assert again.json()["follow_up"]["id"] == follow["id"]
     assert (await act(client, me, follow["id"])).json()["status"] == "succeeded"
@@ -854,26 +907,14 @@ async def test_undo_of_a_new_plan_discards_it_and_drops_the_budget_offer(
     ((key, body),) = writes_to(energy, "stop_plan")
     assert key == f"action:{p['id']}:undo"
     assert body["args"] == {"plan_id": PLAN_ID} and body["discard"] is True
-    m = await _message(p["id"])
-    assert next(a for a in m.reply["actions"] if a["id"] == follow["id"])["status"] == "cancelled"
+    assert await _status(follow["id"]) == "cancelled"
 
 
 async def test_a_plan_cannot_be_undone_after_ten_minutes(client, make_member, model, energy):
     me = await make_member("owner")
     p = await propose(client, me, model, "start_plan", {"actions": [ADVICE]})
     await act(client, me, p["id"])
-    m = await _message(p["id"])
-    async with SessionLocal() as s:
-        m = await s.get(Message, m.id)
-        late = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
-        m.reply = {
-            **m.reply,
-            "actions": [
-                {**a, "undo": {"until": late}} if a["id"] == p["id"] else a
-                for a in m.reply["actions"]
-            ],
-        }
-        await s.commit()
+    await _set(p["id"], undo_until=(datetime.now(UTC) - timedelta(seconds=1)).isoformat())
     r = await act(client, me, p["id"], "undo")
     assert (r.status_code, r.json()["code"]) == (409, "undo_expired")
 
@@ -967,5 +1008,4 @@ async def test_a_refused_budget_offer_leaves_the_plan_started(
     monkeypatch.setattr(tool_client, "call", refuse_watch)
     r = await act(client, me, p["id"])
     assert r.json()["status"] == "succeeded" and r.json()["follow_up"] is None
-    m = await _message(p["id"])
-    assert [a["kind"] for a in m.reply["actions"]] == ["start_plan"]
+    assert [a["kind"] for a in await _actions(p["id"])] == ["start_plan"]

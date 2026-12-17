@@ -3,9 +3,10 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import set_committed_value
 from wattprint_common.events import emit
 
-from ..models import Conversation, Message
+from ..models import ActionRow, Conversation, Message
 from ..utils import (
     ConversationNotFoundError,
     MessageNotFoundError,
@@ -79,6 +80,17 @@ async def conversation(s, user_id, home_id, conversation_id):
             .order_by(Message.id)
         )
     ).all()
+    rows = await s.scalars(
+        select(ActionRow)
+        .where(ActionRow.message_id.in_([m.id for m in messages]))
+        .order_by(ActionRow.message_id, ActionRow.ord)
+    )
+    held: dict[uuid.UUID, list[dict]] = {}
+    for r in rows:
+        held.setdefault(r.message_id, []).append(r.body)
+    for m in messages:  # shown as `done` streamed them; an older answer keeps its own (P3)
+        if m.id in held:
+            set_committed_value(m, "reply", {**(m.reply or {}), "actions": held[m.id]})
     return c, messages
 
 

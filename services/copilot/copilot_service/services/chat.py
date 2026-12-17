@@ -531,11 +531,12 @@ async def answer(
                     conversation_id=conversation_id,
                     role="assistant",
                     content=text,
-                    reply=reply,
+                    reply={k: v for k, v in reply.items() if k != "actions"},  # in ai_action
                     usage=state.usage,
                 )
             )
             await s.flush()
+            s.add_all(actions.row(a, reply_id, i) for i, a in enumerate(pending.actions))
             s.add_all(
                 ToolCall(
                     message_id=reply_id,

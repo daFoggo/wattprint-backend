@@ -2,8 +2,9 @@
 may see, a write turned into a proposal from a dry run, and confirm, cancel and undo, which never
 call the model. The contract is `wattprint_common.actions`.
 
-A proposal lives in its answer's `reply.actions[]`: history shows its state and erasing the
-conversation erases it.
+A proposal is a row of `ai.ai_action` under its answer (docs/work/2026-12-18-wappi-phase3/plan.md
+P1): history shows its state and erasing the conversation erases it. An answer stored before that
+table keeps its actions in `reply.actions[]` until one of them is used (P3).
 """
 
 import copy
@@ -14,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from wattprint_common.actions import (
     CAPABILITY,
@@ -34,7 +35,7 @@ from wattprint_common.actions import (
 from wattprint_common.exceptions import AppError, ConflictError
 
 from ..dependencies import Member
-from ..models import Conversation, Message, ToolCall
+from ..models import ActionRow, Conversation, Message, ToolCall
 from ..utils import ActionNotFoundError
 from . import reply, tool_client
 from .toolkit import Ctx, Outcome, fn_spec, vi
@@ -523,15 +524,17 @@ def _message(a: Action) -> str:
     return template[i].format(**{k: v or "" for k, v in a.preview.items()}) if template else ""
 
 
-def _follow_up(actions: list[dict], a: Action) -> Action | None:
-    """The proposal this action's result offered, as stored with the answer (`actions`)."""
+async def _follow_up(s: AsyncSession, a: Action, lock: bool = False) -> Action | None:
+    """The proposal this action's result offered (a budget after a plan), as stored."""
     follow = (a.result or {}).get("follow_up")
-    stored = next((x for x in actions if x["id"] == follow), None)
-    return Action.model_validate(stored) if stored else None
+    r = follow and await s.get(
+        ActionRow, uuid.UUID(follow), with_for_update=lock, populate_existing=True
+    )
+    return Action.model_validate(r.body) if r else None
 
 
-def _result(a: Action, actions: list[dict] = ()) -> ActionResult:
-    """`actions`: the answer's stored actions, read before a commit or rollback expires them."""
+def _result(a: Action, follow: Action | None = None) -> ActionResult:
+    """`follow`: the follow-up proposal, read before a commit or rollback expires the rows."""
     done = a.status in (ActionStatus.succeeded, ActionStatus.undone)
     return ActionResult(
         id=a.id,
@@ -542,44 +545,88 @@ def _result(a: Action, actions: list[dict] = ()) -> ActionResult:
         resources=RESOURCES[a.kind] if done else [],
         message=_message(a),
         error=a.error,
-        follow_up=_follow_up(actions, a) if a.status == ActionStatus.succeeded else None,
+        follow_up=follow if a.status == ActionStatus.succeeded else None,
     )
+
+
+def row(a: Action, message_id: uuid.UUID, ord_: int) -> ActionRow:
+    """A new action's row under its answer."""
+    body = a.model_dump(mode="json")
+    return ActionRow(
+        id=a.id, message_id=message_id, ord=ord_, kind=a.kind, status=body["status"], body=body
+    )
+
+
+def _owned(member: Member):
+    """The caller's own conversations in this home."""
+    return (
+        Conversation.user_id == member.user_id,
+        Conversation.home_id == member.home_id,
+        Message.role == "assistant",
+    )
+
+
+async def _adopt(s: AsyncSession, member: Member, action_id: uuid.UUID) -> bool:
+    """An answer stored before ai_action (P3): all its actions move into the table now."""
+    m = await s.scalar(
+        select(Message)
+        .join(Conversation, Conversation.id == Message.conversation_id)
+        .where(*_owned(member), Message.reply.contains({"actions": [{"id": str(action_id)}]}))
+        .with_for_update(of=Message)
+    )
+    if m is None:
+        return False
+    s.add_all(
+        ActionRow(
+            id=uuid.UUID(x["id"]),
+            message_id=m.id,
+            ord=i,
+            kind=x["kind"],
+            status=x["status"],
+            body=x,
+        )  # fmt: skip
+        for i, x in enumerate(m.reply["actions"])
+    )
+    m.reply = {k: v for k, v in m.reply.items() if k != "actions"}
+    await s.flush()
+    return True
 
 
 async def _locked(
     s: AsyncSession, member: Member, action_id: uuid.UUID, lock: bool = True
-) -> tuple[Message, Action]:
-    """The answer holding the action (row-locked unless `lock` is off), only within the caller's
-    own conversations."""
-    # shortcut: JSONB containment with no index, narrowed by the caller's conversations; move
-    # actions to tb_action (Phase 3) or add a GIN index once one user has thousands of answers.
+) -> tuple[ActionRow, Action]:
+    """The action's row (locked unless `lock` is off), only within the caller's own
+    conversations."""
     q = (
-        select(Message)
+        select(ActionRow)
+        .join(Message, Message.id == ActionRow.message_id)
         .join(Conversation, Conversation.id == Message.conversation_id)
-        .where(
-            Conversation.user_id == member.user_id,
-            Conversation.home_id == member.home_id,
-            Message.role == "assistant",
-            Message.reply.contains({"actions": [{"id": str(action_id)}]}),
-        )
+        .where(ActionRow.id == action_id, *_owned(member))
+        .execution_options(populate_existing=True)
     )
-    m = await s.scalar(q.with_for_update(of=Message) if lock else q)
-    if m is None:
+    if lock:
+        q = q.with_for_update(of=ActionRow)
+    r = await s.scalar(q)
+    if r is None and await _adopt(s, member, action_id):
+        r = await s.scalar(q)
+    if r is None:
         raise ActionNotFoundError
-    found = next(a for a in m.reply["actions"] if a["id"] == str(action_id))
-    return m, Action.model_validate(found)
+    return r, Action.model_validate(r.body)
 
 
-async def _save(s: AsyncSession, m: Message, *changed: Action) -> list[dict]:
-    """Store the changed actions and commit; the answer's actions as saved."""
-    stored = {}
+async def _save(s: AsyncSession, *changed: Action) -> None:
+    """Store the changed actions (their rows are in this session, locked) and commit."""
     for a in changed:
         a.updated_at = datetime.now(UTC)
-        stored[str(a.id)] = a.model_dump(mode="json")
-    actions = [stored.get(x["id"], x) for x in m.reply["actions"]]
-    m.reply = {**m.reply, "actions": actions}
+        r = await s.get(ActionRow, a.id)
+        r.status, r.body = a.status.value, a.model_dump(mode="json")
     await s.commit()
-    return actions
+
+
+async def _add(s: AsyncSession, message_id: uuid.UUID, a: Action) -> None:
+    """A new action under an answer that has some already (a follow-up)."""
+    last = await s.scalar(select(func.max(ActionRow.ord)).where(ActionRow.message_id == message_id))
+    s.add(row(a, message_id, (last or 0) + 1))
 
 
 def _forbidden(member: Member, a: Action) -> ErrorCode | None:
@@ -646,16 +693,20 @@ async def _run(
     return result, None
 
 
-def _record(s: AsyncSession, m: Message, name: str, args: dict, ok: bool, sql: str | None) -> None:
-    s.add(ToolCall(message_id=m.id, tool=name, input=args, sql_text=sql, ok=ok, duration_ms=0))
+def _record(
+    s: AsyncSession, r: ActionRow, name: str, args: dict, ok: bool, sql: str | None
+) -> None:
+    s.add(
+        ToolCall(message_id=r.message_id, tool=name, input=args, sql_text=sql, ok=ok, duration_ms=0)
+    )
 
 
 async def confirm(s: AsyncSession, member: Member, action_id: uuid.UUID) -> ActionResult:
     """Execute a proposal once (D6): the model is not called and the key is action:<id>."""
-    m, a = await _locked(s, member, action_id)
+    r, a = await _locked(s, member, action_id)
     now = datetime.now(UTC)
     if a.status == ActionStatus.succeeded:
-        out = _result(a, m.reply["actions"])  # a double tap or a retry: the same answer
+        out = _result(a, await _follow_up(s, a))  # a double tap or a retry: the same answer
         await s.rollback()
         return out
     if a.status == ActionStatus.executing and now - (a.updated_at or now) < STUCK:
@@ -667,28 +718,29 @@ async def confirm(s: AsyncSession, member: Member, action_id: uuid.UUID) -> Acti
     # An attempt that did not reach energy may still have run there: retried, never expired.
     if a.status == ActionStatus.proposed and now >= a.expires_at and a.error != ErrorCode.upstream:
         a.status, a.error = ActionStatus.expired, ErrorCode.expired
-        await _save(s, m, a)
+        await _save(s, a)
         return _result(a)
     why = ErrorCode.invalid_args if _hash(a.args) != a.args_hash else _forbidden(member, a)
     if why:
         a.status, a.error = ActionStatus.failed, why
-        await _save(s, m, a)
+        await _save(s, a)
         return _result(a)
     a.status, a.error = ActionStatus.executing, None
-    await _save(s, m, a)  # unlocked while energy works (a custom watch can take 2 minutes)
+    await _save(s, a)  # unlocked while energy works (a custom watch can take 2 minutes)
 
     result, error = await _run(member, a)
 
     if error == tool_client.BUSY:  # an earlier run still holds the key: it will finish this
         raise ConflictError("This action is still running", code="action_running")
-    m, a = await _locked(s, member, action_id)
+    r, a = await _locked(s, member, action_id)
     if a.status != ActionStatus.executing:  # a stale retry finished it meanwhile
+        out = _result(a, await _follow_up(s, a))
         await s.rollback()
-        return _result(a)
+        return out
     if error == tool_client.UNAVAILABLE:
         # Not known to have run: back to proposed; a new confirm reuses the same key.
         a.status, a.error = ActionStatus.proposed, ErrorCode.upstream
-        await _save(s, m, a)
+        await _save(s, a)
         return _result(a)
     if error:
         a.status, a.error = ActionStatus.failed, _CODES.get(error, ErrorCode.invalid_args)
@@ -701,19 +753,20 @@ async def confirm(s: AsyncSession, member: Member, action_id: uuid.UUID) -> Acti
             a.target = Target(key="plan.record", params={"id": result["plan_id"]})
         if KINDS[a.kind].undoable:
             a.undo = {"until": (now + UNDO_WINDOW.get(a.kind, UNDO_FOR)).isoformat()}
-    _record(s, m, a.kind, a.args, error is None, a.args.get("sql"))  # each call keeps its SQL
-    saved = await _save(s, m, a)
+    _record(s, r, a.kind, a.args, error is None, a.args.get("sql"))  # each call keeps its SQL
+    await _save(s, a)
+    follow = None
     if a.kind == "start_plan" and a.status == ActionStatus.succeeded:
         follow = await _budget(member, a)  # a dry run: no row held while energy answers
         if follow is not None:
-            m, a = await _locked(s, member, action_id)
+            r, a = await _locked(s, member, action_id)
             if a.status != ActionStatus.succeeded:  # undone meanwhile: no budget to offer
                 await s.rollback()
                 return _result(a)
-            m.reply = {**m.reply, "actions": [*m.reply["actions"], follow.model_dump(mode="json")]}
+            await _add(s, r.message_id, follow)
             a.result = {**(a.result or {}), "follow_up": str(follow.id)}
-            saved = await _save(s, m, a)
-    return _result(a, saved)
+            await _save(s, a)
+    return _result(a, follow)
 
 
 async def _budget(member: Member, a: Action) -> Action | None:
@@ -741,7 +794,7 @@ async def _budget(member: Member, a: Action) -> Action | None:
 
 
 async def cancel(s: AsyncSession, member: Member, action_id: uuid.UUID) -> ActionResult:
-    m, a = await _locked(s, member, action_id)
+    _, a = await _locked(s, member, action_id)
     if a.status == ActionStatus.cancelled:
         await s.rollback()
         return _result(a)
@@ -750,13 +803,13 @@ async def cancel(s: AsyncSession, member: Member, action_id: uuid.UUID) -> Actio
         await s.rollback()
         raise ConflictError("Only a proposal can be dismissed", code="action_conflict")
     a.status = ActionStatus.cancelled
-    await _save(s, m, a)
+    await _save(s, a)
     return _result(a)
 
 
 async def undo(s: AsyncSession, member: Member, action_id: uuid.UUID) -> ActionResult:
     """Reverse a done action within its window, holding the row: the undo calls are short."""
-    m, a = await _locked(s, member, action_id)
+    r, a = await _locked(s, member, action_id)
     if a.status == ActionStatus.undone:
         await s.rollback()
         return _result(a)
@@ -775,13 +828,13 @@ async def undo(s: AsyncSession, member: Member, action_id: uuid.UUID) -> ActionR
         raise ConflictError("The undo did not go through; try again", code="undo_failed")
     a.status = ActionStatus.undone
     a.result = {**(a.result or {}), "undo": result}
-    follow = _follow_up(m.reply["actions"], a)
+    follow = await _follow_up(s, a, lock=True)
     if follow is not None and follow.status == ActionStatus.proposed:
         follow.status = ActionStatus.cancelled  # a budget for a plan that is gone
     else:
         follow = None
-    _record(s, m, f"{a.kind}:undo", a.args, True, None)  # the undo runs no query
-    await _save(s, m, a, *([follow] if follow is not None else []))
+    _record(s, r, f"{a.kind}:undo", a.args, True, None)  # the undo runs no query
+    await _save(s, a, *([follow] if follow is not None else []))
     return _result(a)
 
 
@@ -793,7 +846,8 @@ async def classify(
 ) -> reply.Verdict:
     """What a spoken reply means for this pending card. Never runs it: a `confirm` only tells the
     client it may call confirm, and only for an action that can be undone (D3)."""
-    m, a = await _locked(s, member, action_id, lock=False)
+    r, a = await _locked(s, member, action_id, lock=False)
+    message_id = r.message_id  # read before the commit expires the row
     if a.status != ActionStatus.proposed or a.expires_at <= datetime.now(UTC):
         raise ConflictError(
             "This action is no longer waiting for an answer", code="action_conflict"
@@ -802,7 +856,7 @@ async def classify(
     verdict, usage = await reply.judge(a.preview, transcript, locale, KINDS[a.kind].undoable)
     if usage is not None:
         # re-read under a row lock: two replies to one card both count
-        m = await s.get(Message, m.id, with_for_update=True, populate_existing=True)
+        m = await s.get(Message, message_id, with_for_update=True, populate_existing=True)
         spent = (m.usage or {}).get("voice_reply") or dict.fromkeys(
             ("calls", "prompt", "completion", "cost"), 0
         )
