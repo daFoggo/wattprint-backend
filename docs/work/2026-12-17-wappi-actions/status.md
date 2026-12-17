@@ -23,6 +23,7 @@ Cả ba giai đoạn trong `spec.md` đều làm: Phase 1, Phase 2 và Phase 3 (
 | T7 Next | worker T7 | xong, xem ghi chú T7 | 5d1abdf (wattprint-nextjs) |
 | T8 tích hợp + thiết bị | | chưa | |
 | Phase 2 | backend: claude (opus) | backend xong (core, copilot, notification, contract `follow_up`), kiểm live qua Envoy bằng tài khoản demo, xem `review-phase2.md`; Expo/Next cần render widget `plan_progress`, thẻ `start_plan`/`stop_plan`/`alert_feedback` và `follow_up`. Thêm 2026-12-18: preview `create_watch` có `repeat` (`docs/work/2026-12-18-watch-preview-repeat/`), Wappi nói rõ với viewer là chỉ xem được và gắn link alerts/devices/bill khi bị từ chối (`docs/work/2026-12-18-wappi-viewer-read-only/`). Full suite 1578 passed (trừ test snapshot không chạy được trong container vì thiếu docs/, đã so tay) | ba39de0, 6927164, aad0fb8, 7780d96, 53cec79 |
+| T9 Expo Phase 2 | worker T9 (sonnet) | xong code + jest, `pnpm format:check && pnpm check` xanh (234 suite, 1758 test): thẻ `stop_plan` (giữ để xác nhận), `alert_feedback`, widget `plan_progress`, `follow_up`, dòng "đang lưu" trên Alerts và Plan, cả khi xác nhận bằng giọng nói. Chưa kiểm trên thiết bị và chưa chạy R1 sdlc; xem `wattprint-expo/docs/work/2026-12-17-wappi-actions/status.md` | a9656c9 |
 | Phase 3 | | chưa | |
 
 ## Quy ước worker
