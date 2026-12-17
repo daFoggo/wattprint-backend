@@ -150,10 +150,10 @@ async def test_refuses_what_is_already_past_and_more_than_ten(make_member):
         await _watch(me, now, op="lt", threshold=1)
     assert (e.value.code, e.value.value) == ("already_crossed", 0)
 
-    for _ in range(10):
-        await _watch(me, now)
+    for i in range(10):  # distinct thresholds: an identical active alert is refused first
+        await _watch(me, now, threshold=i)
     with pytest.raises(WatchError) as e:
-        await _watch(me, now)
+        await _watch(me, now, threshold=10)
     assert e.value.code == "too_many"
 
 
@@ -379,10 +379,10 @@ async def test_post_maps_refusals(client, make_member, monkeypatch):
     assert r.status_code == 409
     assert r.json()["code"] == "already_crossed"
     assert float(r.json()["value_now"]) == 10
-    for _ in range(10):
-        r = await client.post(url, json={**body, "threshold": 50}, headers=h)
+    for i in range(10):  # distinct thresholds: an identical active alert is refused first
+        r = await client.post(url, json={**body, "threshold": 50 + i}, headers=h)
         assert r.status_code == 201
-    r = await client.post(url, json={**body, "threshold": 50}, headers=h)
+    r = await client.post(url, json={**body, "threshold": 60}, headers=h)
     assert (r.status_code, r.json()["code"]) == (409, "too_many")
     r = await client.post(url, json={**body, "metric": "sql"}, headers=h)
     assert r.status_code == 422

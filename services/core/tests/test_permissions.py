@@ -54,7 +54,7 @@ REQUESTS: dict[tuple[str, str], dict] = {
     ("GET", "/api/v1/insights/plans/{plan_id}"): {},
     ("GET", "/api/v1/insights/watches"): {},
     ("POST", "/api/v1/insights/watches"): {
-        "json": {"metric": "today_kwh", "op": "gt", "threshold": 5, "label": "Thử quyền"}
+        "json": {"metric": "today_kwh", "op": "gt", "threshold": 6, "label": "Thử quyền"}
     },
     ("DELETE", "/api/v1/insights/watches/{watch_id}"): {},
 }
