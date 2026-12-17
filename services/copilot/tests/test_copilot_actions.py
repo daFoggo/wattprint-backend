@@ -184,6 +184,14 @@ async def test_a_tool_that_was_not_offered_never_runs(client, make_member, model
 # ---- propose ----
 
 
+async def test_a_one_off_watch_s_card_says_it_does_not_repeat(client, make_member, model):
+    me = await make_member("owner")
+    model.turns += [("create_watch", BILL | {"repeat": False}), ["Bạn xác nhận nhé."]]
+    events = await ask(client, me, capabilities=ACT)
+    [proposal] = [d for n, d in events if n == "action_proposal"]
+    assert proposal["preview"]["repeat"] is False
+
+
 async def test_create_watch_is_a_dry_run_and_a_proposal(client, make_member, model, energy):
     me = await make_member("owner")
     events, proposal = await propose_bill_watch(client, me, model)
