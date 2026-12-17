@@ -18,8 +18,8 @@ Cả ba giai đoạn trong `spec.md` đều làm: Phase 1, Phase 2 và Phase 3 (
 | T2 core dry_run | claude | xong | 112dac7 |
 | T3 notification prefs internal | claude (sonnet) | xong | 3ac086d |
 | T4 copilot | claude (opus) | xong, xem ghi chú T4 và `review-t4.md` | 41f5d4b, 1f454a7, 727a902 |
-| T5/T5b voice + phân loại | | chưa | |
-| T6 Expo | | chưa | |
+| T5/T5b voice + phân loại | T5b backend: claude (opus); T5 Expo chưa | T5b backend xong, xem ghi chú T5b và `review.md`; T5 (Expo) chưa | (commit T5b) |
+| T6 Expo | worker T6 (sonnet) | xong code + jest, `pnpm format:check && pnpm check` xanh (226 suite, 1671 test). Chưa kiểm trên Pixel 8a (màn hình tối/khoá, `.env` trỏ API công khai, không có user Keycloak local); xem `wattprint-expo/docs/work/2026-12-17-wappi-actions/status.md`. Voice chưa gửi `capabilities` (T5). Hook dùng lại cho voice: `screens/wappi/use-action-mutations.ts` | 620c534 |
 | T7 Next | worker T7 | xong, xem ghi chú T7 | 5d1abdf (wattprint-nextjs) |
 | T8 tích hợp + thiết bị | | chưa | |
 | Phase 2 | | chưa | |
@@ -34,10 +34,16 @@ Mỗi worker một phạm vi file riêng. Chỉ `git add <đường dẫn của 
 - Code: `services/copilot/copilot_service/services/actions.py` (lọc tool, đề xuất, confirm/cancel/undo), `chat.py` (event `action_proposal`, `ui_command`, `reply.actions`, `reply.ui_commands`), `routes/copilot.py` (`POST /copilot/actions/{id}/confirm|cancel|undo`). Test: `services/copilot/tests/test_copilot_actions.py`.
 - Cho T6/T7: `reply.ui_commands[]` lưu các `UiCommand` của câu trả lời (để mở lại lịch sử vẫn có chip). `ui_command` gửi ngay trước `done`; `auto` chỉ true khi câu trả lời có đúng một lệnh `navigate`. Thông điệp kết quả dùng ngôn ngữ của đề xuất (không có tham số `lang`). Lỗi 409: `action_conflict`, `action_running`, `undo_expired`, `undo_failed`, `action_forbidden`; 404 `action_not_found`. `proposed` + `error: upstream` = chưa gọi được dịch vụ, bấm xác nhận lại (không hết hạn, không cho bỏ qua).
 - Contract (libs): thêm `Action.updated_at`; `alert_feedback` cần thêm `writable` (core dùng `WritableMembership`). Snapshot đã sinh lại.
-- Quyết định: viewer không thấy mọi tool tier 2 (chặt hơn contract cho `set_notification_preference`, vì viewer là khách demo). Client cũ không có tool hành động nào; Wappi nói tên trang trong lời trả lời (widget `links` chưa có khoá `alerts`, đổi khoá là việc của schema widget cả ba repo).
+- Quyết định (sửa ngày 2026-12-18, follow-up): viewer chỉ bị chặn việc ghi dữ liệu nhà (`needs` có `writable`); viewer được bật/tắt thông báo của chính mình. Client cũ (không `actions_v1`) chỉ có `navigate` dạng link: trả widget `links`, không `ui_command`, chỉ các trang widget `links` mở được (`alerts`, `devices`, `bill`, `statistics`, `settings`).
 - Tên thiết bị: coordinator duyệt cho T4 sửa core; `_watch_view` và dry run `create_watch` trả `device` (tên trong nhà), preview của copilot lấy field này. Commit riêng `feat(core)`.
-- `start_plan`/`stop_plan` giữ `writable` như T1 dù core `plans.py` chỉ dùng `Membership`: chặt hơn, Phase 2 quyết.
+- `start_plan`/`stop_plan` giữ `writable` (core `plans.py` chỉ dùng `Membership`; Wappi chặt hơn để viewer demo không đổi trang kế hoạch của nhà demo). Test hợp đồng ghim điều này.
 - Kiểm live: dry run `create_watch` thật qua core (0 dòng ghi), `PATCH {}` thật tới notification. Đã build lại container `notification` (image cũ chưa có route T3) và `copilot`.
+
+## Ghi chú T5b (2026-12-18, backend)
+
+- `POST /copilot/voice/classify-reply` body `{transcript, action_id, locale}` → `{label, confidence, modify_hint}`. `label`: `confirm` (client được gọi confirm), `needs_tap` (confirm cho việc không undo được), `modify` (mở lượt chat mới với `modify_hint`), `cancel`, `unclear` (hỏi lại một lần rồi về nút). Không thực thi gì. Lỗi: 403 `consent_required`, 404 `action_not_found`, 409 `action_conflict` (đề xuất không còn chờ hoặc đã hết hạn), 429 `voice_rate_limited` (chung quota voice), 503 `voice_unavailable` (không có key, lỗi, hoặc quá 20 s).
+- Code: `services/copilot/copilot_service/services/reply.py` (prompt, schema, `judge`), `actions.classify`, route trong `routes/copilot.py`. Eval: `services/copilot/scripts/eval_voice_reply.py`, số liệu trong `review.md` (19/19, 0 confirm nhầm, p50 khoảng 2 s).
+- Cho T5/T6/T7: widget `links` có khoá mới `alerts` (`/dashboard/alerts`). Client nào chưa thêm khoá vào enum sẽ bỏ cả widget `links` (câu trả lời vẫn hiện); thêm `alerts` vào enum ở Expo và Next.
 
 ## Ghi chú T7 (2026-12-18)
 
