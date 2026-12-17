@@ -19,7 +19,7 @@ from app.modules.nilm.api import lagging
 from ..models import ForecastSnapshot
 from .cohort import refresh_cohorts
 from .detectors import detect
-from .plans import freeze_plans
+from .plans import checkins, freeze_plans
 from .scope import prune_scope_tokens
 from .watches import check_due, prune_watches
 
@@ -168,6 +168,13 @@ async def nilm_lag(now: datetime) -> None:
             "energy.nilm.lagging",
             {"home_ids": [h for h, _ in late], "lag_days": max(d for _, d in late)},
         )
+
+
+async def plan_checkins(now: datetime) -> None:
+    """Halfway through a savings plan, its owner hears how it goes (daily)."""
+    async with SessionLocal() as s, s.begin():
+        if n := await checkins(s, now):
+            log.info("%d plan check-ins", n)
 
 
 async def upkeep(now: datetime) -> None:

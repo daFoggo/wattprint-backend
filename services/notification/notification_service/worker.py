@@ -34,6 +34,7 @@ def start() -> list[asyncio.Task]:
             (consumers.ALERTS, consumers.on_alert),
             (consumers.OPS, consumers.on_ops),
             (consumers.GUEST, consumers.on_guest),
+            (consumers.PLANS, consumers.on_plan_checkin),
         ):
             tasks.append(asyncio.create_task(_consume_forever(spec, handler)))
     return tasks

@@ -35,3 +35,4 @@ Standards: `.claude/rules/copilot.md`, `.claude/rules/data.md`, `.claude/rules/t
 
 - S1: done (ai_action table, migration 4c1e8a7d2b95, storage, history merge, legacy adoption); copilot tests 233 passed
 - S2: done (GET /copilot/actions/{id}/events, keep-alive, envoy route added to envoy.yaml: active only after the next envoy restart, which the coordinator forbids now); copilot tests 237 passed
+- S3: done (core daily job plan_checkins emits energy.plan.checkin from halfway to end; notification consumer notification.plans queues one push per plan, kind plan_checkin, target plan; daily members get coarse text; home re-checked at send)

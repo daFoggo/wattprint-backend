@@ -1056,3 +1056,74 @@ async def test_a_downgrade_hides_the_listed_text_even_when_push_is_off(world, mo
     (row,) = await rows("user_id IS NOT NULL")
     assert row["status"] == "SKIPPED"
     assert row["title"] == "Nhà bạn có cảnh báo mới" and "Ấm" not in row["body"]
+
+
+def checkin(uid, plan_id, *, home=HOME, verdict="saving"):
+    progress = {
+        "days_measured": 7,
+        "saved_kwh": 4.2,
+        "target_kwh": 10,
+        "verdict": verdict,
+        "days_left": 7,
+    }
+    return {
+        "event_id": str(uuid.uuid4()),
+        "user_id": str(uid),
+        "home_id": str(home),
+        "plan_id": str(plan_id),
+        "progress": progress,
+    }
+
+
+async def test_plan_checkin_pushes_once_per_plan_and_opens_the_plan(
+    world, client, as_user, monkeypatch, tmp_path
+):
+    from notification_service.services.templates import plan_line
+
+    uid = await one_member(world, consent=False)
+    gone = await one_member(world, consent=False)
+    await _add_device(uid, "tok-plan")
+    await _add_device(gone, "tok-gone")
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(_write_adc(tmp_path)))
+    pushed = []
+
+    async def fake_push(tok, title, body, data):
+        pushed.append((tok, title, body, data))
+        return "ok"
+
+    monkeypatch.setattr(sender, "send_push", fake_push)
+    plan = uuid.uuid4()
+    for body in (checkin(uid, plan), checkin(uid, plan), checkin(gone, uuid.uuid4())):
+        assert await receive(body, consumers.on_plan_checkin, "notification.plans") == "done"
+    world.homeless.add(str(gone))  # left the plan's home before the push went out
+    await sender.run_once(NOW)
+
+    assert len(pushed) == 1
+    tok, _title, body, data = pushed[0]
+    assert tok == "tok-plan" and data["target"] == "plan"
+    assert body == plan_line(checkin(uid, plan)["progress"])
+    got = (await client.get("/api/v1/notifications", headers=as_user(uid))).json()
+    assert [(g["kind"], g["target"], g["body"]) for g in got] == [("plan_checkin", "plan", body)]
+    by_user = {r["user_id"]: r["status"] for r in await rows("kind = 'plan_checkin'")}
+    assert by_user == {uid: "SENT", gone: "SKIPPED"}
+
+
+async def test_plan_checkin_for_a_daily_member_hides_the_numbers(world, monkeypatch, tmp_path):
+    uid = await one_member(world, consent=False, detail="daily")
+    await _add_device(uid, "tok-d")
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(_write_adc(tmp_path)))
+    pushed = []
+
+    async def fake_push(tok, title, body, data):
+        pushed.append(body)
+        return "ok"
+
+    monkeypatch.setattr(sender, "send_push", fake_push)
+    await receive(checkin(uid, uuid.uuid4()), consumers.on_plan_checkin, "notification.plans")
+    await sender.run_once(NOW)
+
+    assert len(pushed) == 1 and "kWh" not in pushed[0]
+    (row,) = await rows("kind = 'plan_checkin'")
+    assert "kWh" not in (row["body"] or "")

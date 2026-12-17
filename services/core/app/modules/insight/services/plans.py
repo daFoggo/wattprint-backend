@@ -14,6 +14,7 @@ import pandas as pd
 from sqlalchemy import and_, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common.events import emit
 
 from app.common import membership
 from app.modules.billing.api import forecast_bill
@@ -271,6 +272,38 @@ def progress(plan: Any, today: date) -> dict[str, Any]:
         "target_kwh": round(target_kwh, 2),
         "target_vnd": round(target_vnd),
     }
+
+
+async def checkins(s: AsyncSession, now: datetime) -> int:
+    """energy.plan.checkin for each running plan past its midpoint that has a measured day
+    (docs/work/2026-12-18-wappi-phase3/plan.md P6). Sent every run until the plan ends:
+    notification keeps one push per plan, so a missed day still gets it."""
+    plans = (
+        await s.scalars(
+            select(SavingsPlan).where(
+                SavingsPlan.status == "active",
+                SavingsPlan.end_on >= (now - timedelta(days=1)).date(),  # any zone's today
+            )
+        )
+    ).all()
+    sent = 0
+    for plan in plans:
+        today = now.astimezone(await _tz(s, plan.home_id)).date()
+        halfway = plan.start_on + (plan.end_on - plan.start_on) // 2
+        if not (halfway <= today <= plan.end_on and plan.days):
+            continue
+        await emit(
+            s,
+            "energy.plan.checkin",
+            {
+                "user_id": plan.user_id,
+                "home_id": plan.home_id,
+                "plan_id": plan.id,
+                "progress": progress(plan, today),
+            },  # fmt: skip
+        )
+        sent += 1
+    return sent
 
 
 async def stop_plan(s: AsyncSession, user_id: uuid.UUID, home_id: uuid.UUID, now: datetime) -> bool:

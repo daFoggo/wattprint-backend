@@ -30,6 +30,7 @@ INTERVAL_S = 5
 FRESH = timedelta(days=1)  # an alert older than this when mail can go out is not mailed late
 LEASE = timedelta(seconds=60)  # longer than the 20 s SMTP timeout
 UNAVAILABLE_RETRY = timedelta(seconds=30)
+HOME_BOUND = ("alert", "plan_checkin")  # sent only while the member is still in the home
 BACKOFF = (timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=30))
 MAX_ATTEMPTS = 5
 BATCH = 20
@@ -286,12 +287,12 @@ async def _hide_if_daily(n: Notification, rec: dict | None) -> None:
     even when the row ends up not sent."""
     if not (rec and rec.get("detail") == "daily" and "generic" in n.payload):
         return
-    n.title, n.body = GENERIC_TITLE, GENERIC_BODY
+    g = n.payload["generic"]
+    # a push row carries its own coarse text; a mail row's generic is a mail, not list text
+    n.title, n.body = (g["title"], g["body"]) if "title" in g else (GENERIC_TITLE, GENERIC_BODY)
     async with SessionLocal() as s, s.begin():
         await s.execute(
-            update(Notification)
-            .where(Notification.id == n.id)
-            .values(title=GENERIC_TITLE, body=GENERIC_BODY)
+            update(Notification).where(Notification.id == n.id).values(title=n.title, body=n.body)
         )
 
 
@@ -314,7 +315,7 @@ async def _deliver_one(n: Notification, now: datetime) -> None:
             not fcm.is_enabled()
             or rec is None
             or not rec["active"]
-            or (n.kind == "alert" and rec["home_id"] != n.payload.get("home_id"))
+            or (n.kind in HOME_BOUND and rec["home_id"] != n.payload.get("home_id"))
         ):
             await _finish(n, status="SKIPPED")
             return

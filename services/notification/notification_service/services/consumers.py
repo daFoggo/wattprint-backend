@@ -8,12 +8,16 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models import Notification
+from .templates import plan_line
 
 ICT = timezone(timedelta(hours=7))
 
 ALERTS = ("notification.alerts", ("energy.alert.opened",))
 GUEST = ("notification.guest", ("account.guest.expired",))
 OPS = ("notification.ops", ("energy.nilm.lagging", "copilot.feedback.negative"))
+PLANS = ("notification.plans", ("energy.plan.checkin",))
+PLAN_TITLE = "Kế hoạch tiết kiệm: nửa chặng"
+PLAN_GENERIC = "Kế hoạch tiết kiệm đã qua nửa chặng. Mở WattPrint để xem."
 
 
 async def forget_user(s: AsyncSession, user_id) -> None:
@@ -39,6 +43,29 @@ async def on_alert(s: AsyncSession, body: dict) -> None:
             target=f"home:{body['home_id']}",
             ref=f"{body['home_id']}:{body['dedup_key']}:{day}",
             payload=body,
+        )
+        .on_conflict_do_nothing()
+    )
+
+
+async def on_plan_checkin(s: AsyncSession, body: dict) -> None:
+    """One push per plan, kept in the app list even when no device takes it."""
+    text_ = plan_line(body["progress"])
+    generic = {"title": PLAN_TITLE, "body": PLAN_GENERIC}
+    await s.execute(
+        insert(Notification)
+        .values(
+            kind="plan_checkin",
+            channel="push",
+            target=f"user:{body['user_id']}",
+            user_id=uuid.UUID(body["user_id"]),
+            ref=body["plan_id"],
+            title=PLAN_TITLE,
+            body=text_,
+            nav_target="plan",
+            # home_id: checked again at send time, a member who left the home gets nothing
+            payload={**generic, "body": text_, "generic": generic, "home_id": body["home_id"]},
+            next_attempt_at=datetime.now(UTC),
         )
         .on_conflict_do_nothing()
     )
