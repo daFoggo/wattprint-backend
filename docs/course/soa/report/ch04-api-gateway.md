@@ -4,7 +4,7 @@ Chương này trả lời hai câu hỏi. Mỗi service công bố giao diện g
 
 ## 4.1 Mô hình REST và tệp OpenAPI của từng service
 
-Năm service đều theo cùng một quy ước. Đường dẫn bắt đầu bằng `/api/v1`, danh từ chỉ tài nguyên (`/homes/current/members`, `/users/me/consents/{purpose}`), động từ HTTP chỉ hành động: `GET` đọc, `POST` tạo hoặc khởi động, `PUT` thay thế, `PATCH` sửa một phần, `DELETE` xóa. Thân yêu cầu và thân trả lời là JSON, trừ hai luồng SSE (`/energy/stream`, `/copilot/chat`). Mỗi service tự sinh tệp OpenAPI 3.1 từ FastAPI. Script `services/core/scripts/export_openapi.py` ghi cả năm tệp vào `docs/course/soa/api/openapi-*.json`.
+Năm service đều theo cùng một quy ước. Đường dẫn bắt đầu bằng `/api/v1`, danh từ chỉ tài nguyên (`/homes/current/members`, `/users/me/consents/{purpose}`), động từ HTTP chỉ hành động: `GET` đọc, `POST` tạo hoặc khởi động, `PUT` thay thế, `PATCH` sửa một phần, `DELETE` xóa. Thân yêu cầu và thân trả lời là JSON, trừ ba luồng SSE (`/energy/stream`, `/copilot/chat`, `/copilot/actions/{action_id}/events`). Mỗi service tự sinh tệp OpenAPI 3.1 từ FastAPI. Script `services/core/scripts/export_openapi.py` ghi cả năm tệp vào `docs/course/soa/api/openapi-*.json`.
 
 Bảng 4.1 đếm lại từ chính năm tệp đó, không tính `/health`.
 
@@ -12,19 +12,19 @@ Bảng 4.1 đếm lại từ chính năm tệp đó, không tính `/health`.
 |---|---|---|---|
 | account | 31 | 30 | 400 (4), 401 (25), 403 (26), 404 (10), 409 (7), 422 (19), 429 (6) |
 | energy (`services/core`) | 30 | 29 | 401 (29), 403 (9), 404 (29), 409 (2), 422 (14) |
-| copilot | 10 | 10 | 401 (10), 403 (4), 404 (10), 413 (1), 422 (8), 429 (4) |
+| copilot | 15 | 15 | 401 (15), 403 (9), 404 (15), 409 (4), 413 (1), 422 (13), 429 (5) |
 | notification | 8 | 8 | 401 (8), 404 (1), 409 (1), 422 (5) |
 | text2sql | 63 | 63 | 400 (28), 401 (63), 404 (61), 409 (47), 422 (63) |
 
 *Bảng 4.1. Số operation và mã 4xx trong OpenAPI của từng service.*
 
-`uv run python docs/course/soa/api/count_openapi.py` đếm theo cặp phương thức và đường dẫn. Envoy chuyển 79 thao tác tới bốn service giao tiếp với ứng dụng khách. `text2sql` có 63 thao tác riêng trong mạng nội bộ.
+`uv run python docs/course/soa/api/count_openapi.py` đếm theo cặp phương thức và đường dẫn. Envoy chuyển 84 thao tác tới bốn service giao tiếp với ứng dụng khách. `text2sql` có 63 thao tác riêng trong mạng nội bộ.
 
 Ba điểm cần đọc kèm bảng.
 
 - Hai operation không khai 4xx là hai route công khai chỉ đọc: `GET /api/v1/demo/homes` (account) và `GET /api/v1/homes/provinces` (energy). Chúng không có thân yêu cầu và không cần danh tính, nên không có gì để từ chối.
 - text2sql có 63 operation vì nó chứa cả cấu hình agent (kết nối CSDL, từ điển dữ liệu, metric). Service này không có route nào trong Envoy; chỉ copilot và energy gọi nó bằng khóa dịch vụ (`T/main.py:42-45`). Vì vậy 401 của text2sql là "khóa dịch vụ sai", khác nghĩa với 401 của bốn service còn lại ("token sai").
-- Giọng nói của copilot chạy qua OpenRouter (STT `microsoft/mai-transcribe-2.5`, TTS `microsoft/mai-voice-2.1-flash`, kèm `provider: {zdr: true, data_collection: "deny"}`). Ba route `/copilot/voice/transcribe`, `/copilot/voice/speak` và `/copilot/messages/{id}/speech` dùng chung đồng ý `wappi` với chat và chung hạn mức 60 lượt mỗi phút mỗi người; khi thiếu khóa OpenRouter hoặc OpenRouter lỗi, route trả 503 `voice_unavailable` sau các kiểm tra (đăng nhập, đồng ý, hạn mức, kiểu và cỡ tệp). `transcribe` nhận `audio/wav`, `audio/ogg`, `audio/mp4`, `audio/mpeg` và trả 422 `audio_type_unsupported` cho webm (`services/copilot/copilot_service/routes/copilot.py`, `services/copilot/copilot_service/services/voice.py`). Cả ba nằm trong 10 operation.
+- Giọng nói của copilot chạy qua OpenRouter (STT `microsoft/mai-transcribe-2.5`, TTS `microsoft/mai-voice-2.1-flash`, kèm `provider: {zdr: true, data_collection: "deny"}`). Bốn route giọng nói gồm `/copilot/voice/transcribe`, `/copilot/voice/classify-reply`, `/copilot/voice/speak` và `/copilot/messages/{id}/speech` dùng chung đồng ý `wappi` với chat; khi thiếu khóa OpenRouter hoặc OpenRouter lỗi, route trả 503 `voice_unavailable` sau các kiểm tra (đăng nhập, đồng ý, hạn mức, kiểu và cỡ tệp). `transcribe` nhận `audio/wav`, `audio/ogg`, `audio/mp4`, `audio/mpeg` và trả 422 `audio_type_unsupported` cho webm (`services/copilot/copilot_service/routes/copilot.py`, `services/copilot/copilot_service/services/voice.py`). Ngoài ra copilot có bốn route hành động trong app (`/copilot/actions/{action_id}/confirm`, `cancel`, `undo`, `events`). Tất cả nằm trong 15 operation.
 
 Mọi lỗi của service có cùng một thân `{"detail": ..., "code": ...}`. Lớp `AppError` mang `status_code`, `code`, `message` (`L/exceptions.py:14-31`), bộ xử lý ghi ra JSON (`L/exceptions.py:114-117`), và mô hình `ErrorBody` (`L/exceptions.py:76-78`) là thứ OpenAPI dùng để mô tả thân lỗi. Hàm `errors(...)` nhận các cặp `{mã HTTP: "mã lỗi, mã lỗi"}` và dựng `responses=` của route (`L/exceptions.py:106-111`). Nhờ đó tệp OpenAPI liệt kê chính xác chuỗi `code` mà client có thể nhận, không chỉ số 4xx. Ví dụ route chat của copilot khai `403 consent_required`, `404 conversation_not_found`, `429 copilot_rate_limited` (`C/routes/copilot.py:54`).
 
@@ -114,8 +114,9 @@ Hai nhóm đường dẫn không bao giờ ra khỏi hệ thống. `/docs`, `/re
 | `DELETE /homes/current/history` | `api` | 120 s | không | `envoy/envoy.yaml:203-205` |
 | `/users`, `/demo`, mời và thành viên | `account` | 15 s | `GET` 1 lần | `envoy/envoy.yaml:182-190` |
 | `/notifications`, `/users/me/preferences` | `notification` | 5 s | `GET` 1 lần | `envoy/envoy.yaml:163-181` |
-| `/copilot/chat` | `copilot` | không giới hạn tổng, nhàn rỗi 150 s | không | `envoy/envoy.yaml:194-195` |
-| `/energy/stream` | `api` | không giới hạn tổng, nhàn rỗi 300 s | không | `envoy/envoy.yaml:192-193` |
+| `/copilot/chat` | `copilot` | không giới hạn tổng, nhàn rỗi 150 s | không | `envoy/envoy.yaml:197-198` |
+| `/copilot/actions/{id}/events` | `copilot` | không giới hạn tổng, nhàn rỗi 60 s | không | `envoy/envoy.yaml:200-201` |
+| `/energy/stream` | `api` | không giới hạn tổng, nhàn rỗi 300 s | không | `envoy/envoy.yaml:195-196` |
 
 *Bảng 4.4. Timeout và thử lại tại gateway (trích).*
 

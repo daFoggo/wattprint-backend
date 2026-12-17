@@ -31,10 +31,10 @@ Quy ước: **B** là luồng backend (B1 đến B25), **C** là luồng client 
 | B7 | Hóa đơn, dự báo, bậc giá | `/billing/*`, job `bills` và `forecasts` | `services/core/app/modules/billing/services/bill.py`, `services/core/app/modules/insight/worker.py:32,35` |
 | B8 | Cảnh báo bất thường | job `alerts` mỗi 5 phút | `services/core/app/modules/insight/worker.py:37` |
 | B9 | Phản hồi cảnh báo | `PATCH /alerts/{id}`, `POST /alerts/{id}/feedback` | `services/core/app/modules/insight/routes/alerts.py:61,74` |
-| B10 | Watch (ngưỡng của người dùng) | `POST /insights/watches` hoặc công cụ Wappi | `services/core/app/modules/insight/routes/watches.py:29` |
-| B11 | Kế hoạch tiết kiệm | `POST /insights/plans` | `services/core/app/modules/insight/routes/plans.py:34` |
+| B10 | Watch (ngưỡng của người dùng) | `POST /insights/watches` hoặc thẻ hành động Wappi (`create_watch`, `cancel_watch`) | `services/core/app/modules/insight/routes/watches.py:29` |
+| B11 | Kế hoạch tiết kiệm | `POST /insights/plans` hoặc thẻ hành động Wappi (`start_plan`, `stop_plan`); nhắc giữa kỳ qua `energy.plan.checkin` | `services/core/app/modules/insight/routes/plans.py:34` |
 | B12 | So sánh với nhà tương tự | `GET /insights/cohort` | `services/core/app/modules/insight/worker.py:36` |
-| B13 | Chat Wappi | `POST /copilot/chat` | `services/copilot/copilot_service/routes/copilot.py:44` |
+| B13 | Chat và thao tác Wappi | `POST /copilot/chat`, `/copilot/actions/{id}/{confirm,cancel,undo,events}`, `POST /copilot/voice/classify-reply`, đề xuất chủ động khi watch tiền điện nổ | `services/copilot/copilot_service/routes/copilot.py:44`, `services/copilot/copilot_service/services/actions.py` |
 | B14 | Câu hỏi dữ liệu tự do | công cụ `query_data` | `services/copilot/copilot_service/services/tools.py:143` |
 | B15 | Tra cứu văn bản pháp luật | công cụ `search_documents` | `services/copilot/copilot_service/services/tools.py:221` |
 | B16 | Quản lý hội thoại, chấm điểm câu trả lời | `/copilot/conversations` | `services/copilot/copilot_service/routes/copilot.py:74-131` |
@@ -46,7 +46,7 @@ Quy ước: **B** là luồng backend (B1 đến B25), **C** là luồng client 
 | B22 | Cảnh báo vận hành tới người bảo trì | job `nilm_lag`, đánh giá kém câu trả lời | `services/core/app/modules/insight/worker.py:41`, `services/notification/notification_service/services/consumers.py`, `sender.py` |
 | B23 | Quản trị text2sql | Người vận hành gọi API trong mạng nội bộ | `services/text2sql/text2sql_service/main.py:44-51` |
 | B24 | Cài đặt tài khoản | `account` gọi Keycloak Admin API. Thao tác nhạy cảm cần step-up. | `services/account/account_service/routes/account.py` |
-| B25 | Thông báo Android | Đăng ký token FCM, đọc và đánh dấu đã đọc | `services/notification/notification_service/routes/notification.py` |
+| B25 | Thông báo Android | Đăng ký token FCM, nhận cảnh báo, nhắc giữa kỳ kế hoạch (`plan_checkin`), đề xuất Wappi (`copilot.proposal.ready`), đọc và đánh dấu đã đọc | `services/notification/notification_service/routes/notification.py` |
 
 ## Luồng client và luồng backend tương ứng
 
@@ -60,13 +60,13 @@ Quy ước: **B** là luồng backend (B1 đến B25), **C** là luồng client 
 | C6 Hóa đơn, dự báo | owner, member, viewer | B7 | | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/bill/page.tsx` |
 | C7 Cảnh báo, watch | owner, member | B8, B9, B10 | viewer chỉ đọc (403 `home_read_only`) | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/alerts/page.tsx` |
 | C8 Kế hoạch tiết kiệm | owner, member | B11 | viewer cũng tạo được kế hoạch của riêng mình | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/plan/page.tsx` |
-| C9 Wappi | owner, member, viewer | B13 đến B17 | Giọng nói qua OpenRouter với ElevenLabs dự phòng cho phần đọc. Chat văn bản vẫn dùng được khi giọng nói trả 503. | `web:apps/dashboard/features/copilot/actions.ts:34` |
+| C9 Wappi | owner, member, viewer | B13 đến B17 | Giọng nói qua OpenRouter với ElevenLabs dự phòng cho phần đọc. Chat văn bản vẫn dùng được khi giọng nói trả 503. Wappi đề xuất thẻ hành động (watch, kế hoạch tiết kiệm, phản hồi cảnh báo, tùy chọn thông báo, lệnh giao diện), hỗ trợ xác nhận bằng chạm hoặc giọng nói và hoàn tác; vai trò `viewer` nhận thông báo chỉ đọc. | `web:apps/dashboard/features/copilot/actions.ts:34` |
 | C10 Cài đặt nhà, tùy chọn | owner | `GET,PATCH /homes/current`, `/users/me/preferences` | | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/settings/page.tsx` |
 | C11 Quyền riêng tư, thành viên | owner, member | B17, B18, B19 | | `web:apps/dashboard/app/[locale]/(dashboard)/(pages)/dashboard/settings/privacy/page.tsx` |
 | C12 Xóa tài khoản | người dùng | B20 | còn thành viên thì bị từ chối (409 `home_has_members`) | `web:apps/dashboard/features/auth/actions.ts:110` |
 | C13 Đăng xuất, hết phiên | người dùng | B1 | | `web:apps/dashboard/features/auth/actions.ts:133`, `web:apps/dashboard/app/auth/expired/route.ts` |
 | C14 Android: đăng nhập, demo và tài khoản | Người dùng, khách | B1, B2, B24 | Đăng nhập PKCE hoặc vào nhà demo. Cài đặt đổi tên, phiên, email, mật khẩu, Google và xác thực hai lớp. | `expo:src/lib/auth-client.ts`, `expo:src/screens/settings/account.tsx` |
-| C15 Android: các màn hình theo hộ và danh sách thông báo | `owner`, `member`, `viewer` | B5 đến B17, B25 | Tổng quan, tiền điện, thiết bị, thống kê, cảnh báo, theo dõi, kế hoạch và Wappi dùng API production. Android nhận FCM theo tùy chọn và xem trạng thái đọc. | `expo:src/screens/now/index.tsx`, `expo:src/features/notifications/api.ts` |
+| C15 Android: các màn hình theo hộ và danh sách thông báo | `owner`, `member`, `viewer` | B5 đến B17, B25 | Tổng quan, tiền điện, thiết bị, thống kê, cảnh báo, theo dõi, kế hoạch và Wappi (gồm thẻ hành động và xác nhận bằng giọng nói) dùng API production. Android nhận FCM cho cảnh báo, nhắc giữa kỳ kế hoạch và đề xuất Wappi, xem trạng thái đọc và mở thẳng hội thoại. | `expo:src/screens/now/index.tsx`, `expo:src/features/notifications/api.ts` |
 | (không có giao diện) | job hệ thống, vận hành | B4, B5, B22, B23 | | bảng backend |
 
 ## Ba luồng khó
@@ -77,7 +77,7 @@ Quy ước: **B** là luồng backend (B1 đến B25), **C** là luồng client 
 
 *Hình 4. B13, một lượt chat Wappi.*
 
-Nguồn: `services/copilot/copilot_service/routes/copilot.py:44-72`, `services/copilot/copilot_service/services/chat.py:26,309`, `services/copilot/copilot_service/services/tools.py:143`. Guard hỏng thì câu hỏi vẫn đi qua; text2sql lỗi thì công cụ trả về lỗi và câu chat vẫn là 200.
+Nguồn: `services/copilot/copilot_service/routes/copilot.py:44-72`, `services/copilot/copilot_service/services/chat.py:26,309`, `services/copilot/copilot_service/services/tools.py:143`, `services/copilot/copilot_service/services/actions.py`. Guard hỏng thì câu hỏi vẫn đi qua; text2sql lỗi thì công cụ trả về lỗi và câu chat vẫn là 200. Khi client gửi năng lực `actions_v1`, công cụ ghi chạy thử (dry-run) và lưu thẻ đề xuất vào bảng `ai.ai_action` để người dùng xác nhận, hủy hoặc hoàn tác qua chạm hoặc giọng nói (`POST /copilot/voice/classify-reply`), đồng thời nhận kết quả chạy lâu qua SSE `GET /copilot/actions/{id}/events`.
 
 ### B18: chia sẻ nhà
 

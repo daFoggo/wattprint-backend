@@ -54,7 +54,7 @@ Khi một việc xảy ra ở service này mà service khác phải biết, serv
 - **DLQ.** Mỗi consumer có một quorum queue với `x-delivery-limit` = 5 và một `<queue>.dlq` (`L/events.py:29,179-198`). Handler lỗi thì consumer gọi `reject(requeue=True)`; sau 6 lần giao tin trong tổng số, RabbitMQ chuyển nó sang DLQ (`L/events.py:237-241,261`). Đo trên RabbitMQ 4.4.1 cho thấy `nack(requeue=True)` không được đếm và tin nhắn lặp mãi, còn `reject(requeue=True)` thì được đếm, nên mã dùng `reject`.
 - **Một tin một lúc.** `prefetch_count = 1` (`L/events.py:248`). Các consumer chạy trong vòng `_forever` có lùi tối đa 30 s, nên broker khởi động chậm không làm service sập (`C/consumers.py:59`).
 
-Các sự kiện hiện có là `account.guest.expired` (core và copilot xóa dữ liệu của khách hết hạn) và các sự kiện thông báo do core phát cho notification. Danh sách đầy đủ ở chương 2.
+Các sự kiện hiện có là `account.guest.expired` (core, copilot và notification xóa dữ liệu của khách hết hạn), `account.member.changed` và `account.member.removed`, `energy.alert.opened` (notification gửi cảnh báo; copilot nhận trên hàng đợi `copilot.proactive` để chuẩn bị thẻ đề xuất chủ động khi watch tiền điện nổ), `energy.plan.checkin` (nhắc giữa kỳ kế hoạch tiết kiệm), `copilot.proposal.ready` (đẩy thông báo mở đúng hội thoại Wappi) và hai sự kiện vận hành (`energy.nilm.lagging`, `copilot.feedback.negative`). Danh sách đầy đủ ở chương 2.
 
 Giới hạn, nói rõ:
 
@@ -100,10 +100,11 @@ Mô hình ngôn ngữ chỉ lập kế hoạch và diễn giải. Mọi con số
 
 1. Copilot chạy bộ lọc an toàn song song với vòng mô hình đầu tiên (`C/services/chat.py:349`). Bộ lọc gồm một regex chống chèn lệnh và một lời gọi LLM kiểm an toàn. Câu hỏi bị chặn thì lượt dừng, không lộ kết quả.
 2. Vòng công cụ tối đa 4 lượt; sau đó mô hình phải trả lời (`C/services/chat.py:26,356,363`).
-3. 15 công cụ năng lượng chạy ở energy qua `POST /internal/tools/{name}` (`C/services/tool_client.py:1,64`). Công cụ ghi mang `Idempotency-Key` và hạn 130 s vì có công cụ nhờ text2sql trả lời tối đa 120 s; không thử lại, vì thử lại một lời gọi 130 s sẽ vượt giới hạn nhàn rỗi 150 s của Envoy (`C/services/tool_client.py:20,35`).
-4. Hai công cụ chạy cục bộ trong copilot: `query_data` (hỏi text2sql) và `search_documents` (tra văn bản pháp luật) (`C/services/tools.py:250,262`).
+3. 19 công cụ năng lượng chạy ở energy qua `POST /internal/tools/{name}` (`C/services/tool_client.py:1`, `C/energy_tool_specs.json`). Công cụ ghi mang `Idempotency-Key` và hạn 130 s vì có công cụ nhờ text2sql trả lời tối đa 120 s; không thử lại, vì thử lại một lời gọi 130 s sẽ vượt giới hạn nhàn rỗi 150 s của Envoy (`C/services/tool_client.py:21,36`).
+4. Hai công cụ dữ liệu và văn bản chạy cục bộ trong copilot là `query_data` (hỏi text2sql) và `search_documents` (tra văn bản pháp luật) (`C/services/tools.py:250,264`), cùng bốn công cụ giao diện và thông báo (`navigate`, `set_theme`, `set_language`, `set_notification_preference`) trong `C/services/actions.py`.
 5. Kết quả công cụ bị cắt còn 6000 ký tự trước khi mô hình đọc (`C/services/chat.py:28`).
-6. Một công cụ lỗi trở thành một kết quả lỗi, và chat vẫn trả lời, nói rõ là thiếu dữ liệu. Breaker của mục 5.1 chặn gọi tiếp callee đang chết.
+6. Với client hỗ trợ `actions_v1`, công cụ ghi chạy thử (dry-run) và tạo thẻ đề xuất lưu trong bảng `ai.ai_action`. Người dùng xác nhận, hủy hoặc hoàn tác qua `/copilot/actions/{id}/{confirm,cancel,undo}` bằng chạm hoặc giọng nói (`POST /copilot/voice/classify-reply`), không gọi lại mô hình khi thực thi. Các hành động chạy lâu trả kết quả qua luồng SSE `GET /copilot/actions/{id}/events` (`action_result`).
+7. Một công cụ lỗi trở thành một kết quả lỗi, và chat vẫn trả lời, nói rõ là thiếu dữ liệu. Breaker của mục 5.1 chặn gọi tiếp callee đang chết.
 
 Đo K5 (khóa nhà cung cấp LLM sai) cho thấy cả tám lượt thử trả 200 kèm sự kiện `error` trong 0,12 đến 0,47 s, không treo (`fault-results.md:70-87`). Phát hiện kèm theo: khi mọi provider đang "nghỉ", `llm.stream` vẫn gọi lại chúng, nên thời gian nghỉ 60 s không làm lượt sau nhanh hơn (`fault-results.md:87`). Chưa sửa.
 
