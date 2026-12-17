@@ -194,6 +194,7 @@ async def test_create_watch_is_a_dry_run_and_a_proposal(client, make_member, mod
     assert proposal["preview"]["after"] == "Tiền điện tháng này > 1.000.000 đ"
     assert proposal["preview"]["value_now"] == 612000.0
     assert proposal["preview"]["device"] == "Tủ lạnh"  # energy names it from the home
+    assert proposal["preview"]["repeat"] is True  # energy's row, default true
     assert proposal["provenance"]["after_untrusted_read"] is False
     expires = datetime.fromisoformat(proposal["expires_at"])
     assert timedelta(minutes=9) < expires - datetime.now(UTC) <= timedelta(minutes=10)

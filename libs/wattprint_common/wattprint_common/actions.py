@@ -190,7 +190,11 @@ class Action(BaseModel):
     status: ActionStatus = ActionStatus.proposed
     args: dict[str, Any]
     args_hash: str  # sha256 of the canonical args; confirm refuses args that no longer match
-    preview: dict[str, Any]  # server-computed card content, never LLM prose
+    preview: dict[str, Any] = Field(
+        description="Server-computed card content, never LLM prose. create_watch: title, label, "
+        "device, before, after, value_now, value_now_text, last_day (YYYY-MM-DD) and repeat "
+        "(bool: alerts again each day, billing cycle or device run, or once then stops)."
+    )
     expires_at: datetime
     # When the status last changed: an execution stuck longer than 2 minutes is retried.
     updated_at: datetime | None = None

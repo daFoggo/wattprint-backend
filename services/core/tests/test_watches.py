@@ -10,6 +10,7 @@ from app.config import settings
 from app.database import SessionLocal
 from app.modules.insight.models import Alert, Watch
 from app.modules.insight.services import cancel_watch, check_due, create_watch, list_watches
+from app.modules.insight.services import watches as svc
 from app.modules.insight.utils import WatchError
 
 needs_copilot_db = pytest.mark.skipif(
@@ -434,3 +435,20 @@ async def test_wappi_sets_a_repeating_device_run_alert(make_member):
     async with SessionLocal() as s:
         w = await s.get(Watch, uuid.UUID(out.data["watch_id"]))
     assert (w.metric, w.repeat, w.device_id is not None) == ("device_off", True, True)
+    assert out.data["repeat"] is True  # the confirm card says it repeats
+
+
+async def test_wappi_s_dry_run_says_whether_the_watch_repeats(make_member, monkeypatch):
+    from app.modules.tools.services import tools
+
+    async def zero(*_a, **_k):
+        return 0.0
+
+    monkeypatch.setattr(svc, "measure", zero)
+    me = await make_member("owner")
+    async with SessionLocal() as s:
+        ctx = tools.Ctx(
+            s, me.home_id, datetime.now(UTC), "vi", user_id=me.user_id, question="q", dry_run=True
+        )
+        once = await tools.create_watch_tool(ctx, "power_w", "gt", 9000, "x", repeat=False)
+    assert once.data["would_save"] and once.data["repeat"] is False, once.data

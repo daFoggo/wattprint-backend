@@ -973,6 +973,7 @@ def _watch_view(ctx: Ctx, w, names: dict[uuid.UUID, str]) -> dict[str, Any]:
         "checks_every_minutes": w.every_s // 60,
         # The last day watched: an end at local midnight belongs to the day before.
         "last_day": str((w.ends_at - timedelta(microseconds=1)).astimezone(ICT).date()),
+        "repeat": w.repeat,  # again each day/cycle/run, or once then done
     }
 
 

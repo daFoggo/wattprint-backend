@@ -136,7 +136,8 @@ def _watch(body: dict) -> dict:
               "threshold": args["threshold"], "unit": "vnd", "value": 612000.0,
               "ends_at": "2027-01-31T17:00:00Z"}  # fmt: skip
     data = {"watch_id": WATCH_ID, "label": args["label"], "condition": "> 1000000.0 vnd",
-            "value_now": 612000.0, "last_day": "2027-01-31", "device": "Tủ lạnh"}  # fmt: skip
+            "value_now": 612000.0, "last_day": "2027-01-31", "device": "Tủ lạnh",
+            "repeat": args.get("repeat", True)}  # fmt: skip
     return {
         "data": {("would_save" if dry else "saved"): True, **data},
         "detail": "Đặt cảnh báo",

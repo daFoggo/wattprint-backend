@@ -304,6 +304,7 @@ async def _draft_create_watch(ctx: Ctx, args: dict[str, Any]):
         if d.get("value_now") is not None
         else None,
         "last_day": d.get("last_day"),
+        "repeat": d.get("repeat", args.get("repeat", True)),  # energy's row; older energy omits it
     }
     stored = dict(args)
     if args.get("metric") == "custom" and out.sql:
