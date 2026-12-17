@@ -200,3 +200,30 @@ async def test_a_custom_watch_uses_the_service_sql_and_the_model_cannot_set_it(
         json=body(me, "", args | {"sql": "SELECT 1"}, dry_run=True),
     )
     assert not inject.json()["ok"] and "invalid call" in inject.json()["data"]["error"]
+
+
+async def test_watch_views_name_the_device_from_the_home(client, make_member):
+    # Wappi's confirm card shows the device as stored, never the model's words for it
+    me = await make_member("owner")
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO public.tb_device (home_id, device_type_code, name, origin) "
+                "VALUES (:h, 'fridge', 'Tủ lạnh Toshiba', 'manual')"
+            ),
+            {"h": me.home_id},
+        )
+    args = {"metric": "device_on", "op": "gt", "threshold": 0, "label": "Tủ", "device": "tủ lạnh"}
+    dry = await client.post(
+        URL.format("create_watch"), headers=SVC, json=body(me, "", args, dry_run=True)
+    )
+    assert dry.json()["data"]["device"] == "Tủ lạnh Toshiba"
+    h = SVC | {"idempotency-key": f"{uuid.uuid4()}:1:0"}
+    wid = await client.post(URL.format("create_watch"), headers=h, json=body(me, "", args))
+    wid = wid.json()["data"]["watch_id"]
+    cancel = await client.post(
+        URL.format("cancel_watch"), headers=SVC, json=body(me, "", {"watch_id": wid}, dry_run=True)
+    )
+    assert cancel.json()["data"]["device"] == "Tủ lạnh Toshiba"
+    listed = await client.post(URL.format("list_watches"), headers=SVC, json=body(me, "", {}))
+    assert [w["device"] for w in listed.json()["data"]["watches"]] == ["Tủ lạnh Toshiba"]

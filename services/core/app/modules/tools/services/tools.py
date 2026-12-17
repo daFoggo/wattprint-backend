@@ -800,10 +800,19 @@ async def _one_number_sql(ctx: Ctx, question: str) -> tuple[str | None, str | No
     return (last["sql"], None) if last else (None, "text2sql found no query for it")
 
 
-def _watch_view(ctx: Ctx, w) -> dict[str, Any]:
+async def _device_names(ctx: Ctx) -> dict[uuid.UUID, str]:
+    rows = await ctx.session.execute(
+        select(Device.id, Device.name).where(Device.home_id == ctx.home_id)
+    )
+    return dict(rows.tuples().all())
+
+
+def _watch_view(ctx: Ctx, w, names: dict[uuid.UUID, str]) -> dict[str, Any]:
+    """A watch as the model and Wappi's confirm card read it; `names`: the home's devices."""
     return {
         "watch_id": str(w.id),
         "label": w.label,
+        "device": names.get(w.device_id),  # the stored name, never the model's words for it
         "condition": f"{'>' if w.op == 'gt' else '<'} {_f(w.threshold, 3)} {w.unit}".strip(),
         "value_last_checked": _f(w.last_value, 3),
         "status": w.status,
@@ -881,7 +890,7 @@ async def create_watch_tool(
     out = Outcome(
         data={
             ("would_save" if ctx.dry_run else "saved"): True,
-            **_watch_view(ctx, w),
+            **_watch_view(ctx, w, {device_id: hits[0].name} if device_id else {}),
             "value_now": _f(value, 3),
         },
         detail=trace,
@@ -914,8 +923,9 @@ async def list_watches_tool(ctx: Ctx) -> Outcome:
     if ctx.user_id is None:
         return Outcome({"error": "no user"}, "tb_watch")
     ws = await list_watches(ctx.session, ctx.user_id, ctx.home_id)
+    names = await _device_names(ctx)
     return Outcome(
-        data={"watches": [_watch_view(ctx, w) for w in ws[:20]]},
+        data={"watches": [_watch_view(ctx, w, names) for w in ws[:20]]},
         detail=vi(ctx, "Các cảnh báo bạn đã đặt", "Alerts you set"),
     )
 
@@ -933,7 +943,8 @@ async def cancel_watch_tool(ctx: Ctx, watch_id: str) -> Outcome:
             )
         )
         if w is not None:
-            return Outcome({"would_cancel": True, **_watch_view(ctx, w)}, trace)
+            view = _watch_view(ctx, w, await _device_names(ctx))
+            return Outcome({"would_cancel": True, **view}, trace)
     elif ctx.user_id is not None and await cancel_watch(ctx.session, ctx.user_id, ctx.home_id, wid):
         await ctx.session.commit()
         return Outcome({"cancelled": True, "watch_id": watch_id}, trace)
