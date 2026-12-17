@@ -188,6 +188,17 @@ After the answer write a line `{follow}` and then 2-3 short follow-up questions 
 ask next, one per line, in {language}, without numbering."""
 
 
+# A viewer or demo guest: no change to the home, by Wappi or in the app (the page rule above is
+# for members who can make it there).
+READ_ONLY = """
+This person can only read this home (a viewer or a demo guest): they cannot set alerts, start
+or stop a plan, mark an alert or change the home, here or in the app. When they ask for one,
+say so in one sentence, then that they can still read the alerts, the devices and the bill.
+Never send them to a page to make the change."""
+# What a viewer can still open; the refusal below links them.
+VIEWER_LINKS = ["alerts", "devices", "bill"]
+
+
 class DeclinedError(Exception):
     """The guard turned the question down (args[0]: why)."""
 
@@ -225,9 +236,10 @@ class FollowUps:
         return self.answer.strip(), [q for q in lines if q][:3]
 
 
-def _system(lang: str) -> dict[str, str]:
+def _system(lang: str, read_only: bool = False) -> dict[str, str]:
     language = "Vietnamese" if lang == "vi" else "English"
-    return {"role": "system", "content": PROMPT.format(language=language, follow=FOLLOW)}
+    prompt = PROMPT.format(language=language, follow=FOLLOW)
+    return {"role": "system", "content": prompt + READ_ONLY if read_only else prompt}
 
 
 def _clock(now: datetime) -> dict[str, str]:
@@ -291,6 +303,7 @@ class Answer:
         for o in outcomes:
             for w in o.widgets:
                 widgets[w.kind] = w  # a tool called twice: its last result
+        for _, _, o, _, _ in self.calls:  # a refusal links too (a viewer's write)
             links += [k for k in o.links if k not in links]
         if links:
             widgets["links"] = LinksWidget(links=[Link(key=k, href=LINKS[k]) for k in links])
@@ -335,7 +348,10 @@ async def progress_until(
         task.cancel()  # a no-op once it ended; stops the tool when the client leaves mid-way
 
 
-async def _refuse(name: str) -> tuple[Outcome, bool, int]:
+async def _refuse(name: str, read_only: bool = False) -> tuple[Outcome, bool, int]:
+    if read_only:  # a home write a viewer asked for: say why, and link what they can read
+        why = "read_only: this person can only read this home; say so and offer what they can read"
+        return Outcome({"error": why}, name, links=VIEWER_LINKS), False, 0
     return Outcome({"error": "unknown tool: answer without it"}, name), False, 0
 
 
@@ -373,7 +389,7 @@ async def answer(
                 select(Conversation.user_id).where(Conversation.id == conversation_id)
             )
             messages = [
-                _system(lang),
+                _system(lang, member.role == "viewer"),
                 *await history(s, conversation_id, question_id),
                 _clock(now),
                 {"role": "user", "content": question},
@@ -445,7 +461,8 @@ async def answer(
                         args = c.args()
                         key = f"{reply_id}:{round_no}:{i}"  # a retried write runs once
                         if c.name not in names:  # never offered: never run (D8)
-                            run = _refuse(c.name)
+                            home_write = c.name in KINDS and "writable" in KINDS[c.name].needs
+                            run = _refuse(c.name, ctx.read_only and home_write)
                         elif c.name in KINDS:  # proposed or sent to the client, never written
                             read = any(n in actions.UNTRUSTED_READS for n, *_ in state.calls)
                             run = actions.handle(ctx, c.name, args, pending, read)

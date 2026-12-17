@@ -297,10 +297,25 @@ async def test_a_demo_viewer_s_chat_reaches_the_read_only_block(
     watch = {"metric": "power_w", "op": "gt", "threshold": 1000, "label": "Quá 1 kW"}
     turns += [("create_watch", watch), ["Không lưu được."]]
     _, events = await ask(client, viewer, "Báo tôi khi quá 1 kW")
-    assert not [w for w in events[-1][1]["reply"]["widgets"] if w["kind"] == "watch"]
-    # an old client is offered no write tool, so a call to one is refused, never run
-    assert "unknown tool" in seen[-1][-1]["content"]
+    widgets = events[-1][1]["reply"]["widgets"]
+    assert not [w for w in widgets if w["kind"] == "watch"]
+    # a viewer is offered no write tool, so a call to one is refused, never run; the model is told
+    # why and what the viewer can read instead, and the reply links there: never a silent failure
+    assert "read_only" in seen[-1][-1]["content"]
+    [links] = [w for w in widgets if w["kind"] == "links"]
+    assert [x["key"] for x in links["links"]] == ["alerts", "devices", "bill"]
     assert not [r for r in energy.seen if r.url.path.endswith("/create_watch")]  # never written
+
+
+@pytest.mark.parametrize("role, told", [("viewer", True), ("owner", False)])
+async def test_a_viewer_s_wappi_knows_it_can_only_read(client, make_member, script, role, told):
+    turns, seen = script
+    owner = await make_member("owner")
+    me = owner if role == "owner" else await make_member(role, home_id=owner.home_id)
+    turns += [["Được."]]
+    await ask(client, me, "Báo tôi khi quá 1 kW")
+    system = seen[0][0]["content"]
+    assert ("can only read this home" in system) is told
 
 
 async def test_an_unexpected_failure_still_ends_the_stream(client, make_member, script):
