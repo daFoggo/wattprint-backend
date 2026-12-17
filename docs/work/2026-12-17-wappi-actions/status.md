@@ -15,8 +15,8 @@ Cả ba giai đoạn trong `spec.md` đều làm: Phase 1, Phase 2 và Phase 3 (
 | Task | Worker | Trạng thái | Commit |
 |---|---|---|---|
 | T1 contract | worker T1 | xong (contract: `libs/wattprint_common/wattprint_common/actions.py`, snapshot `contract.schema.json`, test `tests/contract/test_actions_contract.py`) | cd6cbf2 |
-| T2 core dry_run | | chưa | |
-| T3 notification prefs internal | | chưa | |
+| T2 core dry_run | claude | xong | 112dac7 |
+| T3 notification prefs internal | claude (sonnet) | xong | 3ac086d |
 | T4 copilot | | chưa | |
 | T5/T5b voice + phân loại | | chưa | |
 | T6 Expo | | chưa | |
