@@ -319,3 +319,63 @@ async def test_health_503_when_the_database_is_down(client, exc):
     assert r.status_code == 503
     assert r.json() == {"detail": "Database unavailable", "code": "database_unavailable"}
     assert r.headers["retry-after"]
+
+
+INTERNAL = "/api/v1/internal/users/{}"
+
+
+@pytest.fixture
+def service_key(monkeypatch):
+    from notification_service.settings import settings
+
+    monkeypatch.setattr(settings, "internal_service_key", "svc-key")
+    return {"X-Service-Key": "svc-key"}
+
+
+@pytest.mark.parametrize(
+    "method,path,body",
+    [("PATCH", "/preferences", {"notify_tier": True}), ("POST", "/notifications/read-all", None)],
+)
+async def test_internal_user_routes_need_the_service_key(
+    client, service_key, as_user, method, path, body
+):
+    url = INTERNAL.format(uuid.uuid4()) + path
+    # a user's gateway headers are not the service key
+    for headers in ({}, {"X-Service-Key": "wrong"}, as_user()):
+        r = await client.request(method, url, headers=headers, json=body)
+        assert (r.status_code, r.json()["code"]) == (403, "service_key_invalid")
+
+
+async def test_internal_preferences_return_previous_and_reject_unknown(
+    client, service_key, as_user
+):
+    me, other = uuid.uuid4(), uuid.uuid4()
+    url = INTERNAL.format(me) + "/preferences"
+    r = await client.patch(url, json={"notify_tier": True}, headers=service_key)
+    assert r.status_code == 200
+    assert r.json() == {
+        "previous": DEFAULTS,
+        "preferences": {**DEFAULTS, "notify_tier": True},
+    }
+    r = await client.patch(url, json={"notify_tier": False}, headers=service_key)
+    assert r.json()["previous"]["notify_tier"] is True  # what undo restores
+    for bad in ({"theme": "dark"}, {"notify_tier": "maybe"}, {"user_id": str(other)}):
+        r = await client.patch(url, json=bad, headers=service_key)
+        assert r.status_code == 422, bad
+    # the public route stays the caller's own: it cannot name another user
+    r = await client.patch(PREFS, json={"user_id": str(other)}, headers=as_user(me))
+    assert r.status_code == 422
+    assert (await client.get(PREFS, headers=as_user(other))).json() == DEFAULTS
+
+
+async def test_internal_read_all_counts_only_that_users_unread(client, service_key, as_user):
+    me, other = uuid.uuid4(), uuid.uuid4()
+    now = datetime.now(UTC)
+    await _insert(me, "alert", "ev1", now, channel="push")
+    await _insert(me, "weekly", "w1", now, channel="email")
+    await _insert(other, "alert", "ev2", now, channel="push")
+    url = INTERNAL.format(me) + "/notifications/read-all"
+    assert (await client.post(url, headers=service_key)).json() == {"marked": 2}
+    assert (await client.post(url, headers=service_key)).json() == {"marked": 0}
+    other_rows = (await client.get("/api/v1/notifications", headers=as_user(other))).json()
+    assert other_rows[0]["read_at"] is None

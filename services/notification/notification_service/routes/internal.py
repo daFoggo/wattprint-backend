@@ -6,6 +6,8 @@ from sqlalchemy import text
 from wattprint_common.identity import require_service_key
 
 from ..database import DbSession
+from ..schemas import PreferencesUpdate
+from ..services import mark_all_read, read_preferences, update_preferences
 from ..services.consumers import forget_user
 
 router = APIRouter(prefix="/internal", tags=["internal"], include_in_schema=False)
@@ -36,3 +38,15 @@ async def erase_user(
     await forget_user(db, user_id)
     await db.commit()
     return {"erased": True}
+
+
+@router.patch("/users/{user_id}/preferences", dependencies=[require_service_key])
+async def patch_preferences(user_id: uuid.UUID, patch: PreferencesUpdate, db: DbSession) -> dict:
+    """Wappi preference toggle: the new choices and the old ones, so undo can restore."""
+    previous = await read_preferences(db, user_id)
+    return {"previous": previous, "preferences": await update_preferences(db, user_id, patch)}
+
+
+@router.post("/users/{user_id}/notifications/read-all", dependencies=[require_service_key])
+async def read_all(user_id: uuid.UUID, db: DbSession) -> dict:
+    return {"marked": await mark_all_read(db, user_id)}

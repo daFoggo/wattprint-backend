@@ -90,9 +90,9 @@ async def mark_read(db: AsyncSession, user_id: uuid.UUID, notification_id: uuid.
     await db.commit()
 
 
-async def mark_all_read(db: AsyncSession, user_id: uuid.UUID) -> None:
-    """Mark all unread notifications of the caller read."""
-    await db.execute(
+async def mark_all_read(db: AsyncSession, user_id: uuid.UUID) -> int:
+    """Mark all unread notifications of the caller read; how many it was."""
+    result = await db.execute(
         update(Notification)
         .where(
             Notification.user_id == user_id,
@@ -102,6 +102,7 @@ async def mark_all_read(db: AsyncSession, user_id: uuid.UUID) -> None:
         .values(read_at=func.now())
     )
     await db.commit()
+    return result.rowcount
 
 
 async def send_test(db: AsyncSession, user_id: uuid.UUID, idempotency_key: str) -> dict:
