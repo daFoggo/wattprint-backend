@@ -35,3 +35,5 @@ Rebuilt account, copilot, notification and restarted insight (announced first); 
 | Synthetic `energy.plan.checkin` | Row `plan_checkin`, target `plan`, body from `plan_line` |
 
 Cleanup: the consent row, four notification rows, the conversation and the discarded plan are gone; one malformed test event of mine (home_id null) dead-lettered in `copilot.proactive.dlq` and was purged.
+
+Full suite: stopped at about 22% at the owner's request (no failure up to then); the copilot, notification, account and touched core tests passed. Pushed 7cbcfc0 to main.
