@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -250,3 +251,22 @@ def test_envoy_retries_only_a_get_and_never_on_a_503_answer():
         assert r["match"]["headers"][0]["string_match"]["exact"] == "GET"
         retry_on = r["route"]["retry_policy"]["retry_on"].split(",")
         assert "unavailable" not in retry_on and "connect-failure" in retry_on
+
+
+def test_an_actions_result_stream_outlives_the_copilot_timeout():
+    # GET /copilot/actions/{id}/events waits up to 3 minutes (Phase 3 plan.md P7)
+    path = "/api/v1/copilot/actions/0193f000-0000-7000-8000-000000000001/events"
+
+    def methods(r):
+        return {h["string_match"]["exact"] for h in r["match"].get("headers", [])}
+
+    routes = [r for r in _routes() if methods(r) <= {"GET"}]
+    first = next(
+        r
+        for r in routes
+        if r["match"].get("path") == path
+        or path.startswith(r["match"].get("prefix", "\0"))
+        or re.fullmatch(r["match"].get("safe_regex", {}).get("regex", "\0"), path)
+    )
+    assert first["route"]["cluster"] == "copilot"
+    assert first["route"]["timeout"] == "0s" and "idle_timeout" in first["route"]
