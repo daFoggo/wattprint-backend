@@ -22,7 +22,7 @@ Cả ba giai đoạn trong `spec.md` đều làm: Phase 1, Phase 2 và Phase 3 (
 | T6 Expo | worker T6 (sonnet) | xong code + jest, `pnpm format:check && pnpm check` xanh (226 suite, 1671 test). Chưa kiểm trên Pixel 8a (màn hình tối/khoá, `.env` trỏ API công khai, không có user Keycloak local); xem `wattprint-expo/docs/work/2026-12-17-wappi-actions/status.md`. Voice chưa gửi `capabilities` (T5). Hook dùng lại cho voice: `screens/wappi/use-action-mutations.ts` | 620c534 |
 | T7 Next | worker T7 | xong, xem ghi chú T7 | 5d1abdf (wattprint-nextjs) |
 | T8 tích hợp + thiết bị | | chưa | |
-| Phase 2 | | chưa | |
+| Phase 2 | backend: claude (opus) | backend xong (core, copilot, notification, contract `follow_up`), kiểm live qua Envoy bằng tài khoản demo, xem `review-phase2.md`; Expo/Next cần render widget `plan_progress`, thẻ `start_plan`/`stop_plan`/`alert_feedback` và `follow_up` | (commit Phase 2) |
 | Phase 3 | | chưa | |
 
 ## Quy ước worker
