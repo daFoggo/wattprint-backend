@@ -35,7 +35,7 @@
         "tags": [
           "copilot"
         ],
-        "summary": "Ask Wappi. Server-sent events: `meta` {conversation_id, message_id}, `step` {label, detail} per tool, `token` {text}, then `done` {message_id, reply} (stored) or `error` {code, message, reply} (the tools' widgets so far)",
+        "summary": "Ask Wappi. Server-sent events: `meta` {conversation_id, message_id}, `step` {label, detail} per tool, `token` {text}, then `done` {message_id, reply} (stored) or `error` {code, message, reply} (the tools' widgets so far). With capability `actions_v1` also `action_proposal` (an Action, confirmed through /actions/{id}/confirm once `done` came) and `ui_command` (a client-only change, sent just before `done`)",
         "operationId": "chat_api_v1_copilot_chat_post",
         "requestBody": {
           "content": {
@@ -83,6 +83,321 @@
           },
           "429": {
             "description": "copilot_rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/copilot/actions/{action_id}/confirm": {
+      "post": {
+        "tags": [
+          "copilot"
+        ],
+        "summary": "Carry out a proposal Wappi made, once (a repeat answers the same result); it calls no model",
+        "operationId": "confirm_action_api_v1_copilot_actions__action_id__confirm_post",
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Action Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, action_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "consent_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "action_conflict, action_running, undo_expired, undo_failed, action_forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/copilot/actions/{action_id}/cancel": {
+      "post": {
+        "tags": [
+          "copilot"
+        ],
+        "summary": "Dismiss a proposal",
+        "operationId": "cancel_action_api_v1_copilot_actions__action_id__cancel_post",
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Action Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, action_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "consent_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "action_conflict, action_running, undo_expired, undo_failed, action_forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/copilot/actions/{action_id}/undo": {
+      "post": {
+        "tags": [
+          "copilot"
+        ],
+        "summary": "Reverse a done action within its undo window (24 hours)",
+        "operationId": "undo_action_api_v1_copilot_actions__action_id__undo_post",
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Action Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, action_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "consent_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "action_conflict, action_running, undo_expired, undo_failed, action_forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/copilot/actions/{action_id}/events": {
+      "get": {
+        "tags": [
+          "copilot"
+        ],
+        "summary": "Server-sent events: one `action_result` (the body confirm answers) as soon as the action is not `executing`, or its state after 3 minutes; then the stream ends. For a confirm that answered 409 action_running, or a card opened on another device",
+        "operationId": "action_events_api_v1_copilot_actions__action_id__events_get",
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Action Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, action_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "consent_required",
             "content": {
               "application/json": {
                 "schema": {
@@ -559,6 +874,107 @@
         }
       }
     },
+    "/api/v1/copilot/voice/classify-reply": {
+      "post": {
+        "tags": [
+          "copilot"
+        ],
+        "summary": "What a spoken reply means for one pending card: confirm, cancel, modify, unclear, or needs_tap (a confirm for an action that cannot be undone). Runs nothing: the client calls confirm itself",
+        "operationId": "classify_reply_api_v1_copilot_voice_classify_reply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyVerdict"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found, action_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "consent_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "action_conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "voice_rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "voice_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/copilot/voice/speak": {
       "post": {
         "tags": [
@@ -760,6 +1176,250 @@
   },
   "components": {
     "schemas": {
+      "Action": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "create_watch",
+              "cancel_watch",
+              "set_notification_preference",
+              "start_plan",
+              "stop_plan",
+              "alert_feedback",
+              "navigate",
+              "set_theme",
+              "set_language"
+            ],
+            "title": "Kind"
+          },
+          "tier": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "title": "Tier"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ActionStatus",
+            "default": "proposed"
+          },
+          "args": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Args"
+          },
+          "args_hash": {
+            "type": "string",
+            "title": "Args Hash"
+          },
+          "preview": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Preview",
+            "description": "Server-computed card content, never LLM prose. create_watch: title, label, device, before, after, value_now, value_now_text, last_day (YYYY-MM-DD) and repeat (bool: alerts again each day, billing cycle or device run, or once then stops)."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Target"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "undo": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undo"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance",
+            "description": "Where the proposal came from. source: chat (an answer), follow_up (after another action; `after` is its id) or system (prepared unasked after a money alert, in a new conversation opened from a push; `alert` is the alert id; it expires SYSTEM_PROPOSAL_TTL_HOURS after it was made, not PROPOSAL_TTL_MINUTES)."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "tier",
+          "args",
+          "args_hash",
+          "preview",
+          "expires_at"
+        ],
+        "title": "Action",
+        "description": "A proposal: the `action_proposal` event, and reply.actions[] of the `done` event and of\nthe history (stored in its own row, ai.ai_action)."
+      },
+      "ActionResult": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ActionStatus"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "undo": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undo"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Target"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            },
+            "type": "array",
+            "title": "Resources"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "follow_up": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Action"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "ActionResult",
+        "description": "Body of confirm, cancel and undo, and the `action_result` event of\nGET /copilot/actions/{id}/events, sent once the action is no longer executing."
+      },
+      "ActionStatus": {
+        "type": "string",
+        "enum": [
+          "proposed",
+          "executing",
+          "succeeded",
+          "failed",
+          "cancelled",
+          "expired",
+          "undone"
+        ],
+        "title": "ActionStatus"
+      },
       "ChatIn": {
         "properties": {
           "conversation_id": {
@@ -788,6 +1448,15 @@
             ],
             "title": "Lang",
             "default": "vi"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string",
+              "maxLength": 32
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Capabilities"
           }
         },
         "additionalProperties": false,
@@ -928,6 +1597,23 @@
         ],
         "title": "ErrorBody"
       },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "invalid_args",
+          "forbidden",
+          "needs_hourly",
+          "already_crossed",
+          "duplicate",
+          "plan_exists",
+          "too_many",
+          "not_found",
+          "expired",
+          "conflict",
+          "upstream"
+        ],
+        "title": "ErrorCode"
+      },
       "FeedbackIn": {
         "properties": {
           "value": {
@@ -1034,6 +1720,85 @@
         ],
         "title": "MessageRead"
       },
+      "ReplyIn": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Transcript"
+          },
+          "action_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Action Id"
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 16,
+            "title": "Locale",
+            "default": "vi"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "transcript",
+          "action_id"
+        ],
+        "title": "ReplyIn",
+        "description": "A spoken reply to one pending card (T5b)."
+      },
+      "ReplyVerdict": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "enum": [
+              "confirm",
+              "cancel",
+              "modify",
+              "unclear",
+              "needs_tap"
+            ],
+            "title": "Label"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "modify_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modify Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "confidence"
+        ],
+        "title": "ReplyVerdict",
+        "description": "confirm: the client may call confirm (only for an action that can be undone); needs_tap: a\nconfirm for one that cannot, so the user taps; modify: a new chat turn with modify_hint;\nunclear: ask once more, then the buttons."
+      },
+      "Resource": {
+        "type": "string",
+        "enum": [
+          "watches",
+          "alerts",
+          "plan",
+          "notification_prefs",
+          "notifications"
+        ],
+        "title": "Resource",
+        "description": "What a result changed; clients map each to their own cache keys."
+      },
       "SpeakIn": {
         "properties": {
           "text": {
@@ -1058,6 +1823,43 @@
           "text"
         ],
         "title": "SpeakIn"
+      },
+      "Target": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "alerts",
+              "device",
+              "devices",
+              "bill",
+              "bill.forecast",
+              "stats",
+              "stats.standby",
+              "stats.peers",
+              "plan",
+              "plan.new",
+              "plan.record",
+              "notifications",
+              "settings.notifications",
+              "settings.privacy",
+              "settings.home",
+              "settings.account"
+            ],
+            "title": "Key"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "title": "Target"
       },
       "Transcript": {
         "properties": {

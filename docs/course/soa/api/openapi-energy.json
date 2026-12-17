@@ -1674,7 +1674,7 @@
             }
           },
           "409": {
-            "description": "already_crossed, too_many",
+            "description": "already_crossed, too_many, duplicate_watch",
             "content": {
               "application/json": {
                 "schema": {

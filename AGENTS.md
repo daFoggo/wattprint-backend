@@ -12,6 +12,7 @@ path-scoped rules: `.claude/rules/`).
 | Tests (run before saying done; not in verify, too slow for the Stop hook) | `docker compose exec -T api pytest -q --ignore=services/core/tests/test_nilm_heating_context.py --ignore=services/core/tests/test_nilm_heating_groups.py` (uses `<db>_test`, `account_test`, `copilot_test` on the test server, never the dev data); while iterating, pass the touched test files | `1281 passed, 4 skipped, 26 deselected` on 2026-12-04 (about 11 min; the shared disk varies). Count without running: `pytest --collect-only -q \| tail -3` |
 | text2sql tests (not in the run above) | `uv run --group text2sql pytest services/text2sql/tests`; the group conflicts with `nilm`, so it replaces the local venv until the next `uv sync` | passed; Qdrant and read-copy tests skip without `QDRANT_TEST_URL`, `ANALYTICS_TEST_DATABASE_URL` |
 | Format a file you changed | `uv run ruff format <file>` | `1 file reformatted` or `left unchanged` |
+| Regenerate the OpenAPI exports after changing a route or a response schema (`tests/contract/test_openapi_contract.py` fails in CI otherwise) | `uv run python services/core/scripts/export_openapi.py` | `<service> N operations` per service, then commit `docs/course/soa/api/openapi-*.json` |
 
 `services/core/alembic/versions/**` is excluded from the formatter (`force-exclude`): never reformat applied migrations. The
 stack must already be running (`docker compose up -d`, compose project `btl-wattprint`, set by `name:` in `docker-compose.yml`); verify execs
