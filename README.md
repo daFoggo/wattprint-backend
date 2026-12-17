@@ -78,7 +78,7 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 
 ### Trợ lý Wappi
 
-`POST /api/v1/copilot/chat` trả luồng SSE với các sự kiện `meta`, `step`, `token`, `done` và `error` (`services/copilot/copilot_service/services/chat.py`).
+`POST /api/v1/copilot/chat` trả luồng SSE với các sự kiện `meta`, `step`, `token`, `done` và `error` (`services/copilot/copilot_service/services/chat.py`). `GET /api/v1/copilot/actions/{action_id}/events` trả một sự kiện `action_result` khi hành động hết chạy (`services/copilot/copilot_service/services/actions.py`). Khi watch tiền điện nổ, Wappi tự chuẩn bị một thẻ chờ xác nhận trong hội thoại mới và đẩy push (`services/copilot/copilot_service/services/proactive.py`).
 
 - **Công cụ trước, mô hình sau**: mọi con số đến từ 17 công cụ xác định (`services/copilot/copilot_service/services/tools.py`): `devices_breakdown`, `current_bill`, `bill_forecast`, `bill_history`, `device_forecast`, `explain_usage`, `compare_periods`, `weather`, `cohort`, `alerts`, `standby`, `query_data`, `search_documents`, `propose_plan`, `create_watch`, `list_watches`, `cancel_watch`. Mô hình chỉ lập kế hoạch và diễn đạt.
 - **Vòng lặp**: tối đa 4 lần gọi công cụ, rồi một lượt trả lời không có công cụ. Lịch sử giữ 12 tin nhắn, kết quả công cụ cắt ở 6.000 ký tự.

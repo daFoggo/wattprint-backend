@@ -2,7 +2,7 @@
   "$defs": {
     "Action": {
       "additionalProperties": false,
-      "description": "A proposal as stored in Message.reply.actions[] and sent as the `action_proposal` event.",
+      "description": "A proposal: the `action_proposal` event, and reply.actions[] of the `done` event and of\nthe history (stored in its own row, ai.ai_action).",
       "properties": {
         "args": {
           "additionalProperties": true,
@@ -66,6 +66,7 @@
             }
           ],
           "default": null,
+          "description": "Where the proposal came from. source: chat (an answer), follow_up (after another action; `after` is its id) or system (prepared unasked after a money alert, in a new conversation opened from a push; `alert` is the alert id; it expires SYSTEM_PROPOSAL_TTL_HOURS after it was made, not PROPOSAL_TTL_MINUTES).",
           "title": "Provenance"
         },
         "result": {
@@ -303,7 +304,7 @@
   "models": {
     "Action": {
       "additionalProperties": false,
-      "description": "A proposal as stored in Message.reply.actions[] and sent as the `action_proposal` event.",
+      "description": "A proposal: the `action_proposal` event, and reply.actions[] of the `done` event and of\nthe history (stored in its own row, ai.ai_action).",
       "properties": {
         "args": {
           "additionalProperties": true,
@@ -367,6 +368,7 @@
             }
           ],
           "default": null,
+          "description": "Where the proposal came from. source: chat (an answer), follow_up (after another action; `after` is its id) or system (prepared unasked after a money alert, in a new conversation opened from a push; `alert` is the alert id; it expires SYSTEM_PROPOSAL_TTL_HOURS after it was made, not PROPOSAL_TTL_MINUTES).",
           "title": "Provenance"
         },
         "result": {
@@ -447,7 +449,7 @@
     },
     "ActionResult": {
       "additionalProperties": false,
-      "description": "Body of confirm, cancel and undo, and the future `action_result` SSE event.",
+      "description": "Body of confirm, cancel and undo, and the `action_result` event of\nGET /copilot/actions/{id}/events, sent once the action is no longer executing.",
       "properties": {
         "error": {
           "anyOf": [
@@ -643,6 +645,7 @@
     }
   },
   "proposal_ttl_minutes": 10,
+  "system_proposal_ttl_hours": 24,
   "target_params": {
     "alerts": [
       "watch"

@@ -114,4 +114,4 @@ Chi tiết: wattprint-backend `docs/eval/legal/privacy.md` mục "Chưa làm", `
 - The post-update smoke check for real-user endpoints has no script: it needs a temporary Keycloak user, and deleting that user takes a step-up token, since password-grant tokens carry no `auth_time` (`docs/work/2026-12-11-prod-update/notes.md`).
 
 ## Wappi actions T4 (2026-12-18, docs/work/2026-12-17-wappi-actions)
-- `shortcut:` `services/copilot/copilot_service/services/actions.py` `_locked` finds an action by JSONB containment over the caller's answers, with no index. Pay with `tb_action` (Phase 3) or a GIN index once one user holds thousands of answers.
+- Paid 2026-12-18 (Phase 3): `_locked` reads the action by id from `ai.ai_action`.

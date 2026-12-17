@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common.actions import SYSTEM_PROPOSAL_TTL_HOURS
 from wattprint_common.events import emit
 from wattprint_common.exceptions import AppError
 
@@ -19,7 +20,7 @@ from .toolkit import Ctx, Outcome
 
 log = logging.getLogger("copilot.proactive")
 MONEY = {"bill_vnd", "forecast_vnd"}
-TTL = timedelta(hours=24)  # a push may be read hours later; confirm still dry-runs nothing stale
+TTL = timedelta(hours=SYSTEM_PROPOSAL_TTL_HOURS)  # a push may be read hours later
 PLAN_SIZE = 3
 
 TITLE = "Tiền điện sắp vượt mức bạn đặt"

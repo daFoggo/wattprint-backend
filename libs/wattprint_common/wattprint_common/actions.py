@@ -19,6 +19,8 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 CAPABILITY = "actions_v1"  # a client sends it in ChatIn.capabilities to see write tools and events
 PROPOSAL_TTL_MINUTES = 10
+# A proposal Wappi prepares unasked (provenance.source "system") waits for a push to be read.
+SYSTEM_PROPOSAL_TTL_HOURS = 24
 
 Tier = Literal[
     0, 1, 2
@@ -180,7 +182,8 @@ def needs_for(kind: str, args: dict[str, Any]) -> frozenset[Need]:
 
 
 class Action(BaseModel):
-    """A proposal as stored in Message.reply.actions[] and sent as the `action_proposal` event."""
+    """A proposal: the `action_proposal` event, and reply.actions[] of the `done` event and of
+    the history (stored in its own row, ai.ai_action)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -201,12 +204,19 @@ class Action(BaseModel):
     result: dict[str, Any] | None = None
     target: Target | None = None
     undo: dict[str, Any] | None = None
-    provenance: dict[str, Any] | None = None  # where the proposal came from (voice, chat, system)
+    provenance: dict[str, Any] | None = Field(
+        None,
+        description="Where the proposal came from. source: chat (an answer), follow_up (after "
+        "another action; `after` is its id) or system (prepared unasked after a money alert, in "
+        "a new conversation opened from a push; `alert` is the alert id; it expires "
+        "SYSTEM_PROPOSAL_TTL_HOURS after it was made, not PROPOSAL_TTL_MINUTES).",
+    )
     error: ErrorCode | None = None
 
 
 class ActionResult(BaseModel):
-    """Body of confirm, cancel and undo, and the future `action_result` SSE event."""
+    """Body of confirm, cancel and undo, and the `action_result` event of
+    GET /copilot/actions/{id}/events, sent once the action is no longer executing."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -258,6 +268,7 @@ def contract_schema() -> dict[str, Any]:
     return {
         "capability": CAPABILITY,
         "proposal_ttl_minutes": PROPOSAL_TTL_MINUTES,
+        "system_proposal_ttl_hours": SYSTEM_PROPOSAL_TTL_HOURS,
         "kinds": {
             k: json.loads(v.model_dump_json()) | {"needs": sorted(v.needs)}
             for k, v in KINDS.items()

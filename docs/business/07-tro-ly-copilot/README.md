@@ -18,6 +18,7 @@ Wappi phục vụ người dùng trong hộ hiện hành bằng chat và giọng
 | 07-NV-10 | Chặn câu hỏi độc hại hoặc lách luật | Wappi | Câu hỏi khớp mẫu lách luật tiếng Việt hoặc tiếng Anh bị từ chối trước khi tới mô hình. Câu còn lại được `meta-llama/llama-guard-4-12b` chấm song song với vòng mô hình đầu tiên. Chi tiết ở [mục chặn câu hỏi](#chan-cau-hoi). | Trong `POST /api/v1/copilot/chat` | 07-MH-01 và panel |
 | 07-NV-11 | Đặt và hủy watch, lập kế hoạch từ chat | Thành viên có quyền ghi, Wappi | Yêu cầu "báo tôi khi" buộc Wappi gọi `create_watch` và hiện widget `watch` liên kết tới trang Cảnh báo. Copilot chặn hai công cụ ghi cho người chỉ xem, như khách demo, và Wappi nói không lưu được. Chi tiết ở [mục watch và kế hoạch từ chat](#watch-tu-chat). | Core `POST /api/v1/internal/tools/{name}` | 07-MH-01 và panel, [05-MH-04](../05-ke-hoach-canh-bao/README.md) |
 | 07-NV-12 | Trò chuyện bằng giọng nói liên tục | Thành viên hộ | Nút sóng âm ở ô nhập mở chế độ này sau khi có đồng ý `wappi`. Một lượt gồm ghi âm, chuyển chữ, hỏi qua chat và đọc câu trả lời. Chi tiết ở [mục trò chuyện giọng nói](#noi-lien-tuc). | `POST /voice/transcribe`, `POST /voice/speak`, `GET /messages/{id}/speech` | 07-MH-01 và panel |
+| 07-NV-13 | Đề xuất chủ động và chờ kết quả hành động | Chủ watch tiền điện, Wappi | Khi watch `bill_vnd` hoặc `forecast_vnd` (vượt ngưỡng) của một thành viên không phải `viewer`, đã đồng ý `wappi`, nổ, Copilot mở một hội thoại mới có một tin cố định và một thẻ: `start_plan` với 3 lời khuyên tiết kiệm nhiều nhất khi chưa có kế hoạch, nếu đang có thì bật `notify_tier`, nếu đã bật thì không làm gì. Không gọi mô hình, không tự chạy. Thẻ có `provenance.source = system` và sống 24 giờ; người dùng vẫn phải xác nhận như thẻ trong chat. Hành động lưu trong `ai.ai_action`; lịch sử vẫn trả `reply.actions` như cũ. Client chờ một hành động đang chạy bằng luồng SSE: sự kiện `action_result` (thân như của confirm) khi xong, dòng `:` giữ kết nối mỗi 15 giây. [Đề xuất][proactive] · [Hành động][wappiactions] | `energy.alert.opened` → `copilot.proposal.ready` · `GET /api/v1/copilot/actions/{action_id}/events` | Push mở 07-MH-01 vào hội thoại đó |
 
 <a id="hoi-dap"></a>
 
@@ -299,3 +300,5 @@ Mọi handler kiểm quyền `account:view`.
 [members]: ../../../services/account/account_service/services/members.py
 [privacyweb]: ../../../../wattprint-nextjs/apps/dashboard/features/copilot/privacy.ts
 [sentanswer]: ../../../../wattprint-nextjs/apps/dashboard/features/copilot/components/sent-outside.tsx
+[proactive]: ../../../services/copilot/copilot_service/services/proactive.py
+[wappiactions]: ../../../services/copilot/copilot_service/services/actions.py
