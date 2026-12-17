@@ -40,7 +40,7 @@ Wappi không chỉ trả lời mà còn giúp user làm việc trong app: đặt
 **Phase 2**
 - `start_plan`, `plan_progress`, `stop_plan` (bấm), feedback alert (bấm), chip "Đặt ngân sách" sau khi bắt đầu plan, dòng plan trong tổng kết tuần, cờ `discard` cho undo plan.
 
-**Phase 3** (không làm trong đợt này)
+**Phase 3** (làm trong đợt này theo quyết định của chủ project 2026-12-17)
 - Bảng `tb_action`, đề xuất chủ động từ hệ thống, check-in plan giữa kỳ, đẩy `action_result` qua SSE.
 
 ## Hợp đồng (tóm tắt, chi tiết ở `research.md` 3.2)
