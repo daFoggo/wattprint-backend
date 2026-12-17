@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     openweather_base_url: str = "https://api.openweathermap.org/data/2.5"
     telegram_api_url: str = "https://api.telegram.org"
     energy_url: str = "http://api:11093/api/v1"
+    notification_url: str = "http://notification:11093/api/v1"  # preferences Wappi switches
 
 
 settings = Settings()

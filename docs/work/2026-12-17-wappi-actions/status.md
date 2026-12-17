@@ -17,7 +17,7 @@ Cả ba giai đoạn trong `spec.md` đều làm: Phase 1, Phase 2 và Phase 3 (
 | T1 contract | worker T1 | xong (contract: `libs/wattprint_common/wattprint_common/actions.py`, snapshot `contract.schema.json`, test `tests/contract/test_actions_contract.py`) | cd6cbf2 |
 | T2 core dry_run | claude | xong | 112dac7 |
 | T3 notification prefs internal | claude (sonnet) | xong | 3ac086d |
-| T4 copilot | | chưa | |
+| T4 copilot | claude (opus) | xong, xem ghi chú T4 và `review-t4.md` | 41f5d4b, 1f454a7, copilot: commit `feat(copilot): propose, confirm and undo Wappi actions` |
 | T5/T5b voice + phân loại | | chưa | |
 | T6 Expo | | chưa | |
 | T7 Next | | chưa | |
@@ -28,3 +28,13 @@ Cả ba giai đoạn trong `spec.md` đều làm: Phase 1, Phase 2 và Phase 3 (
 ## Quy ước worker
 
 Mỗi worker một phạm vi file riêng. Chỉ `git add <đường dẫn của mình>` rồi `git commit` (nếu gặp `index.lock`, đợi vài giây rồi thử lại). Conventional commit, không attribution, không push. Chạy test chỉ file bị đụng; full suite 1 lần ở cuối giai đoạn. Báo cáo: lệnh đã chạy, kết quả, commit hash, phần chưa làm được và lý do.
+
+## Ghi chú T4 (2026-12-18)
+
+- Code: `services/copilot/copilot_service/services/actions.py` (lọc tool, đề xuất, confirm/cancel/undo), `chat.py` (event `action_proposal`, `ui_command`, `reply.actions`, `reply.ui_commands`), `routes/copilot.py` (`POST /copilot/actions/{id}/confirm|cancel|undo`). Test: `services/copilot/tests/test_copilot_actions.py`.
+- Cho T6/T7: `reply.ui_commands[]` lưu các `UiCommand` của câu trả lời (để mở lại lịch sử vẫn có chip). `ui_command` gửi ngay trước `done`; `auto` chỉ true khi câu trả lời có đúng một lệnh `navigate`. Thông điệp kết quả dùng ngôn ngữ của đề xuất (không có tham số `lang`). Lỗi 409: `action_conflict`, `action_running`, `undo_expired`, `undo_failed`, `action_forbidden`; 404 `action_not_found`. `proposed` + `error: upstream` = chưa gọi được dịch vụ, bấm xác nhận lại (không hết hạn, không cho bỏ qua).
+- Contract (libs): thêm `Action.updated_at`; `alert_feedback` cần thêm `writable` (core dùng `WritableMembership`). Snapshot đã sinh lại.
+- Quyết định: viewer không thấy mọi tool tier 2 (chặt hơn contract cho `set_notification_preference`, vì viewer là khách demo). Client cũ không có tool hành động nào; Wappi nói tên trang trong lời trả lời (widget `links` chưa có khoá `alerts`, đổi khoá là việc của schema widget cả ba repo).
+- Tên thiết bị: coordinator duyệt cho T4 sửa core; `_watch_view` và dry run `create_watch` trả `device` (tên trong nhà), preview của copilot lấy field này. Commit riêng `feat(core)`.
+- `start_plan`/`stop_plan` giữ `writable` như T1 dù core `plans.py` chỉ dùng `Membership`: chặt hơn, Phase 2 quyết.
+- Kiểm live: dry run `create_watch` thật qua core (0 dòng ghi), `PATCH {}` thật tới notification. Đã build lại container `notification` (image cũ chưa có route T3) và `copilot`.

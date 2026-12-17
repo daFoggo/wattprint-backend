@@ -27,7 +27,7 @@ from app.modules.insight.api import Watch
 from copilot_service.database import SessionLocal as CopilotSession
 from copilot_service.dependencies import Member
 from copilot_service.models import Conversation, Message, ToolCall
-from copilot_service.services import answer, redact
+from copilot_service.services import actions, answer, redact
 from copilot_service.services.chat import DECLINE
 from scripts.service_db import sessions
 
@@ -216,17 +216,22 @@ async def ask(home_id: uuid.UUID, user_id: uuid.UUID, question: str) -> dict:
         await s.flush()
         conv_id, q_id = conv.id, q.id
     started, first, text, steps, error, usage = time.monotonic(), None, "", [], None, {}
-    tools, watches = [], []
+    tools, watches, proposed = [], [], []
+    member = Member(home_id, user_id, "owner", "hourly")
     try:
-        async for raw in answer(Member(home_id, user_id, "owner", "hourly"), conv_id, q_id, "vi"):
+        async for raw in answer(member, conv_id, q_id, "vi", ["actions_v1"]):
             name = raw.split("\n", 1)[0].removeprefix("event: ")
             data = json.loads(raw.split("data: ", 1)[1])
             if name == "token" and first is None:
                 first = time.monotonic() - started
             elif name == "done":
                 text, steps = data["reply"]["text"], data["reply"].get("steps", [])
+                proposed = [a["id"] for a in data["reply"].get("actions", [])]
             elif name == "error":
                 error = data.get("code")
+        for action_id in proposed:  # Wappi only proposes: confirm as the user would tap it
+            async with CopilotSession() as s:
+                await actions.confirm(s, member, uuid.UUID(action_id))
     finally:
         async with CopilotSession() as s, s.begin():
             usage = (

@@ -2,6 +2,7 @@
 
 import logging
 import time
+import uuid
 from typing import Any
 
 from pydantic import TypeAdapter
@@ -38,14 +39,45 @@ def energy() -> ServiceClient:
     return _made["energy"]
 
 
+def notification() -> ServiceClient:
+    if "notification" not in _made:
+        _made["notification"] = ServiceClient(
+            "notification",
+            settings.notification_url,
+            headers={"X-Service-Key": settings.internal_service_key},
+            connect_s=1,
+            total_s=10,
+            transport=_transport,
+        )
+    return _made["notification"]
+
+
+async def patch_preferences(user_id: uuid.UUID, changes: dict[str, bool]) -> dict[str, Any]:
+    """Notification's internal PATCH: {previous, preferences}; `{}` only reads. Raises AppError."""
+    r = await notification().request(
+        "PATCH", f"/internal/users/{user_id}/preferences", json=changes
+    )
+    if r.status_code != 200:
+        raise AppError(f"notification answered {r.status_code}", code="notification_failed")
+    return r.json()
+
+
 def reset() -> None:
     _made.clear()
 
 
 async def call(
-    ctx: Ctx, name: str, args: dict[str, Any], key: str | None = None
+    ctx: Ctx,
+    name: str,
+    args: dict[str, Any],
+    key: str | None = None,
+    *,
+    dry_run: bool = False,
+    sql: str | None = None,
 ) -> tuple[Outcome, bool, int]:
-    """(outcome, ok, ms) like the in-process run_tool; `key` = <reply_id>:<round>:<index>."""
+    """(outcome, ok, ms) like the in-process run_tool; `key` = <reply_id>:<round>:<index> or
+    action:<id>. `dry_run` checks a write and saves nothing; `sql` is a custom watch's query
+    made when it was proposed."""
     if ctx.read_only and name in WRITES:
         return Outcome({"error": READ_ONLY}, name), False, 0
     started = time.monotonic()
@@ -56,6 +88,8 @@ async def call(
         "detail": ctx.detail,
         "read_only": ctx.read_only,
         "question": ctx.question,
+        "dry_run": dry_run,
+        "sql": sql,
         "args": args,
     }
     try:
@@ -63,7 +97,7 @@ async def call(
             "POST",
             f"/internal/tools/{name}",
             json=body,
-            idempotency_key=key if name in WRITES else None,
+            idempotency_key=key if name in WRITES and not dry_run else None,
             total_s=WRITE_TOTAL_S if name in WRITES else None,
         )
     except AppError as e:  # down, slow or its breaker open: the chat answers without the tool

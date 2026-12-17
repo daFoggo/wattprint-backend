@@ -149,7 +149,7 @@ KINDS: dict[str, KindSpec] = {
     "set_notification_preference": _k(2, "server", True, "owner"),
     "start_plan": _k(2, "server", True, "writable"),
     "stop_plan": _k(2, "server", False, "writable", "owner"),
-    "alert_feedback": _k(2, "server", False, "owner"),
+    "alert_feedback": _k(2, "server", False, "writable", "owner"),  # core: WritableMembership
     "navigate": _k(0, "client", False),
     "set_theme": _k(1, "client", True),
     "set_language": _k(1, "client", True),
@@ -192,6 +192,8 @@ class Action(BaseModel):
     args_hash: str  # sha256 of the canonical args; confirm refuses args that no longer match
     preview: dict[str, Any]  # server-computed card content, never LLM prose
     expires_at: datetime
+    # When the status last changed: an execution stuck longer than 2 minutes is retried.
+    updated_at: datetime | None = None
     result: dict[str, Any] | None = None
     target: Target | None = None
     undo: dict[str, Any] | None = None

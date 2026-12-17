@@ -90,12 +90,28 @@ CANNED = {
         "links": ["statistics"],
     },
     "propose_plan": {"data": {"actions": []}, "detail": "Kế hoạch", "tier": "estimated"},
-    "create_watch": {
-        "data": {"saved": True},
-        "detail": "Đã lưu cảnh báo",
-        "tier": "measured",
-    },
 }
+WATCH_ID = "0193f000-0000-7000-8000-000000000001"
+
+
+def _watch(body: dict) -> dict:
+    """create_watch / cancel_watch as energy answers them, dry run or not."""
+    args, dry = body["args"], body.get("dry_run", False)
+    if "watch_id" in args:  # cancel_watch
+        view = {"watch_id": args["watch_id"], "label": "Tiền điện", "condition": "> 1000000.0 vnd",
+                "device": "Tủ lạnh"}  # fmt: skip
+        return {"data": {("would_cancel" if dry else "cancelled"): True, **view}, "detail": "x"}
+    widget = {"kind": "watch", "id": WATCH_ID, "label": args["label"], "op": args["op"],
+              "threshold": args["threshold"], "unit": "vnd", "value": 612000.0,
+              "ends_at": "2027-01-31T17:00:00Z"}  # fmt: skip
+    data = {"watch_id": WATCH_ID, "label": args["label"], "condition": "> 1000000.0 vnd",
+            "value_now": 612000.0, "last_day": "2027-01-31", "device": "Tủ lạnh"}  # fmt: skip
+    return {
+        "data": {("would_save" if dry else "saved"): True, **data},
+        "detail": "Đặt cảnh báo",
+        "widgets": [widget],
+        "sql": "SELECT 1" if args["metric"] == "custom" else None,
+    }
 
 
 @pytest.fixture(autouse=True)
@@ -106,6 +122,8 @@ def energy(monkeypatch):
     class Fake:
         down = False
         seen: list[httpx.Request] = []
+        watch_id = WATCH_ID  # the row create_watch answers with
+        prefs = {"notify_anomaly": False, "notify_tier": False, "weekly_summary": False}
 
     async def handle(request: httpx.Request) -> httpx.Response:
         if Fake.down:
@@ -116,6 +134,12 @@ def energy(monkeypatch):
             token = {"token": str(uuid.uuid4()), "expires_at": "2030-01-01T00:00:00Z"}
             return httpx.Response(200, json=token)
         body = json.loads(request.content)
+        if name == "preferences":  # notification's PATCH /internal/users/{id}/preferences
+            previous = dict(Fake.prefs)
+            Fake.prefs |= body
+            return httpx.Response(200, json={"previous": previous, "preferences": Fake.prefs})
+        if name in ("create_watch", "cancel_watch"):
+            return httpx.Response(200, json=_out(**_watch(body)))
         if name == "compare_periods" and set(body["args"]) - {"period"}:
             return httpx.Response(
                 200, json=_out({"error": "invalid call: bad arguments"}, ok=False)
@@ -123,7 +147,9 @@ def energy(monkeypatch):
         canned = CANNED.get(name, {"data": {}, "detail": name})
         return httpx.Response(200, json=_out(**canned))
 
-    def _out(data, detail="x", tier="measured", sources=(), widgets=(), links=(), ok=True):
+    def _out(
+        data, detail="x", tier="measured", sources=(), widgets=(), links=(), ok=True, sql=None
+    ):
         return {
             "ok": ok,
             "ms": 3,
@@ -133,10 +159,11 @@ def energy(monkeypatch):
             "sources": list(sources),
             "widgets": list(widgets),
             "links": list(links),
-            "sql": None,
+            "sql": sql,
         }
 
     Fake.down, Fake.seen = False, []
+    Fake.prefs = {"notify_anomaly": False, "notify_tier": False, "weekly_summary": False}
     monkeypatch.setattr(tool_client, "_transport", httpx.MockTransport(handle))
     tool_client.reset()
     yield Fake

@@ -89,7 +89,8 @@
     "alert_feedback": {
       "locus": "server",
       "needs": [
-        "owner"
+        "owner",
+        "writable"
       ],
       "tier": 2,
       "undoable": false
@@ -272,6 +273,19 @@
           ],
           "default": null,
           "title": "Undo"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
         }
       },
       "required": [

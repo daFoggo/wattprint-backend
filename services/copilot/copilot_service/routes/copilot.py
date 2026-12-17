@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import Response, StreamingResponse
 from wattprint_common import outbound
+from wattprint_common.actions import ActionResult
 from wattprint_common.exceptions import UnprocessableError, errors
 
 from copilot_service.database import DbSession
@@ -47,7 +48,9 @@ async def _guarded(events: AsyncIterator[str]) -> AsyncIterator[str]:
     summary=(
         "Ask Wappi. Server-sent events: `meta` {conversation_id, message_id}, `step` {label, "
         "detail} per tool, `token` {text}, then `done` {message_id, reply} (stored) or `error` "
-        "{code, message, reply} (the tools' widgets so far)"
+        "{code, message, reply} (the tools' widgets so far). With capability `actions_v1` also "
+        "`action_proposal` (an Action, confirmed through /actions/{id}/confirm once `done` came) "
+        "and `ui_command` (a client-only change, sent just before `done`)"
     ),
     response_class=StreamingResponse,
     responses=errors(
@@ -66,10 +69,59 @@ async def chat(body: ChatIn, member: Membership, who: Identity, db: DbSession) -
     )
     await db.close()  # the answer opens its own session; this one is done
     return StreamingResponse(
-        _guarded(services.answer(member, conversation_id, question_id, body.lang)),
+        _guarded(
+            services.answer(member, conversation_id, question_id, body.lang, body.capabilities)
+        ),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )
+
+
+ACTION_ERRORS = errors(
+    MEMBERSHIP_ERRORS,
+    {
+        403: "consent_required",
+        404: "action_not_found",
+        409: "action_conflict, action_running, undo_expired, undo_failed, action_forbidden",
+    },
+)
+
+
+@router.post(
+    "/actions/{action_id}/confirm",
+    summary="Carry out a proposal Wappi made, once (a repeat answers the same result); "
+    "it calls no model",
+    responses=ACTION_ERRORS,
+)
+async def confirm_action(
+    action_id: uuid.UUID, member: Membership, who: Identity, db: DbSession
+) -> ActionResult:
+    outbound.require(who.consents, "wappi")  # a consent withdrawn since the proposal stops it
+    return await services.actions.confirm(db, member, action_id)
+
+
+@router.post(
+    "/actions/{action_id}/cancel",
+    summary="Dismiss a proposal",
+    responses=ACTION_ERRORS,
+)
+async def cancel_action(
+    action_id: uuid.UUID, member: Membership, who: Identity, db: DbSession
+) -> ActionResult:
+    outbound.require(who.consents, "wappi")
+    return await services.actions.cancel(db, member, action_id)
+
+
+@router.post(
+    "/actions/{action_id}/undo",
+    summary="Reverse a done action within its undo window (24 hours)",
+    responses=ACTION_ERRORS,
+)
+async def undo_action(
+    action_id: uuid.UUID, member: Membership, who: Identity, db: DbSession
+) -> ActionResult:
+    outbound.require(who.consents, "wappi")
+    return await services.actions.undo(db, member, action_id)
 
 
 @router.get(

@@ -84,6 +84,12 @@ def test_voice_may_confirm_only_undoable_server_actions():
         assert not KINDS[name].undoable
 
 
+def test_home_writes_need_a_writable_role():
+    # each matches the core route's WritableMembership; a demo viewer reaches none of them
+    for name in ("create_watch", "cancel_watch", "alert_feedback"):
+        assert "writable" in KINDS[name].needs
+
+
 def test_hourly_need_depends_on_the_metric():
     assert "hourly" in needs_for("create_watch", {"metric": "power_w"})
     assert "hourly" not in needs_for("create_watch", {"metric": "bill_vnd"})

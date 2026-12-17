@@ -26,6 +26,11 @@ class MessageNotFoundError(NotFoundError):
     message = "No such answer"
 
 
+class ActionNotFoundError(NotFoundError):
+    code = "action_not_found"
+    message = "No such action"
+
+
 class AudioTooLargeError(AppError):
     status_code = 413
     code = "audio_too_large"

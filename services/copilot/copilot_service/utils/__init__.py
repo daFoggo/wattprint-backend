@@ -1,4 +1,5 @@
 from .exceptions import (
+    ActionNotFoundError,
     AudioTooLargeError,
     ConversationNotFoundError,
     CopilotUnavailableError,
@@ -10,6 +11,7 @@ from .exceptions import (
 )
 
 __all__ = [
+    "ActionNotFoundError",
     "AudioTooLargeError",
     "ConversationNotFoundError",
     "CopilotUnavailableError",

@@ -13,16 +13,19 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from wattprint_common.actions import KINDS
 
 from copilot_service.schemas.schema_widget import Widget
 
 TIERS = ("measured", "document", "estimated", "inferred")  # most to least certain
 MAX_ROWS_TO_LLM = 30
-# Tools that change a home's watches: never for a read-only demo viewer.
-WRITES = {"create_watch", "cancel_watch"}
 ENERGY_SPECS: list[dict] = json.loads(
     (Path(__file__).parents[1] / "energy_tool_specs.json").read_text(encoding="utf-8")
 )
+# Energy tools that write (the contract's tier 2): keyed, never for a read-only demo viewer.
+WRITES = {s["function"]["name"] for s in ENERGY_SPECS} & {
+    k for k, v in KINDS.items() if v.tier == 2
+}
 
 
 @dataclass
@@ -37,6 +40,7 @@ class Ctx:
     question: str = ""
     read_only: bool = False  # a demo viewer: the tools in WRITES answer an error instead
     detail: str = "daily"  # how fine the numbers sent to the model may be: 'daily' or 'hourly'
+    role: str | None = None  # the member's role in the home, as the gateway named it
 
 
 @dataclass

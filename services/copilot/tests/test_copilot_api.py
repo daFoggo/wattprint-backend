@@ -298,7 +298,8 @@ async def test_a_demo_viewer_s_chat_reaches_the_read_only_block(
     turns += [("create_watch", watch), ["Không lưu được."]]
     _, events = await ask(client, viewer, "Báo tôi khi quá 1 kW")
     assert not [w for w in events[-1][1]["reply"]["widgets"] if w["kind"] == "watch"]
-    assert "read-only" in seen[-1][-1]["content"]  # what the model was told
+    # an old client is offered no write tool, so a call to one is refused, never run
+    assert "unknown tool" in seen[-1][-1]["content"]
     assert not [r for r in energy.seen if r.url.path.endswith("/create_watch")]  # never written
 
 
@@ -673,31 +674,6 @@ async def test_each_answer_lists_what_it_sent_out(client, make_member, script, m
             {"u": me.user_id},
         )
     assert logged == 1  # recorded for the person who asked
-
-
-async def test_a_write_carries_the_reply_round_and_index_as_its_key(
-    client, make_member, script, monkeypatch
-):
-    from copilot_service.services import tool_client
-
-    turns, _ = script
-    me = await make_member("owner")
-    real, keys = tool_client.energy(), []
-
-    class Spy:
-        async def request(self, method, path, **kw):
-            keys.append((path, kw.get("idempotency_key")))
-            return await real.request(method, path, **kw)
-
-    monkeypatch.setattr(tool_client, "energy", lambda: Spy())
-    watch = {"metric": "power_w", "op": "gt", "threshold": 1000, "label": "Quá 1 kW"}
-    turns += [("compare_periods", {}), ("create_watch", watch), ["Đã lưu."]]
-    _, events = await ask(client, me, "Báo tôi khi quá 1 kW")
-    reply_id = events[0][1]["message_id"]
-    assert keys == [
-        ("/internal/tools/compare_periods", None),  # a read carries none
-        ("/internal/tools/create_watch", f"{reply_id}:1:0"),  # round 1, first call of the round
-    ]
 
 
 async def test_energy_down_is_a_tool_error_and_the_chat_still_answers(

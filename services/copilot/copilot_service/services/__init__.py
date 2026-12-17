@@ -1,3 +1,4 @@
+from . import actions
 from .chat import answer, event
 from .conversations import (
     answer_text,
@@ -13,6 +14,7 @@ from .privacy import redact
 from .voice import EXT, keep_speech, kept_speech, prune_speech, speech, transcribe
 
 __all__ = [
+    "actions",
     "EXT",
     "answer",
     "answer_text",
