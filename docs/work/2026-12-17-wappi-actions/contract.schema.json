@@ -1,0 +1,502 @@
+{
+  "$defs": {
+    "ActionStatus": {
+      "enum": [
+        "proposed",
+        "executing",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "expired",
+        "undone"
+      ],
+      "title": "ActionStatus",
+      "type": "string"
+    },
+    "ErrorCode": {
+      "enum": [
+        "invalid_args",
+        "forbidden",
+        "needs_hourly",
+        "already_crossed",
+        "duplicate",
+        "plan_exists",
+        "too_many",
+        "not_found",
+        "expired",
+        "conflict",
+        "upstream"
+      ],
+      "title": "ErrorCode",
+      "type": "string"
+    },
+    "Resource": {
+      "description": "What a result changed; clients map each to their own cache keys.",
+      "enum": [
+        "watches",
+        "alerts",
+        "plan",
+        "notification_prefs",
+        "notifications"
+      ],
+      "title": "Resource",
+      "type": "string"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "enum": [
+            "alerts",
+            "device",
+            "devices",
+            "bill",
+            "bill.forecast",
+            "stats",
+            "stats.standby",
+            "stats.peers",
+            "plan",
+            "plan.new",
+            "plan.record",
+            "notifications",
+            "settings.notifications",
+            "settings.privacy",
+            "settings.home",
+            "settings.account"
+          ],
+          "title": "Key",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "title": "Target",
+      "type": "object"
+    }
+  },
+  "capability": "actions_v1",
+  "hourly_metrics": [
+    "device_power_w",
+    "power_w"
+  ],
+  "kinds": {
+    "alert_feedback": {
+      "locus": "server",
+      "needs": [
+        "owner"
+      ],
+      "tier": 2,
+      "undoable": false
+    },
+    "cancel_watch": {
+      "locus": "server",
+      "needs": [
+        "owner",
+        "writable"
+      ],
+      "tier": 2,
+      "undoable": false
+    },
+    "create_watch": {
+      "locus": "server",
+      "needs": [
+        "writable"
+      ],
+      "tier": 2,
+      "undoable": true
+    },
+    "navigate": {
+      "locus": "client",
+      "needs": [],
+      "tier": 0,
+      "undoable": false
+    },
+    "set_language": {
+      "locus": "client",
+      "needs": [],
+      "tier": 1,
+      "undoable": true
+    },
+    "set_notification_preference": {
+      "locus": "server",
+      "needs": [
+        "owner"
+      ],
+      "tier": 2,
+      "undoable": true
+    },
+    "set_theme": {
+      "locus": "client",
+      "needs": [],
+      "tier": 1,
+      "undoable": true
+    },
+    "start_plan": {
+      "locus": "server",
+      "needs": [
+        "writable"
+      ],
+      "tier": 2,
+      "undoable": true
+    },
+    "stop_plan": {
+      "locus": "server",
+      "needs": [
+        "owner",
+        "writable"
+      ],
+      "tier": 2,
+      "undoable": false
+    }
+  },
+  "models": {
+    "Action": {
+      "additionalProperties": false,
+      "description": "A proposal as stored in Message.reply.actions[] and sent as the `action_proposal` event.",
+      "properties": {
+        "args": {
+          "additionalProperties": true,
+          "title": "Args",
+          "type": "object"
+        },
+        "args_hash": {
+          "title": "Args Hash",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "create_watch",
+            "cancel_watch",
+            "set_notification_preference",
+            "start_plan",
+            "stop_plan",
+            "alert_feedback",
+            "navigate",
+            "set_theme",
+            "set_language"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "preview": {
+          "additionalProperties": true,
+          "title": "Preview",
+          "type": "object"
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provenance"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result"
+        },
+        "status": {
+          "$ref": "#/$defs/ActionStatus",
+          "default": "proposed"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Target"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tier": {
+          "enum": [
+            0,
+            1,
+            2
+          ],
+          "title": "Tier",
+          "type": "integer"
+        },
+        "undo": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Undo"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "tier",
+        "args",
+        "args_hash",
+        "preview",
+        "expires_at"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "ActionResult": {
+      "additionalProperties": false,
+      "description": "Body of confirm, cancel and undo, and the future `action_result` SSE event.",
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/$defs/Resource"
+          },
+          "title": "Resources",
+          "type": "array"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result"
+        },
+        "status": {
+          "$ref": "#/$defs/ActionStatus"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Target"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "undo": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Undo"
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ],
+      "title": "ActionResult",
+      "type": "object"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "enum": [
+            "alerts",
+            "device",
+            "devices",
+            "bill",
+            "bill.forecast",
+            "stats",
+            "stats.standby",
+            "stats.peers",
+            "plan",
+            "plan.new",
+            "plan.record",
+            "notifications",
+            "settings.notifications",
+            "settings.privacy",
+            "settings.home",
+            "settings.account"
+          ],
+          "title": "Key",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "title": "Target",
+      "type": "object"
+    },
+    "UiCommand": {
+      "additionalProperties": false,
+      "description": "The `ui_command` SSE event: a client-only change. `auto` navigates without a tap.",
+      "properties": {
+        "auto": {
+          "default": false,
+          "title": "Auto",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "navigate",
+            "set_theme",
+            "set_language"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Target"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "enum": [
+                "light",
+                "dark",
+                "system",
+                "vi",
+                "en"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "title": "UiCommand",
+      "type": "object"
+    }
+  },
+  "proposal_ttl_minutes": 10,
+  "target_params": {
+    "alerts": [
+      "watch"
+    ],
+    "bill": [],
+    "bill.forecast": [],
+    "device": [
+      "id"
+    ],
+    "devices": [],
+    "notifications": [],
+    "plan": [],
+    "plan.new": [
+      "add"
+    ],
+    "plan.record": [
+      "id"
+    ],
+    "settings.account": [],
+    "settings.home": [],
+    "settings.notifications": [],
+    "settings.privacy": [],
+    "stats": [],
+    "stats.peers": [],
+    "stats.standby": []
+  }
+}

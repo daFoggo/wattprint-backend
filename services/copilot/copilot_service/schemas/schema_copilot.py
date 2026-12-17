@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -14,6 +14,10 @@ class ChatIn(BaseModel):
     conversation_id: uuid.UUID | None = None  # none: a new conversation titled by the question
     question: Question
     lang: Literal["vi", "en"] = "vi"
+    # e.g. ["actions_v1"]: a client without it never sees write tools or action events
+    capabilities: list[Annotated[str, StringConstraints(max_length=32)]] = Field(
+        default_factory=list, max_length=8
+    )
 
 
 class ConversationSummary(BaseModel):
