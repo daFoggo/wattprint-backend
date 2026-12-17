@@ -18,7 +18,7 @@ Cả ba giai đoạn trong `spec.md` đều làm: Phase 1, Phase 2 và Phase 3 (
 | T2 core dry_run | claude | xong | 112dac7 |
 | T3 notification prefs internal | claude (sonnet) | xong | 3ac086d |
 | T4 copilot | claude (opus) | xong, xem ghi chú T4 và `review-t4.md` | 41f5d4b, 1f454a7, 727a902 |
-| T5/T5b voice + phân loại | T5b backend: claude (opus); T5 Expo chưa | T5b backend xong, xem ghi chú T5b và `review.md`; T5 (Expo) chưa | b5981c4 |
+| T5/T5b voice + phân loại | T5b backend: claude (opus); T5 Expo chưa | T5b backend xong, xem ghi chú T5b và `review.md`; T5 (Expo): code, jest và `pnpm check` xanh (228 suite, 1711 test), voice gửi `capabilities`; kiểm thiết bị NOT RUN (không có tài khoản ghi, chưa có mic thật), xem `wattprint-expo/docs/work/2026-12-17-wappi-actions/review.md` | b5981c4, 3da9bb7 |
 | T6 Expo | worker T6 (sonnet) | xong code + jest, `pnpm format:check && pnpm check` xanh (226 suite, 1671 test). Chưa kiểm trên Pixel 8a (màn hình tối/khoá, `.env` trỏ API công khai, không có user Keycloak local); xem `wattprint-expo/docs/work/2026-12-17-wappi-actions/status.md`. Voice chưa gửi `capabilities` (T5). Hook dùng lại cho voice: `screens/wappi/use-action-mutations.ts` | 620c534 |
 | T7 Next | worker T7 | xong, xem ghi chú T7 | 5d1abdf (wattprint-nextjs) |
 | T8 tích hợp + thiết bị | | chưa | |
