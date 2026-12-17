@@ -8,10 +8,13 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select, text
 from wattprint_common import events
+from wattprint_common.exceptions import AppError
 
 from copilot_service import consumers
 from copilot_service.database import SessionLocal
 from copilot_service.models import ActionRow, Conversation, Message
+from copilot_service.services import tool_client
+from copilot_service.services.toolkit import Outcome
 
 from .conftest import PLAN_ID
 
@@ -148,4 +151,50 @@ async def test_the_same_alert_twice_prepares_one_card(make_member, energy):
     known(energy, me)
     body = opened(me)
     assert (await deliver(body), await deliver(body)) == ("done", "duplicate")
+    assert len(await proposals(me)) == 1
+
+
+async def test_a_second_money_alert_while_a_card_waits_adds_nothing(make_member, energy):
+    me = await make_member("owner")
+    known(energy, me)
+    await deliver(opened(me, metric="bill_vnd"))
+    await deliver(opened(me, metric="forecast_vnd"))  # same run, the other watch
+    assert len(await proposals(me)) == 1 and len(await ready_events(me)) == 1
+
+
+def _unavailable(real, tool):
+    async def call(ctx, name, args, *a, **kw):
+        if name == tool:
+            return Outcome({"error": tool_client.UNAVAILABLE}, name), False, 0
+        return await real(ctx, name, args, *a, **kw)
+
+    return call
+
+
+@pytest.mark.parametrize("away", ["account", "energy", "plan-dry-run", "notification"])
+async def test_a_service_away_leaves_the_event_to_be_delivered_again(
+    make_member, energy, monkeypatch, away
+):
+    me = await make_member("owner")
+    known(energy, me)
+    body = opened(me)
+    with monkeypatch.context() as mp:
+        if away == "account":
+            energy.down = True
+        elif away == "energy":
+            mp.setattr(tool_client, "call", _unavailable(tool_client.call, "plan_progress"))
+        elif away == "plan-dry-run":
+            mp.setattr(tool_client, "call", _unavailable(tool_client.call, "start_plan"))
+        else:
+            energy.plan = PLAN_ID  # so the tier switch is drafted, which reads notification
+
+            async def patch(user_id, changes):
+                raise AppError("down", code="notification_failed")
+
+            mp.setattr(tool_client, "patch_preferences", patch)
+        with pytest.raises(AppError):
+            await deliver(body)
+    assert await proposals(me) == []
+    energy.down = False
+    assert await deliver(body) == "done"  # the redelivery is not taken for a duplicate
     assert len(await proposals(me)) == 1

@@ -274,10 +274,14 @@ def progress(plan: Any, today: date) -> dict[str, Any]:
     }
 
 
+CHECKIN_HOUR = 8  # local, like the weekly summary
+
+
 async def checkins(s: AsyncSession, now: datetime) -> int:
     """energy.plan.checkin for each running plan past its midpoint that has a measured day
-    (docs/work/2026-12-18-wappi-phase3/plan.md P6). Sent every run until the plan ends:
-    notification keeps one push per plan, so a missed day still gets it."""
+    (docs/work/2026-12-18-wappi-phase3/plan.md P6). Run hourly, it sends only in the home's
+    08:00 hour, each day until the plan ends: notification keeps one push per plan, so a missed
+    day still gets it, and a worker restart at night sends nothing."""
     plans = (
         await s.scalars(
             select(SavingsPlan).where(
@@ -288,7 +292,10 @@ async def checkins(s: AsyncSession, now: datetime) -> int:
     ).all()
     sent = 0
     for plan in plans:
-        today = now.astimezone(await _tz(s, plan.home_id)).date()
+        local = now.astimezone(await _tz(s, plan.home_id))
+        today = local.date()
+        if local.hour != CHECKIN_HOUR:
+            continue
         halfway = plan.start_on + (plan.end_on - plan.start_on) // 2
         if not (halfway <= today <= plan.end_on and plan.days):
             continue

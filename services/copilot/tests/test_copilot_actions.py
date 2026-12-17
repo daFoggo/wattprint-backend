@@ -1064,6 +1064,41 @@ async def test_a_stuck_action_s_stream_ends_with_its_state(
     assert [(n, d["status"]) for n, d in events] == [("action_result", "executing")]
 
 
+async def test_a_stream_whose_action_is_deleted_ends_with_its_last_state(
+    client, make_member, model, energy, monkeypatch
+):
+    from copilot_service.services import actions
+
+    monkeypatch.setattr(actions, "WAIT_EVERY_S", 0.05)
+    me = await make_member("owner")
+    events, proposal = await propose_bill_watch(client, me, model)
+    await _set(proposal["id"], status="executing", updated_minutes_ago=0)
+    conv = events[0][1]["conversation_id"]
+
+    async def delete_chat():  # on another device, while this one waits
+        await asyncio.sleep(0.2)
+        await client.delete(f"/api/v1/copilot/conversations/{conv}", headers=me.headers)
+
+    (r, got), _ = await asyncio.gather(result_events(client, me, proposal["id"]), delete_chat())
+    assert [(n, d["status"]) for n, d in got] == [("action_result", "executing")]
+
+
+async def test_two_taps_on_an_old_answer_both_find_the_action(client, make_member, model, energy):
+    me = await make_member("owner")
+    events, proposal = await propose_bill_watch(client, me, model)
+    mid = uuid.UUID(events[-1][1]["message_id"])
+    async with SessionLocal() as s:
+        await s.execute(delete(ActionRow).where(ActionRow.message_id == mid))
+        m = await s.get(Message, mid)
+        m.reply = {**m.reply, "actions": [proposal]}
+        await s.commit()
+    first, second = await asyncio.gather(
+        act(client, me, proposal["id"]), act(client, me, proposal["id"])
+    )
+    assert 404 not in (first.status_code, second.status_code), (first.text, second.text)
+    assert len(writes_to(energy, "create_watch")) == 1
+
+
 async def test_another_users_action_has_no_stream(client, make_member, model):
     me, other = await make_member("owner"), await make_member("owner")
     _, proposal = await propose_bill_watch(client, me, model)

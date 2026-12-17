@@ -39,7 +39,7 @@ JOBS = [
     Job("upkeep", 3600, jobs.upkeep),
     Job("cleanup", 86_400, jobs.cleanup),
     Job("nilm_lag", 86_400, jobs.nilm_lag),
-    Job("plan_checkins", 86_400, jobs.plan_checkins),
+    Job("plan_checkins", 3_600, jobs.plan_checkins),  # sends in the 08:00 hour only
 ]
 
 

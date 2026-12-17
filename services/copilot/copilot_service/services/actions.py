@@ -611,7 +611,9 @@ async def _locked(
     if lock:
         q = q.with_for_update(of=ActionRow)
     r = await s.scalar(q)
-    if r is None and await _adopt(s, member, action_id):
+    if r is None:
+        # moved now, or by a second tap that held the answer while this one waited for it
+        await _adopt(s, member, action_id)
         r = await s.scalar(q)
     if r is None:
         raise ActionNotFoundError
@@ -870,8 +872,11 @@ async def result_events(
         if time.monotonic() - said >= KEEP_ALIVE_S:
             said = time.monotonic()
             yield ": waiting\n\n"
-        async with SessionLocal() as s:
-            out = await current(s, member, action_id)
+        try:
+            async with SessionLocal() as s:
+                out = await current(s, member, action_id)
+        except ActionNotFoundError:
+            break  # its chat was deleted meanwhile: the last state seen, not a cut stream
     data = json.dumps(out.model_dump(mode="json"), ensure_ascii=False)
     yield f"event: action_result\ndata: {data}\n\n"
 

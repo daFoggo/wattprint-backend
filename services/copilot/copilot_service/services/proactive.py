@@ -8,13 +8,14 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from sqlalchemy import DateTime, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from wattprint_common.actions import SYSTEM_PROPOSAL_TTL_HOURS
 from wattprint_common.events import emit
 from wattprint_common.exceptions import AppError
 
 from ..dependencies import ai_detail
-from ..models import Conversation, Message
+from ..models import ActionRow, Conversation, Message
 from . import actions, tool_client
 from .toolkit import Ctx, Outcome
 
@@ -44,12 +45,36 @@ def _wanted(body: dict) -> bool:
     )
 
 
+def _away(out: Outcome) -> None:
+    """A service away raises, so the broker delivers the event again: a refusal is an answer,
+    an outage is not (it would make the wrong card, or none)."""
+    if isinstance(out.data, dict) and out.data.get("error") == tool_client.UNAVAILABLE:
+        raise AppError("a service Wappi drafts with is away", code="proposal_retry")
+
+
 async def _ok(ctx: Ctx, name: str, args: dict[str, Any]) -> dict[str, Any]:
-    """A read tool's data; energy away raises, so the event is delivered again later."""
     out, ok, _ = await tool_client.call(ctx, name, args)
-    if not ok and out.data.get("error") == tool_client.UNAVAILABLE:
-        raise AppError("energy unavailable", code="energy_unavailable")
+    _away(out)
     return out.data if ok else {}
+
+
+async def _waiting(s: AsyncSession, user_id: uuid.UUID, home_id: uuid.UUID) -> bool:
+    """A card Wappi prepared for this member here still waits (both money watches fire in one
+    run): one card and one push, not two."""
+    found = await s.scalar(
+        select(ActionRow.id)
+        .join(Message, Message.id == ActionRow.message_id)
+        .join(Conversation, Conversation.id == Message.conversation_id)
+        .where(
+            Conversation.user_id == user_id,
+            Conversation.home_id == home_id,
+            ActionRow.status == "proposed",
+            ActionRow.body["provenance"]["source"].astext == "system",
+            ActionRow.body["expires_at"].astext.cast(DateTime(timezone=True)) > func.now(),
+        )
+        .limit(1)
+    )
+    return found is not None
 
 
 async def _draft(ctx: Ctx):
@@ -65,8 +90,11 @@ async def _draft(ctx: Ctx):
             drafted = await actions.DRAFTS["start_plan"](ctx, {"actions": ids})
             if not isinstance(drafted[0], Outcome):
                 return "start_plan", drafted
+            _away(drafted[0])
     args = {"field": "notify_tier", "enabled": True}
     drafted = await actions.DRAFTS[actions.NAME](ctx, args)
+    if isinstance(drafted[0], Outcome):
+        _away(drafted[0])
     return (None, None) if isinstance(drafted[0], Outcome) else (actions.NAME, drafted)
 
 
@@ -76,6 +104,8 @@ async def on_alert(s: AsyncSession, body: dict) -> None:
     user_id, home_id = uuid.UUID(body["watch_owner_id"]), uuid.UUID(body["home_id"])
     m = await tool_client.membership(user_id, home_id)
     if m is None or m["role"] == "viewer" or not m.get("wappi_consent"):
+        return
+    if await _waiting(s, user_id, home_id):
         return
     ctx = Ctx(
         None,

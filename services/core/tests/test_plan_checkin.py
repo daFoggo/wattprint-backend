@@ -9,7 +9,7 @@ from sqlalchemy import text
 from app.database import SessionLocal
 from app.modules.insight.services import jobs
 
-NOW = datetime(2026, 12, 10, 3, 0, tzinfo=UTC)  # 10:00 on 10/12 in Vietnam
+NOW = datetime(2026, 12, 10, 1, 30, tzinfo=UTC)  # 08:30 on 10/12 in Vietnam
 TODAY = date(2026, 12, 10)
 DAYS = {"2026-12-06": {"expected": 10, "actual": 8}, "2026-12-07": {"expected": 10, "actual": 9}}
 
@@ -54,6 +54,14 @@ async def test_a_plan_past_its_midpoint_announces_its_progress(make_member):
     assert (ev["user_id"], ev["plan_id"]) == (str(me.user_id), str(plan_id))
     p = ev["progress"]
     assert (p["saved_kwh"], p["target_kwh"], p["days_measured"], p["days_left"]) == (3.0, 6.0, 2, 5)
+
+
+@pytest.mark.parametrize("hour", [-7, 1, 3])  # 01:30, 09:30 and 11:30 in Vietnam
+async def test_the_checkin_goes_out_only_in_the_morning_hour(make_member, hour):
+    me = await make_member("owner")
+    await _plan(me, TODAY - timedelta(days=5), TODAY + timedelta(days=4))
+    await jobs.plan_checkins(NOW + timedelta(hours=hour))
+    assert await _events(me.home_id) == []
 
 
 @pytest.mark.parametrize(
