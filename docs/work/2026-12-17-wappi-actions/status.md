@@ -20,7 +20,7 @@ Cả ba giai đoạn trong `spec.md` đều làm: Phase 1, Phase 2 và Phase 3 (
 | T4 copilot | claude (opus) | xong, xem ghi chú T4 và `review-t4.md` | 41f5d4b, 1f454a7, 727a902 |
 | T5/T5b voice + phân loại | | chưa | |
 | T6 Expo | | chưa | |
-| T7 Next | | chưa | |
+| T7 Next | worker T7 | xong, xem ghi chú T7 | 5d1abdf (wattprint-nextjs) |
 | T8 tích hợp + thiết bị | | chưa | |
 | Phase 2 | | chưa | |
 | Phase 3 | | chưa | |
@@ -38,3 +38,10 @@ Mỗi worker một phạm vi file riêng. Chỉ `git add <đường dẫn của 
 - Tên thiết bị: coordinator duyệt cho T4 sửa core; `_watch_view` và dry run `create_watch` trả `device` (tên trong nhà), preview của copilot lấy field này. Commit riêng `feat(core)`.
 - `start_plan`/`stop_plan` giữ `writable` như T1 dù core `plans.py` chỉ dùng `Membership`: chặt hơn, Phase 2 quyết.
 - Kiểm live: dry run `create_watch` thật qua core (0 dòng ghi), `PATCH {}` thật tới notification. Đã build lại container `notification` (image cũ chưa có route T3) và `copilot`.
+
+## Ghi chú T7 (2026-12-18)
+
+- Code (wattprint-nextjs/apps/dashboard): `features/copilot/{schemas,stream,threads,target,actions,server}.ts`, `components/{action-card,ui-commands}.tsx`, BFF `app/api/copilot/chat/route.ts` (nhận `capabilities: ["actions_v1"]`), server action `runWappiAction(id, confirm|cancel|undo)`. Ghi chép quyết định: `wattprint-nextjs/docs/work/2026-12-18-wappi-actions-web/notes.md`.
+- Hợp đồng đã dùng: event lạ và `action_proposal`/`ui_command` không đọc được thì bỏ qua; lỗi 409 trả về card theo `code` (`undo_expired`, `action_conflict`...). Card lấy lý do thất bại theo `error` (i18n), không dùng `message` vì lịch sử không lưu `message`.
+- Thêm `next-themes` vào dashboard. Locale-switch dùng chung `i18n/switch-locale.ts`.
+- Kiểm: `pnpm check` xanh (92 file, 491 test), eslint sạch. **Chưa kiểm trên app chạy thật** (cần đăng nhập và một đề xuất ghi thật từ LLM); chưa chạy R1 review và verifier của sdlc. T8 nên kiểm card live (confirm, undo, đổi ngôn ngữ sau `done`).
