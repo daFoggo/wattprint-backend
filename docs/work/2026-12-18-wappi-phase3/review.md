@@ -17,3 +17,21 @@ Ruling on finding 3's other option (delete `_adopt`): kept. The task asks to kee
 Declined to judge (reviewer), with the decision taken:
 - A money watch hit now gives the owner two pushes: the alert and the Wappi card. Kept: they say different things (what happened, what Wappi prepared), and the alert push follows `notify_anomaly`/watch ownership as before.
 - The check-in and Wappi pushes have no preference switch. Kept for now: the check-in belongs to a plan the user started, the card to a watch the user set and to consent `wappi`; both are one push per plan or per conversation.
+
+## R2 (scoped, Sonnet): all five ADDRESSED, verdict ship
+
+Snapshot: 87728aa. Reviewer note: `_waiting` holds back any new system card for this member and home while one waits (up to 24 h); intended, one open proposal at a time.
+
+## Live check (dev stack, through Envoy, seeded owner `refit.house2`)
+
+Rebuilt account, copilot, notification and restarted insight (announced first); copilot-db at 4c1e8a7d2b95 (6 old actions moved, none left in replies), notification-db at 5a9d3e1c7b42.
+
+| Step | Result |
+|---|---|
+| Synthetic `energy.alert.opened` (forecast_vnd, gt) while the owner has no `wappi` consent | Consumed, no card: correct skip |
+| Same after granting `wappi` | New conversation, one `start_plan` card (2 advice ids, all the home has), `provenance.source=system`, expires in 24 h; `GET /notifications` row `kind=wappi`, `target=wappi`, `conversation_id` = that conversation; push SKIPPED (no device token on this account) |
+| Confirm, then `GET /copilot/actions/{id}/events` | 200 `succeeded`; `text/event-stream` with `event: action_result`, status `succeeded` |
+| Undo, delete conversation | `undone`, 204 |
+| Synthetic `energy.plan.checkin` | Row `plan_checkin`, target `plan`, body from `plan_line` |
+
+Cleanup: the consent row, four notification rows, the conversation and the discarded plan are gone; one malformed test event of mine (home_id null) dead-lettered in `copilot.proactive.dlq` and was purged.
