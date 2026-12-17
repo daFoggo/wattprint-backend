@@ -440,6 +440,7 @@ async def _alert(
 ) -> None:
     payload = {
         "watch_id": str(w.id),
+        "metric": w.metric,
         "label": w.label,
         "op": w.op,
         "threshold": float(w.threshold),

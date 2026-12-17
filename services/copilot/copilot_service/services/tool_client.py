@@ -52,6 +52,32 @@ def notification() -> ServiceClient:
     return _made["notification"]
 
 
+def account() -> ServiceClient:
+    if "account" not in _made:
+        _made["account"] = ServiceClient(
+            "account",
+            settings.account_url,
+            headers={"X-Service-Key": settings.internal_service_key},
+            connect_s=1,
+            total_s=10,
+            transport=_transport,
+        )
+    return _made["account"]
+
+
+async def membership(user_id: uuid.UUID, home_id: uuid.UUID) -> dict[str, Any] | None:
+    """Account's role, detail and wappi consent of a member of this home; None when not one.
+    Raises AppError when account is away."""
+    r = await account().request(
+        "GET", f"/internal/users/{user_id}/membership", params={"home_id": str(home_id)}
+    )
+    if r.status_code == 404:
+        return None
+    if r.status_code != 200:
+        raise AppError(f"account answered {r.status_code}", code="account_failed")
+    return r.json()
+
+
 async def patch_preferences(user_id: uuid.UUID, changes: dict[str, bool]) -> dict[str, Any]:
     """Notification's internal PATCH: {previous, preferences}; `{}` only reads. Raises AppError."""
     r = await notification().request(

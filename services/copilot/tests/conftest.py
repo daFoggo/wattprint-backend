@@ -95,6 +95,13 @@ WATCH_ID = "0193f000-0000-7000-8000-000000000001"
 PLAN_ID = "0193f000-0000-7000-8000-0000000000a1"
 ALERT_ID = "0193f000-0000-7000-8000-0000000000b1"
 NO_PLAN = "no active plan: the user can start one (device_forecast, then propose_plan)"
+# device_forecast's devices: four advice ids over two devices, saves_vnd in a known order
+FORECAST = [
+    {"name": "Ấm đun", "advice": [{"id": "d1.kettle", "saves_vnd": 30000},
+                                  {"id": "d1.standby", "saves_vnd": 5000}]},
+    {"name": "Máy giặt", "advice": [{"id": "d2.cold", "saves_vnd": 50000},
+                                    {"id": "d2.full", "saves_vnd": 20000}]},
+]  # fmt: skip
 PLAN_VIEW = {"start_on": "2026-12-18", "end_on": "2027-01-15", "days_measured": 0,
              "target_kwh": 38.2, "target_vnd": 110000}  # fmt: skip
 
@@ -157,12 +164,16 @@ def energy(monkeypatch):
         watch_id = WATCH_ID  # the row create_watch answers with
         prefs = {"notify_anomaly": False, "notify_tier": False, "weekly_summary": False}
         plan: str | None = None  # the running plan's id
+        members: dict[str, dict] = {}  # account's /internal/users/{id}/membership, by user id
 
     async def handle(request: httpx.Request) -> httpx.Response:
         if Fake.down:
             raise httpx.ConnectError("down")
         Fake.seen.append(request)
         name = request.url.path.rsplit("/", 1)[-1]
+        if name == "membership":  # account's, a GET
+            found = Fake.members.get(request.url.path.split("/")[-2])
+            return httpx.Response(200 if found else 404, json=found or {})
         if name == "scope":
             token = {"token": str(uuid.uuid4()), "expires_at": "2030-01-01T00:00:00Z"}
             return httpx.Response(200, json=token)
@@ -175,6 +186,11 @@ def energy(monkeypatch):
             return httpx.Response(200, json=_out(**_watch(body)))
         if name in ("start_plan", "stop_plan", "alert_feedback"):
             return httpx.Response(200, json=_out(**_plan(Fake, name, body)))
+        if name == "device_forecast":
+            return httpx.Response(200, json=_out({"devices": FORECAST}))
+        if name == "plan_progress":
+            note = {"verdict": "saving"} if Fake.plan else {"note": NO_PLAN}
+            return httpx.Response(200, json=_out(note))
         if name == "compare_periods" and set(body["args"]) - {"period"}:
             return httpx.Response(
                 200, json=_out({"error": "invalid call: bad arguments"}, ok=False)
@@ -197,7 +213,7 @@ def energy(monkeypatch):
             "sql": sql,
         }
 
-    Fake.down, Fake.seen, Fake.plan = False, [], None
+    Fake.down, Fake.seen, Fake.plan, Fake.members = False, [], None, {}
     Fake.prefs = {"notify_anomaly": False, "notify_tier": False, "weekly_summary": False}
     monkeypatch.setattr(tool_client, "_transport", httpx.MockTransport(handle))
     tool_client.reset()

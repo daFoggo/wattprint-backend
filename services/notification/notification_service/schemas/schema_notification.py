@@ -21,6 +21,8 @@ class NotificationRead(BaseModel):
     title: str
     body: str
     target: str | None = Field(validation_alias="nav_target")
+    # Set only for target 'wappi': the conversation Wappi prepared (the row's ref).
+    conversation_id: uuid.UUID | None = None
     created_at: datetime
     sent_at: datetime | None
     read_at: datetime | None

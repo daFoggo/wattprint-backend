@@ -111,6 +111,7 @@ async def test_notifications_are_the_callers_own_newest_first_without_secrets(cl
         "created_at",
         "sent_at",
         "read_at",
+        "conversation_id",
     }
     assert rows[0]["read_at"] is None
     assert "me@example.com" not in r.text and "secret" not in r.text

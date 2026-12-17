@@ -1,6 +1,8 @@
 """Copilot's consumers of the account service's member and guest events (idempotent through the
 inbox).
 
+`energy.alert.opened` of a money watch prepares a proposal (services/proactive.py).
+
 `account.guest.expired` carries user_id: the guest's conversations go, as in an account erase.
 The member events carry home_id and user_id (`account.member.changed` when the detail dropped to
 daily, `account.member.removed`): their old answers here may name hours, so they go.
@@ -18,7 +20,7 @@ from sqlalchemy import text
 from wattprint_common import events
 
 from copilot_service.database import SessionLocal
-from copilot_service.services import delete_all_conversations
+from copilot_service.services import delete_all_conversations, proactive
 from copilot_service.settings import settings
 
 log = logging.getLogger("copilot.consumers")
@@ -26,6 +28,8 @@ KEYS = ("account.member.changed", "account.member.removed")
 GUEST_KEYS = ("account.guest.expired",)
 COPILOT = "core.copilot.member"
 COPILOT_GUEST = "core.copilot.guest"
+PROACTIVE = "copilot.proactive"
+PROACTIVE_KEYS = ("energy.alert.opened",)
 MAX_BACKOFF_S = 30
 
 
@@ -38,6 +42,10 @@ async def copilot_guest(s, body: dict) -> None:
     user_id = uuid.UUID(body["user_id"])
     await s.execute(text("DELETE FROM public.tb_outbound_log WHERE user_id = :u"), {"u": user_id})
     await delete_all_conversations(s, user_id)  # commits with the inbox row
+
+
+async def proactive_alert(s, body: dict) -> None:
+    await proactive.on_alert(s, body)  # its card commits with the inbox row
 
 
 async def _forever(name: str, keys, handler) -> None:
@@ -60,6 +68,7 @@ async def running():
             for name, keys, handler in (
                 (COPILOT, KEYS, copilot_member),
                 (COPILOT_GUEST, GUEST_KEYS, copilot_guest),
+                (PROACTIVE, PROACTIVE_KEYS, proactive_alert),
             )
         ]
         if settings.rabbitmq_url

@@ -96,6 +96,7 @@ async def test_a_watch_alert_carries_its_owner(make_member):
         await watches._alert(s, w, "watch_hit", NOW)  # a re-run does nothing
     (ev,) = await _events(me.home_id)
     assert ev["watch_owner_id"] == str(me.user_id) and ev["kind"] == "watch_hit"
+    assert ev["payload"]["metric"] == "today_kwh"  # copilot reacts to the money metrics only
     assert ev["dedup_key"].startswith("watch:")
 
 

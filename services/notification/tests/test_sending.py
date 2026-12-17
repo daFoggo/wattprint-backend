@@ -1127,3 +1127,44 @@ async def test_plan_checkin_for_a_daily_member_hides_the_numbers(world, monkeypa
     assert len(pushed) == 1 and "kWh" not in pushed[0]
     (row,) = await rows("kind = 'plan_checkin'")
     assert "kWh" not in (row["body"] or "")
+
+
+def proposal_ready(uid, *, kind="start_plan"):
+    return {
+        "event_id": str(uuid.uuid4()),
+        "user_id": str(uid),
+        "home_id": str(HOME),
+        "conversation_id": str(uuid.uuid4()),
+        "action_id": str(uuid.uuid4()),
+        "kind": kind,
+    }
+
+
+async def test_a_prepared_proposal_pushes_once_and_opens_its_conversation(
+    world, client, as_user, monkeypatch, tmp_path
+):
+    uid = await one_member(world, consent=False)
+    await _add_device(uid, "tok-w")
+    monkeypatch.setattr(settings, "fcm_project_id", "wattprint-8de4f")
+    monkeypatch.setattr(settings, "fcm_credentials_file", str(_write_adc(tmp_path)))
+    pushed = []
+
+    async def fake_push(tok, title, body, data):
+        pushed.append((title, body, data))
+        return "ok"
+
+    monkeypatch.setattr(sender, "send_push", fake_push)
+    ev = proposal_ready(uid)
+    for _ in range(2):
+        await receive(ev, consumers.on_proposal_ready, "notification.wappi")
+    await receive(checkin(uid, uuid.uuid4()), consumers.on_plan_checkin, "notification.plans")
+    await sender.run_once(NOW)
+
+    wappi = [(t, b, d) for t, b, d in pushed if d["target"] == "wappi"]
+    assert len(wappi) == 1 and wappi[0][0] and wappi[0][1]
+    assert wappi[0][2]["conversation_id"] == ev["conversation_id"]
+    got = (await client.get("/api/v1/notifications", headers=as_user(uid))).json()
+    by_kind = {g["kind"]: g for g in got}
+    assert by_kind["wappi"]["target"] == "wappi"
+    assert by_kind["wappi"]["conversation_id"] == ev["conversation_id"]
+    assert by_kind["plan_checkin"]["conversation_id"] is None

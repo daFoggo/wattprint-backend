@@ -27,7 +27,7 @@ class Notification(Base):
         CheckConstraint("channel IN ('email','telegram','push')", name="channel"),
         CheckConstraint("status IN ('PENDING','SENDING','SENT','DEAD','SKIPPED')", name="status"),
         CheckConstraint(
-            "nav_target IS NULL OR nav_target IN ('alerts','bill','plan','stats')",
+            "nav_target IS NULL OR nav_target IN ('alerts','bill','plan','stats','wappi')",
             name="nav_target",
         ),
         Index(

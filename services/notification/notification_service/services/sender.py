@@ -30,7 +30,7 @@ INTERVAL_S = 5
 FRESH = timedelta(days=1)  # an alert older than this when mail can go out is not mailed late
 LEASE = timedelta(seconds=60)  # longer than the 20 s SMTP timeout
 UNAVAILABLE_RETRY = timedelta(seconds=30)
-HOME_BOUND = ("alert", "plan_checkin")  # sent only while the member is still in the home
+HOME_BOUND = ("alert", "plan_checkin", "wappi")  # sent only while the member is still in the home
 BACKOFF = (timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=30))
 MAX_ATTEMPTS = 5
 BATCH = 20
@@ -332,6 +332,8 @@ async def _deliver_one(n: Notification, now: datetime) -> None:
         push_title = msg.get("title") or n.title
         push_body = msg.get("body") or n.body
         push_data = {"notification_id": str(n.id), "target": n.nav_target or ""}
+        if n.nav_target == "wappi":
+            push_data["conversation_id"] = n.ref  # the conversation the app opens
         data_labels = ["weekly summary" if n.kind == "weekly" else n.kind]
         await _record("fcm", "push", ["device token", *data_labels], n.user_id)
         delivered = 0

@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     telegram_api_url: str = "https://api.telegram.org"
     energy_url: str = "http://api:11093/api/v1"
     notification_url: str = "http://notification:11093/api/v1"  # preferences Wappi switches
+    account_url: str = "http://account:11093/api/v1"  # membership of a proposal made unasked
 
 
 settings = Settings()

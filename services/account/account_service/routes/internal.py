@@ -140,4 +140,11 @@ async def membership(user_id: uuid.UUID, db: DbSession, home_id: uuid.UUID | Non
     member = await db.scalar(query)
     if member is None:
         raise NotFoundError("Not a member", code="membership_not_found")
-    return {"role": member.role, "detail": member.detail, "home_id": member.home_id}
+    # copilot's proposals made without a request (no gateway to name the consent)
+    wappi = await db.scalar(text(f"SELECT {consented_sql(':u', 'wappi')}"), {"u": user_id})
+    return {
+        "role": member.role,
+        "detail": member.detail,
+        "home_id": member.home_id,
+        "wappi_consent": bool(wappi),
+    }

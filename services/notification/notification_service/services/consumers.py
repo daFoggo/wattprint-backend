@@ -16,6 +16,14 @@ ALERTS = ("notification.alerts", ("energy.alert.opened",))
 GUEST = ("notification.guest", ("account.guest.expired",))
 OPS = ("notification.ops", ("energy.nilm.lagging", "copilot.feedback.negative"))
 PLANS = ("notification.plans", ("energy.plan.checkin",))
+WAPPI = ("notification.wappi", ("copilot.proposal.ready",))
+WAPPI_TITLE = "Wappi có đề xuất cho bạn"
+WAPPI_BODY = {
+    "start_plan": "Tiền điện kỳ này đã vượt mức bạn đặt. Wappi đã chuẩn bị một kế hoạch tiết "
+    "kiệm, bạn xem và xác nhận nhé.",
+    "set_notification_preference": "Tiền điện kỳ này đã vượt mức bạn đặt. Wappi gợi ý bật "
+    "thông báo bậc giá, bạn xem và xác nhận nhé.",
+}
 PLAN_TITLE = "Kế hoạch tiết kiệm: nửa chặng"
 PLAN_GENERIC = "Kế hoạch tiết kiệm đã qua nửa chặng. Mở WattPrint để xem."
 
@@ -65,6 +73,27 @@ async def on_plan_checkin(s: AsyncSession, body: dict) -> None:
             nav_target="plan",
             # home_id: checked again at send time, a member who left the home gets nothing
             payload={**generic, "body": text_, "generic": generic, "home_id": body["home_id"]},
+            next_attempt_at=datetime.now(UTC),
+        )
+        .on_conflict_do_nothing()
+    )
+
+
+async def on_proposal_ready(s: AsyncSession, body: dict) -> None:
+    """One push per prepared conversation; ref is the conversation the app opens."""
+    text_ = WAPPI_BODY.get(body["kind"], "Wappi đã chuẩn bị một đề xuất, bạn xem và xác nhận nhé.")
+    await s.execute(
+        insert(Notification)
+        .values(
+            kind="wappi",
+            channel="push",
+            target=f"user:{body['user_id']}",
+            user_id=uuid.UUID(body["user_id"]),
+            ref=body["conversation_id"],
+            title=WAPPI_TITLE,
+            body=text_,
+            nav_target="wappi",
+            payload={"title": WAPPI_TITLE, "body": text_, "home_id": body["home_id"]},
             next_attempt_at=datetime.now(UTC),
         )
         .on_conflict_do_nothing()

@@ -19,7 +19,12 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 )
 async def list_my_notifications(user_id: CallerId, db: DbSession) -> list[NotificationRead]:
     rows = await services.list_notifications(db, user_id)
-    return [NotificationRead.model_validate(n) for n in rows]
+    return [
+        NotificationRead.model_validate(n).model_copy(
+            update={"conversation_id": uuid.UUID(n.ref) if n.nav_target == "wappi" else None}
+        )
+        for n in rows
+    ]
 
 
 @router.put(

@@ -67,6 +67,7 @@ async def test_custom_watch_reads_only_its_home_and_fires_once(make_member, monk
     assert alert.kind == "watch_hit"
     assert alert.payload == {
         "watch_id": str(w.id),
+        "metric": "sql",
         "label": "Số thiết bị",
         "op": "gt",
         "threshold": 0.0,
