@@ -22,6 +22,8 @@ from ..schemas import (
     ConversationSummary,
     ConversationUpdate,
     FeedbackIn,
+    ReplyIn,
+    ReplyVerdict,
     SpeakIn,
     Transcript,
 )
@@ -253,6 +255,33 @@ async def transcribe(
     with outbound.scope(member.user_id, member.home_id):
         heard = await services.transcribe(bytes(audio), kind, lang)
     return Transcript.model_validate(heard)
+
+
+@router.post(
+    "/voice/classify-reply",
+    summary="What a spoken reply means for one pending card: confirm, cancel, modify, unclear, "
+    "or needs_tap (a confirm for an action that cannot be undone). Runs nothing: the client "
+    "calls confirm itself",
+    responses=errors(
+        MEMBERSHIP_ERRORS,
+        {
+            403: "consent_required",
+            404: "action_not_found",
+            409: "action_conflict",
+            429: "voice_rate_limited",
+            503: "voice_unavailable",
+        },
+    ),
+)
+async def classify_reply(
+    body: ReplyIn, member: Membership, who: Identity, db: DbSession
+) -> ReplyVerdict:
+    outbound.require(who.consents, "wappi")  # one consent covers chat and voice
+    _voice_quota(member.user_id)
+    with outbound.scope(member.user_id, member.home_id):
+        return await services.actions.classify(
+            db, member, body.action_id, body.transcript, body.locale
+        )
 
 
 @router.post(

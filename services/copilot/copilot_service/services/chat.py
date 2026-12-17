@@ -10,7 +10,7 @@ from typing import Any
 
 from sqlalchemy import func, select, update
 from wattprint_common import outbound
-from wattprint_common.actions import KINDS
+from wattprint_common.actions import CAPABILITY, KINDS
 
 from copilot_service.database import SessionLocal
 from copilot_service.dependencies import Member
@@ -58,6 +58,7 @@ LINKS = {
     "bill": "/dashboard/bill",
     "statistics": "/dashboard/statistics",
     "settings": "/dashboard/settings",
+    "alerts": "/dashboard/alerts",
 }
 STEPS = {
     "devices_breakdown": ("Đọc điện năng theo thiết bị", "Read energy by device"),
@@ -348,7 +349,7 @@ async def answer(
     yield event("meta", {"conversation_id": conversation_id, "message_id": reply_id})
     state = Answer(lang)
     follow = FollowUps()
-    pending = actions.Pending()
+    pending = actions.Pending(CAPABILITY not in capabilities)
     offered = actions.offered(SPECS, member.role, member.detail, capabilities)
     names = {s["function"]["name"] for s in offered}
     # Every call this answer makes out is recorded for this person and listed in the reply.
@@ -476,7 +477,7 @@ async def answer(
             except DeclinedError as e:
                 log.info("copilot question declined: %s", e.args[0])
                 await s.rollback()
-                pending = actions.Pending()  # a declined answer proposes nothing
+                pending = actions.Pending(pending.links_only)  # a declined answer proposes nothing
                 follow = FollowUps()
                 state.usage.setdefault("first_ms", _since(started))
                 yield event("token", {"text": follow.feed(DECLINE[lang])})

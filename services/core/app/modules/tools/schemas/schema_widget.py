@@ -79,7 +79,7 @@ class StandbyWidget(BaseModel):
 
 
 class Link(BaseModel):
-    key: Literal["devices", "bill", "statistics", "settings"]
+    key: Literal["devices", "bill", "statistics", "settings", "alerts"]
     href: str
 
 

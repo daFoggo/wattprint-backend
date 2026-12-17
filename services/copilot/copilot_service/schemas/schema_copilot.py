@@ -68,6 +68,26 @@ class SpeakIn(BaseModel):
     lang: Literal["vi", "en"] = "vi"
 
 
+class ReplyIn(BaseModel):
+    """A spoken reply to one pending card (T5b)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    transcript: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+    action_id: uuid.UUID
+    locale: Annotated[str, StringConstraints(max_length=16)] = "vi"  # a hint, any language works
+
+
+class ReplyVerdict(BaseModel):
+    """confirm: the client may call confirm (only for an action that can be undone); needs_tap: a
+    confirm for one that cannot, so the user taps; modify: a new chat turn with modify_hint;
+    unclear: ask once more, then the buttons."""
+
+    label: Literal["confirm", "cancel", "modify", "unclear", "needs_tap"]
+    confidence: float = Field(ge=0, le=1)
+    modify_hint: str | None = None
+
+
 class Transcript(BaseModel):
     text: str
     language: str | None

@@ -5,6 +5,8 @@ from .schema_copilot import (
     ConversationUpdate,
     FeedbackIn,
     MessageRead,
+    ReplyIn,
+    ReplyVerdict,
     SpeakIn,
     Transcript,
 )
@@ -16,6 +18,8 @@ __all__ = [
     "ConversationUpdate",
     "FeedbackIn",
     "MessageRead",
+    "ReplyIn",
+    "ReplyVerdict",
     "SpeakIn",
     "Transcript",
 ]

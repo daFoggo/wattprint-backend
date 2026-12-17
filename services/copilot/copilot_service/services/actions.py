@@ -36,7 +36,7 @@ from wattprint_common.exceptions import AppError, ConflictError
 from ..dependencies import Member
 from ..models import Conversation, Message, ToolCall
 from ..utils import ActionNotFoundError
-from . import tool_client
+from . import reply, tool_client
 from .toolkit import Ctx, Outcome, fn_spec, vi
 
 # An execution older than this is retried with the same key; longer than energy's slowest write
@@ -48,6 +48,21 @@ PREFS = {
     "notify_anomaly": ("Thông báo bất thường", "Unusual-usage alerts"),
     "notify_tier": ("Thông báo bậc giá", "Price-tier alerts"),
     "weekly_summary": ("Tổng kết tuần", "Weekly summary"),
+}
+# A client without actions_v1 gets navigate as a link (D8): the targets its links widget opens.
+LINK_OF = {
+    "alerts": "alerts",
+    "devices": "devices",
+    "device": "devices",
+    "bill": "bill",
+    "bill.forecast": "bill",
+    "stats": "statistics",
+    "stats.standby": "statistics",
+    "stats.peers": "statistics",
+    "settings.notifications": "settings",
+    "settings.privacy": "settings",
+    "settings.home": "settings",
+    "settings.account": "settings",
 }
 # The navigate tool's one `id`, by the param each target names it.
 _ID_PARAM = {"alerts": "watch", "device": "id", "plan.record": "id"}
@@ -85,6 +100,14 @@ SPECS = {
         ["field", "enabled"],
     ),
 }
+LINK_SPEC = fn_spec(
+    "navigate",
+    "Give the user a link to a page of the app when they ask to see it, or when they ask for a "
+    "change you cannot make here (alerts = set or cancel an alert; settings.notifications = "
+    "which notifications they get). Then tell them what to do on that page.",
+    {"target": {"type": "string", "enum": list(LINK_OF)}},
+    ["target"],
+)
 
 
 def _name(spec: dict) -> str:
@@ -92,14 +115,14 @@ def _name(spec: dict) -> str:
 
 
 def offered(specs: list[dict], role: str | None, detail: str, capabilities) -> list[dict]:
-    """The tools the model sees (D8). A client without actions_v1 gets no action tool at all; a
-    demo viewer no write; daily detail no hourly watch metric."""
+    """The tools the model sees (D8). A client without actions_v1 gets no action tool, only
+    navigate as a link; a demo viewer no write to the home; daily detail no hourly metric."""
     if CAPABILITY not in capabilities:
-        return [s for s in specs if _name(s) not in KINDS]
+        return [s for s in specs if _name(s) not in KINDS] + [LINK_SPEC]
     out = []
     for spec in [*specs, *SPECS.values()]:
         kind = KINDS.get(_name(spec))
-        if kind and kind.tier == 2 and role == "viewer":
+        if kind and "writable" in kind.needs and role == "viewer":
             continue
         if _name(spec) == "create_watch" and detail != "hourly":
             spec = copy.deepcopy(spec)
@@ -112,7 +135,8 @@ def offered(specs: list[dict], role: str | None, detail: str, capabilities) -> l
 class Pending:
     """What one answer proposed (at most one write, D7) and the client commands it sent."""
 
-    def __init__(self) -> None:
+    def __init__(self, links_only: bool = False) -> None:
+        self.links_only = links_only  # an old client: navigate becomes a link, nothing else runs
         self.actions: list[Action] = []
         self.commands: list[UiCommand] = []
 
@@ -213,6 +237,12 @@ async def handle(
 
 
 def _command(ctx: Ctx, name: str, args: dict[str, Any], pending: Pending):
+    if pending.links_only:
+        link = LINK_OF.get(args.get("target"))
+        if name != "navigate" or link is None:
+            return _error("this app cannot open that: name the page in words", name)
+        return Outcome({"linked": True, "note": "a link to the page is under your answer"},
+                       name, links=[link]), True, 0  # fmt: skip
     try:
         if name == "navigate":
             key = args.get("target")
@@ -385,11 +415,14 @@ def _result(a: Action) -> ActionResult:
     )
 
 
-async def _locked(s: AsyncSession, member: Member, action_id: uuid.UUID) -> tuple[Message, Action]:
-    """The answer holding the action, row-locked, only within the caller's own conversations."""
+async def _locked(
+    s: AsyncSession, member: Member, action_id: uuid.UUID, lock: bool = True
+) -> tuple[Message, Action]:
+    """The answer holding the action (row-locked unless `lock` is off), only within the caller's
+    own conversations."""
     # shortcut: JSONB containment with no index, narrowed by the caller's conversations; move
     # actions to tb_action (Phase 3) or add a GIN index once one user has thousands of answers.
-    m = await s.scalar(
+    q = (
         select(Message)
         .join(Conversation, Conversation.id == Message.conversation_id)
         .where(
@@ -398,8 +431,8 @@ async def _locked(s: AsyncSession, member: Member, action_id: uuid.UUID) -> tupl
             Message.role == "assistant",
             Message.reply.contains({"actions": [{"id": str(action_id)}]}),
         )
-        .with_for_update(of=Message)
     )
+    m = await s.scalar(q.with_for_update(of=Message) if lock else q)
     if m is None:
         raise ActionNotFoundError
     found = next(a for a in m.reply["actions"] if a["id"] == str(action_id))
@@ -419,7 +452,7 @@ async def _save(s: AsyncSession, m: Message, a: Action) -> None:
 def _forbidden(member: Member, a: Action) -> ErrorCode | None:
     """Re-checked at confirm and undo: the role or the detail level may have changed."""
     needs = needs_for(a.kind, a.args)
-    if member.role == "viewer" and ("writable" in needs or KINDS[a.kind].tier == 2):
+    if member.role == "viewer" and "writable" in needs:
         return ErrorCode.forbidden
     if "hourly" in needs and member.detail != "hourly":
         return ErrorCode.needs_hourly
@@ -567,3 +600,37 @@ async def undo(s: AsyncSession, member: Member, action_id: uuid.UUID) -> ActionR
     _record(s, m, f"{a.kind}:undo", a.args, True, None)  # the undo runs no query
     await _save(s, m, a)
     return _result(a)
+
+
+# ---- a spoken reply to the card (T5b, spec D4b) ----
+
+
+async def classify(
+    s: AsyncSession, member: Member, action_id: uuid.UUID, transcript: str, locale: str
+) -> reply.Verdict:
+    """What a spoken reply means for this pending card. Never runs it: a `confirm` only tells the
+    client it may call confirm, and only for an action that can be undone (D3)."""
+    m, a = await _locked(s, member, action_id, lock=False)
+    if a.status != ActionStatus.proposed or a.expires_at <= datetime.now(UTC):
+        raise ConflictError(
+            "This action is no longer waiting for an answer", code="action_conflict"
+        )
+    await s.commit()  # no transaction, and so no pooled connection, while the model thinks
+    verdict, usage = await reply.judge(a.preview, transcript, locale, KINDS[a.kind].undoable)
+    if usage is not None:
+        # re-read under a row lock: two replies to one card both count
+        m = await s.get(Message, m.id, with_for_update=True, populate_existing=True)
+        spent = (m.usage or {}).get("voice_reply") or dict.fromkeys(
+            ("calls", "prompt", "completion", "cost"), 0
+        )
+        m.usage = {
+            **(m.usage or {}),
+            "voice_reply": {
+                "calls": spent["calls"] + 1,
+                "prompt": spent["prompt"] + (usage.get("prompt_tokens") or 0),
+                "completion": spent["completion"] + (usage.get("completion_tokens") or 0),
+                "cost": spent["cost"] + (usage.get("cost") or 0),
+            },
+        }
+        await s.commit()
+    return verdict

@@ -88,6 +88,15 @@ def test_home_writes_need_a_writable_role():
     # each matches the core route's WritableMembership; a demo viewer reaches none of them
     for name in ("create_watch", "cancel_watch", "alert_feedback"):
         assert "writable" in KINDS[name].needs
+    # core's plan routes take any Membership; Wappi keeps plans for members who may write
+    # (a demo viewer's plan would change the shared demo home's page)
+    for name in ("start_plan", "stop_plan"):
+        assert "writable" in KINDS[name].needs
+
+
+def test_only_home_writes_are_closed_to_viewers():
+    # a notification switch is the user's own row: a viewer may change it
+    assert KINDS["set_notification_preference"].needs == {"owner"}
 
 
 def test_hourly_need_depends_on_the_metric():
