@@ -5,6 +5,7 @@ Mục lục này chỉ dẫn tới các tài liệu của repo `wattprint-fastap
 | Chủ đề | Đọc | Loại |
 |---|---|---|
 | Kiến trúc: container, tác vụ nền, luồng Wappi | [system/architecture/README.md](system/architecture/README.md) | Giải thích |
+| Hành động trong app của Wappi: kiến trúc, sơ đồ, quyết định D1-D15 và D4b | [system/architecture/wappi-actions.md](system/architecture/wappi-actions.md) | Kiến trúc và quyết định |
 | Kiến trúc đích chốt (5 service, 5 database, Envoy, RabbitMQ, saga) và lộ trình M0-M7 | [system/architecture/target.md](system/architecture/target.md) | Thiết kế; M0-M7 đã làm |
 | Vận hành production: miền, proxy TLS, cấu hình và sao lưu | [system/deploy.md](system/deploy.md) | Hướng dẫn |
 | Cơ sở dữ liệu: thiết kế | [system/database/design.md](system/database/design.md) | Tham chiếu |

@@ -1,6 +1,6 @@
 # core service
 
-Owns: energy (homes, energy, billing, expect, insight, nilm, ops, tools). Package `app`, migrations in `alembic/` (hand-written), helper scripts in `scripts/`.
+Owns: energy (homes, energy, billing, expect, insight, nilm, ops, tools). Package `app`, migrations in `alembic/` (hand-written), helper scripts in `scripts/`. `insight` runs scheduled jobs including `plan_checkins` (`energy.plan.checkin`). `tools` serves Wappi read tools and `dry_run` previews plus idempotent writes (`create_watch`, `cancel_watch`, `start_plan`, `stop_plan`, `alert_feedback`).
 
 Routes (`/api/v1`) come through Envoy; the port is not published. Notification is reached by HTTP and RabbitMQ only.
 

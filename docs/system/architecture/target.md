@@ -27,11 +27,11 @@ WattPrint vận hành với năm service nghiệp vụ, web Next.js và Android 
 |---|---|---|---|---|
 | `account` | Danh tính, cài đặt tài khoản, đồng ý, thành viên, khách demo và saga xóa tài khoản | 31 thao tác | `account` | Tra quyền cho Envoy và gọi Keycloak Admin API qua client `wattprint-account-admin` |
 | **energy** | nhà, thiết bị, số đo, hóa đơn, dự báo, NILM, cảnh báo, theo dõi, kế hoạch tiết kiệm, thời tiết | 30: home 5, energy 7, billing 4, expect 1, insight 13 | energy-api, insight, nilm, replay | từ home (hồ sơ), energy, billing, expect, ops, nilm, insight |
-| `copilot` | Hội thoại Wappi, công cụ, giọng nói, tài liệu và gợi ý | 10 thao tác | `copilot` | Gọi `energy`, `text2sql` và OpenRouter |
+| `copilot` | Hội thoại Wappi, công cụ, hành động trong app, giọng nói, tài liệu và gợi ý | 15 thao tác | `copilot` | Gọi `energy`, `notification`, `account`, `text2sql` và OpenRouter |
 | `notification` | Tùy chọn, token thiết bị, hàng gửi, danh sách với trạng thái đọc và nhật ký gửi | 8 thao tác | `notification` | Gửi SMTP, FCM HTTP v1 và Telegram |
 | `text2sql` | Sinh và chạy SQL, bản đọc số liệu, từ điển và chỉ mục vector | 63 thao tác nội bộ | `text2sql`, `text2sql-worker` | Kéo dữ liệu từ `energy` |
 
-Envoy chuyển 79 thao tác nghiệp vụ. Số này là tổng OpenAPI của `account` (31), `energy` (30), `copilot` (10) và `notification` (8), bỏ `/health`. Dùng `uv run python docs/course/soa/api/count_openapi.py` để đếm.
+Envoy chuyển 84 thao tác nghiệp vụ. Số này là tổng OpenAPI của `account` (31), `energy` (30), `copilot` (15) và `notification` (8), bỏ `/health`. Dùng `uv run python docs/course/soa/api/count_openapi.py` để đếm.
 
 ## 3. Dữ liệu
 
@@ -43,7 +43,7 @@ Envoy chuyển 79 thao tác nghiệp vụ. Số này là tổng OpenAPI của `a
 |---|---|---|
 | account-db (PostgreSQL) | account | tb_users, tb_consent, tb_home_member, tb_home_invite, tb_account_codes, tb_account_audit, tb_deletion_saga, tb_guest_provision, tb_outbox |
 | energy-db (TimescaleDB) | energy | tb_home, tb_meter, tb_device, tb_series, tb_reading, tb_device_estimate, aggregate liên tục, hóa đơn, expect, nilm, ops, tb_alert, tb_alert_feedback, tb_watch, tb_savings_plan, tb_cohort_stat, thời tiết, cat_*, etl.*, tb_suggestion, tb_suggestion_feedback, tb_savings_measure (tham chiếu tb_suggestion, alert và device; view copilot_ro và `energy/services/erase.py:21` đã đọc/xóa chúng), tb_outbound_log (của energy); view nội bộ copilot_ro và tb_scope_token cho theo dõi tùy chỉnh (watches.py:96-130); mới: tb_outbox, tb_processed_message, tb_idempotency, tb_erased_home |
-| copilot-db (PostgreSQL + pgvector) | copilot | ai_conversation, ai_message, ai_speech, ai_tool_call, tb_document, tb_chunk, tb_outbound_log; mới: tb_outbox, tb_processed_message, tb_idempotency |
+| copilot-db (PostgreSQL + pgvector) | copilot | ai_conversation, ai_message, ai_action, ai_speech, ai_tool_call, tb_document, tb_chunk, tb_outbound_log; mới: tb_outbox, tb_processed_message, tb_idempotency |
 | notification-db (PostgreSQL) | notification | tb_preference (từ tb_user_preference), tb_notification (nội dung và trạng thái đọc), tb_device_token, tb_outbound_log, tb_processed_message, tb_idempotency |
 | text2sql-db (PostgreSQL 18 + Qdrant) | text2sql | bảng sẵn có của text2sql; mới: schema analytics (bản đọc) |
 

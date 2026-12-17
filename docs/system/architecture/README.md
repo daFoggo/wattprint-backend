@@ -1,8 +1,8 @@
 # Kiến trúc WattPrint
 
-Kiến trúc đang chạy của backend WattPrint, đối chiếu với `docker-compose.yml`, `envoy/envoy.yaml` và mã ngày 04/12/2026.
+Kiến trúc đang chạy của backend WattPrint, đối chiếu với `docker-compose.yml`, `envoy/envoy.yaml` và mã ngày 18/12/2026.
 
-Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `replay`), copilot, notification, và text2sql (`services/text2sql`: `text2sql`, `text2sql-worker`, `text2sql-db`, `qdrant`). Envoy là cổng vào của 79 thao tác nghiệp vụ từ web và Android. RabbitMQ chở sự kiện, mỗi service sở hữu cơ sở dữ liệu riêng. Lý do chia và lộ trình: [target.md](target.md). Gateway, sự kiện, saga: mục 6, 5 và 7 của [target.md](target.md).
+Năm service: account, energy (`services/core`: `api`, `insight`, `nilm`, `replay`), copilot, notification, và text2sql (`services/text2sql`: `text2sql`, `text2sql-worker`, `text2sql-db`, `qdrant`). Envoy là cổng vào của 84 thao tác nghiệp vụ từ web và Android. RabbitMQ chở sự kiện, mỗi service sở hữu cơ sở dữ liệu riêng. Lý do chia và lộ trình: [target.md](target.md). Gateway, sự kiện, saga: mục 6, 5 và 7 của [target.md](target.md).
 
 ## Sơ đồ
 
@@ -41,12 +41,15 @@ Worker `insight` kiểm tra mỗi `insight_poll_s` (60 giây) tác vụ nào đ�
 | `upkeep` | 1 giờ | Xóa token phạm vi, lệnh theo dõi và nhật ký gửi ra ngoài quá hạn (copilot tự dọn dữ liệu của nó) |
 | `cleanup` | 24 giờ | Xóa dữ liệu theo bậc thời hạn, chỉ khi `RETENTION_TIERS=true` |
 | `nilm_lag` | 24 giờ | Phát sự kiện khi NILM chậm hơn công tơ 20 ngày; service notification báo Telegram cho người bảo trì |
+| `plan_checkins` | 1 giờ | Phát `energy.plan.checkin` trong khung 08:00 giờ nhà cho kế hoạch tiết kiệm đang chạy từ nửa kỳ tới ngày cuối |
 
 Nguồn: `services/core/app/modules/insight/worker.py`, `services/core/app/modules/insight/services/jobs.py`.
 
 ## Wappi
 
-Copilot nhận `/copilot/chat` (SSE), gọi tối đa 4 lượt công cụ rồi trả lời. Công cụ, chế độ an toàn và đồng ý: xem [README](../../../README.md#trợ-lý-wappi). Giọng nói chạy qua OpenRouter (STT `microsoft/mai-transcribe-2.5`, TTS `microsoft/mai-voice-2.1-flash`, dự phòng `elevenlabs/eleven-flash-v2.5`): `/copilot/voice/transcribe`, `/copilot/voice/speak` và `/copilot/messages/{id}/speech`, chung đồng ý `wappi`; 503 `voice_unavailable` khi thiếu khóa.
+Copilot nhận `/copilot/chat` (SSE), gọi tối đa 4 lượt công cụ rồi trả lời. Công cụ, chế độ an toàn và đồng ý nằm ở [README](../../../README.md#trợ-lý-wappi). Giọng nói chạy qua OpenRouter (STT `microsoft/mai-transcribe-2.5`, TTS `microsoft/mai-voice-2.1-flash`, dự phòng `elevenlabs/eleven-flash-v2.5`) với các route `/copilot/voice/transcribe`, `/copilot/voice/speak`, `/copilot/voice/classify-reply` và `/copilot/messages/{id}/speech`, chung đồng ý `wappi` và trả 503 `voice_unavailable` khi thiếu khóa.
+
+Hành động trong app của Wappi (`capabilities: ["actions_v1"]`) tách bước đề xuất khỏi bước thực thi: mô hình chỉ gọi dry-run và phát `action_proposal`, server lưu đề xuất trong `ai.ai_action` và chỉ thực thi khi người dùng gọi `POST /copilot/actions/{id}/confirm`. Client theo dõi hành động đang chạy qua SSE `GET /copilot/actions/{id}/events` (`action_result`), và khi watch tiền điện nổ, `proactive.py` tạo hội thoại có thẻ hệ thống rồi phát `copilot.proposal.ready`. Kiến trúc, sơ đồ trình tự, máy trạng thái và các quyết định thiết kế nằm ở [wappi-actions.md](wappi-actions.md).
 
 ## Giới hạn đã biết
 

@@ -1,6 +1,6 @@
 # 07. Trợ lý Copilot
 
-Wappi phục vụ người dùng trong hộ hiện hành bằng chat và giọng nói, bằng tiếng Việt hoặc tiếng Anh. Dashboard giữ phiên và gọi Copilot qua gateway. Copilot lưu hội thoại trong PostgreSQL. Copilot gọi Core cho 15 công cụ dữ liệu và hành động của hộ. Copilot gọi Text2SQL cho câu hỏi tự do và tìm văn bản trong kho tri thức. Copilot dùng OpenRouter để soạn câu trả lời, chuyển giọng nói thành chữ và đọc câu trả lời. Account cung cấp danh tính, quyền và lựa chọn đồng ý. Một đồng ý `wappi`, phiên bản `2026-12-02`, áp dụng cho cả chat và giọng nói. [Dashboard][server] · [Copilot][main] · [Gateway][envoy] · [Công cụ][tools]
+Wappi phục vụ người dùng trong hộ hiện hành bằng chat và giọng nói, bằng tiếng Việt hoặc tiếng Anh. Dashboard giữ phiên và gọi Copilot qua gateway. Copilot lưu hội thoại và hành động trong PostgreSQL. Copilot gọi Core cho 19 công cụ dữ liệu và hành động của hộ, gọi Notification cho tùy chọn thông báo và gọi Text2SQL cho câu hỏi tự do. Copilot dùng OpenRouter để soạn câu trả lời, chuyển giọng nói thành chữ, phân loại câu trả lời xác nhận bằng giọng nói và đọc câu trả lời. Account cung cấp danh tính, quyền và lựa chọn đồng ý. Một đồng ý `wappi`, phiên bản `2026-12-02`, áp dụng cho cả chat và giọng nói. [Dashboard][server] · [Copilot][main] · [Gateway][envoy] · [Công cụ][tools]
 
 ## Nghiệp vụ
 
@@ -8,15 +8,15 @@ Wappi phục vụ người dùng trong hộ hiện hành bằng chat và giọng
 |---|---|---|---|---|---|
 | 07-NV-01 | Hỏi và nhận câu trả lời | Thành viên hộ, khách demo | Câu hỏi dài 1 đến 2.000 ký tự sau khi cắt khoảng trắng. Khi backend bật kiểm tra, thiếu đồng ý `wappi` trả 403 `consent_required` trước khi lưu hay gửi. Mỗi người hỏi tối đa 20 câu mỗi phút, vượt trả 429 `copilot_rate_limited` kèm `Retry-After: 60`. Chi tiết ở [mục hỏi và trả lời](#hoi-dap). | `POST /api/v1/copilot/chat` | 07-MH-01 và panel |
 | 07-NV-02 | Xem và quản lý hội thoại | Chủ hội thoại | Hội thoại thuộc một cặp người dùng và hộ. Danh sách có tối đa 100 hội thoại, hội thoại ghim đứng trước, sau đó xếp theo lần cập nhật. Chi tiết ở [mục quản lý hội thoại](#hoi-thoai). | `GET`, `PATCH`, `DELETE /api/v1/copilot/conversations…` | 07-MH-01, panel và cài đặt quyền riêng tư |
-| 07-NV-03 | Tra cứu số liệu, nguồn và hành động | Thành viên hộ, Wappi | Wappi có 17 công cụ. Core chạy 15 công cụ về thiết bị, hóa đơn, dự báo, mức dùng, so sánh, thời tiết, cảnh báo, điện nền, kế hoạch và watch. Copilot chạy `query_data` qua Text2SQL và `search_documents` trên kho văn bản. Chi tiết ở [mục công cụ của Wappi](#cong-cu). | Core `POST /api/v1/internal/tools/{name}`, Text2SQL `POST /api/v1/text2sql/chat/stream` | 07-MH-01 và panel |
+| 07-NV-03 | Tra cứu số liệu, nguồn và hành động | Thành viên hộ, Wappi | Wappi có 25 công cụ khi client gửi `capabilities: ["actions_v1"]`. Core chạy 19 công cụ về thiết bị, hóa đơn, dự báo, mức dùng, so sánh, thời tiết, cảnh báo, điện nền, kế hoạch, phản hồi cảnh báo và watch. Copilot chạy `query_data` qua Text2SQL, `search_documents` trên kho văn bản và 4 công cụ thao tác hoặc giao diện (`navigate`, `set_theme`, `set_language`, `set_notification_preference`). Chi tiết ở [mục công cụ của Wappi](#cong-cu). | Core `POST /api/v1/internal/tools/{name}`, Text2SQL `POST /api/v1/text2sql/chat/stream` | 07-MH-01 và panel |
 | 07-NV-04 | Đánh giá câu trả lời | Người nhận câu trả lời | Giá trị là `up`, `down` hoặc `null` để bỏ đánh giá. Chỉ tin nhắn của Wappi trong hội thoại của mình đánh giá được, ngoài ra trả 404 `message_not_found`. Khi đánh giá đổi sang `down`, Copilot phát `copilot.feedback.negative` trong cùng giao dịch. Web hỏi có chia sẻ nội dung không và chỉ gửi đánh giá xấu sau khi người dùng bấm Gửi. Chỉ khi chọn `share_content`, sự kiện mới kèm câu hỏi tối đa 600 ký tự và câu trả lời tối đa 1.500 ký tự. Notification chuyển phản hồi cho người vận hành qua Telegram. [Hội thoại][conv] · [Phản hồi][message] | `PUT /api/v1/copilot/messages/{message_id}/feedback` | 07-MH-01 và panel |
 | 07-NV-05 | Đồng ý và xem dữ liệu gửi ra | Người dùng, Account | Hộp thoại đồng ý nêu dữ liệu gửi đi, bên nhận, nơi nhận, bên chịu trách nhiệm và chỗ tắt. `copilot` dọn nhật ký gửi ra sau 90 ngày. Nhật ký ghi mục đích `voice` riêng với `wappi`, nhưng giọng nói chỉ cần đồng ý `wappi`. Chi tiết ở [mục đồng ý và dữ liệu gửi ra](#dong-y-wappi). | Account `GET /api/v1/users/me/consents`, `PUT /api/v1/users/me/consents/{purpose}`, `GET /api/v1/users/me/outbound`. Account gọi `GET /api/v1/internal/outbound` của Copilot | 07-MH-01, panel và cài đặt quyền riêng tư |
-| 07-NV-06 | Chuyển giọng nói thành chữ và đọc câu trả lời | Thành viên hộ | Giọng nói cần đồng ý `wappi` và dùng cùng quy tắc danh tính, hộ như chat. Mỗi người có 60 lượt mỗi phút, vượt trả 429 `voice_rate_limited`. Chi tiết ở [mục chuyển chữ và đọc câu trả lời](#giong-noi). | `POST /api/v1/copilot/voice/transcribe`, `POST /api/v1/copilot/voice/speak`, `GET /api/v1/copilot/messages/{message_id}/speech` | 07-MH-01 và panel |
+| 07-NV-06 | Chuyển giọng nói thành chữ, phân loại trả lời và đọc câu trả lời | Thành viên hộ | Giọng nói cần đồng ý `wappi` và dùng cùng quy tắc danh tính, hộ như chat. Mỗi người có 60 lượt mỗi phút cho cả bốn route giọng nói, vượt trả 429 `voice_rate_limited`. Chi tiết ở [mục chuyển chữ và đọc câu trả lời](#giong-noi). | `POST /api/v1/copilot/voice/transcribe`, `POST /api/v1/copilot/voice/classify-reply`, `POST /api/v1/copilot/voice/speak`, `GET /api/v1/copilot/messages/{message_id}/speech` | 07-MH-01 và panel |
 | 07-NV-07 | Dọn dữ liệu Copilot | Account, tác vụ nền | Người dùng tự xóa lịch sử trong hộ hiện hành. Khi xóa tài khoản, Account gọi endpoint idempotent để xóa hội thoại mọi hộ và log gửi ra. Khi thành viên bị gỡ hoặc bị hạ xuống mức `daily`, Copilot xóa hội thoại của họ ở hộ đó. Khi khách demo hết hạn, Copilot xóa mọi hội thoại và log của khách. Upkeep chạy khi khởi động và mỗi 24 giờ. Upkeep xóa âm thanh lưu quá 30 ngày. Khi bật `retention_tiers`, upkeep xóa cả lượt gọi công cụ quá 30 ngày. [Xóa nội bộ][internal] · [Sự kiện thành viên][members] · [Consumer][consumers] · [Upkeep][upkeep] | `POST /api/v1/internal/users/{user_id}/erase`, `DELETE /api/v1/copilot/conversations` | Cài đặt quyền riêng tư |
 | 07-NV-08 | Nạp và tra cứu tài liệu | Vận hành, Wappi | Script cắt tài liệu thành đoạn và lưu embedding `baai/bge-m3`. Chạy lại script thay các đoạn theo tiêu đề và xóa tài liệu không còn trong thư mục. Tra cứu kết hợp full-text và vector, trả 4 đoạn. Biểu giá mới nhất được chọn, trừ khi câu hỏi nhắc giá cũ, một con số hoặc một năm. [Script][ingest] · [Tra cứu][documents] | Công cụ nội bộ trong chat | 07-MH-01 và panel |
 | 07-NV-09 | Kiểm tra dịch vụ | Vận hành | Health kiểm tra kết nối cơ sở dữ liệu bằng `SELECT 1`. [Health][health] | `GET /api/v1/health` | không có UI |
 | 07-NV-10 | Chặn câu hỏi độc hại hoặc lách luật | Wappi | Câu hỏi khớp mẫu lách luật tiếng Việt hoặc tiếng Anh bị từ chối trước khi tới mô hình. Câu còn lại được `meta-llama/llama-guard-4-12b` chấm song song với vòng mô hình đầu tiên. Chi tiết ở [mục chặn câu hỏi](#chan-cau-hoi). | Trong `POST /api/v1/copilot/chat` | 07-MH-01 và panel |
-| 07-NV-11 | Đặt và hủy watch, lập kế hoạch từ chat | Thành viên có quyền ghi, Wappi | Yêu cầu "báo tôi khi" buộc Wappi gọi `create_watch` và hiện widget `watch` liên kết tới trang Cảnh báo. Copilot chặn hai công cụ ghi cho người chỉ xem, như khách demo, và Wappi nói không lưu được. Chi tiết ở [mục watch và kế hoạch từ chat](#watch-tu-chat). | Core `POST /api/v1/internal/tools/{name}` | 07-MH-01 và panel, [05-MH-04](../05-ke-hoach-canh-bao/README.md) |
+| 07-NV-11 | Đề xuất, xác nhận, hủy và hoàn tác hành động trong app | Thành viên có quyền ghi, Wappi | Với `capabilities: ["actions_v1"]`, mô hình chỉ chạy dry-run để tạo thẻ đề xuất `action_proposal` (`create_watch`, `cancel_watch`, `start_plan`, `stop_plan`, `alert_feedback`, `set_notification_preference`). Người dùng bấm xác nhận hoặc nói xác nhận (chỉ cho hành động hoàn tác được) để server thực thi qua `POST /copilot/actions/{id}/confirm`. Client cũ không có `actions_v1` không thấy công cụ ghi và chỉ nhận liên kết. Viewer bị ẩn công cụ ghi dữ liệu nhà. Chi tiết ở [mục watch và kế hoạch từ chat](#watch-tu-chat) và [kiến trúc hành động Wappi](../../system/architecture/wappi-actions.md). | `POST /api/v1/copilot/actions/{id}/{confirm,cancel,undo}`, Core `POST /api/v1/internal/tools/{name}` | 07-MH-01 và panel, [05-MH-04](../05-ke-hoach-canh-bao/README.md) |
 | 07-NV-12 | Trò chuyện bằng giọng nói liên tục | Thành viên hộ | Nút sóng âm ở ô nhập mở chế độ này sau khi có đồng ý `wappi`. Một lượt gồm ghi âm, chuyển chữ, hỏi qua chat và đọc câu trả lời. Chi tiết ở [mục trò chuyện giọng nói](#noi-lien-tuc). | `POST /voice/transcribe`, `POST /voice/speak`, `GET /messages/{id}/speech` | 07-MH-01 và panel |
 | 07-NV-13 | Đề xuất chủ động và chờ kết quả hành động | Chủ watch tiền điện, Wappi | Khi watch `bill_vnd` hoặc `forecast_vnd` (vượt ngưỡng) của một thành viên không phải `viewer`, đã đồng ý `wappi`, nổ, Copilot mở một hội thoại mới có một tin cố định và một thẻ: `start_plan` với 3 lời khuyên tiết kiệm nhiều nhất khi chưa có kế hoạch, nếu đang có thì bật `notify_tier`, nếu đã bật thì không làm gì. Không gọi mô hình, không tự chạy. Thẻ có `provenance.source = system` và sống 24 giờ; người dùng vẫn phải xác nhận như thẻ trong chat. Hành động lưu trong `ai.ai_action`; lịch sử vẫn trả `reply.actions` như cũ. Client chờ một hành động đang chạy bằng luồng SSE: sự kiện `action_result` (thân như của confirm) khi xong, dòng `:` giữ kết nối mỗi 15 giây. [Đề xuất][proactive] · [Hành động][wappiactions] | `energy.alert.opened` → `copilot.proposal.ready` · `GET /api/v1/copilot/actions/{action_id}/events` | Push mở 07-MH-01 vào hội thoại đó |
 
@@ -73,7 +73,7 @@ Wappi phục vụ người dùng trong hộ hiện hành bằng chat và giọng
 - Không có văn bản thì Wappi nói không có.
 - Mỗi kết quả mang độ chắc chắn `measured`, `document`, `estimated` hoặc `inferred`.
 - Kết quả còn mang nguồn, liên kết, truy vấn, widget và câu hỏi gợi ý.
-- Có 10 loại widget: `devices`, `compare`, `forecast`, `weather`, `plan`, `peers`, `standby`, `links`, `chart`, `watch`.
+- Có 11 loại widget: `devices`, `compare`, `forecast`, `weather`, `plan`, `plan_progress`, `peers`, `standby`, `links`, `chart`, `watch`.
 - Widget không đọc được bị bỏ riêng.
 - Một công cụ lỗi không làm hỏng các kết quả khác.
 
@@ -171,22 +171,27 @@ Wappi phục vụ người dùng trong hộ hiện hành bằng chat và giọng
 
 ## API
 
-13 endpoint FastAPI nằm trong các router Copilot: 10 trong `/copilot`, 1 health và 2 internal. Dashboard có thêm 7 route handler Next.js, gồm 8 hàm xử lý. Server Actions gọi API FastAPI qua [client server][server]. Endpoint của Account và Core được liệt kê ở chương tương ứng.
+18 endpoint FastAPI nằm trong các router Copilot: 15 trong `/copilot`, 1 health và 2 internal. Dashboard có thêm các route handler Next.js và Server Actions gọi API FastAPI qua [client server][server]. Endpoint của Account và Core được liệt kê ở chương tương ứng.
 
-Gateway không giới hạn tổng thời gian của chat nhưng ngắt khi chat im 150 giây. `GET …/speech` bị ngắt khi im 60 giây. `transcribe` có tối đa 90 giây. Các route Copilot khác, gồm `speak`, có tối đa 30 giây. [Envoy][envoy]
+Gateway không giới hạn tổng thời gian của chat nhưng ngắt khi chat im 150 giây. `GET /api/v1/copilot/actions/{action_id}/events`, `GET …/speech` và `POST …/voice/speak` không giới hạn tổng thời gian và ngắt khi im 60 giây. `transcribe` có tối đa 90 giây. Các route Copilot khác có tối đa 30 giây. [Envoy][envoy]
 
 | API | Handler | Quyền | Màn hoặc nơi gọi |
 |---|---|---|---|
-| `POST /api/v1/copilot/chat` | [`chat`][routes45] | Danh tính gateway, hộ hiện hành, đồng ý `wappi` | `CopilotProvider` qua BFF chat |
-| `GET /api/v1/copilot/conversations` | [`conversations`][routes75] | Danh tính gateway và hộ hiện hành | Lịch sử qua BFF danh sách |
-| `GET /api/v1/copilot/conversations/{conversation_id}` | [`conversation`][routes85] | Danh tính gateway và hộ hiện hành | Lịch sử qua BFF mở hội thoại |
-| `PATCH /api/v1/copilot/conversations/{conversation_id}` | [`update_conversation`][routes99] | Danh tính gateway và hộ hiện hành | Menu hội thoại qua `updateConversationAction` |
-| `DELETE /api/v1/copilot/conversations` | [`delete_all_conversations`][routes113] | Danh tính gateway và hộ hiện hành | Cài đặt quyền riêng tư qua `deleteConversationsAction` |
-| `DELETE /api/v1/copilot/conversations/{conversation_id}` | [`delete_conversation`][routes123] | Danh tính gateway và hộ hiện hành | Menu hội thoại qua BFF xóa |
-| `PUT /api/v1/copilot/messages/{message_id}/feedback` | [`feedback`][routes132] | Danh tính gateway và hộ hiện hành | `AssistantMessageView` qua `rateAnswerAction` |
-| `POST /api/v1/copilot/voice/transcribe` | [`transcribe`][routes167] | Như chat, hạn mức 60 lượt/phút | `CopilotComposer` (đọc chính tả), `VoiceMode` qua BFF |
-| `POST /api/v1/copilot/voice/speak` | [`speak`][routes206] | Như chat, hạn mức 60 lượt/phút | `VoiceMode` qua `liveSpeech` và BFF |
-| `GET /api/v1/copilot/messages/{message_id}/speech` | [`speech`][routes248] | Như chat, hạn mức chỉ khi chưa có bản lưu | `SpeakButton` trong `AssistantMessageView`, `VoiceMode` khi không đọc trực tiếp |
+| `POST /api/v1/copilot/chat` | [`chat`][routes63] | Danh tính gateway, hộ hiện hành, đồng ý `wappi` | `CopilotProvider` qua BFF chat |
+| `POST /api/v1/copilot/actions/{action_id}/confirm` | [`confirm_action`][routes98] | Danh tính gateway, hộ hiện hành, chủ hội thoại | Thẻ hành động (bấm hoặc giọng nói) |
+| `POST /api/v1/copilot/actions/{action_id}/cancel` | [`cancel_action`][routes110] | Danh tính gateway, hộ hiện hành, chủ hội thoại | Thẻ hành động |
+| `POST /api/v1/copilot/actions/{action_id}/undo` | [`undo_action`][routes122] | Danh tính gateway, hộ hiện hành, chủ hội thoại | Nút hoàn tác trên thẻ hoặc snackbar |
+| `GET /api/v1/copilot/actions/{action_id}/events` | [`action_events`][routes137] | Danh tính gateway, hộ hiện hành, chủ hội thoại | Luồng SSE chờ `action_result` khi hành động đang chạy |
+| `GET /api/v1/copilot/conversations` | [`conversations`][routes154] | Danh tính gateway và hộ hiện hành | Lịch sử qua BFF danh sách |
+| `GET /api/v1/copilot/conversations/{conversation_id}` | [`conversation`][routes164] | Danh tính gateway và hộ hiện hành | Lịch sử qua BFF mở hội thoại |
+| `PATCH /api/v1/copilot/conversations/{conversation_id}` | [`update_conversation`][routes178] | Danh tính gateway và hộ hiện hành | Menu hội thoại qua `updateConversationAction` |
+| `DELETE /api/v1/copilot/conversations` | [`delete_all_conversations`][routes193] | Danh tính gateway và hộ hiện hành | Cài đặt quyền riêng tư qua `deleteConversationsAction` |
+| `DELETE /api/v1/copilot/conversations/{conversation_id}` | [`delete_conversation`][routes202] | Danh tính gateway và hộ hiện hành | Menu hội thoại qua BFF xóa |
+| `PUT /api/v1/copilot/messages/{message_id}/feedback` | [`feedback`][routes212] | Danh tính gateway và hộ hiện hành | `AssistantMessageView` qua `rateAnswerAction` |
+| `POST /api/v1/copilot/voice/transcribe` | [`transcribe`][routes256] | Như chat, hạn mức 60 lượt/phút | `CopilotComposer` (đọc chính tả), `VoiceMode` qua BFF |
+| `POST /api/v1/copilot/voice/classify-reply` | [`classify_reply`][routes296] | Như chat, hạn mức 60 lượt/phút | Chế độ giọng nói (phân loại câu trả lời xác nhận) |
+| `POST /api/v1/copilot/voice/speak` | [`speak`][routes325] | Như chat, hạn mức 60 lượt/phút | `VoiceMode` qua `liveSpeech` và BFF |
+| `GET /api/v1/copilot/messages/{message_id}/speech` | [`speech`][routes366] | Như chat, hạn mức chỉ khi chưa có bản lưu | `SpeakButton` trong `AssistantMessageView`, `VoiceMode` khi không đọc trực tiếp |
 | `GET /api/v1/health` | [`health`][healthr] | Công khai tại service | không có UI, healthcheck |
 | `GET /api/v1/internal/outbound` | [`read_outbound`][internalr] | `X-Service-Key` | không có UI trực tiếp, Account tổng hợp cho cài đặt quyền riêng tư |
 | `POST /api/v1/internal/users/{user_id}/erase` | [`erase`][internalr] | `X-Service-Key` | không có UI trực tiếp, Account điều phối xóa |
@@ -253,16 +258,21 @@ Mọi handler kiểm quyền `account:view`.
 [upkeep]: ../../../services/copilot/copilot_service/services/upkeep.py
 [voice]: ../../../services/copilot/copilot_service/services/voice.py
 [routes]: ../../../services/copilot/copilot_service/routes/copilot.py
-[routes45]: ../../../services/copilot/copilot_service/routes/copilot.py#L45
-[routes75]: ../../../services/copilot/copilot_service/routes/copilot.py#L75
-[routes85]: ../../../services/copilot/copilot_service/routes/copilot.py#L85
-[routes99]: ../../../services/copilot/copilot_service/routes/copilot.py#L99
-[routes113]: ../../../services/copilot/copilot_service/routes/copilot.py#L113
-[routes123]: ../../../services/copilot/copilot_service/routes/copilot.py#L123
-[routes132]: ../../../services/copilot/copilot_service/routes/copilot.py#L132
-[routes167]: ../../../services/copilot/copilot_service/routes/copilot.py#L167
-[routes206]: ../../../services/copilot/copilot_service/routes/copilot.py#L206
-[routes248]: ../../../services/copilot/copilot_service/routes/copilot.py#L248
+[routes63]: ../../../services/copilot/copilot_service/routes/copilot.py#L63
+[routes98]: ../../../services/copilot/copilot_service/routes/copilot.py#L98
+[routes110]: ../../../services/copilot/copilot_service/routes/copilot.py#L110
+[routes122]: ../../../services/copilot/copilot_service/routes/copilot.py#L122
+[routes137]: ../../../services/copilot/copilot_service/routes/copilot.py#L137
+[routes154]: ../../../services/copilot/copilot_service/routes/copilot.py#L154
+[routes164]: ../../../services/copilot/copilot_service/routes/copilot.py#L164
+[routes178]: ../../../services/copilot/copilot_service/routes/copilot.py#L178
+[routes193]: ../../../services/copilot/copilot_service/routes/copilot.py#L193
+[routes202]: ../../../services/copilot/copilot_service/routes/copilot.py#L202
+[routes212]: ../../../services/copilot/copilot_service/routes/copilot.py#L212
+[routes256]: ../../../services/copilot/copilot_service/routes/copilot.py#L256
+[routes296]: ../../../services/copilot/copilot_service/routes/copilot.py#L296
+[routes325]: ../../../services/copilot/copilot_service/routes/copilot.py#L325
+[routes366]: ../../../services/copilot/copilot_service/routes/copilot.py#L366
 [healthr]: ../../../services/copilot/copilot_service/routes/health.py#L9
 [health]: ../../../services/copilot/copilot_service/routes/health.py
 [documents]: ../../../services/copilot/copilot_service/services/documents.py

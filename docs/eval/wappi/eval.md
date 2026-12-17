@@ -136,3 +136,16 @@ nhóm bị ảnh hưởng (chạy vừa phải để tiết kiệm): **nguyên n
 Chạy lại hai nhóm, một lượt, REFIT House 2: **nguyên nhân** judge đạt 6/8 (v5: 4/8, trước: 6/8), đúng 4,92, nghe được 3,25, 2 câu lint;
 **tư vấn** judge đạt 5/8, đúng 4,08, nghe được 3,67, 0 câu lint. Tư vấn vẫn yếu ở "hành động" (2,33): nhà demo không có lời khuyên thiết bị,
 và a1 ("giảm tiền điện") gọi 5 công cụ rồi chỉ khuyên chung. Cả bộ với v6 chưa đo.
+
+## Mốc 3: bộ phân loại câu trả lời xác nhận bằng giọng nói (2026-12-18)
+
+Đo `POST /api/v1/copilot/voice/classify-reply` (`services/copilot/copilot_service/services/reply.py`) bằng `services/copilot/scripts/eval_voice_reply.py` trên 19 ca văn bản trong `docs/work/2026-12-17-wappi-actions/voice-reply-cases.md` (ca 20 là tiếng đệm lúc Wappi đang nói, client tự bỏ nên không gửi tới endpoint). Mô hình là `openai/gpt-6-luna` qua OpenRouter với ZDR, `require_parameters`, `json_schema` nghiêm ngặt và hạn mức thời gian 20 giây cho cả lời gọi.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Số ca khớp nhãn kỳ vọng | 19/19 (7 `confirm`, 4 `cancel`, 3 `modify`, 5 `unclear`) |
+| Lỗi xác nhận nhầm (`confirm` khi kỳ vọng là nhãn khác) | 0 |
+| Độ trễ lần chạy cuối (p50 / chậm nhất) | 2,05 giây / 2,72 giây |
+| Chi phí một lượt 19 ca | 0,0011 USD |
+
+Giới hạn của phép đo này: toàn bộ 19 ca là văn bản gõ sẵn, không đi qua micro thật và không qua bộ chuyển giọng nói thành chữ (STT). Phép đo này chỉ kiểm tra bộ phân loại nhãn trên chữ đầu vào; độ chính xác âm học và độ trễ STT trên thiết bị thật chưa được đo.

@@ -75,7 +75,7 @@ Consumer chỉ chạy khi có `RABBITMQ_URL`. Khi broker lỗi, consumer chờ t
 
 ## API do module sở hữu
 
-Envoy chuyển 8 thao tác công khai đến `notification`. Service có 11 decorator trong `preference.py`, `notification.py`, `internal.py` và `health.py`. Tiền tố service là `/api/v1`. Envoy chuyển các route công khai đến Notification và chặn route nội bộ từ ngoài. [Service main](../../../services/notification/notification_service/main.py) · [Envoy](../../../envoy/envoy.yaml)
+Envoy chuyển 8 thao tác công khai đến `notification`. Service có 13 decorator trong `preference.py`, `notification.py`, `internal.py` và `health.py`. Tiền tố service là `/api/v1`. Envoy chuyển các route công khai đến Notification và chặn route nội bộ từ ngoài. [Service main](../../../services/notification/notification_service/main.py) · [Envoy](../../../envoy/envoy.yaml)
 
 | Method và đường dẫn | Handler | Quyền | Màn hoặc bên gọi |
 |---|---|---|---|
@@ -88,7 +88,9 @@ Envoy chuyển 8 thao tác công khai đến `notification`. Service có 11 deco
 | `POST /api/v1/notifications/{notification_id}/read` | [notification.py](../../../services/notification/notification_service/routes/notification.py#L60) | Người gọi, đánh dấu đọc một thông báo (`404` nếu của người khác) | App di động |
 | `POST /api/v1/notifications/test` | [notification.py](../../../services/notification/notification_service/routes/notification.py#L73) | Người gọi đã đồng ý email, cần khóa idempotency | Không có UI |
 | `GET /api/v1/internal/outbound` | [internal.py](../../../services/notification/notification_service/routes/internal.py#L14) | `X-Service-Key` | Account, chặn từ ngoài |
-| `POST /api/v1/internal/users/{user_id}/erase` | [internal.py](../../../services/notification/notification_service/routes/internal.py#L28) | `X-Service-Key` | Saga của Account, chặn từ ngoài |
+| `POST /api/v1/internal/users/{user_id}/erase` | [internal.py](../../../services/notification/notification_service/routes/internal.py#L30) | `X-Service-Key` | Saga của Account, chặn từ ngoài |
+| `PATCH /api/v1/internal/users/{user_id}/preferences` | [internal.py](../../../services/notification/notification_service/routes/internal.py#L43) | `X-Service-Key` | Copilot (hành động `set_notification_preference`), chặn từ ngoài |
+| `POST /api/v1/internal/users/{user_id}/notifications/read-all` | [internal.py](../../../services/notification/notification_service/routes/internal.py#L50) | `X-Service-Key` | Copilot (đánh dấu đã đọc), chặn từ ngoài |
 | `GET /api/v1/health` | [health.py](../../../services/notification/notification_service/routes/health.py#L9) | Gọi thẳng service, kiểm DB | Healthcheck. Qua Envoy, đường dẫn này đi Core |
 
 ### API và kênh phụ thuộc

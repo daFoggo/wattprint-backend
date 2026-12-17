@@ -12,7 +12,7 @@ Tài liệu này mô tả database as-built của backend: lưu gì, dữ liệu
 | `notification-db` | notification | `services/notification/alembic` | tùy chọn, hàng chờ, sổ gửi |
 | `text2sql-db`, `qdrant` | text2sql (`text2sql`, `text2sql-worker`) | `services/text2sql/alembic` | metadata, từ điển, bản đọc `analytics`; vector nằm ở Qdrant |
 
-Phần còn lại của tài liệu này nói về `db` (energy), trừ chỗ ghi tên database khác. Bản cũ của các bảng account, copilot vẫn nằm trong `db`: không service nào đọc hay ghi, chưa xóa (`docs/debt.md`). Không có khóa ngoại giữa các database; dọn dữ liệu bằng route `erase` và sự kiện `account.*`. Đổi lược đồ của service nào thì thêm revision ở cây của service đó.
+Phần còn lại của tài liệu này nói về `db` (energy), trừ chỗ ghi tên database khác. Bản cũ của các bảng account, copilot và notification đã bị xóa khỏi `db` bởi revision `a8d3f6b1c4e7` và `c5e9a2d7f1b8` ngày 2026-12-09. Không có khóa ngoại giữa các database; dọn dữ liệu bằng route `erase` và sự kiện `account.*`. Đổi lược đồ của service nào thì thêm revision ở cây của service đó.
 
 ## Nguồn
 
@@ -78,7 +78,7 @@ Các khóa ngoại khác (đọc từ `pg_constraint`):
 
 ## Các bảng theo nhóm
 
-Revision `b7e3c1a84d20` của `account` tạo `tb_account_codes` để lưu mã xác minh và token step-up đã băm, cùng `tb_account_audit` để ghi thao tác bảo mật. Revision `7f4c2a8e9b10` của `notification` tạo `tb_device_token` và thêm nội dung hiển thị, đích điều hướng và `read_at` vào `tb_notification`.
+Revision `b7e3c1a84d20` của `account` tạo `tb_account_codes` để lưu mã xác minh và token step-up đã băm, cùng `tb_account_audit` để ghi thao tác bảo mật. Revision `7f4c2a8e9b10` của `notification` tạo `tb_device_token` và thêm nội dung hiển thị, đích điều hướng và `read_at` vào `tb_notification`; revision `5a9d3e1c7b42` thêm `conversation_id` và đích `wappi`. Revision `4c1e8a7d2b95` của `copilot` tạo `ai.ai_action` và chuyển các phần tử `reply.actions[]` cũ sang bảng mới.
 
 Tên bảng của account (`tb_users`, `tb_consent`, thành viên, lời mời) và của copilot (`ai.ai_*`, `tb_document`, `tb_chunk`) nay sống ở database riêng. Cột ID dùng `uuid`, mặc định `uuidv7()` (ID lộ thời điểm tạo nên không phải bí mật). `tb_scope_token.token` cố ý là `gen_random_uuid()` (v4) vì là bearer token. Tiền là `numeric`, công suất `real` (W), năng lượng suy ra `double precision`, thời gian là `timestamptz` UTC, ngày cắt theo `Asia/Ho_Chi_Minh`.
 
@@ -89,7 +89,7 @@ Tên bảng của account (`tb_users`, `tb_consent`, thành viên, lời mời) 
 | Số đo | `tb_series`, `tb_reading`, `tb_device_estimate`, `tb_inference_run`, `tb_nilm_model`, `tb_weather_hourly`, `tb_home_weather_hourly` | `tb_series.kind` là `main` (công tơ tổng), `plug` (ổ cắm đo riêng) hoặc `device` (kết quả NILM). `tb_reading.quality` là bit cờ, bit 1 là lỗi nguồn và bị loại khỏi aggregate |
 | Hóa đơn | `tb_tariff_plan`, `tb_tariff_version`, `tb_tariff_tier`, `tb_bill`, `tb_bill_item` | Home trỏ vào mã plan. EVN đổi giá thì thêm một version có ngày hiệu lực |
 | Phân tích | `tb_device_cycle`, `tb_alert`, `tb_alert_feedback`, `tb_watch`, `tb_savings_plan`, `tb_forecast_snapshot`, `tb_cohort_stat`, `tb_expect_hourly`, `tb_expect_model` | `tb_cohort_stat` có CHECK `n_homes >= 10`. `tb_watch` là nhắc theo ngưỡng. `tb_savings_plan` là kế hoạch tiết kiệm |
-| Wappi | `tb_scope_token`, `tb_suggestion`, `tb_suggestion_feedback`, `tb_savings_measure` | `tb_suggestion*` không còn được ghi từ 2026-11-24: kế hoạch của Wappi mở trang Kế hoạch (`tb_savings_plan`). Hội thoại (`ai.ai_*`) và kho văn bản (`tb_document`, `tb_chunk`) ở copilot-db; `ai_action` giữ từng thẻ hành động của Wappi (trạng thái, nội dung `Action`), `ai_tool_call` lưu SQL và đơn vị của từng con số, `ai_speech` là cache âm thanh (voice đang tạm dừng) |
+| Wappi | `tb_scope_token`, `tb_suggestion`, `tb_suggestion_feedback`, `tb_savings_measure` | `tb_suggestion*` không còn được ghi từ 2026-11-24: kế hoạch của Wappi mở trang Kế hoạch (`tb_savings_plan`). Hội thoại (`ai.ai_*`) và kho văn bản (`tb_document`, `tb_chunk`) ở copilot-db; `ai_action` giữ từng thẻ hành động của Wappi (trạng thái, nội dung `Action`), `ai_tool_call` lưu SQL và đơn vị của từng con số, `ai_speech` là cache âm thanh giọng nói OpenRouter trong 30 ngày |
 | Vận hành | `tb_ingest_batch`, `tb_ingest_checkpoint`, `tb_demo_scenario`, `etl.tb_watermark` | `etl.tb_watermark` lưu tiến độ nạp seed REFIT từng đoạn |
 | Data mart AI | `ai.dim_home`, `ai.dim_device`, `ai.dim_tariff_plan`, `ai.metric_definition`; view `ai.fact_reading_1m`, `ai.fact_estimate_1m`, `ai.fact_energy` | Dimension đồng bộ từ `public` qua hàm `ai.sync_dim_*` |
 | View | `public.series_daily_coverage`, `public.stale_series`; 12 view `copilot_ro.*` | `stale_series` dựa vào checkpoint nên series chưa từng báo dữ liệu không xuất hiện |

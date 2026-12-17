@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wappi actions: Propose, Confirm, Execute, Verify and SSE action_result</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #16392c;
+      --color-muted:  #526b5e;
+      --color-accent: #155737;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-sans); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 1.75rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Wappi Actions · Sequence</p>
+    <h1>Propose, Confirm, Execute, Verify and SSE action_result</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="wappi-actions-seq-title wappi-actions-seq-desc">
+        <title id="wappi-actions-seq-title">Wappi actions: Propose, Confirm, Execute, Verify and SSE action_result</title>
+        <desc id="wappi-actions-seq-desc">Sequence diagram showing how Wappi separates LLM planning from server execution: chat runs a dry-run preview and stores a proposal in ai.ai_action, the user confirms via HTTP without the LLM, the server executes with an idempotency key, and concurrent callers wait on SSE action_result.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#ffffff"/>
+        <!-- Lifelines -->
+        <line x1="130" y1="104" x2="130" y2="604" stroke="rgba(22,57,44,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="370" y1="104" x2="370" y2="604" stroke="rgba(22,57,44,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="610" y1="104" x2="610" y2="604" stroke="rgba(22,57,44,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="840" y1="104" x2="840" y2="604" stroke="rgba(22,57,44,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <!-- Activations -->
+        <rect x="366" y="140" width="8" height="232" fill="rgba(21,87,55,0.10)" stroke="#155737" stroke-width="0.8"/>
+        <rect x="366" y="412" width="8" height="140" fill="rgba(21,87,55,0.10)" stroke="#155737" stroke-width="0.8"/>
+        <rect x="836" y="272" width="8" height="52" fill="rgba(22,57,44,0.06)" stroke="#526b5e" stroke-width="0.8"/>
+        <rect x="836" y="456" width="8" height="52" fill="rgba(22,57,44,0.06)" stroke="#526b5e" stroke-width="0.8"/>
+        <!-- Phase divider -->
+        <line x1="40" y1="390" x2="920" y2="390" stroke="rgba(22,57,44,0.12)" stroke-width="1" stroke-dasharray="4,4"/>
+        <rect x="44" y="382" width="184" height="16" rx="2" fill="#ffffff"/>
+        <text x="48" y="393" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.10em">USER CONFIRMS · NO LLM CALL</text>
+        <!-- Arrows -->
+        <path d="M 130,144 L 366,144" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M 374,188 L 606,188" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M 606,232 L 374,232" fill="none" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M 374,276 L 836,276" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M 836,320 L 374,320" fill="none" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M 366,364 L 130,364" fill="none" stroke="#155737" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 130,416 L 366,416" fill="none" stroke="#155737" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 374,460 L 836,460" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M 836,504 L 374,504" fill="none" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M 366,548 L 130,548" fill="none" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M 130,592 L 366,592" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <!-- Labels -->
+        <rect x="148" y="126" width="204" height="12" rx="2" fill="#ffffff"/>
+        <text x="250" y="135" fill="#0f6b62" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">POST /COPILOT/CHAT · ACTIONS_V1</text>
+        <rect x="406" y="170" width="168" height="12" rx="2" fill="#ffffff"/>
+        <text x="490" y="179" fill="#0f6b62" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">CHAT TURN + OFFERED TOOLS</text>
+        <rect x="404" y="214" width="172" height="12" rx="2" fill="#ffffff"/>
+        <text x="490" y="223" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">TOOL CALL (E.G. CREATE_WATCH)</text>
+        <rect x="488" y="258" width="234" height="12" rx="2" fill="#ffffff"/>
+        <text x="605" y="267" fill="#0f6b62" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">POST /INTERNAL/TOOLS/{NAME} · DRY_RUN=TRUE</text>
+        <rect x="518" y="302" width="174" height="12" rx="2" fill="#ffffff"/>
+        <text x="605" y="311" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">SERVER PREVIEW · 0 ROWS WRITTEN</text>
+        <rect x="138" y="346" width="224" height="12" rx="2" fill="#ffffff"/>
+        <text x="250" y="355" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">SSE ACTION_PROPOSAL, DONE · AI.AI_ACTION</text>
+        <rect x="140" y="398" width="220" height="12" rx="2" fill="#ffffff"/>
+        <text x="250" y="407" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">POST /COPILOT/ACTIONS/{ID}/CONFIRM</text>
+        <rect x="494" y="442" width="222" height="12" rx="2" fill="#ffffff"/>
+        <text x="605" y="451" fill="#0f6b62" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">EXECUTE · IDEMPOTENCY-KEY ACTION:{ID}</text>
+        <rect x="520" y="486" width="170" height="12" rx="2" fill="#ffffff"/>
+        <text x="605" y="495" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">WRITE RESULT · RESOURCES LIST</text>
+        <rect x="138" y="530" width="224" height="12" rx="2" fill="#ffffff"/>
+        <text x="250" y="539" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">200 ACTIONRESULT · OR 409 ACTION_RUNNING</text>
+        <rect x="134" y="574" width="232" height="12" rx="2" fill="#ffffff"/>
+        <text x="250" y="583" fill="#0f6b62" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">IF 409: GET .../EVENTS -&gt; SSE ACTION_RESULT</text>
+        <!-- Actor headers -->
+        <rect x="46" y="48" width="168" height="56" rx="6" fill="#ffffff"/>
+        <rect x="46" y="48" width="168" height="56" rx="6" fill="rgba(82,107,94,0.10)" stroke="#526b5e" stroke-width="1"/>
+        <text x="130" y="74" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Client</text>
+        <text x="130" y="90" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Next.js or Expo</text>
+        <rect x="286" y="48" width="168" height="56" rx="6" fill="#ffffff"/>
+        <rect x="286" y="48" width="168" height="56" rx="6" fill="rgba(21,87,55,0.08)" stroke="#155737" stroke-width="1.2"/>
+        <text x="370" y="74" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Copilot</text>
+        <text x="370" y="90" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">actions.py · ai_action</text>
+        <rect x="526" y="48" width="168" height="56" rx="6" fill="#ffffff"/>
+        <rect x="526" y="48" width="168" height="56" rx="6" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.30)" stroke-width="1"/>
+        <text x="610" y="74" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">LLM</text>
+        <text x="610" y="90" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OpenRouter (plans only)</text>
+        <rect x="756" y="48" width="168" height="56" rx="6" fill="#ffffff"/>
+        <rect x="756" y="48" width="168" height="56" rx="6" fill="rgba(22,57,44,0.03)" stroke="rgba(22,57,44,0.30)" stroke-width="1"/>
+        <text x="840" y="74" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Core / Notification</text>
+        <text x="840" y="90" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">dry_run + idempotent write</text>
+        <!-- Legend -->
+        <line x1="40" y1="620" x2="920" y2="620" stroke="rgba(22,57,44,0.10)" stroke-width="0.8"/>
+        <text x="40" y="640" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+        <line x1="120" y1="638" x2="148" y2="638" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="156" y="641" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">HTTP or SSE call</text>
+        <line x1="256" y1="638" x2="284" y2="638" stroke="#526b5e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="292" y="641" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">response</text>
+        <line x1="364" y1="638" x2="392" y2="638" stroke="#155737" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="400" y="641" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">proposal and user confirmation gate</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -113,5 +113,8 @@ Chi tiết: wattprint-backend `docs/eval/legal/privacy.md` mục "Chưa làm", `
 - `tests/contract/test_account_admin_client_script.py` covers only `--write-env` with no key in `.env`; the empty-key replace branch and "a rerun keeps a stored secret" are untested (the replace branch ran for real on the server on 2026-12-11).
 - The post-update smoke check for real-user endpoints has no script: it needs a temporary Keycloak user, and deleting that user takes a step-up token, since password-grant tokens carry no `auth_time` (`docs/work/2026-12-11-prod-update/notes.md`).
 
-## Wappi actions T4 (2026-12-18, docs/work/2026-12-17-wappi-actions)
+## Wappi actions (2026-12-18, docs/work/2026-12-17-wappi-actions)
 - Paid 2026-12-18 (Phase 3): `_locked` reads the action by id from `ai.ai_action`.
+- `GET /copilot/actions/{action_id}/events` polls `ai.ai_action` once per second per open stream instead of using PostgreSQL `LISTEN/NOTIFY` (`shortcut:` in `services/copilot/copilot_service/services/actions.py:849`). Pay when many clients hold action streams open at once: switch to `NOTIFY` on `ai.ai_action`.
+- `services/copilot/copilot_service/services/llm.py` and `documents.py` still use a per-read HTTP timeout rather than a whole-call deadline like `reply.py` (noted in `docs/work/2026-12-17-wappi-actions/review.md` R3; chat has no Envoy total timeout so keep-alive stalls do not trip a 30 s gateway cutoff). Pay when OpenRouter keep-alive stalls hang chat or RAG turns: add a whole-call deadline.
+- `_adopt` in `services/copilot/copilot_service/services/actions.py` (~25 lines) keeps adopting pre-`ai_action` `reply.actions[]` rows at confirm time (`docs/work/2026-12-18-wappi-phase3/review.md`). Pay once all environments have run revision `4c1e8a7d2b95` and no pre-table replies remain: delete `_adopt`.
