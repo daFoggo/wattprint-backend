@@ -31,6 +31,7 @@ async def _run(db: DbSession, name: str, body: ToolIn) -> dict:
         detail=body.detail,
         dry_run=body.dry_run,
         sql=body.sql,
+        discard=body.discard,
     )
     out, ok, ms = await run_tool(ctx, name, body.args)
     res = ToolOut(

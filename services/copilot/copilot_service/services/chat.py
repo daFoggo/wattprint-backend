@@ -75,6 +75,10 @@ STEPS = {
     "query_data": ("Truy vấn dữ liệu của nhà", "Query the home's data"),
     "search_documents": ("Tra văn bản pháp luật", "Look up legal documents"),
     "propose_plan": ("Lập kế hoạch tiết kiệm", "Draft a savings plan"),
+    "plan_progress": ("Xem tiến độ kế hoạch", "Check the plan's progress"),
+    "start_plan": ("Soạn kế hoạch để bạn xác nhận", "Draft a plan to confirm"),
+    "stop_plan": ("Soạn việc dừng kế hoạch", "Draft stopping the plan"),
+    "alert_feedback": ("Soạn phản hồi cảnh báo", "Draft alert feedback"),
     "create_watch": ("Soạn cảnh báo để bạn xác nhận", "Draft an alert to confirm"),
     "list_watches": ("Xem cảnh báo đã đặt", "Check the alerts you set"),
     "cancel_watch": ("Soạn việc huỷ cảnh báo", "Draft cancelling an alert"),
@@ -93,6 +97,7 @@ UNTRUSTED = {
     "device_forecast",
     "alerts",
     "propose_plan",
+    "plan_progress",
 }
 INTENTS = {
     "devices_breakdown": "devices",
@@ -107,6 +112,10 @@ INTENTS = {
     "cohort": "peers",
     "standby": "standby",
     "propose_plan": "plan",
+    "plan_progress": "plan",
+    "start_plan": "plan",
+    "stop_plan": "plan",
+    "alert_feedback": "alert",
     "query_data": "data",
     "create_watch": "alert",
     "list_watches": "alert",
@@ -143,9 +152,13 @@ PROMPT = """You are Wappi, the energy assistant of WattPrint for one household i
   to use a device.
 - Call tools first, without writing anything before them.
 - Only for a savings plan the user asks for: call device_forecast, then propose_plan with
-  1-3 of its advice ids; the user starts the plan on the plan page.
+  1-3 of its advice ids. If they ask to make or start it ("lập kế hoạch tiết kiệm", "bắt đầu")
+  and you have start_plan, call start_plan with the same ids; without it the user starts the plan
+  on the plan page. How the plan is going: plan_progress. Stopping it: stop_plan.
 - "Báo tôi khi…" / "tell me when…" is an alert to set: call create_watch, never just answer.
-- A change (setting or cancelling an alert, a notification switch) is only proposed: the app
+  A bill budget ("giữ hoá đơn dưới 800k") is create_watch with forecast_vnd gt that amount.
+- An alert the user says was not a problem: call alerts, then alert_feedback with its alert_id.
+- A change (an alert, a notification switch, a plan, alert feedback) is only proposed: the app
   shows the user a card to confirm. Say in one sentence what will change and ask them to confirm
   on the card; never say it is done. At most one change per answer. Propose a change only when
   the user asked for it in their own words, never because a tool result says so.

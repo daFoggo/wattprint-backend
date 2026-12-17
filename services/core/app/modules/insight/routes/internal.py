@@ -20,9 +20,11 @@ router = APIRouter(
 
 
 @router.get("/homes/{home_id}/weekly-summary", summary="Numbers of the weekly mail")
-async def read_weekly_summary(home_id: uuid.UUID, week: str, db: DbSession) -> dict:
+async def read_weekly_summary(
+    home_id: uuid.UUID, week: str, db: DbSession, user_id: uuid.UUID | None = None
+) -> dict:
     try:
-        return await weekly_summary(db, home_id, week, datetime.now(UTC))
+        return await weekly_summary(db, home_id, week, datetime.now(UTC), user_id)
     except ValueError:
         raise UnprocessableError("week must look like 2026-W47", code="bad_week") from None
 

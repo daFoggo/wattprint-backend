@@ -63,6 +63,23 @@ class PlanWidget(BaseModel):
     vnd: float  # each action's saving summed; the plan page prices them together
 
 
+class PlanProgressWidget(BaseModel):
+    """The running plan so far (`id` opens it: target plan.record); `saved_*` against `band_kwh`,
+    the 2-sigma noise of that many days, gives the verdict (insight `progress`)."""
+
+    kind: Literal["plan_progress"] = "plan_progress"
+    id: str
+    end_on: str
+    days_measured: int
+    days_left: int
+    saved_kwh: float
+    saved_vnd: float | None
+    band_kwh: float | None
+    verdict: Literal["saving", "more", "early"]
+    target_kwh: float
+    target_vnd: float
+
+
 class PeersWidget(BaseModel):
     kind: Literal["peers"] = "peers"
     you: float
@@ -125,6 +142,7 @@ Widget = Annotated[
     | ForecastWidget
     | WeatherWidget
     | PlanWidget
+    | PlanProgressWidget
     | PeersWidget
     | StandbyWidget
     | LinksWidget

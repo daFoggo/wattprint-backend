@@ -159,7 +159,26 @@ def weekly_summary_text(summary: dict, home_name: str) -> tuple[str, str]:
         )
     if summary.get("open_alerts"):
         lines.append(f"{summary['open_alerts']} cảnh báo đang mở.")
+    if summary.get("plan"):
+        lines.append(plan_line(summary["plan"]))
     return f"Tóm tắt tuần của {home_name}", "\n".join(lines)
+
+
+def plan_line(p: dict) -> str:
+    """The member's running savings plan, judged as the plan page does (energy's `verdict`: past
+    the model's noise band or not)."""
+    if not p["days_measured"]:
+        return "Kế hoạch tiết kiệm đang chạy, chưa có ngày nào đo xong."
+    saved = abs(float(p["saved_kwh"]))
+    match p["verdict"]:
+        case "saving":
+            told = f"đã bớt khoảng {num(saved)} kWh, mục tiêu {num(float(p['target_kwh']))} kWh"
+        case "more":
+            told = f"dùng nhiều hơn dự kiến khoảng {num(saved)} kWh"
+        case _:
+            told = "chưa thấy khác biệt rõ so với dự kiến"
+    left = f"còn {p['days_left']} ngày" if p["days_left"] else "kỳ kế hoạch đã hết"
+    return f"Kế hoạch tiết kiệm: {told}, {left}."
 
 
 def weekly_text(summary: dict, home_name: str, link: str) -> tuple[str, str]:

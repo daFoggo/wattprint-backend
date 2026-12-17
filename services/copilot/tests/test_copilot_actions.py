@@ -13,6 +13,9 @@ from wattprint_common.actions import KINDS
 from copilot_service.database import SessionLocal
 from copilot_service.models import Message, ToolCall
 from copilot_service.services import guard, llm, tool_client, tools
+from copilot_service.services.toolkit import Outcome
+
+from .conftest import ALERT_ID, PLAN_ID
 
 WATCH_ID = "0193f000-0000-7000-8000-000000000001"  # what the energy fixture saves
 
@@ -767,3 +770,193 @@ async def test_a_slow_classifier_is_cut_at_the_deadline(
     judge.delay = 2.0
     r = await classify(client, me, proposal["id"], "ừ làm đi")
     assert (r.status_code, r.json()["code"]) == (503, "voice_unavailable")
+
+
+# ---- Phase 2: plans and alert feedback (research.md 2.4, 4) ----
+
+ADVICE = "0193f000-0000-7000-8000-00000000000d.kettle_fill"
+
+
+async def propose(client, member, model, name, args, question="Lập kế hoạch tiết kiệm"):
+    model.turns += [(name, args), ["Bạn xác nhận trên thẻ nhé."]]
+    events = await ask(client, member, question, capabilities=ACT)
+    return next(d for n, d in events if n == "action_proposal")
+
+
+async def _message(action_id):
+    async with SessionLocal() as s:
+        has = Message.reply.contains({"actions": [{"id": action_id}]})
+        return await s.scalar(select(Message).where(has))
+
+
+async def test_start_plan_is_a_dry_run_and_a_card_from_the_servers_figures(
+    client, make_member, model, energy
+):
+    me = await make_member("owner")
+    p = await propose(client, me, model, "start_plan", {"actions": [ADVICE, ADVICE]})
+    assert p["kind"] == "start_plan" and p["args"] == {"actions": [ADVICE]}
+    assert p["preview"]["title"] == "Bắt đầu kế hoạch tiết kiệm"
+    assert p["preview"]["after"] == "Đến 15/1, tiết kiệm khoảng 38,2 kWh ≈ 110.000 đ"
+    assert p["preview"]["actions"] == ["Ấm đun: Chỉ đun lượng nước cần dùng"]
+    assert p["target"] == {"key": "plan", "params": {}}
+    assert not writes_to(energy, "start_plan") and energy.plan is None
+
+
+async def test_a_started_plan_opens_its_record_and_offers_a_budget_as_a_new_proposal(
+    client, make_member, model, energy
+):
+    me = await make_member("owner")
+    p = await propose(client, me, model, "start_plan", {"actions": [ADVICE]})
+    r = await act(client, me, p["id"])
+    got = r.json()
+    assert got["status"] == "succeeded" and got["resources"] == ["plan"]
+    assert got["target"] == {"key": "plan.record", "params": {"id": PLAN_ID}}
+    until = datetime.fromisoformat(got["undo"]["until"])
+    assert timedelta(minutes=9) < until - datetime.now(UTC) <= timedelta(minutes=10)
+    follow = got["follow_up"]
+    assert follow["kind"] == "create_watch" and follow["status"] == "proposed"
+    assert follow["args"] == {
+        "metric": "bill_vnd",
+        "op": "gt",
+        "threshold": 1124000.0,
+        "label": "Tiền điện kỳ này",
+        "ends_on": "2027-01-15",
+    }
+    assert follow["preview"]["title"] == "Đặt ngân sách"
+    assert follow["provenance"]["source"] == "follow_up"
+    assert not writes_to(energy, "create_watch")  # only proposed: one write per confirm
+    # stored with the answer: history shows it and it confirms like any proposal
+    m = await _message(p["id"])
+    assert [a["kind"] for a in m.reply["actions"]] == ["start_plan", "create_watch"]
+    again = await act(client, me, p["id"])  # a double tap: the same answer, the same follow-up
+    assert again.json()["follow_up"]["id"] == follow["id"]
+    assert (await act(client, me, follow["id"])).json()["status"] == "succeeded"
+    assert len(writes_to(energy, "create_watch")) == 1
+
+
+async def test_undo_of_a_new_plan_discards_it_and_drops_the_budget_offer(
+    client, make_member, model, energy
+):
+    me = await make_member("owner")
+    p = await propose(client, me, model, "start_plan", {"actions": [ADVICE]})
+    follow = (await act(client, me, p["id"])).json()["follow_up"]
+    r = await act(client, me, p["id"], "undo")
+    assert r.json()["status"] == "undone" and r.json()["message"] == "Đã huỷ kế hoạch vừa bắt đầu."
+    ((key, body),) = writes_to(energy, "stop_plan")
+    assert key == f"action:{p['id']}:undo"
+    assert body["args"] == {"plan_id": PLAN_ID} and body["discard"] is True
+    m = await _message(p["id"])
+    assert next(a for a in m.reply["actions"] if a["id"] == follow["id"])["status"] == "cancelled"
+
+
+async def test_a_plan_cannot_be_undone_after_ten_minutes(client, make_member, model, energy):
+    me = await make_member("owner")
+    p = await propose(client, me, model, "start_plan", {"actions": [ADVICE]})
+    await act(client, me, p["id"])
+    m = await _message(p["id"])
+    async with SessionLocal() as s:
+        m = await s.get(Message, m.id)
+        late = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+        m.reply = {
+            **m.reply,
+            "actions": [
+                {**a, "undo": {"until": late}} if a["id"] == p["id"] else a
+                for a in m.reply["actions"]
+            ],
+        }
+        await s.commit()
+    r = await act(client, me, p["id"], "undo")
+    assert (r.status_code, r.json()["code"]) == (409, "undo_expired")
+
+
+async def test_a_second_plan_fails_as_plan_exists(client, make_member, model, energy):
+    me = await make_member("owner")
+    energy.plan = PLAN_ID
+    model.turns += [("start_plan", {"actions": [ADVICE]}), ["Bạn đã có kế hoạch rồi."]]
+    events = await ask(client, me, "Lập kế hoạch", capabilities=ACT)
+    assert not [d for n, d in events if n == "action_proposal"]  # the dry run said no
+
+
+async def test_stop_plan_needs_a_tap_and_has_no_undo(client, make_member, model, energy, judge):
+    me = await make_member("owner")
+    energy.plan = PLAN_ID
+    p = await propose(client, me, model, "stop_plan", {}, "Dừng kế hoạch")
+    assert p["args"] == {"plan_id": PLAN_ID}  # the plan the card shows, nothing else
+    assert p["preview"]["before"] == "Đang chạy đến 15/1"
+    assert "không hoàn tác" in p["preview"]["note"].lower()
+    assert p["target"] == {"key": "plan.record", "params": {"id": PLAN_ID}}
+    assert KINDS["stop_plan"].undoable is False
+    r = await classify(client, me, p["id"], "ừ dừng đi")
+    assert r.json()["label"] == "needs_tap"
+    r = await act(client, me, p["id"])
+    assert r.json()["status"] == "succeeded" and r.json()["undo"] is None
+    assert r.json()["resources"] == ["plan"] and r.json()["follow_up"] is None
+    assert writes_to(energy, "stop_plan")[0][1]["discard"] is False
+    assert (await act(client, me, p["id"], "undo")).status_code == 409
+
+
+async def test_stop_plan_without_a_plan_is_no_proposal(client, make_member, model, energy):
+    me = await make_member("owner")
+    model.turns += [("stop_plan", {}), ["Bạn chưa có kế hoạch nào."]]
+    events = await ask(client, me, "Dừng kế hoạch", capabilities=ACT)
+    assert not [d for n, d in events if n == "action_proposal"]
+
+
+async def test_alert_feedback_says_it_is_for_the_whole_home_and_final(
+    client, make_member, model, energy, judge
+):
+    me = await make_member("owner")
+    p = await propose(
+        client, me, model, "alert_feedback", {"alert_id": ALERT_ID}, "Cảnh báo này không sao"
+    )
+    assert p["args"] == {"alert_id": ALERT_ID}
+    after = p["preview"]["after"].lower()
+    assert "cả nhà" in after and "bớt nhạy" in after
+    assert "không hoàn tác" in p["preview"]["note"].lower()
+    assert (await classify(client, me, p["id"], "đúng")).json()["label"] == "needs_tap"
+    r = await act(client, me, p["id"])
+    assert r.json()["status"] == "succeeded" and r.json()["resources"] == ["alerts"]
+    assert r.json()["undo"] is None
+    assert writes_to(energy, "alert_feedback")[0][1]["args"] == {"alert_id": ALERT_ID}
+
+
+async def test_a_viewer_is_offered_plan_progress_but_no_plan_or_feedback_write(
+    client, make_member, model
+):
+    owner = await make_member("owner")
+    viewer = await make_member("viewer", home_id=owner.home_id)
+    model.turns += [["Được."]]
+    await ask(client, viewer, capabilities=ACT)
+    offered = set(model.tools[0])
+    assert "plan_progress" in offered
+    assert not {"start_plan", "stop_plan", "alert_feedback"} & offered
+
+
+async def test_undo_of_a_plan_already_stopped_elsewhere_ends_undone(
+    client, make_member, model, energy
+):
+    me = await make_member("owner")
+    p = await propose(client, me, model, "start_plan", {"actions": [ADVICE]})
+    await act(client, me, p["id"])
+    energy.plan = None  # stopped on the plan page meanwhile
+    r = await act(client, me, p["id"], "undo")
+    assert r.status_code == 200 and r.json()["status"] == "undone"
+
+
+async def test_a_refused_budget_offer_leaves_the_plan_started(
+    client, make_member, model, energy, monkeypatch
+):
+    me = await make_member("owner")
+    p = await propose(client, me, model, "start_plan", {"actions": [ADVICE]})
+    real = tool_client.call
+
+    async def refuse_watch(ctx, name, args, *a, **kw):
+        if name == "create_watch":
+            return Outcome({"error": "duplicate_watch"}, name), False, 0
+        return await real(ctx, name, args, *a, **kw)
+
+    monkeypatch.setattr(tool_client, "call", refuse_watch)
+    r = await act(client, me, p["id"])
+    assert r.json()["status"] == "succeeded" and r.json()["follow_up"] is None
+    m = await _message(p["id"])
+    assert [a["kind"] for a in m.reply["actions"]] == ["start_plan"]

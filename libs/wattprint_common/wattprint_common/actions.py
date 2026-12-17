@@ -214,6 +214,9 @@ class ActionResult(BaseModel):
     resources: list[Resource] = Field(default_factory=list)
     message: str | None = None
     error: ErrorCode | None = None
+    # A new proposal the result offers (after start_plan: a budget alert), stored with the
+    # answer and confirmed on its own: never a second step of this action.
+    follow_up: Action | None = None
 
 
 class UiCommand(BaseModel):

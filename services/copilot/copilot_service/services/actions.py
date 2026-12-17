@@ -43,6 +43,11 @@ from .toolkit import Ctx, Outcome, fn_spec, vi
 # (tool_client.WRITE_TOTAL_S, a custom watch) so a retry never races a run still going.
 STUCK = timedelta(minutes=3)
 UNDO_FOR = timedelta(hours=24)  # how long a done action can be undone (research.md 3.5)
+# A new plan is withdrawn only right after it starts (research.md 4); later it is stopped.
+UNDO_WINDOW = {"start_plan": timedelta(minutes=10)}
+# energy's answers when the thing is not there (core tools.py NO_PLAN, alert_feedback)
+NO_PLAN = "no active plan: the user can start one (device_forecast, then propose_plan)"
+NO_ALERT = "unknown alert_id; call alerts"
 UNTRUSTED_READS = {"search_documents", "query_data"}  # text written outside the home
 PREFS = {
     "notify_anomaly": ("Thông báo bất thường", "Unusual-usage alerts"),
@@ -209,31 +214,41 @@ async def handle(
     if isinstance(drafted[0], Outcome):
         return drafted  # the dry run's refusal, for the model to explain
     proposal_args, preview, target, told = drafted
-    now = datetime.now(UTC)
-    action = Action(
-        id=uuid.uuid7(),
-        kind=name,
-        tier=KINDS[name].tier,
-        args=proposal_args,
-        args_hash=_hash(proposal_args),
-        preview=preview,
-        expires_at=now + timedelta(minutes=PROPOSAL_TTL_MINUTES),
-        updated_at=now,
-        target=target,
-        provenance={
-            "source": "chat",
-            "after_untrusted_read": read_outside,
-            "question": ctx.question[:400],  # stored as the watch's utterance on confirm
-            "lang": ctx.lang,  # the card's language: the result message speaks it too
-        },
-    )
-    pending.actions.append(action)
+    provenance = {"source": "chat", "after_untrusted_read": read_outside}
+    pending.actions.append(_proposal(ctx, name, proposal_args, preview, target, provenance))
     note = (
         "Not done yet: the app shows the user a card to confirm. Say in one sentence what will "
         "change and ask them to confirm on the card; never say it is done."
     )
     told = {"proposed": True, "note": note, **told}
     return Outcome(told, preview["title"], sql=proposal_args.get("sql")), True, 0
+
+
+def _proposal(
+    ctx: Ctx,
+    name: str,
+    args: dict[str, Any],
+    preview: dict[str, Any],
+    target: Target,
+    provenance: dict[str, Any],
+) -> Action:
+    now = datetime.now(UTC)
+    return Action(
+        id=uuid.uuid7(),
+        kind=name,
+        tier=KINDS[name].tier,
+        args=args,
+        args_hash=_hash(args),
+        preview=preview,
+        expires_at=now + timedelta(minutes=PROPOSAL_TTL_MINUTES),
+        updated_at=now,
+        target=target,
+        provenance={
+            **provenance,
+            "question": ctx.question[:400],  # stored as the watch's utterance on confirm
+            "lang": ctx.lang,  # the card's language: the result message speaks it too
+        },
+    )
 
 
 def _command(ctx: Ctx, name: str, args: dict[str, Any], pending: Pending):
@@ -339,10 +354,96 @@ async def _draft_preference(ctx: Ctx, args: dict[str, Any]):
     return dict(args), preview, Target(key="settings.notifications"), told
 
 
+def _day(iso: str, lang: str) -> str:
+    d = datetime.fromisoformat(iso)
+    return f"{d.day}/{d.month}" if lang == "vi" else f"{d:%b} {d.day}"
+
+
+FINAL = ("Không hoàn tác được.", "This cannot be undone.")
+
+
+async def _draft_start_plan(ctx: Ctx, args: dict[str, Any]):
+    ids = args.get("actions")
+    if (
+        not isinstance(ids, list)
+        or not all(isinstance(i, str) for i in ids)
+        or set(args) - {"actions"}
+    ):
+        return _error("invalid call: actions is a list of advice ids", "start_plan")
+    ids = list(dict.fromkeys(ids))
+    out, ok, ms = await tool_client.call(ctx, "start_plan", {"actions": ids}, dry_run=True)
+    if not ok:
+        return out, ok, ms
+    d = out.data
+    kwh, vnd = _num(d["target_kwh"], ctx.lang), _amount(d["target_vnd"], "vnd", ctx.lang)
+    end = _day(d["end_on"], ctx.lang)
+    preview = {
+        "title": vi(ctx, "Bắt đầu kế hoạch tiết kiệm", "Start a savings plan"),
+        "actions": d.get("actions", []),
+        "before": None,
+        "after": vi(
+            ctx,
+            f"Đến {end}, tiết kiệm khoảng {kwh} kWh ≈ {vnd}",
+            f"Until {end}, save about {kwh} kWh ≈ {vnd}",
+        ),
+        "end_on": d["end_on"],
+        "target_kwh": d["target_kwh"],
+        "target_vnd": d["target_vnd"],
+    }
+    told = {k: d[k] for k in ("end_on", "target_kwh", "target_vnd")}
+    return {"actions": ids}, preview, Target(key="plan"), told
+
+
+async def _draft_stop_plan(ctx: Ctx, args: dict[str, Any]):
+    # The model names no plan: the card stops the one running now, and only that one.
+    out, ok, ms = await tool_client.call(ctx, "stop_plan", {}, dry_run=True)
+    if not ok:
+        return out, ok, ms
+    d = out.data
+    end = _day(d["end_on"], ctx.lang)
+    preview = {
+        "title": vi(ctx, "Dừng kế hoạch tiết kiệm", "Stop the savings plan"),
+        "before": vi(ctx, f"Đang chạy đến {end}", f"Running until {end}"),
+        "after": vi(ctx, "Đã dừng", "Stopped"),
+        "note": vi(ctx, *FINAL),
+        "days_measured": d.get("days_measured"),
+    }
+    told = {"end_on": d["end_on"], "days_measured": d.get("days_measured")}
+    plan_id = d["plan_id"]
+    return {"plan_id": plan_id}, preview, Target(key="plan.record", params={"id": plan_id}), told
+
+
+async def _draft_alert_feedback(ctx: Ctx, args: dict[str, Any]):
+    alert_id = args.get("alert_id")
+    if not isinstance(alert_id, str) or set(args) - {"alert_id"}:
+        return _error("invalid call: alert_id from alerts", "alert_feedback")
+    out, ok, ms = await tool_client.call(
+        ctx, "alert_feedback", {"alert_id": alert_id}, dry_run=True
+    )
+    if not ok:
+        return out, ok, ms
+    preview = {
+        "title": vi(ctx, "Cảnh báo này không phải bất thường", "This alert was not a problem"),
+        "kind": out.data.get("kind"),
+        "before": None,
+        "after": vi(
+            ctx,
+            "Wappi sẽ bớt nhạy với loại cảnh báo này cho cả nhà",
+            "Alerts of this kind become less sensitive for the whole home",
+        ),
+        "note": vi(ctx, *FINAL),
+    }
+    told = {"kind": out.data.get("kind"), "for": "the whole home"}
+    return {"alert_id": alert_id}, preview, Target(key="alerts"), told
+
+
 DRAFTS = {
     "create_watch": _draft_create_watch,
     "cancel_watch": _draft_cancel_watch,
     "set_notification_preference": _draft_preference,
+    "start_plan": _draft_start_plan,
+    "stop_plan": _draft_stop_plan,
+    "alert_feedback": _draft_alert_feedback,
 }
 
 # ---- confirm, cancel, undo ----
@@ -351,6 +452,9 @@ RESOURCES = {
     "create_watch": [Resource.watches],
     "cancel_watch": [Resource.watches],
     "set_notification_preference": [Resource.notification_prefs],
+    "start_plan": [Resource.plan],
+    "stop_plan": [Resource.plan],
+    "alert_feedback": [Resource.alerts],
 }
 GONE = "unknown watch_id; call list_watches"  # energy's answer for an alert that is not there
 # energy's refusals (core create_watch/cancel_watch) as the contract's codes
@@ -360,6 +464,9 @@ _CODES = {
     "duplicate_watch": ErrorCode.duplicate,
     "needs_hourly": ErrorCode.needs_hourly,
     GONE: ErrorCode.not_found,
+    "plan_exists": ErrorCode.plan_exists,
+    NO_PLAN: ErrorCode.not_found,
+    NO_ALERT: ErrorCode.not_found,
 }
 MESSAGES = {
     ("create_watch", "succeeded"): ("Đã đặt cảnh báo: {after}.", "Alert set: {after}."),
@@ -367,6 +474,13 @@ MESSAGES = {
     ("cancel_watch", "succeeded"): ("Đã huỷ cảnh báo {label}.", "Alert {label} cancelled."),
     ("set_notification_preference", "succeeded"): ("{title}: {after}.", "{title}: {after}."),
     ("set_notification_preference", "undone"): ("{title}: {before}.", "{title}: {before}."),
+    ("start_plan", "succeeded"): ("Đã bắt đầu kế hoạch. {after}.", "Plan started. {after}."),
+    ("start_plan", "undone"): ("Đã huỷ kế hoạch vừa bắt đầu.", "The new plan is withdrawn."),
+    ("stop_plan", "succeeded"): ("Đã dừng kế hoạch tiết kiệm.", "The savings plan is stopped."),
+    ("alert_feedback", "succeeded"): (
+        "Đã ghi nhận. Wappi sẽ bớt nhạy với loại cảnh báo này.",
+        "Noted. Alerts of this kind become less sensitive.",
+    ),
     "cancelled": ("Đã bỏ qua đề xuất.", "Proposal dismissed."),
     "expired": ("Đề xuất đã hết hạn, hãy hỏi lại Wappi.", "Expired; ask Wappi again."),
     "failed": ("Chưa làm được việc này.", "This could not be done."),
@@ -386,6 +500,12 @@ FAILED = {
     ErrorCode.duplicate: ("Cảnh báo này đã có.", "This alert already exists."),
     ErrorCode.too_many: ("Đã đủ số cảnh báo tối đa.", "You have the most alerts allowed."),
     ErrorCode.not_found: ("Không còn cảnh báo này.", "This alert no longer exists."),
+    ErrorCode.plan_exists: ("Bạn đang có một kế hoạch chạy.", "A plan is already running."),
+    ("start_plan", ErrorCode.too_many): (
+        "Một kế hoạch có tối đa 3 việc.",
+        "A plan has 3 actions at most.",
+    ),
+    ("stop_plan", ErrorCode.not_found): ("Không có kế hoạch nào đang chạy.", "No plan is running."),
 }
 
 
@@ -395,13 +515,22 @@ def _lang(a: Action) -> str:
 
 def _message(a: Action) -> str:
     i = 0 if _lang(a) == "vi" else 1
-    if a.status in (ActionStatus.failed, ActionStatus.proposed) and a.error in FAILED:
-        return FAILED[a.error][i]
+    failed = FAILED.get((a.kind, a.error)) or FAILED.get(a.error)
+    if a.status in (ActionStatus.failed, ActionStatus.proposed) and failed:
+        return failed[i]
     template = MESSAGES.get((a.kind, a.status.value)) or MESSAGES.get(a.status.value)
     return template[i].format(**{k: v or "" for k, v in a.preview.items()}) if template else ""
 
 
-def _result(a: Action) -> ActionResult:
+def _follow_up(actions: list[dict], a: Action) -> Action | None:
+    """The proposal this action's result offered, as stored with the answer (`actions`)."""
+    follow = (a.result or {}).get("follow_up")
+    stored = next((x for x in actions if x["id"] == follow), None)
+    return Action.model_validate(stored) if stored else None
+
+
+def _result(a: Action, actions: list[dict] = ()) -> ActionResult:
+    """`actions`: the answer's stored actions, read before a commit or rollback expires them."""
     done = a.status in (ActionStatus.succeeded, ActionStatus.undone)
     return ActionResult(
         id=a.id,
@@ -412,6 +541,7 @@ def _result(a: Action) -> ActionResult:
         resources=RESOURCES[a.kind] if done else [],
         message=_message(a),
         error=a.error,
+        follow_up=_follow_up(actions, a) if a.status == ActionStatus.succeeded else None,
     )
 
 
@@ -439,14 +569,16 @@ async def _locked(
     return m, Action.model_validate(found)
 
 
-async def _save(s: AsyncSession, m: Message, a: Action) -> None:
-    a.updated_at = datetime.now(UTC)
-    stored = a.model_dump(mode="json")
-    m.reply = {
-        **m.reply,
-        "actions": [stored if x["id"] == stored["id"] else x for x in m.reply["actions"]],
-    }
+async def _save(s: AsyncSession, m: Message, *changed: Action) -> list[dict]:
+    """Store the changed actions and commit; the answer's actions as saved."""
+    stored = {}
+    for a in changed:
+        a.updated_at = datetime.now(UTC)
+        stored[str(a.id)] = a.model_dump(mode="json")
+    actions = [stored.get(x["id"], x) for x in m.reply["actions"]]
+    m.reply = {**m.reply, "actions": actions}
     await s.commit()
+    return actions
 
 
 def _forbidden(member: Member, a: Action) -> ErrorCode | None:
@@ -489,16 +621,24 @@ async def _run(
         except AppError:
             return {}, tool_client.UNAVAILABLE
         return {"field": field, "value": value, "previous": changed["previous"][field]}, None
+    discard = False
     if a.kind == "create_watch" and undo:
         name, args, sql = "cancel_watch", {"watch_id": a.result["watch_id"]}, None
+    elif a.kind == "start_plan" and undo:
+        name, args, sql = "stop_plan", {"plan_id": a.result["plan_id"]}, None
+        discard = True  # no frozen day yet: removed, not kept as an empty stopped plan
     else:
         name, args = a.kind, dict(a.args)
         sql = args.pop("sql", None)
-    out, ok, _ = await tool_client.call(ctx, name, args, key, sql=sql)
+    out, ok, _ = await tool_client.call(ctx, name, args, key, sql=sql, discard=discard)
     d = out.data if isinstance(out.data, dict) else {}
     if not ok:
         return {"error": str(d.get("error")), "value_now": d.get("value_now")}, str(d.get("error"))
-    keep = ("watch_id", "label", "condition", "value_now", "last_day")
+    keep = (
+        *("watch_id", "label", "condition", "value_now", "last_day"),
+        *("plan_id", "end_on", "target_kwh", "target_vnd", "budget_vnd", "discarded"),
+        *("alert_id", "kind"),
+    )
     result = {k: d[k] for k in keep if k in d}
     if out.widgets:
         result["widget"] = out.widgets[0].model_dump(mode="json")
@@ -514,8 +654,9 @@ async def confirm(s: AsyncSession, member: Member, action_id: uuid.UUID) -> Acti
     m, a = await _locked(s, member, action_id)
     now = datetime.now(UTC)
     if a.status == ActionStatus.succeeded:
+        out = _result(a, m.reply["actions"])  # a double tap or a retry: the same answer
         await s.rollback()
-        return _result(a)  # a double tap or a retried request: the same answer
+        return out
     if a.status == ActionStatus.executing and now - (a.updated_at or now) < STUCK:
         await s.rollback()
         raise ConflictError("This action is still running", code="action_running")
@@ -555,11 +696,47 @@ async def confirm(s: AsyncSession, member: Member, action_id: uuid.UUID) -> Acti
         a.status, a.result = ActionStatus.succeeded, result
         if a.kind == "create_watch":
             a.target = Target(key="alerts", params={"watch": result["watch_id"]})
+        if a.kind == "start_plan":
+            a.target = Target(key="plan.record", params={"id": result["plan_id"]})
         if KINDS[a.kind].undoable:
-            a.undo = {"until": (now + UNDO_FOR).isoformat()}
+            a.undo = {"until": (now + UNDO_WINDOW.get(a.kind, UNDO_FOR)).isoformat()}
     _record(s, m, a.kind, a.args, error is None, a.args.get("sql"))  # each call keeps its SQL
-    await _save(s, m, a)
-    return _result(a)
+    saved = await _save(s, m, a)
+    if a.kind == "start_plan" and a.status == ActionStatus.succeeded:
+        follow = await _budget(member, a)  # a dry run: no row held while energy answers
+        if follow is not None:
+            m, a = await _locked(s, member, action_id)
+            if a.status != ActionStatus.succeeded:  # undone meanwhile: no budget to offer
+                await s.rollback()
+                return _result(a)
+            m.reply = {**m.reply, "actions": [*m.reply["actions"], follow.model_dump(mode="json")]}
+            a.result = {**(a.result or {}), "follow_up": str(follow.id)}
+            saved = await _save(s, m, a)
+    return _result(a, saved)
+
+
+async def _budget(member: Member, a: Action) -> Action | None:
+    """After a plan starts, a NEW proposal (research.md 4): tell me when this cycle's bill passes
+    what it would be if the plan saves what it aims to. The running bill, not the forecast: the
+    forecast does not know the plan yet, so it starts above this line and would alert at once."""
+    budget, end = a.result.get("budget_vnd"), a.result.get("end_on")
+    if not budget or budget <= 0:
+        return None
+    ctx = _ctx(member, a)
+    args = {
+        "metric": "bill_vnd",
+        "op": "gt",
+        "threshold": budget,
+        "label": vi(ctx, "Tiền điện kỳ này", "This cycle's bill"),
+        "ends_on": end,
+    }
+    drafted = await _draft_create_watch(ctx, args)
+    if isinstance(drafted[0], Outcome):
+        return None  # an equal alert exists, or energy is away: no offer, the plan stands
+    stored, preview, target, _ = drafted
+    preview["title"] = vi(ctx, "Đặt ngân sách", "Set a budget")
+    provenance = {"source": "follow_up", "after": str(a.id), "after_untrusted_read": False}
+    return _proposal(ctx, "create_watch", stored, preview, target, provenance)
 
 
 async def cancel(s: AsyncSession, member: Member, action_id: uuid.UUID) -> ActionResult:
@@ -592,13 +769,18 @@ async def undo(s: AsyncSession, member: Member, action_id: uuid.UUID) -> ActionR
         await s.rollback()
         raise ConflictError("You may no longer change this", code="action_forbidden")
     result, error = await _run(member, a, undo=True)
-    if error and error != GONE:  # an alert the user removed already is undone too
+    if error and error not in (GONE, NO_PLAN):  # removed or stopped already: undone too
         await s.rollback()
         raise ConflictError("The undo did not go through; try again", code="undo_failed")
     a.status = ActionStatus.undone
     a.result = {**(a.result or {}), "undo": result}
+    follow = _follow_up(m.reply["actions"], a)
+    if follow is not None and follow.status == ActionStatus.proposed:
+        follow.status = ActionStatus.cancelled  # a budget for a plan that is gone
+    else:
+        follow = None
     _record(s, m, f"{a.kind}:undo", a.args, True, None)  # the undo runs no query
-    await _save(s, m, a)
+    await _save(s, m, a, *([follow] if follow is not None else []))
     return _result(a)
 
 

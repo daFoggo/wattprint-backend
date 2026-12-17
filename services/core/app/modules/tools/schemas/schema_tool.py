@@ -17,6 +17,7 @@ class ToolIn(BaseModel):
     question: str = ""
     dry_run: bool = False  # check a write and answer what it would do; save nothing
     sql: str | None = None  # a custom watch's propose-time query: confirm skips text2sql
+    discard: bool = False  # undo of start_plan: stop_plan deletes a plan with no frozen day
     args: dict[str, Any] = Field(default_factory=dict)
 
 

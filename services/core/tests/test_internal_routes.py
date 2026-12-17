@@ -98,6 +98,38 @@ async def test_weekly_summary_sums_the_two_weeks_before_the_named_one(client, ma
     assert r.json()["kwh_last"] == pytest.approx(0.2, rel=0.05) and r.json()["kwh_before"] == 0
 
 
+async def test_weekly_summary_adds_the_asking_members_running_plan(client, make_member):
+    me = await make_member("owner")
+    housemate = await make_member("member", home_id=me.home_id)
+    today = datetime.now(UTC).date()
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text(
+                "INSERT INTO public.tb_savings_plan (user_id, home_id, start_on, end_on, "
+                "model_version, sigma, bias, forecast_kwh, actions, days) VALUES (:u, :h, :a, :b, "
+                "'v', 0.5, 0, 400, CAST(:acts AS jsonb), CAST(:days AS jsonb))"
+            ),
+            {
+                "u": me.user_id,
+                "h": me.home_id,
+                "a": today - timedelta(days=3),
+                "b": today + timedelta(days=9),
+                "acts": '[{"kwh": 6, "amount": 18000}]',
+                "days": '{"2026-12-01": {"expected": 10, "actual": 8}, '
+                '"2026-12-02": {"expected": 10, "actual": 9}}',
+            },
+        )
+    url = f"/api/v1/internal/homes/{me.home_id}/weekly-summary?week=2026-W47"
+    plan = (await client.get(f"{url}&user_id={me.user_id}", headers=KEY)).json()["plan"]
+    assert (plan["saved_kwh"], plan["target_kwh"], plan["verdict"]) == (3.0, 6.0, "saving")
+    assert plan["days_left"] in (9, 10)  # today counts; ICT may be a day ahead of UTC
+    # plans are per person: the housemate's summary, and the home's, have none
+    assert (
+        "plan" not in (await client.get(f"{url}&user_id={housemate.user_id}", headers=KEY)).json()
+    )
+    assert "plan" not in (await client.get(url, headers=KEY)).json()
+
+
 @pytest.mark.parametrize("week", ["2026-47", "x", "2026-W99", "2026-W00"])
 async def test_weekly_summary_refuses_a_bad_week(client, week):
     r = await client.get(

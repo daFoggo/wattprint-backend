@@ -10,7 +10,7 @@ Danh sách xuất khẩu và phụ thuộc dưới đây đọc từ `api.py` v�
 | `billing` | `/billing` | Biểu giá bậc thang, hóa đơn kỳ này và lịch sử, dự báo cuối kỳ, dự báo theo thiết bị | `energy`, `expect`, `home`, `ops` |
 | `expect` | `/expected` | Mô hình mức dùng kỳ vọng theo giờ (LightGBM), khoảng P10–P90 | `energy`, `home`, `ops` |
 | `insight` | `/insights` | Cảnh báo, so sánh nhóm nhà (chỉ khi có ít nhất `MIN_COHORT_HOMES` nhà), lệnh theo dõi (`watch`), kế hoạch tiết kiệm; có worker nền | `billing`, `energy`, `expect`, `home`, `nilm`, `ops` |
-| `tools` | không có (chỉ `/internal/tools/{name}`) | 15 công cụ năng lượng của Wappi (`run_tool`, widget); `copilot` gọi, ghi có `Idempotency-Key` | `billing`, `energy`, `expect`, `home`, `insight` |
+| `tools` | không có (chỉ `/internal/tools/{name}`) | Các công cụ năng lượng của Wappi (đọc, và ghi: watch, kế hoạch, phản hồi cảnh báo) (`run_tool`, widget); `copilot` gọi, ghi có `Idempotency-Key` | `billing`, `energy`, `expect`, `home`, `insight` |
 | `nilm` | không có | Mô hình tách tải từng thiết bị, điểm số từng loại thiết bị; có worker nền (PyTorch) | `energy`, `ops` |
 | `ops` | không có (router đăng ký nhưng rỗng) | Nạp số đo và ước tính (`ingest_readings`, `ingest_estimates`), kịch bản demo | không import mô-đun nào |
 

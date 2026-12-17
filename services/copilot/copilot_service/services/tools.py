@@ -271,7 +271,7 @@ LOCAL: dict[str, tuple[Tool, dict]] = {
         ),
     ),
 }
-# The energy tools' specs are a copy (energy_tool_specs.json); the 15 run in energy.
+# The energy tools' specs are a copy (energy_tool_specs.json); they run in energy.
 SPECS = ENERGY_SPECS + [spec for _, spec in LOCAL.values()]
 
 

@@ -1,6 +1,6 @@
 """What every tool call shares: its context, its outcome and the specs the model is shown.
 
-The 15 energy tools run in energy (`POST /internal/tools/{name}`); only their specs are copied here
+The energy tools run in energy (`POST /internal/tools/{name}`); only their specs are copied here
 (energy_tool_specs.json, equal to energy's registry: tests/contract/test_tool_specs.py).
 """
 

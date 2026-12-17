@@ -39,7 +39,9 @@ async def _queue(user_id: uuid.UUID, year: int, week: int, now: datetime) -> Non
     if home_id is None:  # no home, no summary (and no 422 from energy)
         return
     r = await clients.energy().request(
-        "GET", f"/internal/homes/{home_id}/weekly-summary", params={"week": f"{year}-W{week:02d}"}
+        "GET",
+        f"/internal/homes/{home_id}/weekly-summary",
+        params={"week": f"{year}-W{week:02d}", "user_id": str(user_id)},  # their plan, if any
     )
     r.raise_for_status()
     summary = r.json()

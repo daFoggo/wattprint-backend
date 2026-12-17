@@ -7,6 +7,7 @@ from .plans import (
     freeze_plans,
     plan_basis,
     plan_history,
+    progress,
     stop_plan,
     visible_plan,
 )
@@ -32,6 +33,7 @@ __all__ = [
     "freeze_plans",
     "plan_history",
     "plan_basis",
+    "progress",
     "stop_plan",
     "visible_plan",
     "CohortView",

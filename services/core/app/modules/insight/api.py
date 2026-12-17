@@ -5,6 +5,7 @@ from .models import (
     DeviceCycle,
     ForecastSnapshot,
     SavingsMeasure,
+    SavingsPlan,
     ScopeToken,
     Suggestion,
     SuggestionFeedback,
@@ -13,15 +14,19 @@ from .models import (
 from .services import (
     cancel_watch,
     cohort_for,
+    create_plan,
     create_watch,
+    current_plan,
     forget_fine_watches,
     forget_member,
     forget_user,
     list_alerts,
     list_watches,
+    progress,
     prune_scope_tokens,
+    record_feedback,
 )
-from .utils import WatchError
+from .utils import PlanError, WatchError
 
 __all__ = [
     "MIN_COHORT_HOMES",
@@ -30,18 +35,24 @@ __all__ = [
     "DeviceCycle",
     "ForecastSnapshot",
     "SavingsMeasure",
+    "SavingsPlan",
     "ScopeToken",
     "Suggestion",
     "SuggestionFeedback",
+    "PlanError",
     "Watch",
     "WatchError",
     "cancel_watch",
     "cohort_for",
+    "create_plan",
     "create_watch",
+    "current_plan",
     "forget_fine_watches",
     "forget_member",
     "forget_user",
     "list_alerts",
     "list_watches",
+    "progress",
     "prune_scope_tokens",
+    "record_feedback",
 ]

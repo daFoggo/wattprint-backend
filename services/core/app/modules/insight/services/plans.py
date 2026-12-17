@@ -243,6 +243,36 @@ async def create_plan(
     return plan
 
 
+def progress(plan: Any, today: date) -> dict[str, Any]:
+    """How a plan does so far, as the plan page reads it: its frozen days summed, the kWh saved
+    against the 2-sigma band of that many days (`saving`, `more`, or `early` inside it), priced
+    at the rate its actions were priced at."""
+    days = (plan.days or {}).values()
+    n = len(days)
+    expected = sum(d["expected"] for d in days)
+    actual = sum(d["actual"] for d in days)
+    saved = expected - actual
+    target_kwh = sum(float(a["kwh"]) for a in plan.actions)
+    target_vnd = sum(float(a["amount"]) for a in plan.actions)
+    band = 2 * float(plan.sigma) * math.sqrt(n) if plan.sigma is not None and n else None
+    verdict = "early" if band is None or abs(saved) <= band else "saving" if saved > 0 else "more"
+    return {
+        "plan_id": str(plan.id),
+        "start_on": plan.start_on.isoformat(),
+        "end_on": plan.end_on.isoformat(),
+        "days_measured": n,
+        "days_left": max(0, (plan.end_on - today).days + 1),  # today counts
+        "expected_kwh": round(expected, 2),
+        "actual_kwh": round(actual, 2),
+        "saved_kwh": round(saved, 2),
+        "saved_vnd": round(saved * target_vnd / target_kwh) if target_kwh else None,
+        "band_kwh": None if band is None else round(band, 2),
+        "verdict": verdict,
+        "target_kwh": round(target_kwh, 2),
+        "target_vnd": round(target_vnd),
+    }
+
+
 async def stop_plan(s: AsyncSession, user_id: uuid.UUID, home_id: uuid.UUID, now: datetime) -> bool:
     plan = await current_plan(s, user_id, home_id)
     if plan is None:

@@ -1,4 +1,4 @@
-"""The 15 energy tools over HTTP: POST /internal/tools/{name} on energy (spec M4, R3/R4)."""
+"""The energy tools over HTTP: POST /internal/tools/{name} on energy (spec M4, R3/R4)."""
 
 import logging
 import time
@@ -74,10 +74,11 @@ async def call(
     *,
     dry_run: bool = False,
     sql: str | None = None,
+    discard: bool = False,
 ) -> tuple[Outcome, bool, int]:
     """(outcome, ok, ms) like the in-process run_tool; `key` = <reply_id>:<round>:<index> or
     action:<id>. `dry_run` checks a write and saves nothing; `sql` is a custom watch's query
-    made when it was proposed."""
+    made when it was proposed; `discard` (undo of start_plan) deletes a plan with no day yet."""
     if ctx.read_only and name in WRITES:
         return Outcome({"error": READ_ONLY}, name), False, 0
     started = time.monotonic()
@@ -90,6 +91,7 @@ async def call(
         "question": ctx.question,
         "dry_run": dry_run,
         "sql": sql,
+        "discard": discard,
         "args": args,
     }
     try:

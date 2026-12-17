@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import text
 
 from app.database import SessionLocal
-from app.modules.tools.api import TOOLS, Ctx, run_tool
+from app.modules.tools.api import TOOLS, WRITES, Ctx, run_tool
 
 SVC = {"x-service-key": "svc-key"}
 URL = "/api/v1/internal/tools/{}"
@@ -25,6 +25,7 @@ READS = {
     "standby": {},
     "propose_plan": {"actions": ["nope.x"]},
     "list_watches": {},
+    "plan_progress": {},
 }
 WATCH = {"metric": "power_w", "op": "gt", "threshold": 1, "label": "x"}
 
@@ -33,8 +34,8 @@ def body(me, name, args, **extra):
     return {"home_id": str(me.home_id), "user_id": str(me.user_id), "args": args, **extra}
 
 
-def test_the_endpoint_covers_the_15_energy_tools():
-    assert set(READS) | {"create_watch", "cancel_watch"} == set(TOOLS) - {
+def test_the_endpoint_covers_the_energy_tools():
+    assert set(READS) | WRITES == set(TOOLS) - {
         "query_data",
         "search_documents",
     }
@@ -79,7 +80,7 @@ async def test_a_write_runs_once_per_key(client, make_member):
 
 async def test_a_write_without_a_key_is_422(client, make_member):
     me = await make_member("owner")
-    for name in ("create_watch", "cancel_watch"):
+    for name in WRITES:
         r = await client.post(URL.format(name), headers=SVC, json=body(me, name, {}))
         assert r.status_code == 422
 

@@ -67,6 +67,27 @@ def test_weekly_text_compares_with_the_week_before_and_skips_missing_parts():
     assert "tuần trước" not in body and "Kỳ này" not in body and "cảnh báo" not in body
 
 
+def test_weekly_text_says_how_the_running_plan_does():
+    base = {"kwh_last": 10.0, "kwh_before": 0, "bill_kwh": None, "bill_amount_vnd": None,
+            "open_alerts": 0}  # fmt: skip
+    plan = {"days_measured": 6, "days_left": 9, "saved_kwh": 4.2, "target_kwh": 38.2,
+            "verdict": "saving"}  # fmt: skip
+
+    def line(**over):
+        return weekly_summary_text({**base, "plan": {**plan, **over}}, "Nhà A")[1].split("\n")[-1]
+
+    assert line() == "Kế hoạch tiết kiệm: đã bớt khoảng 4,2 kWh, mục tiêu 38,2 kWh, còn 9 ngày."
+    assert line(verdict="more", saved_kwh=-3.0) == (
+        "Kế hoạch tiết kiệm: dùng nhiều hơn dự kiến khoảng 3,0 kWh, còn 9 ngày."
+    )
+    assert line(verdict="early") == (
+        "Kế hoạch tiết kiệm: chưa thấy khác biệt rõ so với dự kiến, còn 9 ngày."
+    )
+    assert line(days_measured=0) == "Kế hoạch tiết kiệm đang chạy, chưa có ngày nào đo xong."
+    assert line(days_left=0).endswith("kỳ kế hoạch đã hết.")
+    assert "Kế hoạch" not in weekly_summary_text(base, "Nhà A")[1]
+
+
 def test_a_device_anomaly_names_the_device_and_the_usual():
     p = {"signal": "long_run", "value": 190, "usual": 100, "excess_vnd": 2700.0, "at": AT}
     subject, body = alert_text("device_anomaly", p, "Washing Machine")

@@ -29,13 +29,19 @@ from app.modules.energy.api import device_breakdown, stored_weather, weather_at
 from app.modules.expect.api import expected, hourly_actual
 from app.modules.home.api import Device, Home, Province
 from app.modules.insight.api import (
+    Alert,
+    PlanError,
     Watch,
     WatchError,
     cancel_watch,
     cohort_for,
+    create_plan,
     create_watch,
+    current_plan,
     list_alerts,
     list_watches,
+    progress,
+    record_feedback,
 )
 
 from ..schemas import (
@@ -44,6 +50,7 @@ from ..schemas import (
     ForecastWidget,
     PeersWidget,
     PlanAction,
+    PlanProgressWidget,
     PlanWidget,
     Slice,
     StandbyWidget,
@@ -74,6 +81,8 @@ class Ctx:
     # A custom watch's query made at propose time. It is never a tool argument, so the model
     # cannot supply it; only the service-key route sets it.
     sql: str | None = None
+    # Undo of start_plan: stop_plan deletes a plan with no frozen day. Never a tool argument.
+    discard: bool = False
 
 
 @dataclass
@@ -596,6 +605,7 @@ async def alerts(ctx: Ctx) -> Outcome:
     return Outcome(
         data=[
             {
+                "alert_id": str(a.id),  # what alert_feedback takes
                 "kind": a.kind,
                 "severity": a.severity,
                 **_when(ctx, a),
@@ -686,16 +696,23 @@ async def standby(ctx: Ctx, nights: int = 14) -> Outcome:
 MAX_PLAN_ACTIONS = 3  # the plan page's limit
 
 
-async def propose_plan(ctx: Ctx, actions: list[str]) -> Outcome:
-    """Up to three of today's device advice, by `device_forecast` id, for the plan page to start:
-    the figures are the advice's own, nothing is saved (the user starts the plan there)."""
+async def _advice(ctx: Ctx) -> dict[str, tuple[Any, Any]] | Outcome:
+    """Today's device advice by its `device_forecast` id: (device, advice)."""
     try:
         got = await device_forecasts(ctx.session, ctx.home_id, ctx.now)
     except LookupError:
         return Outcome({"error": "the home has no tariff plan"}, "plan")
-    offer = {
+    return {
         f"{d.device_id}.{a.key}": (d, a) for d in (got.devices if got else []) for a in d.advice
     }
+
+
+async def propose_plan(ctx: Ctx, actions: list[str]) -> Outcome:
+    """Up to three of today's device advice, by `device_forecast` id, for the plan page to start:
+    the figures are the advice's own, nothing is saved (the user starts the plan there)."""
+    offer = await _advice(ctx)
+    if isinstance(offer, Outcome):
+        return offer
     picked = [offer[i] for i in dict.fromkeys(actions) if i in offer][:MAX_PLAN_ACTIONS]
     if not picked:
         return Outcome(
@@ -727,6 +744,143 @@ async def propose_plan(ctx: Ctx, actions: list[str]) -> Outcome:
         sources=["nilm", "model", "tariff"],
         widgets=[PlanWidget(actions=rows, kwh=kwh, vnd=vnd)],
     )
+
+
+# A plan action's label as the plan page stores it (its own words come from the client's locale).
+ADVICE = {
+    "fewer_runs": ("Chạy ít lần hơn", "Fewer runs"),
+    "kettle_fill": ("Chỉ đun lượng nước cần dùng", "Boil only the water you need"),
+    "fridge_check": ("Kiểm tra tủ lạnh", "Check the fridge"),
+    "heater_setpoint": ("Hạ nhiệt độ bình nóng lạnh", "Lower the heater's setting"),
+    "heater_earlier_off": ("Tắt bình nóng lạnh sớm hơn", "Switch the heater off earlier"),
+}
+NO_PLAN = "no active plan: the user can start one (device_forecast, then propose_plan)"
+NO_ALERT = "unknown alert_id; call alerts"
+
+
+def _plan_view(p: dict[str, Any]) -> dict[str, Any]:
+    keep = ("plan_id", "start_on", "end_on", "days_measured", "target_kwh", "target_vnd")
+    return {k: p[k] for k in keep}
+
+
+async def start_plan_tool(ctx: Ctx, actions: list[str]) -> Outcome:
+    """Start the user's savings plan today from 1-3 advice ids: every figure is the server's own
+    (the advice's kWh and VND, the cycle's model), the model only names the ids."""
+    trace = vi(ctx, "Bắt đầu kế hoạch tiết kiệm", "Start a savings plan")
+    if ctx.user_id is None:
+        return Outcome({"error": "no user"}, trace)
+    ids = list(dict.fromkeys(actions))
+    if len(ids) > MAX_PLAN_ACTIONS:
+        return Outcome({"error": "too_many", "detail": "a plan has 1 to 3 actions"}, trace)
+    offer = await _advice(ctx)
+    if isinstance(offer, Outcome):
+        return Outcome(offer.data, trace)
+    unknown = [i for i in ids if i not in offer]
+    if not ids or unknown:
+        error = "not advice now: call device_forecast and pass its advice ids"
+        return Outcome({"error": error, "unknown": unknown}, trace)
+    rows = [
+        {
+            "device_id": d.device_id,
+            "key": a.key,
+            "label": f"{d.name}: {ADVICE.get(a.key, (a.key, a.key))[ctx.lang != 'vi']}"[:200],
+            "kwh": float(a.saved_kwh),
+            "amount": float(a.saved_amount),
+            "baseline": _f(d.explain.usual_kwh_day) if d.explain else None,
+            "watts": None,
+        }
+        for d, a in (offer[i] for i in ids)
+    ]
+    try:
+        plan = await create_plan(
+            ctx.session,
+            ctx.user_id,
+            ctx.home_id,
+            start_on=_today(ctx),
+            actions=rows,
+            now=ctx.now,
+        )
+        f = await forecast_bill(ctx.session, ctx.home_id, ctx.now)
+    except PlanError as e:
+        await ctx.session.rollback()
+        return Outcome({"error": e.code, "detail": str(e)}, trace)
+    except LookupError:
+        await ctx.session.rollback()
+        return Outcome({"error": "the home has no tariff plan"}, trace)
+    view = _plan_view(progress(plan, _today(ctx)))  # built before the end: a rollback expires it
+    # The follow-up alert's threshold: the cycle's bill if the plan saves what it aims to.
+    budget = round(float(f.amount) - view["target_vnd"], -3) if f else None
+    if ctx.dry_run:
+        await ctx.session.rollback()
+        data = {"would_start": True, **{k: v for k, v in view.items() if k != "plan_id"}}
+    else:
+        await ctx.session.commit()
+        data = {"started": True, **view, "budget_vnd": budget}
+    return Outcome(data, trace, tier="estimated", sources=["nilm", "model", "tariff"])
+
+
+async def plan_progress(ctx: Ctx) -> Outcome:
+    trace = vi(ctx, "Tiến độ kế hoạch tiết kiệm", "Savings plan progress")
+    plan = ctx.user_id and await current_plan(ctx.session, ctx.user_id, ctx.home_id)
+    if not plan:
+        return Outcome({"note": NO_PLAN}, trace)
+    p = progress(plan, _today(ctx))
+    return Outcome(
+        data={**p, "actions": [a["label"] for a in plan.actions]},
+        detail=trace,
+        tier="estimated",
+        sources=["meter", "model"],
+        widgets=[
+            PlanProgressWidget(
+                id=p["plan_id"],
+                **{k: p[k] for k in PlanProgressWidget.model_fields if k not in ("kind", "id")},
+            )
+        ],
+    )
+
+
+async def stop_plan_tool(ctx: Ctx, plan_id: str | None = None) -> Outcome:
+    """Stop the user's running plan (only `plan_id` when given). With `ctx.discard` (an undo
+    right after start_plan) a plan with no frozen day is deleted: it has nothing to look back on."""
+    trace = vi(ctx, "Dừng kế hoạch tiết kiệm", "Stop the savings plan")
+    plan = ctx.user_id and await current_plan(ctx.session, ctx.user_id, ctx.home_id)
+    if not plan or (plan_id is not None and str(plan.id) != plan_id):
+        return Outcome({"error": NO_PLAN}, trace)
+    view = _plan_view(progress(plan, _today(ctx)))
+    if ctx.dry_run:
+        return Outcome({"would_stop": True, **view}, trace)
+    # Locked and read again: the hourly freeze may have added a day, the web may have stopped it.
+    await ctx.session.refresh(plan, with_for_update=True)
+    if plan.status != "active":
+        await ctx.session.rollback()
+        return Outcome({"error": NO_PLAN}, trace)
+    discarded = ctx.discard and not plan.days
+    if discarded:
+        await ctx.session.delete(plan)
+    else:
+        plan.status, plan.stopped_at = "stopped", ctx.now  # this row, never a newer plan
+    await ctx.session.commit()
+    return Outcome({"stopped": True, "discarded": discarded, "plan_id": view["plan_id"]}, trace)
+
+
+async def alert_feedback(ctx: Ctx, alert_id: str) -> Outcome:
+    """The user says an alert was not a problem: alerts of its kind get less eager for the whole
+    home (insight `sensitivity`)."""
+    trace = vi(ctx, "Ghi nhận cảnh báo không phải bất thường", "Mark an alert as not a problem")
+    try:
+        aid = uuid.UUID(alert_id)
+    except ValueError:
+        return Outcome({"error": NO_ALERT}, trace)
+    kind = await ctx.session.scalar(
+        select(Alert.kind).where(Alert.id == aid, Alert.home_id == ctx.home_id)
+    )
+    if kind is None or ctx.user_id is None:
+        return Outcome({"error": NO_ALERT}, trace)
+    if ctx.dry_run:
+        return Outcome({"would_record": True, "alert_id": alert_id, "kind": kind}, trace)
+    await record_feedback(ctx.session, ctx.home_id, ctx.user_id, aid, "not_anomaly")
+    await ctx.session.commit()
+    return Outcome({"recorded": True, "alert_id": alert_id, "kind": kind}, trace)
 
 
 T2S_CHAT = "/api/v1/text2sql/chat"
@@ -1049,6 +1203,54 @@ TOOLS: dict[str, tuple[Tool, dict]] = {
             ["actions"],
         ),
     ),
+    "plan_progress": (
+        plan_progress,
+        fn_spec(
+            "plan_progress",
+            "The user's running savings plan so far: kWh and VND saved against the model's "
+            "expectation, its noise band, the verdict and the days left.",
+        ),
+    ),
+    "start_plan": (
+        start_plan_tool,
+        fn_spec(
+            "start_plan",
+            "Start a savings plan today from 1-3 advice ids of device_forecast (the ones "
+            "propose_plan showed). The user confirms it on a card.",
+            {
+                "actions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {"type": "string"},
+                },
+            },
+            ["actions"],
+        ),
+    ),
+    "stop_plan": (
+        stop_plan_tool,
+        fn_spec(
+            "stop_plan",
+            "Stop the user's running savings plan when they ask. The user confirms it on a card.",
+            {
+                "plan_id": {
+                    "type": "string",
+                    "description": "from plan_progress; omit for the running plan",
+                }
+            },
+        ),
+    ),
+    "alert_feedback": (
+        alert_feedback,
+        fn_spec(
+            "alert_feedback",
+            "The user says an alert was not a problem (its alert_id from alerts): alerts of "
+            "that kind become less sensitive for the whole home. The user confirms it on a card.",
+            {"alert_id": {"type": "string"}},
+            ["alert_id"],
+        ),
+    ),
     "create_watch": (
         create_watch_tool,
         fn_spec(
@@ -1103,8 +1305,8 @@ TOOLS: dict[str, tuple[Tool, dict]] = {
 }
 
 
-# Tools that change a home's watches: never for a read-only demo viewer.
-WRITES = {"create_watch", "cancel_watch"}
+# Tools that write (watches, plans, alert feedback): never for a read-only demo viewer.
+WRITES = {"create_watch", "cancel_watch", "start_plan", "stop_plan", "alert_feedback"}
 
 
 async def run_tool(

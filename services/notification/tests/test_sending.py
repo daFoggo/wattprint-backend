@@ -71,6 +71,7 @@ class World:
         if path.endswith("/weekly-summary"):
             self.summary_calls += 1
             assert req.url.params["week"] == "2026-W49"
+            assert req.url.params["user_id"]  # a plan is the member's own
             return httpx.Response(200, json=SUMMARY)
         return httpx.Response(500)
 

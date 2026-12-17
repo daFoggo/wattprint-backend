@@ -92,6 +92,37 @@ CANNED = {
     "propose_plan": {"data": {"actions": []}, "detail": "Kế hoạch", "tier": "estimated"},
 }
 WATCH_ID = "0193f000-0000-7000-8000-000000000001"
+PLAN_ID = "0193f000-0000-7000-8000-0000000000a1"
+ALERT_ID = "0193f000-0000-7000-8000-0000000000b1"
+NO_PLAN = "no active plan: the user can start one (device_forecast, then propose_plan)"
+PLAN_VIEW = {"start_on": "2026-12-18", "end_on": "2027-01-15", "days_measured": 0,
+             "target_kwh": 38.2, "target_vnd": 110000}  # fmt: skip
+
+
+def _plan(fake, name: str, body: dict) -> dict:
+    """start_plan / stop_plan / alert_feedback as energy answers them (core tools.py)."""
+    args, dry = body["args"], body.get("dry_run", False)
+    if name == "alert_feedback":
+        if args.get("alert_id") != ALERT_ID:
+            return {"data": {"error": "unknown alert_id; call alerts"}, "detail": "x", "ok": False}
+        done = "would_record" if dry else "recorded"
+        return {"data": {done: True, "alert_id": ALERT_ID, "kind": "standby_high"}, "detail": "x"}
+    if name == "start_plan":
+        if fake.plan:
+            return {"data": {"error": "plan_exists"}, "detail": "x", "ok": False}
+        if dry:
+            labels = ["Ấm đun: Chỉ đun lượng nước cần dùng"]
+            return {"data": {"would_start": True, **PLAN_VIEW, "actions": labels}, "detail": "x"}
+        fake.plan = PLAN_ID
+        data = {"started": True, "plan_id": PLAN_ID, **PLAN_VIEW, "budget_vnd": 1124000.0}
+        return {"data": data, "detail": "x"}
+    if not fake.plan or args.get("plan_id", fake.plan) != fake.plan:
+        return {"data": {"error": NO_PLAN}, "detail": "x", "ok": False}
+    if dry:
+        return {"data": {"would_stop": True, "plan_id": fake.plan, **PLAN_VIEW}, "detail": "x"}
+    fake.plan = None
+    data = {"stopped": True, "discarded": body.get("discard", False), "plan_id": PLAN_ID}
+    return {"data": data, "detail": "x"}
 
 
 def _watch(body: dict) -> dict:
@@ -124,6 +155,7 @@ def energy(monkeypatch):
         seen: list[httpx.Request] = []
         watch_id = WATCH_ID  # the row create_watch answers with
         prefs = {"notify_anomaly": False, "notify_tier": False, "weekly_summary": False}
+        plan: str | None = None  # the running plan's id
 
     async def handle(request: httpx.Request) -> httpx.Response:
         if Fake.down:
@@ -140,6 +172,8 @@ def energy(monkeypatch):
             return httpx.Response(200, json={"previous": previous, "preferences": Fake.prefs})
         if name in ("create_watch", "cancel_watch"):
             return httpx.Response(200, json=_out(**_watch(body)))
+        if name in ("start_plan", "stop_plan", "alert_feedback"):
+            return httpx.Response(200, json=_out(**_plan(Fake, name, body)))
         if name == "compare_periods" and set(body["args"]) - {"period"}:
             return httpx.Response(
                 200, json=_out({"error": "invalid call: bad arguments"}, ok=False)
@@ -162,7 +196,7 @@ def energy(monkeypatch):
             "sql": sql,
         }
 
-    Fake.down, Fake.seen = False, []
+    Fake.down, Fake.seen, Fake.plan = False, [], None
     Fake.prefs = {"notify_anomaly": False, "notify_tier": False, "weekly_summary": False}
     monkeypatch.setattr(tool_client, "_transport", httpx.MockTransport(handle))
     tool_client.reset()
