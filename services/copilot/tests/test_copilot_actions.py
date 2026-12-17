@@ -1009,3 +1009,63 @@ async def test_a_refused_budget_offer_leaves_the_plan_started(
     r = await act(client, me, p["id"])
     assert r.json()["status"] == "succeeded" and r.json()["follow_up"] is None
     assert [a["kind"] for a in await _actions(p["id"])] == ["start_plan"]
+
+
+# ---- Phase 3: the result of a running action over SSE (plan.md P7) ----
+
+
+async def result_events(client, member, action_id):
+    r = await client.get(f"/api/v1/copilot/actions/{action_id}/events", headers=member.headers)
+    if r.status_code != 200:
+        return r, []
+    return r, sse("\n\n".join(b for b in r.text.split("\n\n") if not b.startswith(":")))
+
+
+async def test_a_done_action_s_result_comes_at_once(client, make_member, model, energy):
+    me = await make_member("owner")
+    _, proposal = await propose_bill_watch(client, me, model)
+    done = (await act(client, me, proposal["id"])).json()
+    r, events = await result_events(client, me, proposal["id"])
+    assert r.headers["content-type"].startswith("text/event-stream")
+    assert events == [("action_result", done)]  # the same body confirm answered
+
+
+async def test_a_running_action_s_result_comes_when_it_ends(
+    client, make_member, model, energy, monkeypatch
+):
+    from copilot_service.services import actions
+
+    monkeypatch.setattr(actions, "WAIT_EVERY_S", 0.05)
+    me = await make_member("owner")
+    _, proposal = await propose_bill_watch(client, me, model)
+    await _set(proposal["id"], status="executing", updated_minutes_ago=0)
+
+    async def finish():
+        await asyncio.sleep(0.3)
+        await _set(proposal["id"], status="cancelled")
+
+    (r, events), _ = await asyncio.gather(result_events(client, me, proposal["id"]), finish())
+    assert [(n, d["status"]) for n, d in events] == [("action_result", "cancelled")]
+
+
+async def test_a_stuck_action_s_stream_ends_with_its_state(
+    client, make_member, model, energy, monkeypatch
+):
+    from copilot_service.services import actions
+
+    monkeypatch.setattr(actions, "WAIT_EVERY_S", 0.05)
+    monkeypatch.setattr(actions, "WAIT_FOR", timedelta(seconds=0.2))
+    monkeypatch.setattr(actions, "KEEP_ALIVE_S", 0.1)
+    me = await make_member("owner")
+    _, proposal = await propose_bill_watch(client, me, model)
+    await _set(proposal["id"], status="executing", updated_minutes_ago=0)
+    r, events = await result_events(client, me, proposal["id"])
+    assert r.text.startswith(": waiting\n\n")  # the keep-alive the gateway's idle timeout needs
+    assert [(n, d["status"]) for n, d in events] == [("action_result", "executing")]
+
+
+async def test_another_users_action_has_no_stream(client, make_member, model):
+    me, other = await make_member("owner"), await make_member("owner")
+    _, proposal = await propose_bill_watch(client, me, model)
+    r, _ = await result_events(client, other, proposal["id"])
+    assert (r.status_code, r.json()["code"]) == (404, "action_not_found")

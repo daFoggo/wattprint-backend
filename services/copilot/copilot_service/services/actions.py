@@ -7,10 +7,13 @@ P1): history shows its state and erasing the conversation erases it. An answer s
 table keeps its actions in `reply.actions[]` until one of them is used (P3).
 """
 
+import asyncio
 import copy
 import hashlib
 import json
+import time
 import uuid
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -34,6 +37,7 @@ from wattprint_common.actions import (
 )
 from wattprint_common.exceptions import AppError, ConflictError
 
+from ..database import SessionLocal
 from ..dependencies import Member
 from ..models import ActionRow, Conversation, Message, ToolCall
 from ..utils import ActionNotFoundError
@@ -836,6 +840,40 @@ async def undo(s: AsyncSession, member: Member, action_id: uuid.UUID) -> ActionR
     _record(s, r, f"{a.kind}:undo", a.args, True, None)  # the undo runs no query
     await _save(s, a, *([follow] if follow is not None else []))
     return _result(a)
+
+
+# ---- the result of a running action, streamed (plan.md P7) ----
+
+# shortcut: one read a second per open stream, no LISTEN/NOTIFY; enough for a few clients at once,
+# move to NOTIFY on ai_action if many streams stay open.
+WAIT_EVERY_S = 1.0
+WAIT_FOR = STUCK  # an execution longer than this is retried by the next confirm anyway
+KEEP_ALIVE_S = 15.0  # a comment line, so the gateway's idle timeout (60 s) never cuts the wait
+
+
+async def current(s: AsyncSession, member: Member, action_id: uuid.UUID) -> ActionResult:
+    """The action's result as confirm would answer it now (404 when not the caller's)."""
+    _, a = await _locked(s, member, action_id, lock=False)
+    out = _result(a, await _follow_up(s, a))
+    await s.commit()  # an older answer's actions may have just moved into the table
+    return out
+
+
+async def result_events(
+    member: Member, action_id: uuid.UUID, first: ActionResult
+) -> AsyncIterator[str]:
+    """`action_result` once the action is no longer executing, or its state after WAIT_FOR."""
+    out, deadline = first, time.monotonic() + WAIT_FOR.total_seconds()
+    said = time.monotonic()
+    while out.status == ActionStatus.executing and time.monotonic() < deadline:
+        await asyncio.sleep(WAIT_EVERY_S)
+        if time.monotonic() - said >= KEEP_ALIVE_S:
+            said = time.monotonic()
+            yield ": waiting\n\n"
+        async with SessionLocal() as s:
+            out = await current(s, member, action_id)
+    data = json.dumps(out.model_dump(mode="json"), ensure_ascii=False)
+    yield f"event: action_result\ndata: {data}\n\n"
 
 
 # ---- a spoken reply to the card (T5b, spec D4b) ----

@@ -127,6 +127,26 @@ async def undo_action(
 
 
 @router.get(
+    "/actions/{action_id}/events",
+    summary="Server-sent events: one `action_result` (the body confirm answers) as soon as the "
+    "action is not `executing`, or its state after 3 minutes; then the stream ends. For a "
+    "confirm that answered 409 action_running, or a card opened on another device",
+    response_class=StreamingResponse,
+    responses=errors(MEMBERSHIP_ERRORS, {403: "consent_required", 404: "action_not_found"}),
+)
+async def action_events(
+    action_id: uuid.UUID, member: Membership, who: Identity, db: DbSession
+) -> StreamingResponse:
+    outbound.require(who.consents, "wappi")
+    first = await services.actions.current(db, member, action_id)  # a 404 before the stream
+    return StreamingResponse(
+        services.actions.result_events(member, action_id, first),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
+    )
+
+
+@router.get(
     "/conversations",
     summary="The user's conversations in this home, pinned first",
     responses=errors(MEMBERSHIP_ERRORS),

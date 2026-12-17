@@ -196,6 +196,9 @@ static_resources:
                           route: { cluster: api, timeout: 0s, idle_timeout: 300s }
                         - match: { path: /api/v1/copilot/chat }
                           route: { cluster: copilot, timeout: 0s, idle_timeout: 150s }
+                        # A running action's result: up to 3 minutes, a keep-alive every 15 s.
+                        - match: { safe_regex: { regex: "^/api/v1/copilot/actions/[^/]+/events$" } }
+                          route: { cluster: copilot, timeout: 0s, idle_timeout: 60s }
                         # Voice: the MP3 streams sentence by sentence; a recording is uploaded, then transcribed.
                         - match: { safe_regex: { regex: "^/api/v1/copilot/messages/[^/]+/speech$" } }
                           route: { cluster: copilot, timeout: 0s, idle_timeout: 60s }
