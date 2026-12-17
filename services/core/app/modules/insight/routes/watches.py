@@ -33,7 +33,7 @@ async def watches(member: Membership, db: DbSession) -> list[WatchRead]:
     responses=errors(
         WRITABLE_ERRORS,
         {
-            409: "already_crossed, too_many",
+            409: "already_crossed, too_many, duplicate_watch",
             422: "custom_sql_disabled, needs_hourly, not_one_number, no_tariff, bad_metric, "
             "bad_op, bad_threshold, no_device, bad_device, ends_in_past",
         },
@@ -45,7 +45,8 @@ async def create(body: WatchCreate, member: WritableMembership, db: DbSession) -
             db, member.user_id, member.home_id, now=datetime.now(UTC), **body.model_dump()
         )
     except WatchError as e:
-        error = ConflictError if e.code in ("already_crossed", "too_many") else UnprocessableError
+        conflicts = ("already_crossed", "too_many", "duplicate_watch")
+        error = ConflictError if e.code in conflicts else UnprocessableError
         extra = {"value_now": str(e.value)} if e.value is not None else {}
         raise error(str(e), code=e.code, extra=extra) from e
     await db.commit()

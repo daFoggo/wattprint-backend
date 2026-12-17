@@ -109,3 +109,94 @@ async def test_the_service_key_is_required(client, make_member):
     for headers in ({}, {"x-service-key": "wrong"}):
         r = await client.post(URL.format("weather"), headers=headers, json=body(me, "", {}))
         assert r.status_code in (401, 403)
+
+
+async def _watches(home_id) -> int:
+    async with SessionLocal() as s:
+        return await s.scalar(
+            text("SELECT count(*) FROM public.tb_watch WHERE home_id = :h"), {"h": home_id}
+        )
+
+
+async def _records() -> int:
+    async with SessionLocal() as s:
+        return await s.scalar(text("SELECT count(*) FROM public.tb_idempotency"))
+
+
+async def test_a_dry_run_previews_and_saves_nothing(client, make_member):
+    me = await make_member("owner")
+    before = await _records()
+    r = await client.post(
+        URL.format("create_watch"), headers=SVC, json=body(me, "", WATCH, dry_run=True)
+    )
+    assert r.status_code == 200 and r.json()["ok"], r.text
+    assert r.json()["data"]["would_save"] and "saved" not in r.json()["data"]
+    assert await _watches(me.home_id) == 0
+    assert await _records() == before  # no key needed, none stored
+
+
+async def test_a_dry_run_cancel_names_the_watch_and_keeps_it(client, make_member):
+    me = await make_member("owner")
+    h = SVC | {"idempotency-key": f"{uuid.uuid4()}:1:0"}
+    made = await client.post(URL.format("create_watch"), headers=h, json=body(me, "", WATCH))
+    wid = made.json()["data"]["watch_id"]
+    r = await client.post(
+        URL.format("cancel_watch"),
+        headers=SVC,
+        json=body(me, "", {"watch_id": wid}, dry_run=True),
+    )
+    assert r.json()["ok"] and r.json()["data"]["would_cancel"]
+    async with SessionLocal() as s:
+        st = await s.scalar(text("SELECT status FROM public.tb_watch WHERE id = :i"), {"i": wid})
+    assert st == "active"
+
+
+async def test_the_same_watch_twice_is_duplicate_watch(client, make_member):
+    me = await make_member("owner")
+    key = lambda: SVC | {"idempotency-key": f"{uuid.uuid4()}:1:0"}  # noqa: E731
+    first = await client.post(URL.format("create_watch"), headers=key(), json=body(me, "", WATCH))
+    assert first.json()["ok"]
+    for extra in ({}, {"dry_run": True}):
+        again = await client.post(
+            URL.format("create_watch"), headers=key(), json=body(me, "", WATCH, **extra)
+        )
+        assert not again.json()["ok"] and again.json()["data"]["error"] == "duplicate_watch"
+    other = await client.post(
+        URL.format("create_watch"),
+        headers=key(),
+        json=body(me, "", WATCH | {"threshold": 2}),
+    )
+    assert other.json()["ok"]
+    assert await _watches(me.home_id) == 2
+
+
+async def test_a_custom_watch_uses_the_service_sql_and_the_model_cannot_set_it(
+    client, make_member, monkeypatch
+):
+    from app.modules.tools.services import tools
+
+    me = await make_member("owner")
+    seen = {}
+
+    async def fake(s, *a, **kw):
+        seen.update(kw)
+        raise tools.WatchError("custom_sql_disabled", "stub")
+
+    async def never(ctx, question):
+        raise AssertionError("text2sql must not run twice")
+
+    monkeypatch.setattr(tools, "create_watch", fake)
+    monkeypatch.setattr(tools, "_one_number_sql", never)
+    args = {"metric": "custom", "op": "gt", "threshold": 1, "label": "x", "question": "q"}
+    r = await client.post(
+        URL.format("create_watch"),
+        headers=SVC,
+        json=body(me, "", args, dry_run=True, sql="SELECT 1"),
+    )
+    assert r.json()["data"]["error"] == "custom_sql_disabled" and seen["sql"] == "SELECT 1"
+    inject = await client.post(
+        URL.format("create_watch"),
+        headers=SVC,
+        json=body(me, "", args | {"sql": "SELECT 1"}, dry_run=True),
+    )
+    assert not inject.json()["ok"] and "invalid call" in inject.json()["data"]["error"]

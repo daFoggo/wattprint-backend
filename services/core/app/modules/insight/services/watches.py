@@ -254,6 +254,20 @@ async def create_watch(
     repeat = repeat or runs  # a device run alert is always once per run
     if metric in ("device_on", "device_off"):
         op, threshold = "gt", 0.0
+    same = await s.scalar(
+        select(func.count()).where(
+            Watch.user_id == user_id,
+            Watch.home_id == home_id,
+            Watch.status == "active",
+            Watch.metric == metric,
+            Watch.op == op,
+            Watch.threshold == Decimal(str(threshold)),
+            Watch.device_id.is_not_distinct_from(device_id),
+            Watch.sql_text.is_not_distinct_from(sql),
+        )
+    )
+    if same:
+        raise WatchError("duplicate_watch", "an active alert with this condition already exists")
     # A per-run alert has no figure to compare now; it judges each run as it comes.
     value = None if runs else await measure(s, home_id, metric, now, device_id, sql, user_id)
     limit = Decimal(str(threshold))

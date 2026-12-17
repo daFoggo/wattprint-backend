@@ -29,6 +29,8 @@ async def _run(db: DbSession, name: str, body: ToolIn) -> dict:
         question=body.question,
         read_only=body.read_only,
         detail=body.detail,
+        dry_run=body.dry_run,
+        sql=body.sql,
     )
     out, ok, ms = await run_tool(ctx, name, body.args)
     res = ToolOut(
@@ -54,7 +56,7 @@ async def call_tool(
 ) -> dict:
     if name not in TOOLS:
         raise HTTPException(404, "unknown tool")
-    if name not in WRITES:
+    if name not in WRITES or body.dry_run:  # a dry run saves nothing: no key, no record
         return await _run(db, name, body)
     if not idempotency_key:
         raise HTTPException(422, "a write needs an Idempotency-Key")

@@ -29,6 +29,7 @@ from app.modules.energy.api import device_breakdown, stored_weather, weather_at
 from app.modules.expect.api import expected, hourly_actual
 from app.modules.home.api import Device, Home, Province
 from app.modules.insight.api import (
+    Watch,
     WatchError,
     cancel_watch,
     cohort_for,
@@ -69,6 +70,10 @@ class Ctx:
     question: str = ""
     read_only: bool = False  # a demo viewer: the tools in WRITES answer an error instead
     detail: str = "daily"  # how fine the numbers sent to the model may be: 'daily' or 'hourly'
+    dry_run: bool = False  # a write checks everything and answers what it would do, saving nothing
+    # A custom watch's query made at propose time. It is never a tool argument, so the model
+    # cannot supply it; only the service-key route sets it.
+    sql: str | None = None
 
 
 @dataclass
@@ -844,7 +849,9 @@ async def create_watch_tool(
         if not question:
             return Outcome({"error": "a custom watch needs its question"}, trace)
         ctx.report(vi(ctx, "Dựng truy vấn theo dõi", "Build the watch query"), question[:120])
-        sql, why = await _one_number_sql(ctx, question)
+        sql = ctx.sql
+        if sql is None:
+            sql, why = await _one_number_sql(ctx, question)
         if sql is None:
             return Outcome({"error": why}, trace)
     try:
@@ -864,7 +871,6 @@ async def create_watch_tool(
             ends_on=end,
             repeat=repeat,
         )
-        await ctx.session.commit()  # the reply says it is saved
     except WatchError as e:
         await ctx.session.rollback()
         return Outcome({"error": e.code, "detail": str(e), "value_now": _f(e.value, 3)}, trace)
@@ -872,8 +878,12 @@ async def create_watch_tool(
         log.warning("watch query failed", exc_info=True)
         await ctx.session.rollback()
         return Outcome({"error": "the query for this watch does not run; rephrase it"}, trace)
-    return Outcome(
-        data={"saved": True, **_watch_view(ctx, w), "value_now": _f(value, 3)},
+    out = Outcome(
+        data={
+            ("would_save" if ctx.dry_run else "saved"): True,
+            **_watch_view(ctx, w),
+            "value_now": _f(value, 3),
+        },
         detail=trace,
         widgets=[
             WatchWidget(
@@ -892,6 +902,12 @@ async def create_watch_tool(
         sources=["tariff", "meter"] if metric in ("bill_vnd", "forecast_vnd") else ["meter"],
         sql=sql,
     )
+    # Built before the end: a rollback expires the row.
+    if ctx.dry_run:
+        await ctx.session.rollback()
+    else:
+        await ctx.session.commit()  # the reply says it is saved
+    return out
 
 
 async def list_watches_tool(ctx: Ctx) -> Outcome:
@@ -910,10 +926,18 @@ async def cancel_watch_tool(ctx: Ctx, watch_id: str) -> Outcome:
         wid = uuid.UUID(watch_id)
     except ValueError:
         return Outcome({"error": "unknown watch_id; call list_watches"}, trace)
-    if ctx.user_id is None or not await cancel_watch(ctx.session, ctx.user_id, ctx.home_id, wid):
-        return Outcome({"error": "unknown watch_id; call list_watches"}, trace)
-    await ctx.session.commit()
-    return Outcome({"cancelled": True, "watch_id": watch_id}, trace)
+    if ctx.dry_run and ctx.user_id is not None:
+        w = await ctx.session.scalar(
+            select(Watch).where(
+                Watch.id == wid, Watch.user_id == ctx.user_id, Watch.home_id == ctx.home_id
+            )
+        )
+        if w is not None:
+            return Outcome({"would_cancel": True, **_watch_view(ctx, w)}, trace)
+    elif ctx.user_id is not None and await cancel_watch(ctx.session, ctx.user_id, ctx.home_id, wid):
+        await ctx.session.commit()
+        return Outcome({"cancelled": True, "watch_id": watch_id}, trace)
+    return Outcome({"error": "unknown watch_id; call list_watches"}, trace)
 
 
 def fn_spec(name: str, description: str, properties: dict | None = None, required=()) -> dict:
