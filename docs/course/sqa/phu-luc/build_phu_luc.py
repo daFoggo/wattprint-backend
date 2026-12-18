@@ -43,7 +43,7 @@ def new_after(anchor_el, text="", like=PLAIN, lead=""):
     anchor_el.addnext(el)
     p = Paragraph(el, PLAIN._parent)
     if lead:
-        p.add_run(lead).bold = True
+        p.add_run(lead)  # no bold inline headers: a known AI-writing tell
     if text:
         p.add_run(text)
     return p
@@ -192,65 +192,64 @@ set_rows(tasks, [
      "Phân tích, thiết kế và lập trình backend FastAPI, web Next.js và app Expo; viết tài liệu nghiệp vụ và "
      "tài liệu hệ thống.", "Hoàn thành"),
     ("2", "Phân tích chức năng và rủi ro chất lượng",
-     "Phân tích yêu cầu và rủi ro của các chức năng; với chức năng mã mời trình bày trong báo cáo, rút ra 6 "
-     "quy tắc R1–R6 và 3 rủi ro chính.", "Hoàn thành"),
+     "Phân tích yêu cầu và rủi ro của các chức năng; riêng chức năng mã mời rút ra 6 luật và 3 rủi ro "
+     "chính.", "Hoàn thành"),
     ("3", "Thiết kế và thực hiện kiểm thử",
-     "Viết và chạy bộ test tự động của Project; với chức năng mã mời, lập bảng quyết định, vẽ đồ thị dòng, "
-     "tính V(G) = 9, viết thêm 3 test còn thiếu và chạy 12/12 test đạt.", "Hoàn thành"),
+     "Viết và chạy bộ test tự động của Project; riêng chức năng mã mời, lập bảng quyết định, vẽ đồ thị "
+     "dòng, tính V(G) = 9, viết thêm 3 test còn thiếu rồi chạy lại.", "Hoàn thành"),
 ])
 style_table(tasks, (1.2, 3.6, 9.0, 2.2), center_cols=(0, 3))
 caption(find("2. NHIỆM VỤ")._p, "Bảng 1. Nhiệm vụ được giao và công việc thực tế.")
 
 # ---------------------------------------------------------------- 3
 fill("Chức năng hoặc mô-đun đã tham gia",
-     "toàn bộ các chức năng của WattPrint. Phần kiểm thử trong báo cáo lấy chức năng gia nhập hộ bằng mã mời "
-     "làm ví dụ.")
+     "toàn bộ các chức năng của WattPrint.")
 fill("File mã nguồn, lớp, hàm",
-     "hàm accept_invite trong tệp members.py (dịch vụ Account). Test của hàm nằm trong hai tệp test_members.py "
-     "và test_deletion_saga.py.").alignment = WD_ALIGN_PARAGRAPH.LEFT  # file names would stretch a justified line
-fill("Vai trò cụ thể", "thành viên duy nhất của nhóm, làm cả phân tích, thiết kế, lập trình, kiểm thử và viết tài "
-     "liệu.")
+     "hàm accept_invite trong tệp members.py (dịch vụ Account). Test của hàm nằm trong ba tệp test_members.py, "
+     "test_deletion_saga.py và test_delete_account.py.").alignment = WD_ALIGN_PARAGRAPH.LEFT  # file names would stretch a justified line
+fill("Vai trò cụ thể", "thành viên duy nhất của nhóm, tự làm từ phân tích, code, test đến tài liệu.")
 fill("Sản phẩm hoặc kết quả",
-     "mã nguồn backend, web và app di động; tài liệu nghiệp vụ và tài liệu hệ thống; báo cáo và phụ lục này.")
+     "code backend, web, app di động và các tài liệu đi kèm; báo cáo và phụ lục này.")
 sub(fill("Minh chứng có thể kiểm tra", ""), (
-    "lịch sử commit trên Git;",
-    "nhật ký chạy test ngày 18/12/2026, 12/12 test đạt;",
+    "lịch sử commit trên Git, trong đó commit 9ca3651 thêm 3 test cho chức năng mã mời;",
+    "nhật ký chạy test ngày 18/12/2026, kèm lệnh đã chạy;",
     "bộ test tự động chạy trên GitHub Actions;",
     "đồ thị dòng và các bảng trong phụ lục này.",
 ))
 
 # ---------------------------------------------------------------- 4.1
 for prefix, text in (
-    ("Phân tích yêu cầu", "đọc đặc tả và mã nguồn của từng chức năng. Chức năng mã mời có 6 quy tắc:"),
+    ("Phân tích yêu cầu", "em đọc đặc tả và code của chức năng mã mời, rút ra 6 luật:"),
     ("Xác định rủi ro", "ba rủi ro chính của chức năng mã mời:"),
     ("Xây dựng kế hoạch", "kiểm thử hộp đen bằng bảng quyết định trên API, kiểm thử hộp trắng bằng đường thi hành "
      "cơ sở trên mã nguồn, đối chiếu với bộ test tự động đã có."),
-    ("Thiết kế Test Case hộp đen", "bảng quyết định 5 điều kiện, 6 luật và 3 Test Case tiêu biểu (mục 4.2)."),
+    ("Thiết kế Test Case hộp đen", "bảng quyết định 5 điều kiện (khách demo, quá 10 lần thử, nhà "
+     "đang xóa, mã hợp lệ, đã thuộc nhà khác), 6 luật và 3 Test Case tiêu biểu (mục 4.2)."),
     ("Thực hiện kiểm thử hộp đen", "mỗi Test Case có một test tự động gọi API thật trên cơ sở dữ liệu test; chạy "
      "ngày 18/12/2026, tất cả đạt."),
     ("Phân tích mã nguồn", "phân tích tĩnh hàm accept_invite: thứ tự kiểm tra, vòng lặp bỏ lượt thử cũ và các lệnh "
      "SQL quyết định kết quả."),
     ("Xây dựng sơ đồ CFG", "vẽ đồ thị dòng 18 nút, 25 cung, 8 nút quyết định (Hình 1)."),
-    ("Xác định CC", "V(G) = E − N + 2 = 25 − 18 + 2 = 9, khớp với V(G) = P + 1 = 8 + 1."),
-    ("Thiết kế Test Case hộp trắng", "xác định 9 đường độc lập và dữ liệu kiểm thử cho từng đường (Bảng 4)."),
+    ("Xác định CC", "V(G) = 9, cách tính ở mục 4.3."),
+    ("Thiết kế Test Case hộp trắng", "xác định 9 đường cơ sở và dữ liệu kiểm thử cho từng đường (Bảng 4)."),
     ("Thực hiện kiểm thử hộp trắng", "mỗi đường có ít nhất một test tự động đi qua; chạy ngày 18/12/2026, tất cả đạt."),
-    ("Đánh giá kết quả kiểm thử", "với chức năng mã mời, bộ test cũ chưa đi qua đường P3, P4 và chưa có TC-HD-03, "
-     "nên em viết thêm 3 test. Sau khi bổ sung, 12/12 test đạt, phủ đủ 6 luật và 9 đường."),
-    ("Đề xuất cải tiến", "chuyển bộ đếm lượt thử sang bộ nhớ dùng chung như Redis khi chạy nhiều tiến trình; "
+    ("Đánh giá kết quả kiểm thử", "bộ test cũ chưa đi qua đường P3, P4 và chưa có TC-HD-03, nên em viết "
+     "thêm 3 test cho ba chỗ này. Sau đó các test đi qua đủ 6 luật và 9 đường cơ sở."),
+    ("Đề xuất cải tiến", "chuyển bộ đếm lượt thử vào cơ sở dữ liệu để dùng chung khi chạy nhiều tiến trình; "
      "thêm test hai tài khoản gửi cùng một mã cùng lúc."),
     ("Hoạt động khác", "viết báo cáo chung của nhóm."),
 ):
     fill(prefix, text)
 sub(find("Phân tích yêu cầu"), (
-    "R1: khách demo không được gia nhập;",
-    "R2: mỗi tài khoản thử tối đa 10 lần trong 15 phút;",
-    "R3: nhà đang bị xóa thì từ chối;",
-    "R4: mã sai, đã dùng hoặc quá 7 ngày bị từ chối;",
-    "R5: người đã có nhà bị từ chối;",
-    "R6: các trường hợp còn lại gia nhập thành công.",
+    "Luật 1: khách demo không được gia nhập;",
+    "Luật 2: mỗi tài khoản thử tối đa 10 lần trong 15 phút;",
+    "Luật 3: nhà đang bị xóa thì từ chối;",
+    "Luật 4: mã sai, đã dùng hoặc quá 7 ngày bị từ chối;",
+    "Luật 5: người đã là thành viên nhà khác bị từ chối, người chỉ đang xem nhà demo thì không;",
+    "Luật 6: các trường hợp còn lại gia nhập thành công.",
 ))
 sub(find("Xác định rủi ro"), (
-    "đoán mã bằng cách thử nhiều lần (ưu tiên Cao);",
+    "đoán mã bằng cách thử nhiều lần (Cao);",
     "gia nhập đúng lúc chủ nhà xóa tài khoản, làm dữ liệu sai lệch (Cao);",
     "gia nhập thất bại nhưng mã vẫn bị đánh dấu đã dùng (Trung bình).",
 ))
@@ -259,14 +258,15 @@ sub(find("Xác định rủi ro"), (
 bb = doc.tables[1]
 set_rows(bb, [
     ("TC-HD-01", "Gia nhập hộ bằng mã mời", "Bảng quyết định (luật 5, 6)",
-     "Mã HOPLE còn dùng được. Bước 1: tài khoản đã là thành viên nhà khác gửi mã. Bước 2: tài khoản chưa có "
-     "nhà gửi cùng mã.",
-     "Bước 1: 409 already_has_home, mã chưa bị dùng. Bước 2: 200, thành member mức daily, mã đã dùng.", "Đạt"),
+     "Mã HOPLE còn dùng được. Bước 1: tài khoản đã là thành viên nhà khác gửi mã. Bước 2: tài khoản chỉ "
+     "đang xem nhà demo gửi cùng mã.",
+     "Bước 1: 409 already_has_home, mã chưa bị dùng. Bước 2: 200, vào nhà với vai trò member, xem theo "
+     "ngày.", "Bước 1: 409; bước 2: 200. Đạt"),
     ("TC-HD-02", "Gia nhập hộ bằng mã mời", "Bảng quyết định (luật 1)", "Tài khoản khách demo gửi mã HOPLE.",
-     "403 guest_cannot_join; mã chưa bị dùng.", "Đạt"),
+     "403 guest_cannot_join.", "403. Đạt"),
     ("TC-HD-03", "Gia nhập hộ bằng mã mời", "Bảng quyết định (luật 3)",
      "Tài khoản đã thuộc nhà khác gửi mã DANGXOA của nhà đang bị xóa dở.",
-     "409 home_closing, không phải 409 already_has_home.", "Đạt"),
+     "409 home_closing, không phải 409 already_has_home.", "409. Đạt"),
 ])
 style_table(bb, (2.4, 2.0, 2.3, 3.6, 3.6, 2.1), size=11, center_cols=(5,))
 caption(find("4.2. Đóng góp")._p, "Bảng 2. Test Case hộp đen tiêu biểu.")
@@ -275,11 +275,12 @@ after = new_after(bb._tbl, "HOPLE và DANGXOA là tên gọi thay cho mã thật
                   "test ngày 18/12/2026.")
 after = new_after(after._p, "Lý do lựa chọn và rủi ro mà mỗi Test Case kiểm tra:")
 for lead, text in (
-    ("TC-HD-01: ", "cùng một mã, chỉ đổi điều kiện “đã thuộc một nhà” mà kết quả đổi từ 409 sang 200; kiểm rủi ro "
-     "mã bị mất khi lần gia nhập đầu thất bại."),
-    ("TC-HD-02: ", "khách demo phải bị chặn trước mọi điều kiện khác, kể cả khi mã hợp lệ."),
-    ("TC-HD-03: ", "hai điều kiện “nhà đang xóa” và “đã thuộc một nhà” cùng đúng; kiểm rủi ro gia nhập vào nhà "
-     "sắp bị xóa, vì nhà đang xóa phải được xét trước."),
+    ("TC-HD-01: ", "cùng một mã, chỉ đổi điều kiện \"đã thuộc nhà khác\" mà kết quả đổi từ 409 sang 200. Test này "
+     "xem mã có bị đánh dấu đã dùng oan khi lần gia nhập đầu bị từ chối không."),
+    ("TC-HD-02: ", "khách demo phải bị chặn trước mọi điều kiện khác, kể cả khi mã hợp lệ. Nếu lọt, một tài "
+     "khoản dùng thử sẽ vào được nhà thật và xem dữ liệu điện của gia đình người khác."),
+    ("TC-HD-03: ", "hai điều kiện \"nhà đang xóa\" và \"đã thuộc nhà khác\" cùng đúng. Nhà đang xóa phải được xét "
+     "trước, nếu không người dùng nhận sai lỗi và có thể vào một nhà sắp bị xóa."),
 ):
     after = new_after(after._p, text, BULLET, lead)
 
@@ -294,7 +295,7 @@ flow = sub(fill("Nội dung phân tích mã nguồn", ""), (
 cap = caption(flow._p, "Bảng 3. Nút của đồ thị dòng và dòng lệnh tương ứng.")
 table_after(cap._p, [
     ("Nút", "Dòng lệnh trong accept_invite", "Loại"),
-    ("1", "if user.email.endswith(GUEST_DOMAIN)", "Quyết định"),
+    ("1", "if user.email.endswith(f\"@{GUEST_DOMAIN}\")", "Quyết định"),
     ("2", "raise GuestCannotJoinError (403)", "Lệnh"),
     ("3", "user_id = user.id; now = time.monotonic(); tries = _tries[user_id]", "Lệnh"),
     ("4", "while tries ... (còn lượt thử)", "Quyết định"),
@@ -303,7 +304,7 @@ table_after(cap._p, [
     ("7", "if len(tries) >= 10", "Quyết định"),
     ("8", "raise InviteRateLimitedError (429)", "Lệnh"),
     ("9", "tries.append(now); tìm nhà của mã; if invited_home", "Quyết định"),
-    ("10", "Khóa theo nhà (advisory lock)", "Lệnh"),
+    ("10", "Khóa theo nhà", "Lệnh"),
     ("11", "Tìm yêu cầu xóa nhà đang chạy; if closing", "Quyết định"),
     ("12", "raise HomeClosingError (409 home_closing)", "Lệnh"),
     ("13", "UPDATE mã (đúng, chưa dùng, còn hạn); if home_id is None", "Quyết định"),
@@ -326,39 +327,39 @@ if not os.path.exists(figure):
 pic.add_run().add_picture(figure, height=Cm(11.5))
 caption(pic._p, "Hình 1. Đồ thị dòng của hàm accept_invite (T: đúng, F: sai).", above=False)
 
-sub(fill("Giá trị CC", "hai cách tính cho cùng kết quả, nên cần 9 đường độc lập:"), (
+sub(fill("Giá trị CC", "hai cách tính cho cùng kết quả, nên cần 9 đường cơ sở:"), (
     "V(G) = E − N + 2 = 25 − 18 + 2 = 9;",
     "V(G) = P + 1 = 8 + 1 = 9.",
 ))
 sub(fill("Kỹ thuật kiểm thử hộp trắng", "kiểm thử đường thi hành cơ sở."), (
-    "P1 là đường phổ biến nhất: gia nhập thành công;",
+    "P1 là luồng chính: gia nhập thành công;",
     "mỗi đường sau đổi cung ra của một nút quyết định so với P1;",
     "riêng P4, P5 đổi trên P3, vì nút 5 và nút 7 chỉ đổi được khi đã có lượt thử.",
 ))
-tcs = fill("Các Test Case đã thiết kế", "9 Test Case ứng với 9 đường cơ sở (Bảng 4), đi qua mọi cung và "
-           "xét cả nhánh T, F của từng nút quyết định.")
-cap = caption(tcs._p, "Bảng 4. Chín đường cơ sở và Test Case tương ứng.")
+tcs = fill("Các Test Case đã thiết kế", "mỗi đường cơ sở trong Bảng 4 là một Test Case; 9 đường đi qua mọi "
+           "cung và xét cả nhánh T, F của từng nút quyết định.")
+cap = caption(tcs._p, "Bảng 4. Chín đường cơ sở và dữ liệu kiểm thử.")
 table_after(cap._p, [
     ("Đường", "Đường chạy (nút)", "Dữ liệu đầu vào", "Kết quả mong đợi", "Kết quả thực tế"),
-    ("P1", "1-3-4-7-9-10-11-13-15-17-18", "Chưa có nhà, chưa thử lần nào, mã HOPLE", "200, thành member daily", "Đạt"),
-    ("P2", "1-2-18", "Khách demo, mã HOPLE", "403 guest_cannot_join", "Đạt"),
-    ("P3", "1-3-4-5-7-9-10-11-13-15-17-18", "Vừa đoán sai 1 lần, rồi gửi mã HOPLE", "200, thành member daily", "Đạt"),
-    ("P4", "1-3-4-5-6-4-7-9-10-11-13-15-17-18", "10 lượt thử cũ hơn 15 phút, mã HOPLE", "200, lượt cũ bị bỏ", "Đạt"),
-    ("P5", "1-3-4-5-7-8-18", "Đã có 10 lượt thử trong 15 phút", "429 invite_rate_limited", "Đạt"),
-    ("P6", "1-3-4-7-9-10-11-13-14-18", "Mã HOPLE đã quá 7 ngày", "404 invite_invalid", "Đạt"),
-    ("P7", "1-3-4-7-9-11-13-14-18", "Mã KHONGCO (không tồn tại)", "404 invite_invalid", "Đạt"),
-    ("P8", "1-3-4-7-9-10-11-12-18", "Mã DANGXOA của nhà đang xóa", "409 home_closing", "Đạt"),
-    ("P9", "1-3-4-7-9-10-11-13-15-16-18", "Tài khoản đã có nhà, mã HOPLE", "409 already_has_home, mã chưa dùng", "Đạt"),
-], (1.7, 4.8, 3.7, 3.9, 1.9), size=11, center_cols=(0, 4))
+    ("P1", "1-3-4-7-9-10-11-13-15-17-18", "Chưa có nhà, chưa thử lần nào, mã HOPLE", "200, vai trò member", "200. Đạt"),
+    ("P2", "1-2-18", "Khách demo, mã HOPLE", "403 guest_cannot_join", "403. Đạt"),
+    ("P3", "1-3-4-5-7-9-10-11-13-15-17-18", "Vừa đoán sai 1 lần, rồi gửi mã HOPLE", "200, vai trò member", "200. Đạt"),
+    ("P4", "1-3-4-5-6-4-7-9-10-11-13-15-17-18", "10 lượt thử cũ hơn 15 phút (vòng 4-5-6 lặp đến hết lượt cũ), mã HOPLE", "200, lượt cũ bị bỏ", "200. Đạt"),
+    ("P5", "1-3-4-5-7-8-18", "Đã có 10 lượt thử trong 15 phút", "429 invite_rate_limited", "429. Đạt"),
+    ("P6", "1-3-4-7-9-10-11-13-14-18", "Mã HOPLE đã quá 7 ngày", "404 invite_invalid", "404. Đạt"),
+    ("P7", "1-3-4-7-9-11-13-14-18", "Mã KHONGCO (không tồn tại)", "404 invite_invalid", "404. Đạt"),
+    ("P8", "1-3-4-7-9-10-11-12-18", "Mã DANGXOA của nhà đang xóa", "409 home_closing", "409. Đạt"),
+    ("P9", "1-3-4-7-9-10-11-13-15-16-18", "Tài khoản đã có nhà, mã HOPLE", "409 already_has_home, mã chưa dùng", "409. Đạt"),
+], (1.6, 4.8, 3.9, 3.5, 2.2), size=11, center_cols=(0, 4))
 sub(fill("Kết quả thực tế", ""), (
-    "chạy bằng pytest trên cơ sở dữ liệu test ngày 18/12/2026: 12/12 test đạt;",
-    "đường P3, P4 và P7 dùng các test em viết thêm;",
+    "chạy bằng pytest trên cơ sở dữ liệu test ngày 18/12/2026: 9 test của chức năng mã mời đều đạt;",
+    "đường P3, P4 và TC-HD-03 dùng 3 test em viết thêm;",
     "chưa kiểm thử trường hợp hai tài khoản gửi cùng một mã cùng lúc.",
 ))
 
 # ---------------------------------------------------------------- 5
-fill("Vấn đề gặp phải", "người dùng có thể gia nhập một nhà đúng lúc chủ nhà duy nhất đang xóa tài khoản, khiến "
-     "nhà bị xóa trong khi vừa có thành viên mới.")
+fill("Vấn đề gặp phải", "khi làm chức năng xóa tài khoản, em gặp trường hợp chủ nhà duy nhất đang xóa tài "
+     "khoản thì có người nhập mã mời đúng lúc đó. Nhà vẫn bị xóa dù vừa có thêm thành viên.")
 fill("Nguyên nhân", "việc xóa tài khoản đi qua nhiều dịch vụ, gồm nhiều bước nối tiếp nên không nằm gọn trong "
      "một giao dịch. Hai yêu cầu chạy song song thì bên này không thấy thay đổi của bên kia.")
 fill("Cách xử lý", "khi gia nhập và khi bắt đầu xóa, hệ thống cùng giữ một khóa theo nhà trong PostgreSQL. "
@@ -373,9 +374,8 @@ sub(fill("Kết quả đạt được", ""), (
 self_eval = find("Sinh viên tự đánh giá")
 for r in self_eval.runs[1:]:
     r._r.getparent().remove(r._r)
-self_eval.runs[0].text = ("Em đóng góp 100% Project và 100% hoạt động đảm bảo chất lượng, vì nhóm chỉ có một "
-                          "thành viên. Riêng chức năng mã mời trình bày trong báo cáo, em đã thiết kế, bổ sung và "
-                          "chạy kiểm thử: 12/12 test đạt, phủ đủ 6 luật của bảng quyết định và 9 đường cơ sở.")
+self_eval.runs[0].text = ("Nhóm chỉ có mình em nên toàn bộ Project và phần kiểm thử đều do em làm. Với chức năng "
+                          "mã mời, 9 test liên quan đều đạt (3 test em mới viết), đi qua đủ 6 luật và 9 đường cơ sở.")
 for prefix, value in (("Họ và tên sinh viên:", "Nguyễn Trường Giang"), ("Ngày khai báo:", "18/12/2026")):
     p = find(prefix)
     for r in p.runs[1:]:

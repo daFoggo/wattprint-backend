@@ -1,5 +1,7 @@
 # Kết quả chạy test chức năng mã mời
-Ngày chạy: 18/12/2026 21:58, lệnh: docker compose exec -T api pytest -v (máy cục bộ, cơ sở dữ liệu test)
+Ngày chạy: 18/12/2026 22:41, máy cục bộ, cơ sở dữ liệu test.
+Lệnh: docker compose exec -T api pytest -v <12 test liệt kê dưới đây>
+Ba test không gọi accept_invite, chạy kèm vì cùng tệp: test_only_the_owner_invites..., test_expired_guests_are_swept..., test_removing_leaving.... 9 test còn lại thuộc chức năng mã mời.
 
 services/account/tests/test_members.py::test_an_invited_person_joins_seeing_days_only_and_the_code_works_once PASSED [  8%]
 services/account/tests/test_members.py::test_an_expired_or_wrong_code_is_refused_and_guessing_stops PASSED [ 16%]
@@ -13,4 +15,4 @@ services/account/tests/test_members.py::test_removing_leaving_and_cutting_to_dai
 services/account/tests/test_deletion_saga.py::test_accepting_an_invite_during_the_deletion_is_409_home_closing PASSED [ 83%]
 services/account/tests/test_deletion_saga.py::test_a_closing_home_is_checked_before_the_joiners_own_home PASSED [ 91%]
 services/account/tests/test_delete_account.py::test_a_join_and_the_owners_delete_never_both_succeed PASSED [100%]
-============================== 12 passed in 5.18s ==============================
+============================== 12 passed in 5.44s ==============================
