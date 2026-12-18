@@ -259,7 +259,7 @@ set_rows(bb, [
      "Tài khoản đã thuộc nhà khác gửi mã DANGXOA của nhà đang bị xóa dở.",
      "409 home_closing, không phải 409 already_has_home.", "Đạt"),
 ])
-style_table(bb, (1.9, 2.1, 2.3, 3.8, 3.8, 2.1), size=11, center_cols=(5,))
+style_table(bb, (2.4, 2.0, 2.3, 3.6, 3.6, 2.1), size=11, center_cols=(5,))
 caption(find("4.2. Đóng góp")._p, "Bảng 2. Test Case hộp đen tiêu biểu.")
 
 after = new_after(bb._tbl, "HOPLE và DANGXOA là tên gọi thay cho mã thật 10 ký tự. Kết quả thực tế lấy từ lần chạy "
