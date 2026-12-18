@@ -1,0 +1,16 @@
+# Kết quả chạy test chức năng mã mời
+Ngày chạy: 18/12/2026 21:58, lệnh: docker compose exec -T api pytest -v (máy cục bộ, cơ sở dữ liệu test)
+
+services/account/tests/test_members.py::test_an_invited_person_joins_seeing_days_only_and_the_code_works_once PASSED [  8%]
+services/account/tests/test_members.py::test_an_expired_or_wrong_code_is_refused_and_guessing_stops PASSED [ 16%]
+services/account/tests/test_members.py::test_a_wrong_code_then_the_right_one_joins PASSED [ 25%]
+services/account/tests/test_members.py::test_tries_older_than_the_window_no_longer_count PASSED [ 33%]
+services/account/tests/test_members.py::test_a_member_of_a_home_cannot_take_an_invite_but_a_demo_viewer_can PASSED [ 41%]
+services/account/tests/test_members.py::test_only_the_owner_invites_lists_emails_and_changes_members PASSED [ 50%]
+services/account/tests/test_members.py::test_a_demo_guest_cannot_join_a_household PASSED [ 58%]
+services/account/tests/test_members.py::test_expired_guests_are_swept_even_with_an_invite_on_them PASSED [ 66%]
+services/account/tests/test_members.py::test_removing_leaving_and_cutting_to_daily_emit_one_event_each PASSED [ 75%]
+services/account/tests/test_deletion_saga.py::test_accepting_an_invite_during_the_deletion_is_409_home_closing PASSED [ 83%]
+services/account/tests/test_deletion_saga.py::test_a_closing_home_is_checked_before_the_joiners_own_home PASSED [ 91%]
+services/account/tests/test_delete_account.py::test_a_join_and_the_owners_delete_never_both_succeed PASSED [100%]
+============================== 12 passed in 5.18s ==============================
