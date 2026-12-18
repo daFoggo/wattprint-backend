@@ -39,6 +39,7 @@ async def row(user_id):
 async def test_an_invited_person_joins_seeing_days_only_and_the_code_works_once(
     client, make_member, make_token
 ):
+    # QA report: path P1 (happy path, rule 6), plus a used code sent again -> 404
     owner = await make_member("owner")
     code = await invite(client, owner)
     headers, user = await person(client, make_token)
@@ -61,6 +62,7 @@ async def test_an_invited_person_joins_seeing_days_only_and_the_code_works_once(
 async def test_an_expired_or_wrong_code_is_refused_and_guessing_stops(
     client, make_member, make_token
 ):
+    # QA report: TC-HD-05 / P6 (expired code, 404), then TC-HD-04 / P5 (10th try, 429)
     owner = await make_member("owner")
     code = await invite(client, owner)
     async with SessionLocal() as s, s.begin():
@@ -76,6 +78,7 @@ async def test_an_expired_or_wrong_code_is_refused_and_guessing_stops(
 
 
 async def test_a_wrong_code_then_the_right_one_joins(client, make_member, make_token):
+    # QA report: P7 (code of no home, skips the lock), then P3 (one recent try kept)
     owner = await make_member("owner")
     code = await invite(client, owner)
     headers, user = await person(client, make_token)
@@ -89,6 +92,7 @@ async def test_a_wrong_code_then_the_right_one_joins(client, make_member, make_t
 
 
 async def test_tries_older_than_the_window_no_longer_count(client, make_member, make_token):
+    # QA report: P4 (loop 4-5-6 drops all 10 stale tries)
     owner = await make_member("owner")
     code = await invite(client, owner)
     headers, user = await person(client, make_token)
@@ -102,6 +106,7 @@ async def test_tries_older_than_the_window_no_longer_count(client, make_member, 
 
 
 async def test_a_member_of_a_home_cannot_take_an_invite_but_a_demo_viewer_can(client, make_member):
+    # QA report: TC-HD-01 / P9 (rule 5: 409, code stays unused), then rule 6 for a demo viewer
     owner, other = await make_member("owner"), await make_member("owner")
     code = await invite(client, owner)
     r = await accept(client, other.headers, code)
@@ -139,6 +144,7 @@ async def test_only_the_owner_invites_lists_emails_and_changes_members(client, m
 
 
 async def test_a_demo_guest_cannot_join_a_household(client, make_member, make_token):
+    # QA report: TC-HD-02 / P2 (rule 1: blocked before the code is looked at)
     owner = await make_member("owner")
     code = await invite(client, owner)
     sub = str(uuid.uuid4())

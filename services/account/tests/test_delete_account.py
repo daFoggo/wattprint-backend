@@ -166,7 +166,9 @@ async def test_a_join_and_the_owners_delete_never_both_succeed(
     client, make_member, make_token, keycloak, step_up
 ):
     """The home's advisory lock orders them: the delete sees the new member (409) or the join sees
-    the saga (404/409). Several rounds, because one interleaving proves nothing."""
+    the saga (404/409). Several rounds, because one interleaving proves nothing.
+
+    QA report: the race between a join and the owner's account deletion (section 5.1)."""
     import asyncio
     import uuid
 

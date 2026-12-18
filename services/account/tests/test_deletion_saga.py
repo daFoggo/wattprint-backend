@@ -192,6 +192,7 @@ async def test_energy_still_running_is_asked_again_with_the_same_key_until_done(
 async def test_accepting_an_invite_during_the_deletion_is_409_home_closing(
     client, make_member, make_token, keycloak, energy, step_up
 ):
+    # QA report: P8 (rule 3, the home's deletion is still open)
     owner = await make_member()
     code = await invite(client, owner)
     energy.down = True
@@ -208,6 +209,7 @@ async def test_accepting_an_invite_during_the_deletion_is_409_home_closing(
 async def test_a_closing_home_is_checked_before_the_joiners_own_home(
     client, make_member, keycloak, energy, step_up
 ):
+    # QA report: TC-HD-03 (C3 and C5 both true: C3 wins)
     owner, other = await make_member(), await make_member()
     code = await invite(client, owner)
     energy.down = True

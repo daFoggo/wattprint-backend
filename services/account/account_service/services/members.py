@@ -55,14 +55,22 @@ async def create_invite(db: AsyncSession, member: HomeMember, demo: bool = False
 
 
 async def accept_invite(db: AsyncSession, user: User, code: str) -> HomeMember:
-    """The account joins the code's home, seeing days only. A demo visit gives way to it."""
+    """The account joins the code's home, seeing days only. A demo visit gives way to it.
+
+    Checks run in this order (QA report: decision table C1-C5, flow graph nodes 1-18):
+    C1 demo guest 403, C2 10 tries in 15 min 429, C3 home being deleted 409,
+    C4 code wrong/used/expired 404, C5 already in a home 409, else 200.
+    """
+    # node 1, C1: a demo guest never joins (rule 1)
     if user.email.endswith(f"@{GUEST_DOMAIN}"):
         raise GuestCannotJoinError
-    user_id = user.id
+    user_id = user.id  # node 3
     now = time.monotonic()
     tries = _tries[user_id]
+    # nodes 4-6: drop tries older than the 15-minute window
     while tries and now - tries[0] > TRY_WINDOW_S:
         tries.popleft()
+    # node 7, C2: 10 tries left in the window (rule 2)
     if len(tries) >= TRIES:
         raise InviteRateLimitedError(headers={"Retry-After": str(TRY_WINDOW_S)})
     tries.append(now)
@@ -71,7 +79,7 @@ async def accept_invite(db: AsyncSession, user: User, code: str) -> HomeMember:
     invited_home = await db.scalar(
         select(HomeInvite.home_id).where(HomeInvite.code_hash == _hash(code))
     )
-    if invited_home:
+    if invited_home:  # node 9: lock only when the code names a home (node 10)
         await db.execute(
             text("SELECT pg_advisory_xact_lock(hashtextextended(:h, 0))"), {"h": str(invited_home)}
         )
@@ -81,7 +89,7 @@ async def accept_invite(db: AsyncSession, user: User, code: str) -> HomeMember:
         .where(HomeInvite.code_hash == _hash(code), DeletionSaga.state.notin_(TERMINAL))
         .limit(1)
     )
-    if closing:
+    if closing:  # node 11, C3 (rule 3): checked before C5, so it wins when both are true
         raise HomeClosingError
     # One statement, so a code is used once even when two accounts send it together.
     home_id = await db.scalar(
@@ -94,7 +102,7 @@ async def accept_invite(db: AsyncSession, user: User, code: str) -> HomeMember:
         .values(used_by=user_id, used_at=datetime.now(UTC))
         .returning(HomeInvite.home_id)
     )
-    if home_id is None:
+    if home_id is None:  # node 13, C4: no row updated, the code is wrong, used or expired (rule 4)
         raise InviteInvalidError
     values = {"home_id": home_id, "role": "member", "detail": "daily"}
     joined = await db.scalar(
@@ -107,10 +115,11 @@ async def accept_invite(db: AsyncSession, user: User, code: str) -> HomeMember:
         )
         .returning(HomeMember.user_id)
     )
-    if joined is None:
+    # A demo viewer's row is replaced, a member or owner row is not (conflict, no update)
+    if joined is None:  # node 15, C5: already in a home (rule 5)
         await db.rollback()  # the code stays unused
         raise AlreadyHasHomeError
-    await db.commit()
+    await db.commit()  # node 17: joined (rule 6)
     return await db.get(HomeMember, (home_id, user_id), populate_existing=True)
 
 
