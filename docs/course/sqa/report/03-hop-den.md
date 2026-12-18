@@ -13,9 +13,9 @@ Năm điều kiện Y/N C1-C5 (ứng với R1-R5) cho 2⁵ = 32 tổ hợp. Hệ
 
 Bảng 3.1. Bảng quyết định của chức năng gia nhập bằng mã mời.
 
-Ba Test Case dưới đây cùng TC-HT-02, TC-HT-01 ở mục 4 (luật 2, 4) phủ đủ 6 luật. TC-HD-01 đặt luật 5 cạnh luật 6: cùng mã, chỉ khác C5 mà kết quả đổi từ 409 sang 200. TC-HD-02, TC-HD-03 kiểm các ô "–": điều kiện đứng trước quyết định kết quả dù điều kiện sau cũng đúng. `HOPLE` (còn dùng được) và `DANGXOA` (của nhà đang bị xóa) là tên gọi thay cho mã 10 ký tự; mọi tài khoản chưa thử mã lần nào. Các bước: S1 đăng nhập bằng tài khoản ở cột Preconditions; S2 gửi `POST /api/v1/homes/invites/accept` với mã ở cột Input; S3 một tài khoản khác, chưa có nhà, không phải khách demo, gửi cùng mã.
+Ba Test Case dưới đây cùng TC-HT-02, TC-HT-01 ở mục 4 (luật 2, 4) phủ đủ 6 luật. TC-HD-01 đặt luật 5 cạnh luật 6: cùng mã, chỉ khác C5 mà kết quả đổi từ 409 sang 200. TC-HD-02, TC-HD-03 kiểm các ô "–": điều kiện trước thắng điều kiện sau. `HOPLE` (còn dùng được) và `DANGXOA` (của nhà đang bị xóa) là tên gọi thay cho mã 10 ký tự; mọi tài khoản chưa thử mã lần nào. Các bước: S1 đăng nhập bằng tài khoản ở cột Preconditions; S2 gửi `POST /api/v1/homes/invites/accept` với mã ở cột Input; S3 một tài khoản khác, chưa có nhà, không phải khách demo, gửi cùng mã.
 
-| Test Case và mục tiêu | Preconditions | Input | Steps | Expected Output |
+| Test Case ID và Test Objective | Preconditions | Input | Steps | Expected Output |
 |---|---|---|---|---|
 | TC-HD-01 (luật 5, 6): đã có nhà thì bị chặn, chưa có nhà thì vào được | Tài khoản là member nhà khác | `HOPLE` | S1, S2, S3 | S2: `409 already_has_home`, `HOPLE` chưa bị dùng; S3: `200`, tài khoản ở S3 thành member `daily`, `HOPLE` đã dùng |
 | TC-HD-02 (luật 1): chặn khách demo | Tài khoản khách demo | `HOPLE` | S1, S2 | `403 guest_cannot_join`; `HOPLE` chưa bị dùng |
