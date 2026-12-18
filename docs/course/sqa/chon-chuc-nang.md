@@ -49,7 +49,7 @@ Chốt ngày 2026-12-18: **gia nhập hộ bằng mã mời** (`accept_invite`, 
 |---|---|---|---|
 | Hộp đen | Bảng quyết định, 5 điều kiện, 6 luật | L6 viewer nhà demo gia nhập; L5 đã có nhà; L4 mã quá hạn | 200 member `daily`; 409 `already_has_home`; 404 `invite_invalid` |
 | Hộp trắng | Phủ nhánh và điều kiện, đoạn giới hạn lượt thử (dòng 59-68) | 1 lượt cũ hơn 15 phút; 10 lượt trong 15 phút | qua giới hạn rồi 404; 429 `invite_rate_limited` |
-| Phụ lục cá nhân | Bảng quyết định, luật L1 | Khách demo gửi mã đúng | 403 `guest_cannot_join` |
+| Phụ lục cá nhân | Bảng quyết định, luật L1 và L3 | Khách demo gửi mã đúng; mã của nhà đang bị xóa | 403 `guest_cannot_join`; 409 `home_closing` |
 
 Cách gỡ các hạn chế, không sửa code: hộp trắng chỉ xét đoạn giới hạn lượt thử (Python thuần, không cần database); ba lý do mã sai, quá hạn, đã dùng là ba lớp ở hộp đen nhưng là một quyết định `home_id is None` ở mã; đoạn trích giữ nguyên văn, phần lược thay bằng `...`.
 

@@ -13,7 +13,7 @@ Năm điều kiện lấy từ R1-R5. Hệ thống xét điều kiện theo th�
 
 Bảng 3.1. Bảng quyết định của chức năng gia nhập bằng mã mời.
 
-Ba Test Case dưới đây phủ L6, L5, L4 (L2 ở mục 4, L1 ở phụ lục). Mỗi ca đăng nhập bằng tài khoản ở dòng Input rồi gửi mã đó; nhà H1 không đang bị xóa, tài khoản chưa thử mã lần nào.
+Ba Test Case dưới đây phủ L6, L5, L4 (L2 ở mục 4, L1 và L3 ở phụ lục). Mỗi ca đăng nhập bằng tài khoản ở dòng Input rồi gửi mã đó; nhà H1 không đang bị xóa, tài khoản chưa thử mã lần nào.
 
 | Mục | TC-HD-01 (L6) | TC-HD-02 (L5) | TC-HD-03 (L4) |
 |---|---|---|---|
