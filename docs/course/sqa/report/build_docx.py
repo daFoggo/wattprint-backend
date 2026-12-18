@@ -38,7 +38,6 @@ COVER = {
 }
 MEMBERS = {"Nguyễn Trường Giang"}  # cover rows kept; the template lists the whole team
 SECTIONS = (
-    "00-mo-dau.md",
     "01-chuc-nang.md",
     "02-ly-thuyet.md",
     "03-hop-den.md",
@@ -200,14 +199,14 @@ def new_list_number(doc):
     return num_id
 
 
-def add_section(doc, path, appendix=False):
+def add_section(doc, path, new_page=False):
     nodes = SyntaxTreeNode(PARSER.parse(path.read_text(encoding="utf-8"))).children
     for index, node in enumerate(nodes):
         if node.type == "heading":
             level = int(node.tag[1])
             heading = add_heading(doc, node.children[0].content, level)
-            # sections run on to fit the page cap; only an appendix starts a new page
-            heading.paragraph_format.page_break_before = appendix and level == 1
+            # sections run on to fit the page cap; the introduction and appendices start a new page
+            heading.paragraph_format.page_break_before = new_page and level == 1
         elif node.type == "table":
             if index + 1 < len(nodes) and re.match(
                 r"Bảng \d+\.\d+", nodes[index + 1].children[0].content
@@ -269,7 +268,7 @@ def update_in_word(path):
                 p.Range.Information(3)
                 for p in doc.Paragraphs
                 if p.OutlineLevel == 2  # wdOutlineLevel2; style names are localised in Word
-                and p.Range.Text.startswith(("Mở đầu", "Phụ lục"))
+                and p.Range.Text.startswith(("1. ", "Phụ lục"))
             ]
             body_pages = (starts[1] if len(starts) > 1 else total + 1) - starts[0]
             print(
@@ -283,13 +282,20 @@ def update_in_word(path):
 
 def main():
     doc = fill_template()
+    # the introduction sits in the front matter on its own page, outside the 4-page body
+    body = doc.element.body
+    first_new = len(body) - 1  # the last child is the body's sectPr
+    add_section(doc, HERE / "00-mo-dau.md", new_page=True)
+    front_end = body.xpath("./w:p[w:pPr/w:sectPr]")[1]
+    for element in list(body)[first_new:-1]:
+        front_end.addprevious(element)
     for name in SECTIONS:
         add_section(doc, HERE / name)
     add_heading(doc, "Tài liệu tham khảo", 1)  # counts toward the 4-page body
     for source in REFERENCES:
         doc.add_paragraph(source, "Tài liệu tham khảo")
     for path in sorted(HERE.glob("phu-luc-*.md")):
-        add_section(doc, path, appendix=True)
+        add_section(doc, path, new_page=True)
 
     with TemporaryDirectory(dir=HERE) as temporary:
         path = Path(temporary) / OUTPUT.name

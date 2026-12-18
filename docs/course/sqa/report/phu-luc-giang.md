@@ -4,7 +4,7 @@
 |---|---|
 | Họ tên | Nguyễn Trường Giang |
 | Mã sinh viên | B23DCCC055 |
-| Nhóm | [Tên nhóm] |
+| Nhóm | Nhóm 03 |
 | Project | WattPrint |
 | Phần việc | Toàn bộ Project: phân tích, thiết kế, mã nguồn, tài liệu và báo cáo này |
 

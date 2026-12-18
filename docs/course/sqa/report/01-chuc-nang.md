@@ -2,7 +2,7 @@
 
 | Mục | Nội dung |
 |---|---|
-| Nhóm | [Tên nhóm] |
+| Nhóm | Nhóm 03 |
 | Project | WattPrint - Hệ thống theo dõi tiêu thụ thiết bị và Trợ lý năng lượng cá nhân hóa cho gia đình |
 | Thành viên | Nguyễn Trường Giang (B23DCCC055), thực hiện toàn bộ Project và báo cáo |
 | Chức năng được chọn | [Tên chức năng hoặc luồng nghiệp vụ] |
