@@ -1,9 +1,11 @@
+import time
 import uuid
 
 from sqlalchemy import text
 from wattprint_common.demo import GUEST_DOMAIN
 
 from account_service.database import SessionLocal
+from account_service.services import members
 
 
 async def person(client, make_token):
@@ -69,8 +71,34 @@ async def test_an_expired_or_wrong_code_is_refused_and_guessing_stops(
     headers, user = await person(client, make_token)
     assert (await accept(client, headers, code)).status_code == 404
     got = [(await accept(client, headers, "WRONGCODE2")).status_code for _ in range(10)]
-    assert got[-1] == 429
+    assert got == [404] * 9 + [429]  # the expired try counts: the 10th in the window is refused
     assert await row(user) is None
+
+
+async def test_a_wrong_code_then_the_right_one_joins(client, make_member, make_token):
+    owner = await make_member("owner")
+    code = await invite(client, owner)
+    headers, user = await person(client, make_token)
+
+    wrong = await accept(client, headers, "KHONGCO123")  # no home has this code
+    right = await accept(client, headers, code)  # one recent try in the window
+
+    assert (wrong.status_code, wrong.json()["code"]) == (404, "invite_invalid")
+    assert right.status_code == 200, right.text
+    assert len(members._tries[uuid.UUID(user)]) == 2
+
+
+async def test_tries_older_than_the_window_no_longer_count(client, make_member, make_token):
+    owner = await make_member("owner")
+    code = await invite(client, owner)
+    headers, user = await person(client, make_token)
+    tries = members._tries[uuid.UUID(user)]
+    tries.extend([time.monotonic() - members.TRY_WINDOW_S - 100] * members.TRIES)
+
+    r = await accept(client, headers, code)
+
+    assert r.status_code == 200, r.text  # ten stale tries would have been a 429
+    assert len(tries) == 1
 
 
 async def test_a_member_of_a_home_cannot_take_an_invite_but_a_demo_viewer_can(client, make_member):

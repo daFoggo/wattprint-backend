@@ -205,6 +205,24 @@ async def test_accepting_an_invite_during_the_deletion_is_409_home_closing(
     assert r.status_code == 409 and r.json()["code"] == "home_closing"
 
 
+async def test_a_closing_home_is_checked_before_the_joiners_own_home(
+    client, make_member, keycloak, energy, step_up
+):
+    owner, other = await make_member(), await make_member()
+    code = await invite(client, owner)
+    energy.down = True
+    proof = await step_up(owner, "delete")
+    assert (
+        await client.delete("/api/v1/users/me", headers={**owner.headers, **proof})
+    ).status_code == 202
+
+    r = await client.post(
+        "/api/v1/homes/invites/accept", json={"code": code}, headers=other.headers
+    )
+
+    assert (r.status_code, r.json()["code"]) == (409, "home_closing")  # not already_has_home
+
+
 async def test_a_second_delete_while_one_is_open_is_409(
     client, make_member, keycloak, energy, step_up
 ):
