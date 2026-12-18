@@ -47,10 +47,10 @@ Chốt ngày 2026-12-18: **gia nhập hộ bằng mã mời** (`accept_invite`, 
 
 | Phần | Kỹ thuật | Test Case | Expected Output |
 |---|---|---|---|
-| Hộp đen | Bảng quyết định, 5 điều kiện, 6 luật | 3 Test Case cho luật 6, 5, 1 (TC-HD-01 đến 03); luật 2, 4 kiểm qua hộp trắng | 200, 409 `already_has_home`, 403 |
+| Hộp đen | Bảng quyết định, 5 điều kiện, 6 luật | 3 Test Case: luật 5 và 6 (TC-HD-01), luật 1, luật 3; luật 2, 4 kiểm qua hộp trắng, đủ 6/6 luật | 409 `already_has_home` rồi 200, 403, 409 `home_closing` |
 | Hộp trắng | Phủ nhánh và điều kiện con (phủ cấp 4), đoạn giới hạn lượt thử (dòng 59-68) | 1 lượt cũ hơn 15 phút; 10 lượt trong 15 phút | qua giới hạn rồi 404; 429 `invite_rate_limited` |
 
-Nhóm một người nên phần cá nhân gộp vào báo cáo (Bảng 0.1 ghi phần việc), không có phụ lục riêng. Đề cho phép lược Test Case: mục 3 giữ 3 Test Case hộp đen (luật 6, 5, 1), mục 4 giữ 2 Test Case hộp trắng; luật 3 và mã quá hạn ghi ở phần chưa kiểm thử.
+Nhóm một người nên phần cá nhân gộp vào báo cáo (Bảng 0.1 ghi phần việc), không có phụ lục riêng. Đề cho phép lược Test Case: mục 3 giữ 3 Test Case hộp đen, mục 4 giữ 2 Test Case hộp trắng, cùng phủ 6/6 luật; mã quá hạn và mã đã dùng (biến thể của luật 4) ghi ở phần chưa kiểm thử.
 
 Cách gỡ các hạn chế, không sửa code: hộp trắng chỉ xét đoạn giới hạn lượt thử (Python thuần, không cần database); ba lý do mã sai, quá hạn, đã dùng là ba lớp ở hộp đen nhưng là một quyết định `home_id is None` ở mã; đoạn trích giữ nguyên văn, phần lược thay bằng `...`.
 

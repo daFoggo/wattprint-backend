@@ -13,12 +13,12 @@ Năm điều kiện Y/N (R1-R5) cho 2⁵ = 32 tổ hợp. Hệ thống xét lầ
 
 Bảng 3.1. Bảng quyết định của chức năng gia nhập bằng mã mời.
 
-Đề yêu cầu 2-3 Test Case minh họa, nên chọn ba luật thể hiện rõ nhất kỹ thuật: luật 6 (mọi điều kiện N, gia nhập thành công); luật 5 (cùng mã hợp lệ, chỉ khác C5 mà kết quả đổi sang 409, tức kết quả do tổ hợp điều kiện quyết định); luật 1 (điều kiện xét đầu tiên chặn trước mọi điều kiện khác). Luật 2 và luật 4 (mã sai) được kiểm ở mục 4 bởi TC-HT-02, TC-HT-01. Tên mã đặt theo nghĩa cho dễ nhớ (mã thật 10 ký tự ngẫu nhiên): `HOPLE` là mã còn dùng được. Điều kiện chung: nhà được mời có mã `HOPLE` tạo 1 ngày trước, chưa dùng; tài khoản chưa thử mã lần nào. Các bước: S1 đăng nhập bằng tài khoản ở cột Preconditions; S2 gửi `POST /api/v1/homes/invites/accept` với mã ở cột Input; S3 một tài khoản mới gửi cùng mã.
+Ba Test Case dưới đây cùng hai Test Case ở mục 4 (luật 2, luật 4) phủ đủ 6 luật. TC-HD-01 đặt luật 5 cạnh luật 6: cùng mã hợp lệ, chỉ khác C5 mà kết quả đổi từ 409 sang 200. Mã đặt tên theo nghĩa (mã thật 10 ký tự ngẫu nhiên): `HOPLE` còn dùng được, tạo 1 ngày trước; `DANGXOA` thuộc nhà đang bị xóa. Các bước: S1 đăng nhập bằng tài khoản ở cột Preconditions; S2 gửi `POST /api/v1/homes/invites/accept` với mã ở cột Input; S3 một tài khoản chưa có nhà gửi cùng mã.
 
 | Test Case và mục tiêu | Preconditions | Input | Steps | Expected Output |
 |---|---|---|---|---|
-| TC-HD-01 (luật 6): gia nhập thành công | Tài khoản là viewer nhà demo | `HOPLE` | S1, S2 | `200`, hồ sơ nhà; tài khoản thành member `daily`, rời nhà demo; `HOPLE` đã dùng |
-| TC-HD-02 (luật 5): chặn người đã có nhà | Tài khoản là member nhà khác | `HOPLE` | S1, S2, S3 | S2: `409 already_has_home`; S3: `200` (mã chưa bị dùng mất) |
-| TC-HD-03 (luật 1): chặn khách demo | Tài khoản khách demo | `HOPLE` | S1, S2 | `403 guest_cannot_join`; `HOPLE` chưa bị dùng |
+| TC-HD-01 (luật 5, 6): đã có nhà thì bị chặn, chưa có nhà thì vào được | Tài khoản là member nhà khác | `HOPLE` | S1, S2, S3 | S2: `409 already_has_home`, `HOPLE` chưa bị dùng; S3: `200`, tài khoản thành member `daily`, `HOPLE` đã dùng |
+| TC-HD-02 (luật 1): chặn khách demo | Tài khoản khách demo | `HOPLE` | S1, S2 | `403 guest_cannot_join`; `HOPLE` chưa bị dùng |
+| TC-HD-03 (luật 3): chặn nhà đang bị xóa | Chủ duy nhất của nhà có mã `DANGXOA` xóa tài khoản khi dịch vụ Energy ngừng, nhận `202` (xóa dở) | `DANGXOA` | S1, S2 | `409 home_closing`; tài khoản vẫn chưa có nhà |
 
 Bảng 3.2. Test Case hộp đen.
