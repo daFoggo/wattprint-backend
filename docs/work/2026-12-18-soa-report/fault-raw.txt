@@ -1,0 +1,140 @@
+# copilotdb 2026-12-18T03:56:39Z
+## before
+| GET /health (public) | 200x10 | 0.009 / 0.009 / 0.011 |
+| GET /homes/provinces (public) | 200x10 | 0.009 / 0.011 / 0.019 |
+| GET /energy/overview | 200x10 | 0.037 / 0.064 / 0.227 |
+| GET /users/me | 200x10 | 0.017 / 0.019 / 0.028 |
+| GET /notifications | 200x10 | 0.019 / 0.021 / 0.034 |
+| GET /copilot/conversations | 200x10 | 0.026 / 0.029 / 0.032 |
+-- stop btl-wattprint-copilot-db at 03:57:10
+## during
+| GET /health (public) | 200x10 | 0.008 / 0.009 / 0.030 |
+| GET /homes/provinces (public) | 200x10 | 0.009 / 0.010 / 0.032 |
+| GET /energy/overview | 200x10 | 0.036 / 0.051 / 1.536 |
+| GET /users/me | 200x10 | 0.017 / 0.021 / 0.024 |
+| GET /notifications | 200x10 | 0.020 / 0.022 / 0.026 |
+| GET /copilot/conversations | 503x10 | 3.867 / 3.891 / 6.631 |
+-- start btl-wattprint-copilot-db at 03:58:28
+-- btl-wattprint-copilot-db ready at 03:58:35
+## after
+| GET /health (public) | 200x10 | 0.008 / 0.010 / 0.014 |
+| GET /homes/provinces (public) | 200x10 | 0.009 / 0.010 / 0.023 |
+| GET /energy/overview | 200x10 | 0.039 / 0.050 / 1.501 |
+| GET /users/me | 200x10 | 0.019 / 0.022 / 0.036 |
+| GET /notifications | 200x10 | 0.020 / 0.022 / 0.028 |
+| GET /copilot/conversations | 200x10 | 0.027 / 0.031 / 0.037 |
+# text2sql 2026-12-18T03:59:27Z
+before: 200 59.1s {"status":"answered","answer":"Tính các thiết bị chưa bị gộp hoặc xóa, ngôi nhà này hiện có **0 thiết bị**.","clarification_question":null,"clarification_options":[],"resume_id":null,"resume_expires_at":null,"history_answer":null}
+-- stop btl-wattprint-text2sql at 04:00:31
+during: httpx.ConnectError: [Errno -5] No address associated with hostname
+## during
+| GET /health (public) | 200x10 | 0.009 / 0.010 / 0.012 |
+| GET /homes/provinces (public) | 200x10 | 0.009 / 0.011 / 0.014 |
+| GET /energy/overview | 200x10 | 0.046 / 0.059 / 2.040 |
+| GET /users/me | 200x10 | 0.019 / 0.022 / 0.029 |
+| GET /notifications | 200x10 | 0.020 / 0.022 / 0.036 |
+| GET /copilot/conversations | 200x10 | 0.027 / 0.032 / 0.057 |
+-- start btl-wattprint-text2sql at 04:01:14
+-- btl-wattprint-text2sql ready at 04:01:30
+after:  200 33.9s {"status":"answered","answer":"Ngôi nhà này hiện có **0 thiết bị**; tôi không tính thiết bị đã gộp hoặc xóa.","clarification_question":null,"clarification_options":[],"resume_id":null,"resume_expires_at":null,"history_answer":null}
+# energy 2026-12-18T04:02:27Z
+before: 200 39.9s {"status":"answered","answer":"This home currently has **0 devices**.","clarification_question":null,"clarification_options":[],"resume_id":null,"resume_expires_at":null,"history_answer":null}
+-- stop btl-wattprint-api at 04:03:10
+during: 200 23.0s {"status":"answered","answer":"Ngôi nhà này hiện có **0 thiết bị**.","clarification_question":null,"clarification_options":[],"resume_id":null,"resume_expires_at":null,"history_answer":null}
+## during
+| GET /health (public) | 503x10 | 0.004 / 0.005 / 0.006 |
+| GET /homes/provinces (public) | 503x10 | 0.004 / 0.005 / 0.006 |
+| GET /energy/overview | 503x10 | 0.014 / 0.019 / 0.025 |
+| GET /users/me | 200x10 | 0.019 / 0.022 / 0.032 |
+| GET /notifications | 200x10 | 0.021 / 0.023 / 0.031 |
+| GET /copilot/conversations | 200x10 | 0.020 / 0.276 / 1.030 |
+-- start btl-wattprint-api at 04:04:12
+-- btl-wattprint-api ready at 04:04:55
+after:  200 23.7s {"status":"answered","answer":"Hiện ngôi nhà này có **0 thiết bị**.","clarification_question":null,"clarification_options":[],"resume_id":null,"resume_expires_at":null,"history_answer":null}
+# db 2026-12-18T04:05:42Z
+## before
+| GET /health (public) | 200x10 | 0.008 / 0.009 / 0.010 |
+| GET /homes/provinces (public) | 200x10 | 0.010 / 0.012 / 0.019 |
+| GET /energy/overview | 200x10 | 0.037 / 0.123 / 0.265 |
+| GET /users/me | 200x10 | 0.018 / 0.022 / 0.033 |
+| GET /notifications | 200x10 | 0.019 / 0.024 / 0.027 |
+| GET /copilot/conversations | 200x10 | 0.029 / 0.032 / 0.038 |
+-- stop btl-wattprint-db at 04:06:14
+## during
+| GET /health (public) | 504x10 | 2.003 / 2.006 / 2.011 |
+| GET /homes/provinces (public) | 504x6 503x4 | 3.859 / 5.003 / 5.009 |
+| GET /energy/overview | 503x10 | 3.863 / 3.892 / 5.914 |
+| GET /users/me | 200x10 | 0.018 / 0.021 / 0.028 |
+| GET /notifications | 200x10 | 0.019 / 0.023 / 0.028 |
+| GET /copilot/conversations | 200x10 | 0.018 / 0.422 / 1.027 |
+-- start btl-wattprint-db at 04:08:41
+-- btl-wattprint-db ready at 04:08:49
+## after
+| GET /health (public) | 200x10 | 0.009 / 0.011 / 0.036 |
+| GET /homes/provinces (public) | 200x10 | 0.011 / 0.016 / 0.042 |
+| GET /energy/overview | 200x10 | 0.039 / 0.107 / 0.385 |
+| GET /users/me | 200x10 | 0.018 / 0.020 / 0.030 |
+| GET /notifications | 200x10 | 0.019 / 0.022 / 0.029 |
+| GET /copilot/conversations | 200x10 | 0.027 / 0.030 / 0.041 |
+# account 2026-12-18T04:09:43Z
+## before
+| GET /health (public) | 200x10 | 0.009 / 0.010 / 0.010 |
+| GET /homes/provinces (public) | 200x10 | 0.009 / 0.011 / 0.017 |
+| GET /energy/overview | 200x10 | 0.037 / 0.049 / 1.399 |
+| GET /users/me | 200x10 | 0.020 / 0.023 / 0.028 |
+| GET /notifications | 200x10 | 0.020 / 0.023 / 0.047 |
+| GET /copilot/conversations | 200x10 | 0.027 / 0.029 / 0.034 |
+-- stop btl-wattprint-account at 04:10:18
+## during
+| GET /health (public) | 200x10 | 0.008 / 0.009 / 0.012 |
+| GET /homes/provinces (public) | 200x10 | 0.010 / 0.011 / 0.016 |
+| GET /energy/overview | 503x10 | 0.005 / 0.005 / 0.007 |
+| GET /users/me | 503x10 | 0.005 / 0.005 / 0.010 |
+| GET /notifications | 503x10 | 0.005 / 0.005 / 0.007 |
+| GET /copilot/conversations | 503x10 | 0.005 / 0.005 / 0.007 |
+-- start btl-wattprint-account at 04:10:51
+-- btl-wattprint-account ready at 04:10:58
+## after
+| GET /health (public) | 200x10 | 0.010 / 0.010 / 0.034 |
+| GET /homes/provinces (public) | 200x10 | 0.010 / 0.012 / 0.039 |
+| GET /energy/overview | 200x10 | 0.039 / 0.057 / 1.329 |
+| GET /users/me | 200x10 | 0.019 / 0.022 / 0.032 |
+| GET /notifications | 200x10 | 0.022 / 0.024 / 0.025 |
+| GET /copilot/conversations | 200x10 | 0.027 / 0.030 / 0.109 |
+# rabbitmq 2026-12-18T04:11:53Z
+-- stop btl-wattprint-rabbitmq at 04:11:53
+during: outbox unpublished=1 notification rows=0 
+-- start btl-wattprint-rabbitmq at 04:12:14
+-- btl-wattprint-rabbitmq ready at 04:12:24
+after:  outbox unpublished=0 notification rows=1 SKIPPED
+# notification 2026-12-18T04:13:27Z
+-- stop btl-wattprint-notification at 04:13:27
+during: outbox unpublished=0 notification rows=0 
+notification.guest.dlq	0
+notification.plans.dlq	0
+notification.ops.dlq	0
+notification.wappi	0
+notification.plans	0
+notification.alerts	1
+notification.alerts.dlq	0
+notification.guest	0
+notification.wappi.dlq	0
+notification.ops	0
+-- start btl-wattprint-notification at 04:13:51
+-- btl-wattprint-notification ready at 04:14:11
+after:  outbox unpublished=0 notification rows=1 SKIPPED
+# smtp 2026-12-18T04:15:14Z
+-- stop btl-wattprint-mailpit at 04:15:16
+{"id":"01a2875c-8721-7527-8516-56f9039ea9c2","status":"PENDING"} 202 0.117808
+## during
+| GET /health (public) | 200x10 | 0.009 / 0.010 / 0.016 |
+| GET /homes/provinces (public) | 200x10 | 0.010 / 0.011 / 0.013 |
+| GET /energy/overview | 200x10 | 0.035 / 0.049 / 1.454 |
+| GET /users/me | 200x10 | 0.018 / 0.022 / 0.045 |
+| GET /notifications | 200x10 | 0.022 / 0.025 / 0.044 |
+| GET /copilot/conversations | 200x10 | 0.027 / 0.031 / 0.054 |
+during: SENT|0|-00:01:06.299889
+-- start btl-wattprint-mailpit at 04:16:24
+-- btl-wattprint-mailpit ready at 04:16:28
+after:  SENT|0|-00:02:41.467685
+DONE

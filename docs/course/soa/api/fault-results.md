@@ -207,3 +207,20 @@ Lệnh tái lập: `evidence.md`, mục "BE-5".
 # Newman sau khi bật `CONSENT_ENFORCED=true` (09/12/2026)
 
 Bốn bộ chạy lại với `api` và `account` đặt `CONSENT_ENFORCED=true` (`docker exec btl-wattprint-account printenv CONSENT_ENFORCED` trả `true`): account 23, energy 24, copilot 25, notification 16 assertion, 0 lỗi. Ba ca consent (`consent wappi=False`, `speak without consent`, `chat without consent -> 403 consent_required`) xanh. Đầu ra đầy đủ: `newman-run.txt`, qua Envoy `localhost:21093`.
+# Đo lại trên HEAD `7e462ce` (18/12/2026)
+
+Báo cáo môn SOA (`docs/course/soa/report/ch05-do-tin-cay.md`, Bảng 5.2, 5.4, 5.5) dùng các số dưới đây. Lệnh: `fault_m7.sh` cho các kịch bản tắt thành phần, `fault_breaker.sh energy` cho breaker và bulkhead. Đầu ra thô: `docs/work/2026-12-18-soa-report/fault-raw.txt` và `breaker-raw.txt`.
+
+| Thành phần tắt | Route trả lỗi | Route vẫn 200 |
+|---|---|---|
+| `account` | Mọi route cần token: 503, 5 ms | `/health`, `/homes/provinces` |
+| TimescaleDB (`db`) | `/health` 504 sau 2,0 s; `/homes/provinces` 504 hoặc 503; `/energy/overview` 503 | `/users/me`, `/notifications`, `/copilot/conversations` |
+| `energy` (`api`) | Mọi route của energy: 503, 5 ms | Route của account, notification, copilot; text2sql vẫn trả lời (200, 23,0 s) |
+| `copilot-db` | `/copilot/conversations` 503 | Các route còn lại |
+| `text2sql` | Không route nào trong bộ đo | Mọi route; câu hỏi dữ liệu trả lại 200 sau khi bật lại |
+| RabbitMQ | Không | Outbox giữ 1 sự kiện, phát xong sau khi bật lại |
+| `notification` | Không | Queue `notification.alerts` giữ 1 tin, các DLQ đều 0 |
+
+Breaker và bulkhead cho cùng kết quả với phép đo 09/12 ở mục trên: lời gọi 1 là 504 sau 6,6 s, lời gọi 2 là 504 sau 4,2 s, lời gọi 3 đến 5 là 503 sau 0 ms, half-open là 504 sau 2,0 s, bulkhead là 4 lần 504 và 6 lần 503.
+
+Kịch bản SMTP không dùng được ngày này: `notification` trên máy đo gửi thư qua máy chủ SMTP ngoài (biến `SMTP_HOST` trong `.env`), nên tắt Mailpit không chạm tới đường gửi. Báo cáo giữ số ngày 03/12 cho kịch bản này.

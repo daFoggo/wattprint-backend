@@ -1,173 +1,171 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1280 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ch03-kien-truc-title ch03-kien-truc-desc" id="ch03-kien-truc-tong-the-root">
         <title id="ch03-kien-truc-title">Kiến trúc tổng thể năm dịch vụ sau Envoy</title>
         <desc id="ch03-kien-truc-desc">Web Next.js và Android Expo dùng chung API production qua Envoy. Envoy kiểm JWT qua JWKS của Keycloak, gọi ext_authz tới account rồi định tuyến tới account, energy, copilot và notification. Copilot gọi energy và text2sql; text2sql kéo dữ liệu tổng hợp từ energy vào bản đọc riêng. RabbitMQ vận chuyển sự kiện giữa bốn dịch vụ chính. Mỗi dịch vụ sở hữu một cơ sở dữ liệu độc lập. Account quản lý cài đặt tài khoản qua Admin API của Keycloak bằng client wattprint-account-admin. Notification gửi thông báo đẩy Android qua FCM HTTP v1.</desc>
         <defs>
-      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      <style>@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500;600&amp;display=swap');
       #ch03-kien-truc-tong-the-root { color: #16392c; font-family: 'Geist', system-ui, sans-serif; }
       #ch03-kien-truc-tong-the-root .diagram-container { width: 100%; overflow-x: auto; }
       @media print {
 #ch03-kien-truc-tong-the-root .diagram-container { overflow-x: visible; }
 }</style>
-          <marker id="ch03-kien-truc-tong-the-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
-          <marker id="ch03-kien-truc-tong-the-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
-          <marker id="ch03-kien-truc-tong-the-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+          <marker id="ch03-kien-truc-tong-the-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"></polygon></marker>
+          <marker id="ch03-kien-truc-tong-the-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"></polygon></marker>
+          <marker id="ch03-kien-truc-tong-the-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"></polygon></marker>
         </defs>
-        <rect width="100%" height="100%" fill="#ffffff"/>
+        <rect width="100%" height="100%" fill="#ffffff"></rect>
 
         <!-- Callout note -->
-        <text x="748" y="456" fill="#16392c" font-size="13" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">79 thao tác qua Envoy. Text2sql có 63 thao tác nội bộ.</text>
-        <text x="748" y="476" fill="#16392c" font-size="13" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Saga xóa tài khoản: account gọi erase tới 3 dịch vụ và Keycloak.</text>
+        <text x="748" y="456" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif">85 thao tác qua Envoy. Text2sql có 63 thao tác nội bộ.</text>
+        <text x="748" y="476" fill="#16392c" font-size="12" font-family="'Geist', system-ui, sans-serif">Saga xóa tài khoản: account gọi erase tới 3 dịch vụ và Keycloak.</text>
 
         <!-- Connectors (drawn before nodes, all orthogonal) -->
         <!-- Clients -> Envoy -->
-        <line x1="600" y1="108" x2="600" y2="176" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
+        <line x1="600" y1="108" x2="600" y2="176" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
         <!-- Envoy -> Keycloak (JWKS) -->
-        <line x1="1140" y1="176" x2="1140" y2="108" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow-link)"/>
+        <line x1="1140" y1="176" x2="1140" y2="108" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow-link)"></line>
         <!-- account -> Keycloak Admin API, outside the gateway -->
-        <path d="M48,352 H32 Q24,352 24,344 V32 Q24,24 32,24 H1172 Q1180,24 1180,32 V44"
-              fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow-link)"/>
+        <path d="M48,352 H32 Q24,352 24,344 V32 Q24,24 32,24 H1172 Q1180,24 1180,32 V44" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow-link)"></path>
         <!-- notification -> FCM -->
-        <line x1="1204" y1="404" x2="1204" y2="432" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow-link)"/>
+        <line x1="1204" y1="404" x2="1204" y2="432" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow-link)"></line>
         <!-- Envoy -> 4 services -->
-        <line x1="140" y1="240" x2="140" y2="328" stroke="#155737" stroke-width="1.4" marker-end="url(#ch03-kien-truc-tong-the-arrow-accent)"/>
-        <line x1="360" y1="240" x2="360" y2="328" stroke="#155737" stroke-width="1.4" marker-end="url(#ch03-kien-truc-tong-the-arrow-accent)"/>
-        <line x1="652" y1="240" x2="652" y2="328" stroke="#155737" stroke-width="1.4" marker-end="url(#ch03-kien-truc-tong-the-arrow-accent)"/>
-        <line x1="1140" y1="240" x2="1140" y2="328" stroke="#155737" stroke-width="1.4" marker-end="url(#ch03-kien-truc-tong-the-arrow-accent)"/>
+        <line x1="140" y1="240" x2="140" y2="328" stroke="#155737" stroke-width="1.4" marker-end="url(#ch03-kien-truc-tong-the-arrow-accent)"></line>
+        <line x1="360" y1="240" x2="360" y2="328" stroke="#155737" stroke-width="1.4" marker-end="url(#ch03-kien-truc-tong-the-arrow-accent)"></line>
+        <line x1="652" y1="240" x2="652" y2="328" stroke="#155737" stroke-width="1.4" marker-end="url(#ch03-kien-truc-tong-the-arrow-accent)"></line>
+        <line x1="1140" y1="240" x2="1140" y2="328" stroke="#155737" stroke-width="1.4" marker-end="url(#ch03-kien-truc-tong-the-arrow-accent)"></line>
         <!-- Service to service horizontal -->
-        <line x1="232" y1="364" x2="292" y2="364" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
-        <line x1="560" y1="364" x2="500" y2="364" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
-        <line x1="744" y1="364" x2="804" y2="364" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
+        <line x1="232" y1="364" x2="292" y2="364" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
+        <line x1="560" y1="364" x2="500" y2="364" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
+        <line x1="744" y1="364" x2="804" y2="364" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
         <!-- text2sql -> energy export (orthogonal bridge over copilot arrow) -->
-        <path d="M896,328 V312 Q896,304 888,304 H660 a8,8 0 0,0 -16,0 H448 Q440,304 440,312 V328" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
+        <path d="M896,328 V312 Q896,304 888,304 H660 a8,8 0 0,0 -16,0 H448 Q440,304 440,312 V328" fill="none" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></path>
         <!-- Async RabbitMQ dashed verticals -->
-        <line x1="112" y1="404" x2="112" y2="544" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
-        <line x1="332" y1="404" x2="332" y2="544" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
-        <line x1="440" y1="544" x2="440" y2="404" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
-        <line x1="612" y1="404" x2="612" y2="544" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
-        <line x1="692" y1="544" x2="692" y2="404" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
-        <line x1="1140" y1="544" x2="1140" y2="404" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
+        <line x1="112" y1="404" x2="112" y2="544" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
+        <line x1="332" y1="404" x2="332" y2="544" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
+        <line x1="440" y1="544" x2="440" y2="404" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
+        <line x1="612" y1="404" x2="612" y2="544" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
+        <line x1="692" y1="544" x2="692" y2="404" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
+        <line x1="1140" y1="544" x2="1140" y2="404" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
 
         <!-- Arrow Labels (with opaque white mask and >=6px gap) -->
-        <rect x="612" y="136" width="84" height="12" rx="2" fill="#ffffff"/>
+        <rect x="612" y="136" width="84" height="12" rx="2" fill="#ffffff"></rect>
         <text x="654" y="145" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HTTPS /API/V1</text>
 
-        <rect x="1152" y="136" width="40" height="12" rx="2" fill="#ffffff"/>
+        <rect x="1152" y="136" width="40" height="12" rx="2" fill="#ffffff"></rect>
         <text x="1172" y="145" fill="#0f6b62" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">JWKS</text>
 
-        <rect x="32" y="128" width="148" height="32" rx="2" fill="#ffffff"/>
+        <rect x="32" y="128" width="148" height="32" rx="2" fill="#ffffff"></rect>
         <text x="40" y="141" fill="#0f6b62" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">Admin API</text>
         <text x="40" y="153" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">wattprint-account-admin</text>
 
-        <rect x="152" y="268" width="48" height="12" rx="2" fill="#ffffff"/>
+        <rect x="152" y="268" width="48" height="12" rx="2" fill="#ffffff"></rect>
         <text x="176" y="277" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">AUTHZ</text>
 
-        <rect x="372" y="268" width="44" height="12" rx="2" fill="#ffffff"/>
+        <rect x="372" y="268" width="44" height="12" rx="2" fill="#ffffff"></rect>
         <text x="394" y="277" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ROUTE</text>
 
-        <rect x="664" y="268" width="44" height="12" rx="2" fill="#ffffff"/>
+        <rect x="664" y="268" width="44" height="12" rx="2" fill="#ffffff"></rect>
         <text x="686" y="277" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ROUTE</text>
 
-        <rect x="1152" y="268" width="44" height="12" rx="2" fill="#ffffff"/>
+        <rect x="1152" y="268" width="44" height="12" rx="2" fill="#ffffff"></rect>
         <text x="1174" y="277" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ROUTE</text>
 
-        <rect x="240" y="344" width="44" height="12" rx="2" fill="#ffffff"/>
+        <rect x="240" y="344" width="44" height="12" rx="2" fill="#ffffff"></rect>
         <text x="262" y="353" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ERASE</text>
 
-        <rect x="504" y="344" width="52" height="12" rx="2" fill="#ffffff"/>
+        <rect x="504" y="344" width="52" height="12" rx="2" fill="#ffffff"></rect>
         <text x="530" y="353" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CÔNG CỤ</text>
 
-        <rect x="748" y="344" width="52" height="12" rx="2" fill="#ffffff"/>
+        <rect x="748" y="344" width="52" height="12" rx="2" fill="#ffffff"></rect>
         <text x="774" y="353" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SQL AI</text>
 
-        <rect x="720" y="284" width="112" height="12" rx="2" fill="#ffffff"/>
+        <rect x="720" y="284" width="112" height="12" rx="2" fill="#ffffff"></rect>
         <text x="776" y="293" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">EXPORT WATERMARK</text>
 
-        <rect x="124" y="492" width="36" height="12" rx="2" fill="#ffffff"/>
+        <rect x="124" y="492" width="36" height="12" rx="2" fill="#ffffff"></rect>
         <text x="142" y="501" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PHÁT</text>
 
-        <rect x="344" y="492" width="36" height="12" rx="2" fill="#ffffff"/>
+        <rect x="344" y="492" width="36" height="12" rx="2" fill="#ffffff"></rect>
         <text x="362" y="501" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PHÁT</text>
 
-        <rect x="452" y="492" width="36" height="12" rx="2" fill="#ffffff"/>
+        <rect x="452" y="492" width="36" height="12" rx="2" fill="#ffffff"></rect>
         <text x="470" y="501" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NHẬN</text>
 
-        <rect x="624" y="492" width="36" height="12" rx="2" fill="#ffffff"/>
+        <rect x="624" y="492" width="36" height="12" rx="2" fill="#ffffff"></rect>
         <text x="642" y="501" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PHÁT</text>
 
-        <rect x="704" y="492" width="36" height="12" rx="2" fill="#ffffff"/>
+        <rect x="704" y="492" width="36" height="12" rx="2" fill="#ffffff"></rect>
         <text x="722" y="501" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NHẬN</text>
 
-        <rect x="1152" y="492" width="36" height="12" rx="2" fill="#ffffff"/>
+        <rect x="1152" y="492" width="36" height="12" rx="2" fill="#ffffff"></rect>
         <text x="1170" y="501" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NHẬN</text>
 
         <!-- Top tier: Clients + Keycloak -->
-        <rect x="476" y="44" width="248" height="64" rx="6" fill="#ffffff"/>
-        <rect x="476" y="44" width="248" height="64" rx="6" fill="#526b5e" stroke="#5b6b63" stroke-width="1" fill-opacity="0.10"/>
-        <text x="600" y="72" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Web Next.js và Android Expo</text>
+        <rect x="476" y="44" width="248" height="64" rx="6" fill="#ffffff"></rect>
+        <rect x="476" y="44" width="248" height="64" rx="6" fill="#526b5e" stroke="#5b6b63" stroke-width="1" fill-opacity="0.10"></rect>
+        <text x="539.0" y="72" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="600" data-anchor="middle">Web Next.js và Android Expo</text><svg class="tech-logo" viewBox="0 0 24 24" x="516.0" y="59.3" width="17" height="17"><path fill="#1C2024" d="M0 20.084c.043.53.23 1.063.718 1.778.58.849 1.576 1.315 2.303.567.49-.505 5.794-9.776 8.35-13.29a.761.761 0 011.248 0c2.556 3.514 7.86 12.785 8.35 13.29.727.748 1.723.282 2.303-.567.57-.835.728-1.42.728-2.046 0-.426-8.26-15.798-9.092-17.078-.8-1.23-1.044-1.498-2.397-1.542h-1.032c-1.353.044-1.597.311-2.398 1.542C8.267 3.991.33 18.758 0 19.77Z"></path></svg><svg class="tech-logo" viewBox="0 0 24 24" x="495.0" y="59.3" width="17" height="17"><path fill="#000000" d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"></path></svg>
         <text x="600" y="88" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Next gọi từ server · Expo gọi trực tiếp</text>
 
-        <rect x="1048" y="44" width="184" height="64" rx="6" fill="#ffffff"/>
-        <rect x="1048" y="44" width="184" height="64" rx="6" fill="#16392c" stroke="#16392c" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
-        <text x="1140" y="72" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Keycloak 26.4.7</text>
+        <rect x="1048" y="44" width="184" height="64" rx="6" fill="#ffffff"></rect>
+        <rect x="1048" y="44" width="184" height="64" rx="6" fill="#16392c" stroke="#16392c" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"></rect>
+        <text x="1105.8" y="72" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="1140" data-anchor="middle">Keycloak 26.4.7</text><svg class="tech-logo" viewBox="0 0 24 24" x="1082.8" y="59.3" width="17" height="17"><path fill="#4D4D4D" d="m18.742 1.182-12.493.002C4.155 4.784 2.079 8.393 0 12.002c2.071 3.612 4.162 7.214 6.252 10.816l12.49-.004 3.089-5.404h2.158v-.002H24L23.996 6.59h-2.168zM8.327 4.792h2.081l1.04 1.8-3.12 5.413 3.117 5.403-1.035 1.81H8.327a2047.566 2047.566 0 0 0-4.168-7.204C5.547 9.606 6.937 7.2 8.327 4.792Zm6.241 0 2.086.003c1.393 2.405 2.78 4.813 4.166 7.222l-4.167 7.2h-2.08c-.382-.562-1.038-1.808-1.038-1.808l3.123-5.405-3.124-5.413z"></path></svg>
         <text x="1140" y="88" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OIDC · JWKS · keycloak-db</text>
 
         <!-- Gateway (Focal) -->
-        <rect x="48" y="176" width="1184" height="64" rx="6" fill="#ffffff"/>
-        <rect x="48" y="176" width="1184" height="64" rx="6" fill="#155737" stroke="#155737" stroke-width="1.2" fill-opacity="0.08"/>
-        <text x="640" y="204" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Envoy Gateway v1.34.1 · cổng 21093 (điểm vào duy nhất)</text>
+        <rect x="48" y="176" width="1184" height="64" rx="6" fill="#ffffff"></rect>
+        <rect x="48" y="176" width="1184" height="64" rx="6" fill="#155737" stroke="#155737" stroke-width="1.2" fill-opacity="0.08"></rect>
+        <text x="491.6" y="204" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="640" data-anchor="middle">Envoy Gateway v1.34.1 · cổng 21093 (điểm vào duy nhất)</text><svg class="tech-logo" viewBox="0 0 24 24" x="468.6" y="191.3" width="17" height="17"><path fill="#AC6199" d="m23.351 7.593-7.068-4.379a1.034 1.034 0 0 0-.84-.117c-.02.01-.052.021-.074.032L8.471 6.105a.695.695 0 0 0-.435.68l.17 7.355c.01.298.191.595.478.765l7.068 4.38c.255.159.574.201.84.116.02-.01.053-.021.074-.032l6.898-2.976a.705.705 0 0 0 .436-.68l-.17-7.355c-.011-.297-.192-.584-.479-.765m-7.185 10.044-6.143-3.805-.149-6.388 5.995-2.583 6.143 3.805.149 6.388zm.011-6.027a.832.832 0 0 0-.414-.67l-5.06-3.135-.159.064.032 1.52 4.007 2.487.095 4.06 1.53.946.086-.032zm-6.058 7.132L5.41 15.83l-.116-4.89 2.146-.924-.042-1.69-3.327 1.435a.611.611 0 0 0-.382.595l.138 5.74c0 .265.16.52.414.67l5.516 3.422c.224.138.5.18.734.106a.15.15 0 0 1 .064-.021l3.252-1.403-1.616-1zm-2.615-6.1-1.52-.947.032 1.446 1.52.946zm2.19 5.059-.032-1.414-1.329-.83c-.021-.01-.042-.031-.053-.042l.032 1.425zm-4.751 1.902-3.476-2.158-.085-3.613 1.7-.734-.031-1.445-2.72 1.17a.527.527 0 0 0-.33.51l.106 4.336c0 .223.138.446.35.574l4.167 2.582a.822.822 0 0 0 .627.096c.021-.01.043-.01.064-.021l2.561-1.106-1.392-.86Z"></path></svg>
         <text x="640" y="220" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">local_ratelimit · jwt_authn · ext_authz (fail-closed) · timeout/retry · bulkhead · X-Request-Id · chặn /internal</text>
 
         <!-- 5 Microservices + per-service DBs -->
-        <rect x="48" y="328" width="184" height="76" rx="6" fill="#ffffff"/>
-        <rect x="48" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="140" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">account</text>
+        <rect x="48" y="328" width="184" height="76" rx="6" fill="#ffffff"></rect>
+        <rect x="48" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"></rect>
+        <text x="127.4" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="140" data-anchor="middle">account</text><svg class="tech-logo" viewBox="0 0 24 24" x="104.4" y="339.3" width="17" height="17"><path fill="#009688" d="M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"></path></svg>
         <text x="140" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tài khoản, quyền, saga</text>
         <text x="140" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">31 thao tác · account-db (PG18)</text>
 
-        <rect x="292" y="328" width="208" height="76" rx="6" fill="#ffffff"/>
-        <rect x="292" y="328" width="208" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="396" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">energy (4 tiến trình)</text>
+        <rect x="292" y="328" width="208" height="76" rx="6" fill="#ffffff"></rect>
+        <rect x="292" y="328" width="208" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"></rect>
+        <text x="350.5" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="396" data-anchor="middle">energy (4 tiến trình)</text><svg class="tech-logo" viewBox="0 0 24 24" x="327.5" y="339.3" width="17" height="17"><path fill="#009688" d="M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"></path></svg>
         <text x="396" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">nhà, số đo, hóa đơn, cảnh báo</text>
-        <text x="396" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">30 thao tác · db (TimescaleDB)</text>
+        <text x="396" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">31 thao tác · db (TimescaleDB)</text>
 
-        <rect x="560" y="328" width="184" height="76" rx="6" fill="#ffffff"/>
-        <rect x="560" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="652" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">copilot</text>
+        <rect x="560" y="328" width="184" height="76" rx="6" fill="#ffffff"></rect>
+        <rect x="560" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"></rect>
+        <text x="642.8" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="652" data-anchor="middle">copilot</text><svg class="tech-logo" viewBox="0 0 24 24" x="619.8" y="339.3" width="17" height="17"><path fill="#009688" d="M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"></path></svg>
         <text x="652" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chat Wappi, công cụ, RAG</text>
-        <text x="652" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">10 thao tác · copilot-db</text>
+        <text x="652" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">15 thao tác · copilot-db</text>
 
-        <rect x="804" y="328" width="184" height="76" rx="6" fill="#ffffff"/>
-        <rect x="804" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="896" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">text2sql (+ worker)</text>
+        <rect x="804" y="328" width="184" height="76" rx="6" fill="#ffffff"></rect>
+        <rect x="804" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"></rect>
+        <text x="852.6" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="896" data-anchor="middle">text2sql (+ worker)</text><svg class="tech-logo" viewBox="0 0 24 24" x="829.6" y="339.3" width="17" height="17"><path fill="#009688" d="M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"></path></svg>
         <text x="896" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">sinh SQL trên bản đọc riêng</text>
         <text x="896" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">63 thao tác · text2sql-db</text>
 
-        <rect x="1048" y="328" width="184" height="76" rx="6" fill="#ffffff"/>
-        <rect x="1048" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="1140" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">notification</text>
+        <rect x="1048" y="328" width="184" height="76" rx="6" fill="#ffffff"></rect>
+        <rect x="1048" y="328" width="184" height="76" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"></rect>
+        <text x="1118.3" y="352" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="1140" data-anchor="middle">notification</text><svg class="tech-logo" viewBox="0 0 24 24" x="1095.3" y="339.3" width="17" height="17"><path fill="#009688" d="M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"></path></svg>
         <text x="1140" y="368" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SMTP, FCM, Telegram</text>
         <text x="1140" y="384" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">8 thao tác · notification-db</text>
 
         <!-- External push provider -->
-        <rect x="1156" y="432" width="96" height="44" rx="6" fill="#ffffff"/>
-        <rect x="1156" y="432" width="96" height="44" rx="6" fill="#16392c" stroke="#16392c" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
-        <text x="1204" y="451" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">FCM HTTP v1</text>
+        <rect x="1156" y="432" width="96" height="44" rx="6" fill="#ffffff"></rect>
+        <rect x="1156" y="432" width="96" height="44" rx="6" fill="#16392c" stroke="#16392c" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"></rect>
+        <text x="1201.7" y="451" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="1204" data-anchor="middle">FCM</text><svg class="tech-logo" viewBox="0 0 24 24" x="1178.7" y="438.3" width="17" height="17"><path fill="#DD2C00" d="M19.455 8.369c-.538-.748-1.778-2.285-3.681-4.569-.826-.991-1.535-1.832-1.884-2.245a146 146 0 0 0-.488-.576l-.207-.245-.113-.133-.022-.032-.01-.005L12.57 0l-.609.488c-1.555 1.246-2.828 2.851-3.681 4.64-.523 1.064-.864 2.105-1.043 3.176-.047.241-.088.489-.121.738-.209-.017-.421-.028-.632-.033-.018-.001-.035-.002-.059-.003a7.46 7.46 0 0 0-2.28.274l-.317.089-.163.286c-.765 1.342-1.198 2.869-1.252 4.416-.07 2.01.477 3.954 1.583 5.625 1.082 1.633 2.61 2.882 4.42 3.611l.236.095.071.025.003-.001a9.59 9.59 0 0 0 2.941.568q.171.006.342.006c1.273 0 2.513-.249 3.69-.742l.008.004.313-.145a9.63 9.63 0 0 0 3.927-3.335c1.01-1.49 1.577-3.234 1.641-5.042.075-2.161-.643-4.304-2.133-6.371m-7.083 6.695c.328 1.244.264 2.44-.191 3.558-1.135-1.12-1.967-2.352-2.475-3.665-.543-1.404-.87-2.74-.974-3.975.48.157.922.366 1.315.622 1.132.737 1.914 1.902 2.325 3.461zm.207 6.022c.482.368.99.712 1.513 1.028-.771.21-1.565.302-2.369.273a8 8 0 0 1-.373-.022c.458-.394.869-.823 1.228-1.279zm1.347-6.431c-.516-1.957-1.527-3.437-3.002-4.398-.647-.421-1.385-.741-2.194-.95.011-.134.026-.268.043-.4.014-.113.03-.216.046-.313.133-.689.332-1.37.589-2.025.099-.25.206-.499.321-.74l.004-.008c.177-.358.376-.719.61-1.105l.092-.152-.003-.001c.544-.851 1.197-1.627 1.942-2.311l.288.341c.672.796 1.304 1.548 1.878 2.237 1.291 1.549 2.966 3.583 3.612 4.48 1.277 1.771 1.893 3.579 1.83 5.375-.049 1.395-.461 2.755-1.195 3.933-.694 1.116-1.661 2.05-2.8 2.708-.636-.318-1.559-.839-2.539-1.599.79-1.575.952-3.28.479-5.072zm-2.575 5.397c-.725.939-1.587 1.55-2.09 1.856-.081-.029-.163-.06-.243-.093l-.065-.026c-1.49-.616-2.747-1.656-3.635-3.01-.907-1.384-1.356-2.993-1.298-4.653.041-1.19.338-2.327.882-3.379.316-.07.638-.114.96-.131l.084-.002c.162-.003.324-.003.478 0 .227.011.454.035.677.07.073 1.513.445 3.145 1.105 4.852.637 1.644 1.694 3.162 3.144 4.515z"></path></svg>
         <text x="1204" y="465" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Push Android</text>
 
         <!-- RabbitMQ -->
-        <rect x="48" y="544" width="1184" height="56" rx="6" fill="#ffffff"/>
-        <rect x="48" y="544" width="1184" height="56" rx="6" fill="#16392c" stroke="#16392c" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
-        <text x="640" y="568" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">RabbitMQ 4 · exchange wattprint.events</text>
+        <rect x="48" y="544" width="1184" height="56" rx="6" fill="#ffffff"></rect>
+        <rect x="48" y="544" width="1184" height="56" rx="6" fill="#16392c" stroke="#16392c" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"></rect>
+        <text x="537.0" y="568" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="640" data-anchor="middle">RabbitMQ 4 · exchange wattprint.events</text><svg class="tech-logo" viewBox="0 0 24 24" x="514.0" y="555.3" width="17" height="17"><path fill="#FF6600" d="M23.035 9.601h-7.677a.956.956 0 01-.962-.962V.962a.956.956 0 00-.962-.956H10.56a.956.956 0 00-.962.956V8.64a.956.956 0 01-.962.962H5.762a.956.956 0 01-.961-.962V.962A.956.956 0 003.839 0H.959a.956.956 0 00-.956.962v22.076A.956.956 0 00.965 24h22.07a.956.956 0 00.962-.962V10.58a.956.956 0 00-.962-.98zm-3.86 8.152a1.437 1.437 0 01-1.437 1.443h-1.924a1.437 1.437 0 01-1.436-1.443v-1.917a1.437 1.437 0 011.436-1.443h1.924a1.437 1.437 0 011.437 1.443z"></path></svg>
         <text x="640" y="584" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">quorum queue · x-delivery-limit 5 (6 lần giao) · wattprint.dlx → *.dlq · outbox bên phát · inbox bên nhận</text>
 
         <!-- Legend -->
-        <line x1="48" y1="628" x2="1232" y2="628" stroke="#16392c" stroke-width="0.8" stroke-opacity="0.12"/>
+        <line x1="48" y1="628" x2="1232" y2="628" stroke="#16392c" stroke-width="0.8" stroke-opacity="0.12"></line>
         <text x="48" y="652" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">CHÚ GIẢI</text>
-        <rect x="128" y="644" width="16" height="10" rx="2" fill="#155737" stroke="#155737" stroke-width="1" fill-opacity="0.08"/>
+        <rect x="128" y="644" width="16" height="10" rx="2" fill="#155737" stroke="#155737" stroke-width="1" fill-opacity="0.08"></rect>
         <text x="152" y="652" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">gateway (điểm vào duy nhất)</text>
-        <line x1="308" y1="649" x2="336" y2="649" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
+        <line x1="308" y1="649" x2="336" y2="649" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
         <text x="344" y="652" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">HTTP đồng bộ (ServiceClient / Envoy)</text>
-        <line x1="544" y1="649" x2="572" y2="649" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"/>
+        <line x1="544" y1="649" x2="572" y2="649" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch03-kien-truc-tong-the-arrow)"></line>
         <text x="580" y="652" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">bất đồng bộ qua RabbitMQ (outbox / inbox)</text>
       </svg>

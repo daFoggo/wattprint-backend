@@ -1,128 +1,127 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 1120 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ch02-luong-chinh-title ch02-luong-chinh-desc" id="ch02-luong-chinh-root">
         <title id="ch02-luong-chinh-title">Luồng nghiệp vụ chính của WattPrint</title>
         <desc id="ch02-luong-chinh-desc">Sơ đồ ba chặng từ số đo công tơ qua replay và NILM vào dịch vụ energy, sau đó phân nhánh tới bảng điều khiển người dùng, gửi cảnh báo qua RabbitMQ rồi gửi email hoặc FCM qua notification, và hỏi đáp dữ liệu qua trợ lý Wappi cùng text2sql.</desc>
         <defs>
-      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      <style>@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500;600&amp;display=swap');
       #ch02-luong-chinh-root { --color-paper:#ffffff; --color-ink:#16392c; --color-muted:#526b5e; --color-accent:#155737; --font-sans:'Geist', system-ui, sans-serif; --font-mono:'Geist Mono', ui-monospace, monospace; }
       #ch02-luong-chinh-root { font-family: var(--font-sans); color: var(--color-ink); }
       #ch02-luong-chinh-root .diagram-container { width: 100%; overflow-x: auto; }
       @media print {
 #ch02-luong-chinh-root .diagram-container { overflow-x: visible; }
 }</style>
-          <marker id="ch02-luong-chinh-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"/></marker>
-          <marker id="ch02-luong-chinh-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"/></marker>
-          <marker id="ch02-luong-chinh-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"/></marker>
+          <marker id="ch02-luong-chinh-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526b5e"></polygon></marker>
+          <marker id="ch02-luong-chinh-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#155737"></polygon></marker>
+          <marker id="ch02-luong-chinh-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0f6b62"></polygon></marker>
         </defs>
         <!-- Background -->
-        <rect width="100%" height="100%" fill="#ffffff"/>
+        <rect width="100%" height="100%" fill="#ffffff"></rect>
 
         <!-- Zones (drawn before arrows and nodes) -->
-        <rect x="24" y="24" width="248" height="340" rx="8" fill="#16392c" stroke="#16392c" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"/>
-        <rect x="36" y="28" width="136" height="12" rx="2" fill="#ffffff"/>
+        <rect x="24" y="24" width="248" height="340" rx="8" fill="#16392c" stroke="#16392c" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"></rect>
+        <rect x="36" y="28" width="136" height="12" rx="2" fill="#ffffff"></rect>
         <text x="104" y="37" fill="#5b6b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">1. THU THẬP &amp; TÁCH TẢI</text>
 
-        <rect x="320" y="24" width="320" height="340" rx="8" fill="#16392c" stroke="#16392c" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"/>
-        <rect x="332" y="28" width="164" height="12" rx="2" fill="#ffffff"/>
+        <rect x="320" y="24" width="320" height="340" rx="8" fill="#16392c" stroke="#16392c" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"></rect>
+        <rect x="332" y="28" width="164" height="12" rx="2" fill="#ffffff"></rect>
         <text x="414" y="37" fill="#5b6b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">2. XỬ LÝ NGHIỆP VỤ (ENERGY)</text>
 
-        <rect x="688" y="24" width="408" height="340" rx="8" fill="#16392c" stroke="#16392c" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"/>
-        <rect x="700" y="28" width="176" height="12" rx="2" fill="#ffffff"/>
+        <rect x="688" y="24" width="408" height="340" rx="8" fill="#16392c" stroke="#16392c" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"></rect>
+        <rect x="700" y="28" width="176" height="12" rx="2" fill="#ffffff"></rect>
         <text x="788" y="37" fill="#5b6b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">3. TIÊU THỤ &amp; PHẢN HỒI NGƯỜI DÙNG</text>
 
         <!-- Arrows (drawn before nodes, all orthogonal) -->
         <!-- replay -> nilm (vertical straight) -->
-        <line x1="148" y1="140" x2="148" y2="236" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow)"/>
+        <line x1="148" y1="140" x2="148" y2="236" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow)"></line>
         <!-- replay -> energy-api (horizontal straight) -->
-        <line x1="252" y1="104" x2="360" y2="104" stroke="#155737" stroke-width="1.4" marker-end="url(#ch02-luong-chinh-arrow-accent)"/>
+        <line x1="252" y1="104" x2="360" y2="104" stroke="#155737" stroke-width="1.4" marker-end="url(#ch02-luong-chinh-arrow-accent)"></line>
         <!-- nilm -> insight (horizontal straight) -->
-        <line x1="252" y1="272" x2="360" y2="272" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow)"/>
+        <line x1="252" y1="272" x2="360" y2="272" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow)"></line>
         <!-- energy-api -> insight (vertical straight) -->
-        <line x1="480" y1="140" x2="480" y2="236" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow)"/>
+        <line x1="480" y1="140" x2="480" y2="236" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow)"></line>
         <!-- energy-api -> user (horizontal straight) -->
-        <line x1="600" y1="104" x2="740" y2="104" stroke="#155737" stroke-width="1.4" marker-end="url(#ch02-luong-chinh-arrow-accent)"/>
+        <line x1="600" y1="104" x2="740" y2="104" stroke="#155737" stroke-width="1.4" marker-end="url(#ch02-luong-chinh-arrow-accent)"></line>
         <!-- energy-api -> wappi (elbow right+down) -->
-        <path d="M600,124 H664 Q672,124 672,132 V188 Q672,196 680,196 H740" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow-link)"/>
+        <path d="M600,124 H664 Q672,124 672,132 V188 Q672,196 680,196 H740" fill="none" stroke="#0f6b62" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow-link)"></path>
         <!-- insight -> notification (dashed horizontal straight) -->
-        <line x1="600" y1="272" x2="740" y2="272" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch02-luong-chinh-arrow)"/>
+        <line x1="600" y1="272" x2="740" y2="272" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch02-luong-chinh-arrow)"></line>
         <!-- notification -> user (vertical elbow on right side) -->
-        <path d="M980,272 H1036 Q1044,272 1044,264 V112 Q1044,104 1036,104 H980" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch02-luong-chinh-arrow)"/>
+        <path d="M980,272 H1036 Q1044,272 1044,264 V112 Q1044,104 1036,104 H980" fill="none" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch02-luong-chinh-arrow)"></path>
 
         <!-- Arrow labels (opaque white mask, >=6px gap from stroke) -->
-        <rect x="160" y="180" width="76" height="12" rx="2" fill="#ffffff"/>
+        <rect x="160" y="180" width="76" height="12" rx="2" fill="#ffffff"></rect>
         <text x="198" y="189" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TB_READING</text>
 
-        <rect x="276" y="84" width="60" height="12" rx="2" fill="#ffffff"/>
+        <rect x="276" y="84" width="60" height="12" rx="2" fill="#ffffff"></rect>
         <text x="306" y="93" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">MỖI 5 GIÂY</text>
 
-        <rect x="276" y="252" width="60" height="12" rx="2" fill="#ffffff"/>
+        <rect x="276" y="252" width="60" height="12" rx="2" fill="#ffffff"></rect>
         <text x="306" y="261" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">MỖI 60 GIÂY</text>
 
-        <rect x="492" y="180" width="84" height="12" rx="2" fill="#ffffff"/>
+        <rect x="492" y="180" width="84" height="12" rx="2" fill="#ffffff"></rect>
         <text x="534" y="189" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TỔNG HỢP 1H/1D</text>
 
-        <rect x="632" y="84" width="76" height="12" rx="2" fill="#ffffff"/>
+        <rect x="632" y="84" width="76" height="12" rx="2" fill="#ffffff"></rect>
         <text x="670" y="93" fill="#155737" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REST + SSE 3S</text>
 
-        <rect x="608" y="152" width="56" height="12" rx="2" fill="#ffffff"/>
+        <rect x="608" y="152" width="56" height="12" rx="2" fill="#ffffff"></rect>
         <text x="636" y="161" fill="#0f6b62" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CÔNG CỤ AI</text>
 
-        <rect x="632" y="252" width="76" height="12" rx="2" fill="#ffffff"/>
+        <rect x="632" y="252" width="76" height="12" rx="2" fill="#ffffff"></rect>
         <text x="670" y="261" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">RABBITMQ</text>
 
-        <rect x="984" y="180" width="52" height="12" rx="2" fill="#ffffff"/>
+        <rect x="984" y="180" width="52" height="12" rx="2" fill="#ffffff"></rect>
         <text x="1010" y="189" fill="#5b6b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SMTP/FCM</text>
 
         <!-- Nodes -->
         <!-- 1. replay -->
-        <rect x="44" y="68" width="208" height="72" rx="6" fill="#ffffff"/>
-        <rect x="44" y="68" width="208" height="72" rx="6" fill="#526b5e" stroke="#5b6b63" stroke-width="1" fill-opacity="0.10"/>
-        <text x="148" y="96" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Phát lại công tơ (replay)</text>
-        <text x="148" y="114" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">REFIT House 2 · ghi tb_reading</text>
+        <rect x="44" y="68" width="208" height="72" rx="6" fill="#ffffff"></rect>
+        <rect x="44" y="68" width="208" height="72" rx="6" fill="#526b5e" stroke="#5b6b63" stroke-width="1" fill-opacity="0.10"></rect>
+        <text x="91.5" y="96" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="148" data-anchor="middle">Phát lại công tơ (replay)</text><svg class="tech-logo" viewBox="0 0 24 24" x="68.5" y="83.1" width="17" height="17"><path fill="#3776AB" d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"></path></svg>
+        <text x="148" y="114" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">REFIT, Plegma · ghi tb_reading</text>
 
         <!-- 2. nilm -->
-        <rect x="44" y="236" width="208" height="72" rx="6" fill="#ffffff"/>
-        <rect x="44" y="236" width="208" height="72" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="148" y="264" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tách thiết bị (nilm)</text>
+        <rect x="44" y="236" width="208" height="72" rx="6" fill="#ffffff"></rect>
+        <rect x="44" y="236" width="208" height="72" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"></rect>
+        <text x="105.6" y="264" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="148" data-anchor="middle">Tách thiết bị (nilm)</text><svg class="tech-logo" viewBox="0 0 24 24" x="82.6" y="251.1" width="17" height="17"><path fill="#EE4C2C" d="M12.005 0L4.952 7.053a9.865 9.865 0 000 14.022 9.866 9.866 0 0014.022 0c3.984-3.9 3.986-10.205.085-14.023l-1.744 1.743c2.904 2.905 2.904 7.634 0 10.538s-7.634 2.904-10.538 0-2.904-7.634 0-10.538l4.647-4.646.582-.665zm3.568 3.899a1.327 1.327 0 00-1.327 1.327 1.327 1.327 0 001.327 1.328A1.327 1.327 0 0016.9 5.226 1.327 1.327 0 0015.573 3.9z"></path></svg>
         <text x="148" y="282" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PyTorch · ghi tb_device_estimate</text>
 
         <!-- 3. energy-api (focal) -->
-        <rect x="360" y="68" width="240" height="72" rx="6" fill="#ffffff"/>
-        <rect x="360" y="68" width="240" height="72" rx="6" fill="#155737" stroke="#155737" stroke-width="1.2" fill-opacity="0.08"/>
-        <text x="480" y="96" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dịch vụ energy (api)</text>
+        <rect x="360" y="68" width="240" height="72" rx="6" fill="#ffffff"></rect>
+        <rect x="360" y="68" width="240" height="72" rx="6" fill="#155737" stroke="#155737" stroke-width="1.2" fill-opacity="0.08"></rect>
+        <text x="434.8" y="96" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="480" data-anchor="middle">Dịch vụ energy (api)</text><svg class="tech-logo" viewBox="0 0 24 24" x="411.8" y="83.1" width="17" height="17"><path fill="#009688" d="M12 .0387C5.3729.0384.0003 5.3931 0 11.9988c-.001 6.6066 5.372 11.9628 12 11.9625 6.628.0003 12.001-5.3559 12-11.9625-.0003-6.6057-5.3729-11.9604-12-11.96m-.829 5.4153h7.55l-7.5805 5.3284h5.1828L5.279 18.5436q2.9466-6.5444 5.892-13.0896"></path></svg>
         <text x="480" y="114" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tổng quan, hóa đơn 6 bậc EVN, dự báo</text>
 
         <!-- 4. insight -->
-        <rect x="360" y="236" width="240" height="72" rx="6" fill="#ffffff"/>
-        <rect x="360" y="236" width="240" height="72" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="480" y="264" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Phân tích nền (insight)</text>
+        <rect x="360" y="236" width="240" height="72" rx="6" fill="#ffffff"></rect>
+        <rect x="360" y="236" width="240" height="72" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"></rect>
+        <text x="427.4" y="264" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="480" data-anchor="middle">Phân tích nền (insight)</text><svg class="tech-logo" viewBox="0 0 24 24" x="404.4" y="251.1" width="17" height="17"><path fill="#3776AB" d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"></path></svg>
         <text x="480" y="282" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">cảnh báo 5 phút, watch, kế hoạch, cohort</text>
 
         <!-- 5. user -->
-        <rect x="740" y="68" width="240" height="72" rx="6" fill="#ffffff"/>
-        <rect x="740" y="68" width="240" height="72" rx="6" fill="#526b5e" stroke="#5b6b63" stroke-width="1" fill-opacity="0.10"/>
-        <text x="860" y="96" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Người dùng (Web &amp; Expo)</text>
+        <rect x="740" y="68" width="240" height="72" rx="6" fill="#ffffff"></rect>
+        <rect x="740" y="68" width="240" height="72" rx="6" fill="#526b5e" stroke="#5b6b63" stroke-width="1" fill-opacity="0.10"></rect>
+        <text x="809.6" y="96" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="860" data-anchor="middle">Người dùng (Web &amp; Expo)</text><svg class="tech-logo" viewBox="0 0 24 24" x="786.6" y="83.1" width="17" height="17"><path fill="#1C2024" d="M0 20.084c.043.53.23 1.063.718 1.778.58.849 1.576 1.315 2.303.567.49-.505 5.794-9.776 8.35-13.29a.761.761 0 011.248 0c2.556 3.514 7.86 12.785 8.35 13.29.727.748 1.723.282 2.303-.567.57-.835.728-1.42.728-2.046 0-.426-8.26-15.798-9.092-17.078-.8-1.23-1.044-1.498-2.397-1.542h-1.032c-1.353.044-1.597.311-2.398 1.542C8.267 3.991.33 18.758 0 19.77Z"></path></svg><svg class="tech-logo" viewBox="0 0 24 24" x="765.6" y="83.1" width="17" height="17"><path fill="#000000" d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"></path></svg>
         <text x="860" y="114" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">owner · member (full/daily) · viewer</text>
 
         <!-- 6. wappi -->
-        <rect x="740" y="160" width="240" height="64" rx="6" fill="#ffffff"/>
-        <rect x="740" y="160" width="240" height="64" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="860" y="188" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Trợ lý Wappi (copilot + text2sql)</text>
+        <rect x="740" y="160" width="240" height="64" rx="6" fill="#ffffff"></rect>
+        <rect x="740" y="160" width="240" height="64" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"></rect>
+        <text x="779.7" y="188" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="860" data-anchor="middle">Trợ lý Wappi (copilot + text2sql)</text><svg class="tech-logo" viewBox="0 0 24 24" x="756.7" y="175.1" width="17" height="17"><path fill="#94A3B8" d="M16.778 1.844v1.919q-.569-.026-1.138-.032-.708-.008-1.415.037c-1.93.126-4.023.728-6.149 2.237-2.911 2.066-2.731 1.95-4.14 2.75-.396.223-1.342.574-2.185.798-.841.225-1.753.333-1.751.333v4.229s.768.108 1.61.333c.842.224 1.789.575 2.185.799 1.41.798 1.228.683 4.14 2.75 2.126 1.509 4.22 2.11 6.148 2.236.88.058 1.716.041 2.555.005v1.918l7.222-4.168-7.222-4.17v2.176c-.86.038-1.611.065-2.278.021-1.364-.09-2.417-.357-3.979-1.465-2.244-1.593-2.866-2.027-3.68-2.508.889-.518 1.449-.906 3.822-2.59 1.56-1.109 2.614-1.377 3.978-1.466.667-.044 1.418-.017 2.278.02v2.176L24 6.014Z"></path></svg>
         <text x="860" y="204" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">hỏi dữ liệu · luật điện · tạo watch</text>
 
         <!-- 7. notification -->
-        <rect x="740" y="240" width="240" height="64" rx="6" fill="#ffffff"/>
-        <rect x="740" y="240" width="240" height="64" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"/>
-        <text x="860" y="268" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Thông báo (notification)</text>
+        <rect x="740" y="240" width="240" height="64" rx="6" fill="#ffffff"></rect>
+        <rect x="740" y="240" width="240" height="64" rx="6" fill="#ffffff" stroke="#16392c" stroke-width="1"></rect>
+        <text x="802.8" y="268" fill="#16392c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start" data-x="860" data-anchor="middle">Thông báo (notification)</text><svg class="tech-logo" viewBox="0 0 24 24" x="779.8" y="255.1" width="17" height="17"><path fill="#DD2C00" d="M19.455 8.369c-.538-.748-1.778-2.285-3.681-4.569-.826-.991-1.535-1.832-1.884-2.245a146 146 0 0 0-.488-.576l-.207-.245-.113-.133-.022-.032-.01-.005L12.57 0l-.609.488c-1.555 1.246-2.828 2.851-3.681 4.64-.523 1.064-.864 2.105-1.043 3.176-.047.241-.088.489-.121.738-.209-.017-.421-.028-.632-.033-.018-.001-.035-.002-.059-.003a7.46 7.46 0 0 0-2.28.274l-.317.089-.163.286c-.765 1.342-1.198 2.869-1.252 4.416-.07 2.01.477 3.954 1.583 5.625 1.082 1.633 2.61 2.882 4.42 3.611l.236.095.071.025.003-.001a9.59 9.59 0 0 0 2.941.568q.171.006.342.006c1.273 0 2.513-.249 3.69-.742l.008.004.313-.145a9.63 9.63 0 0 0 3.927-3.335c1.01-1.49 1.577-3.234 1.641-5.042.075-2.161-.643-4.304-2.133-6.371m-7.083 6.695c.328 1.244.264 2.44-.191 3.558-1.135-1.12-1.967-2.352-2.475-3.665-.543-1.404-.87-2.74-.974-3.975.48.157.922.366 1.315.622 1.132.737 1.914 1.902 2.325 3.461zm.207 6.022c.482.368.99.712 1.513 1.028-.771.21-1.565.302-2.369.273a8 8 0 0 1-.373-.022c.458-.394.869-.823 1.228-1.279zm1.347-6.431c-.516-1.957-1.527-3.437-3.002-4.398-.647-.421-1.385-.741-2.194-.95.011-.134.026-.268.043-.4.014-.113.03-.216.046-.313.133-.689.332-1.37.589-2.025.099-.25.206-.499.321-.74l.004-.008c.177-.358.376-.719.61-1.105l.092-.152-.003-.001c.544-.851 1.197-1.627 1.942-2.311l.288.341c.672.796 1.304 1.548 1.878 2.237 1.291 1.549 2.966 3.583 3.612 4.48 1.277 1.771 1.893 3.579 1.83 5.375-.049 1.395-.461 2.755-1.195 3.933-.694 1.116-1.661 2.05-2.8 2.708-.636-.318-1.559-.839-2.539-1.599.79-1.575.952-3.28.479-5.072zm-2.575 5.397c-.725.939-1.587 1.55-2.09 1.856-.081-.029-.163-.06-.243-.093l-.065-.026c-1.49-.616-2.747-1.656-3.635-3.01-.907-1.384-1.356-2.993-1.298-4.653.041-1.19.338-2.327.882-3.379.316-.07.638-.114.96-.131l.084-.002c.162-.003.324-.003.478 0 .227.011.454.035.677.07.073 1.513.445 3.145 1.105 4.852.637 1.644 1.694 3.162 3.144 4.515z"></path></svg>
         <text x="860" y="284" fill="#526b5e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">hàng gửi 2 pha · email và FCM</text>
 
         <!-- Legend -->
-        <line x1="24" y1="396" x2="1096" y2="396" stroke="#16392c" stroke-width="0.8" stroke-opacity="0.12"/>
+        <line x1="24" y1="396" x2="1096" y2="396" stroke="#16392c" stroke-width="0.8" stroke-opacity="0.12"></line>
         <text x="24" y="424" fill="#526b5e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">CHÚ GIẢI</text>
-        <rect x="104" y="416" width="16" height="10" rx="2" fill="#155737" stroke="#155737" stroke-width="1" fill-opacity="0.08"/>
+        <rect x="104" y="416" width="16" height="10" rx="2" fill="#155737" stroke="#155737" stroke-width="1" fill-opacity="0.08"></rect>
         <text x="128" y="424" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">trung tâm nghiệp vụ</text>
-        <line x1="252" y1="421" x2="280" y2="421" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow)"/>
+        <line x1="252" y1="421" x2="280" y2="421" stroke="#526b5e" stroke-width="1.2" marker-end="url(#ch02-luong-chinh-arrow)"></line>
         <text x="288" y="424" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">luồng dữ liệu và HTTP đồng bộ</text>
-        <line x1="468" y1="421" x2="496" y2="421" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch02-luong-chinh-arrow)"/>
+        <line x1="468" y1="421" x2="496" y2="421" stroke="#526b5e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ch02-luong-chinh-arrow)"></line>
         <text x="504" y="424" fill="#526b5e" font-size="9" font-family="'Geist', system-ui, sans-serif">sự kiện RabbitMQ và gửi email hoặc FCM</text>
       </svg>

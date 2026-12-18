@@ -4,11 +4,11 @@ newman
 WattPrint account service
 
 → health -> 200
-  GET http://localhost:21093/api/v1/health [200 OK, 238B, 27ms]
+  GET http://localhost:21093/api/v1/health [200 OK, 238B, 39ms]
   √  status 200
 
 → demo homes -> 200
-  GET http://localhost:21093/api/v1/demo/homes [200 OK, 1.05kB, 27ms]
+  GET http://localhost:21093/api/v1/demo/homes [200 OK, 1.05kB, 9ms]
   √  status 200
 
 → guest without the dashboard secret -> 403 demo_forbidden
@@ -17,352 +17,368 @@ WattPrint account service
   √  code demo_forbidden
 
 → guest of a missing demo home -> 404 demo_home_not_found
-  POST http://localhost:21093/api/v1/demo/homes/999/guest [404 Not Found, 275B, 10ms]
+  POST http://localhost:21093/api/v1/demo/homes/999/guest [404 Not Found, 275B, 9ms]
   √  status 404
   √  code demo_home_not_found
 
 → no token -> 401 invalid_credentials
-  GET http://localhost:21093/api/v1/users/me [401 Unauthorized, 331B, 3ms]
+  GET http://localhost:21093/api/v1/users/me [401 Unauthorized, 331B, 4ms]
   √  status 401
   √  code invalid_credentials
 
 → setup: a demo guest -> 200
-  POST http://localhost:21093/api/v1/demo/homes/2/guest [200 OK, 3.63kB, 292ms]
+  POST http://localhost:21093/api/v1/demo/homes/2/guest [200 OK, 3.63kB, 306ms]
   √  status 200
 
 → me -> 200
-  GET http://localhost:21093/api/v1/users/me [200 OK, 429B, 38ms]
+  GET http://localhost:21093/api/v1/users/me [200 OK, 429B, 22ms]
   √  status 200
 
 → my consents -> 200
-  GET http://localhost:21093/api/v1/users/me/consents [200 OK, 487B, 19ms]
+  GET http://localhost:21093/api/v1/users/me/consents [200 OK, 487B, 22ms]
   √  status 200
 
 → what left WattPrint -> 200
-  GET http://localhost:21093/api/v1/users/me/outbound [200 OK, 211B, 63ms]
+  GET http://localhost:21093/api/v1/users/me/outbound [200 OK, 211B, 46ms]
   √  status 200
 
 → a guest invites -> 403 home_owner_required
-  POST http://localhost:21093/api/v1/homes/current/invites [403 Forbidden, 293B, 25ms]
+  POST http://localhost:21093/api/v1/homes/current/invites [403 Forbidden, 293B, 27ms]
   √  status 403
   √  code home_owner_required
 
 → a guest joins by code -> 403 guest_cannot_join
-  POST http://localhost:21093/api/v1/homes/invites/accept [403 Forbidden, 328B, 14ms]
+  POST http://localhost:21093/api/v1/homes/invites/accept [403 Forbidden, 328B, 27ms]
   √  status 403
   √  code guest_cannot_join
 
 → a guest lists members -> 403 home_read_only
-  GET http://localhost:21093/api/v1/homes/current/members [403 Forbidden, 280B, 14ms]
+  GET http://localhost:21093/api/v1/homes/current/members [403 Forbidden, 280B, 23ms]
   √  status 403
   √  code home_read_only
 
 → a guest leaves -> 403 home_read_only
-  DELETE http://localhost:21093/api/v1/homes/current/membership [403 Forbidden, 283B, 12ms]
+  DELETE http://localhost:21093/api/v1/homes/current/membership [403 Forbidden, 283B, 25ms]
   √  status 403
   √  code home_read_only
 
 → users list without admin -> 403 admin_required
-  GET http://localhost:21093/api/v1/users [403 Forbidden, 272B, 14ms]
+  GET http://localhost:21093/api/v1/users [403 Forbidden, 272B, 25ms]
   √  status 403
   √  code admin_required
 
-→ cleanup: delete the guest -> 204
-  DELETE http://localhost:21093/api/v1/users/me [204 No Content, 167B, 768ms]
-  √  deleted or accepted
+→ guest deletes the account -> 403 guest_account
+  DELETE http://localhost:21093/api/v1/users/me [403 Forbidden, 297B, 22ms]
+  √  status 403
+  √  code guest_account
 
-┌─────────────────────────┬───────────────────┬───────────────────┐
-│                         │          executed │            failed │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│              iterations │                 1 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│                requests │                15 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│            test-scripts │                15 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│      prerequest-scripts │                 0 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│              assertions │                23 │                 0 │
-├─────────────────────────┴───────────────────┴───────────────────┤
-│ total run duration: 2.5s                                        │
-├─────────────────────────────────────────────────────────────────┤
-│ total data received: 5.36kB (approx)                            │
-├─────────────────────────────────────────────────────────────────┤
-│ average response time: 88ms [min: 3ms, max: 768ms, s.d.: 194ms] │
-└─────────────────────────────────────────────────────────────────┘
+→ cleanup: end the guest session -> 204
+  POST http://localhost:21093/api/v1/demo/guest/logout [204 No Content, 198B, 67ms]
+  √  status 204
 
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                16 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                16 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                25 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2s                                         │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 5.44kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 42ms [min: 4ms, max: 306ms, s.d.: 69ms] │
+└────────────────────────────────────────────────────────────────┘
 == energy
 newman
 
 WattPrint energy service
 
 → setup: a demo guest -> 200
-  POST http://localhost:21093/api/v1/demo/homes/2/guest [200 OK, 3.63kB, 165ms]
+  POST http://localhost:21093/api/v1/demo/homes/2/guest [200 OK, 3.63kB, 342ms]
   √  status 200
 
 → provinces -> 200
-  GET http://localhost:21093/api/v1/homes/provinces [200 OK, 1.39kB, 19ms]
+  GET http://localhost:21093/api/v1/homes/provinces [200 OK, 1.39kB, 13ms]
   √  status 200
 
 → my home -> 200
-  GET http://localhost:21093/api/v1/homes/current [200 OK, 474B, 19ms]
+  GET http://localhost:21093/api/v1/homes/current [200 OK, 474B, 45ms]
   √  status 200
 
 → overview -> 200
-  GET http://localhost:21093/api/v1/energy/overview [200 OK, 345B, 55ms]
+  GET http://localhost:21093/api/v1/energy/overview [200 OK, 344B, 80ms]
   √  status 200
 
 → devices -> 200
-  GET http://localhost:21093/api/v1/energy/devices [200 OK, 2.92kB, 166ms]
+  GET http://localhost:21093/api/v1/energy/devices [200 OK, 2.94kB, 52ms]
   √  status 200
 
 → bill history -> 200
-  GET http://localhost:21093/api/v1/billing/history [200 OK, 1.78kB, 26ms]
+  GET http://localhost:21093/api/v1/billing/history [200 OK, 1.78kB, 22ms]
   √  status 200
 
 → alerts -> 200
-  GET http://localhost:21093/api/v1/insights/alerts [200 OK, 6.51kB, 40ms]
+  GET http://localhost:21093/api/v1/insights/alerts [200 OK, 7.01kB, 32ms]
   √  status 200
 
 → no token -> 401 invalid_credentials
-  GET http://localhost:21093/api/v1/energy/overview [401 Unauthorized, 338B, 3ms]
+  GET http://localhost:21093/api/v1/energy/overview [401 Unauthorized, 338B, 5ms]
   √  status 401
   √  code invalid_credentials
 
 → a device of no home -> 404 device_not_found
-  GET http://localhost:21093/api/v1/energy/devices/00000000-0000-0000-0000-000000000000 [404 Not Found, 296B, 18ms]
+  GET http://localhost:21093/api/v1/energy/devices/00000000-0000-0000-0000-000000000000 [404 Not Found, 296B, 35ms]
   √  status 404
   √  code device_not_found
 
 → a viewer renames the home -> 403 home_read_only
-  PATCH http://localhost:21093/api/v1/homes/current [403 Forbidden, 294B, 14ms]
+  PATCH http://localhost:21093/api/v1/homes/current [403 Forbidden, 294B, 27ms]
   √  status 403
   √  code home_read_only
 
 → a viewer erases history -> 403 home_read_only
-  DELETE http://localhost:21093/api/v1/homes/current/history [403 Forbidden, 294B, 12ms]
+  DELETE http://localhost:21093/api/v1/homes/current/history [403 Forbidden, 294B, 16ms]
   √  status 403
   √  code home_read_only
 
 → a viewer marks an alert -> 403 home_read_only
-  PATCH http://localhost:21093/api/v1/insights/alerts/00000000-0000-0000-0000-000000000000 [403 Forbidden, 294B, 11ms]
+  PATCH http://localhost:21093/api/v1/insights/alerts/00000000-0000-0000-0000-000000000000 [403 Forbidden, 294B, 16ms]
   √  status 403
   √  code home_read_only
 
 → no running plan -> 404 plan_not_found
-  GET http://localhost:21093/api/v1/insights/plans/current [404 Not Found, 283B, 22ms]
+  GET http://localhost:21093/api/v1/insights/plans/current [404 Not Found, 282B, 24ms]
   √  status 404
   √  code plan_not_found
 
 → a plan of no one -> 404 plan_not_found
-  GET http://localhost:21093/api/v1/insights/plans/00000000-0000-0000-0000-000000000000 [404 Not Found, 280B, 80ms]
+  GET http://localhost:21093/api/v1/insights/plans/00000000-0000-0000-0000-000000000000 [404 Not Found, 280B, 44ms]
   √  status 404
   √  code plan_not_found
 
 → window backwards -> 422 unprocessable
-  GET http://localhost:21093/api/v1/energy/series?since=2026-01-02T00:00:00Z&until=2026-01-01T00:00:00Z [422 Unprocessable Entity, 302B, 13ms]
+  GET http://localhost:21093/api/v1/energy/series?since=2026-01-02T00:00:00Z&until=2026-01-01T00:00:00Z [422 Unprocessable Entity, 302B, 16ms]
   √  status 422
   √  code unprocessable
 
-→ cleanup: delete the guest -> 204
-  DELETE http://localhost:21093/api/v1/users/me [204 No Content, 167B, 670ms]
-  √  deleted or accepted
+→ guest deletes the account -> 403 guest_account
+  DELETE http://localhost:21093/api/v1/users/me [403 Forbidden, 297B, 20ms]
+  √  status 403
+  √  code guest_account
 
-┌─────────────────────────┬───────────────────┬───────────────────┐
-│                         │          executed │            failed │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│              iterations │                 1 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│                requests │                16 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│            test-scripts │                16 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│      prerequest-scripts │                 0 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│              assertions │                24 │                 0 │
-├─────────────────────────┴───────────────────┴───────────────────┤
-│ total run duration: 2.6s                                        │
-├─────────────────────────────────────────────────────────────────┤
-│ total data received: 15.95kB (approx)                           │
-├─────────────────────────────────────────────────────────────────┤
-│ average response time: 83ms [min: 3ms, max: 670ms, s.d.: 159ms] │
-└─────────────────────────────────────────────────────────────────┘
+→ cleanup: end the guest session -> 204
+  POST http://localhost:21093/api/v1/demo/guest/logout [204 No Content, 198B, 47ms]
+  √  status 204
 
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                17 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                17 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                26 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2.2s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 16.56kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 49ms [min: 5ms, max: 342ms, s.d.: 75ms] │
+└────────────────────────────────────────────────────────────────┘
 == copilot
 newman
 
 WattPrint copilot service
 
 → setup: a demo guest -> 200
-  POST http://localhost:21093/api/v1/demo/homes/2/guest [200 OK, 3.63kB, 261ms]
+  POST http://localhost:21093/api/v1/demo/homes/2/guest [200 OK, 3.63kB, 313ms]
   √  status 200
 
 → no token -> 401 invalid_credentials
-  GET http://localhost:21093/api/v1/copilot/conversations [401 Unauthorized, 344B, 4ms]
+  GET http://localhost:21093/api/v1/copilot/conversations [401 Unauthorized, 344B, 10ms]
   √  status 401
   √  code invalid_credentials
 
 → consent wappi=False -> 200
-  PUT http://localhost:21093/api/v1/users/me/consents/wappi [200 OK, 334B, 24ms]
+  PUT http://localhost:21093/api/v1/users/me/consents/wappi [200 OK, 335B, 31ms]
   √  status 200
 
-→ consent voice=False -> 200
-  PUT http://localhost:21093/api/v1/users/me/consents/voice [200 OK, 334B, 21ms]
-  √  status 200
+→ speak without consent -> 403
+  POST http://localhost:21093/api/v1/copilot/voice/speak [403 Forbidden, 302B, 25ms]
+  √  status 403
 
 → chat without consent -> 403 consent_required
-  POST http://localhost:21093/api/v1/copilot/chat [403 Forbidden, 303B, 29ms]
+  POST http://localhost:21093/api/v1/copilot/chat [403 Forbidden, 302B, 27ms]
   √  status 403
   √  code consent_required
 
 → voice without consent -> 403 consent_required
-  POST http://localhost:21093/api/v1/copilot/voice/transcribe [403 Forbidden, 302B, 19ms]
+  POST http://localhost:21093/api/v1/copilot/voice/transcribe [403 Forbidden, 302B, 23ms]
   √  status 403
   √  code consent_required
 
 → my conversations -> 200
-  GET http://localhost:21093/api/v1/copilot/conversations [200 OK, 210B, 24ms]
+  GET http://localhost:21093/api/v1/copilot/conversations [200 OK, 211B, 45ms]
   √  status 200
 
 → a missing conversation -> 404 conversation_not_found
-  GET http://localhost:21093/api/v1/copilot/conversations/00000000-0000-0000-0000-000000000000 [404 Not Found, 281B, 22ms]
+  GET http://localhost:21093/api/v1/copilot/conversations/00000000-0000-0000-0000-000000000000 [404 Not Found, 281B, 37ms]
   √  status 404
   √  code conversation_not_found
 
 → rename a missing conversation -> 404 conversation_not_found
-  PATCH http://localhost:21093/api/v1/copilot/conversations/00000000-0000-0000-0000-000000000000 [404 Not Found, 281B, 23ms]
+  PATCH http://localhost:21093/api/v1/copilot/conversations/00000000-0000-0000-0000-000000000000 [404 Not Found, 281B, 49ms]
   √  status 404
   √  code conversation_not_found
 
 → delete a missing conversation -> 404 conversation_not_found
-  DELETE http://localhost:21093/api/v1/copilot/conversations/00000000-0000-0000-0000-000000000000 [404 Not Found, 281B, 24ms]
+  DELETE http://localhost:21093/api/v1/copilot/conversations/00000000-0000-0000-0000-000000000000 [404 Not Found, 281B, 37ms]
   √  status 404
   √  code conversation_not_found
 
 → rate a missing answer -> 404 message_not_found
-  PUT http://localhost:21093/api/v1/copilot/messages/00000000-0000-0000-0000-000000000000/feedback [404 Not Found, 270B, 24ms]
+  PUT http://localhost:21093/api/v1/copilot/messages/00000000-0000-0000-0000-000000000000/feedback [404 Not Found, 271B, 36ms]
   √  status 404
   √  code message_not_found
 
-→ consent voice=True -> 200
-  PUT http://localhost:21093/api/v1/users/me/consents/voice [200 OK, 333B, 18ms]
+→ consent wappi=True -> 200
+  PUT http://localhost:21093/api/v1/users/me/consents/wappi [200 OK, 334B, 24ms]
   √  status 200
 
 → unsupported audio -> 422 audio_type_unsupported
-  POST http://localhost:21093/api/v1/copilot/voice/transcribe [422 Unprocessable Entity, 294B, 19ms]
+  POST http://localhost:21093/api/v1/copilot/voice/transcribe [422 Unprocessable Entity, 294B, 26ms]
   √  status 422
   √  code audio_type_unsupported
 
 → empty recording -> 422 audio_empty
-  POST http://localhost:21093/api/v1/copilot/voice/transcribe [422 Unprocessable Entity, 283B, 15ms]
+  POST http://localhost:21093/api/v1/copilot/voice/transcribe [422 Unprocessable Entity, 283B, 23ms]
   √  status 422
   √  code audio_empty
 
 → delete all conversations -> 204
-  DELETE http://localhost:21093/api/v1/copilot/conversations [204 No Content, 197B, 18ms]
+  DELETE http://localhost:21093/api/v1/copilot/conversations [204 No Content, 197B, 26ms]
   √  status 204
 
-→ cleanup: delete the guest -> 204
-  DELETE http://localhost:21093/api/v1/users/me [204 No Content, 167B, 657ms]
-  √  deleted or accepted
+→ guest deletes the account -> 403 guest_account
+  DELETE http://localhost:21093/api/v1/users/me [403 Forbidden, 297B, 21ms]
+  √  status 403
+  √  code guest_account
+
+→ cleanup: end the guest session -> 204
+  POST http://localhost:21093/api/v1/demo/guest/logout [204 No Content, 198B, 43ms]
+  √  status 204
 
 ┌─────────────────────────┬───────────────────┬───────────────────┐
 │                         │          executed │            failed │
 ├─────────────────────────┼───────────────────┼───────────────────┤
 │              iterations │                 1 │                 0 │
 ├─────────────────────────┼───────────────────┼───────────────────┤
-│                requests │                16 │                 0 │
+│                requests │                17 │                 0 │
 ├─────────────────────────┼───────────────────┼───────────────────┤
-│            test-scripts │                16 │                 0 │
+│            test-scripts │                17 │                 0 │
 ├─────────────────────────┼───────────────────┼───────────────────┤
 │      prerequest-scripts │                 0 │                 0 │
 ├─────────────────────────┼───────────────────┼───────────────────┤
-│              assertions │                25 │                 0 │
+│              assertions │                27 │                 0 │
 ├─────────────────────────┴───────────────────┴───────────────────┤
-│ total run duration: 2.5s                                        │
+│ total run duration: 2.2s                                        │
 ├─────────────────────────────────────────────────────────────────┤
-│ total data received: 4.41kB (approx)                            │
+│ total data received: 4.45kB (approx)                            │
 ├─────────────────────────────────────────────────────────────────┤
-│ average response time: 75ms [min: 4ms, max: 657ms, s.d.: 161ms] │
+│ average response time: 46ms [min: 10ms, max: 313ms, s.d.: 67ms] │
 └─────────────────────────────────────────────────────────────────┘
-
 == notification
 newman
 
 WattPrint notification service
 
 → setup: a demo guest -> 200
-  POST http://localhost:21093/api/v1/demo/homes/2/guest [200 OK, 3.63kB, 183ms]
+  POST http://localhost:21093/api/v1/demo/homes/2/guest [200 OK, 3.63kB, 295ms]
   √  status 200
 
 → no token -> 401 invalid_credentials
-  GET http://localhost:21093/api/v1/notifications [401 Unauthorized, 336B, 4ms]
+  GET http://localhost:21093/api/v1/notifications [401 Unauthorized, 336B, 7ms]
   √  status 401
   √  code invalid_credentials
 
 → preferences without token -> 401 invalid_credentials
-  GET http://localhost:21093/api/v1/users/me/preferences [401 Unauthorized, 343B, 3ms]
+  GET http://localhost:21093/api/v1/users/me/preferences [401 Unauthorized, 343B, 5ms]
   √  status 401
   √  code invalid_credentials
 
 → my preferences -> 200
-  GET http://localhost:21093/api/v1/users/me/preferences [200 OK, 277B, 29ms]
+  GET http://localhost:21093/api/v1/users/me/preferences [200 OK, 276B, 20ms]
   √  status 200
 
 → change a preference -> 200
-  PATCH http://localhost:21093/api/v1/users/me/preferences [200 OK, 276B, 19ms]
+  PATCH http://localhost:21093/api/v1/users/me/preferences [200 OK, 277B, 30ms]
   √  status 200
 
 → bad preference -> 422
-  PATCH http://localhost:21093/api/v1/users/me/preferences [422 Unprocessable Entity, 405B, 11ms]
+  PATCH http://localhost:21093/api/v1/users/me/preferences [422 Unprocessable Entity, 405B, 20ms]
   √  status 422
 
 → my notifications -> 200
-  GET http://localhost:21093/api/v1/notifications [200 OK, 210B, 17ms]
+  GET http://localhost:21093/api/v1/notifications [200 OK, 210B, 21ms]
   √  status 200
 
 → consent email=False -> 200
-  PUT http://localhost:21093/api/v1/users/me/consents/email [200 OK, 334B, 19ms]
+  PUT http://localhost:21093/api/v1/users/me/consents/email [200 OK, 335B, 27ms]
   √  status 200
 
 → test mail without consent -> 409 no_email_consent
-  POST http://localhost:21093/api/v1/notifications/test [409 Conflict, 284B, 60ms]
+  POST http://localhost:21093/api/v1/notifications/test [409 Conflict, 284B, 44ms]
   √  status 409
   √  code no_email_consent
 
 → test mail without Idempotency-Key -> 422
-  POST http://localhost:21093/api/v1/notifications/test [422 Unprocessable Entity, 356B, 12ms]
+  POST http://localhost:21093/api/v1/notifications/test [422 Unprocessable Entity, 356B, 22ms]
   √  status 422
 
 → consent email=True -> 200
-  PUT http://localhost:21093/api/v1/users/me/consents/email [200 OK, 333B, 18ms]
+  PUT http://localhost:21093/api/v1/users/me/consents/email [200 OK, 333B, 29ms]
   √  status 200
 
 → test mail queued -> 202
-  POST http://localhost:21093/api/v1/notifications/test [202 Accepted, 280B, 34ms]
+  POST http://localhost:21093/api/v1/notifications/test [202 Accepted, 280B, 43ms]
   √  status 202
 
-→ cleanup: delete the guest -> 204
-  DELETE http://localhost:21093/api/v1/users/me [204 No Content, 167B, 635ms]
-  √  deleted or accepted
+→ guest deletes the account -> 403 guest_account
+  DELETE http://localhost:21093/api/v1/users/me [403 Forbidden, 297B, 21ms]
+  √  status 403
+  √  code guest_account
 
-┌─────────────────────────┬───────────────────┬───────────────────┐
-│                         │          executed │            failed │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│              iterations │                 1 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│                requests │                13 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│            test-scripts │                13 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│      prerequest-scripts │                 0 │                 0 │
-├─────────────────────────┼───────────────────┼───────────────────┤
-│              assertions │                16 │                 0 │
-├─────────────────────────┴───────────────────┴───────────────────┤
-│ total run duration: 2.1s                                        │
-├─────────────────────────────────────────────────────────────────┤
-│ total data received: 4.38kB (approx)                            │
-├─────────────────────────────────────────────────────────────────┤
-│ average response time: 80ms [min: 3ms, max: 635ms, s.d.: 166ms] │
-└─────────────────────────────────────────────────────────────────┘
+→ cleanup: end the guest session -> 204
+  POST http://localhost:21093/api/v1/demo/guest/logout [204 No Content, 198B, 42ms]
+  √  status 204
 
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                14 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                14 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                18 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 1791ms                                     │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 4.46kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 44ms [min: 5ms, max: 295ms, s.d.: 70ms] │
+└────────────────────────────────────────────────────────────────┘

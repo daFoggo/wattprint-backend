@@ -23,7 +23,7 @@ bash scripts/smoke_up.sh           # 5 service healthy, khách demo đăng nhậ
 | 3-5 | Tắt một service | mục 3 | Chỉ phần phụ thuộc lỗi, phần còn lại 200 |
 | 5-7 | Breaker và bulkhead | mục 4 | 504, rồi 503 tức thì, hồi phục sau `unpause` |
 | 7-9 | Hàng đợi chết (DLQ) | mục 5 | Tin hỏng vào `<queue>.dlq` sau 6 lần giao |
-| 9-10 | Bộ Postman | [Collections](api/postman/) | 60 yêu cầu trong bốn bộ |
+| 9-10 | Bộ Postman | [Collections](api/postman/) | 64 yêu cầu trong bốn bộ |
 
 ## 3. Tắt một service (an toàn, tự bật lại)
 

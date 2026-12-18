@@ -37,7 +37,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-              "pm.collectionVariables.set(\"guestToken\", pm.response.json().access_token);"
+              "pm.collectionVariables.set(\"guestToken\", pm.response.json().access_token);",
+              "pm.collectionVariables.set(\"guestRefresh\", pm.response.json().refresh_token);"
             ]
           }
         }
@@ -444,7 +445,7 @@
       ]
     },
     {
-      "name": "cleanup: delete the guest -> 204",
+      "name": "guest deletes the account -> 403 guest_account",
       "request": {
         "method": "DELETE",
         "header": [
@@ -461,7 +462,36 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"deleted or accepted\", () => pm.expect(pm.response.code).to.be.oneOf([202, 204]));"
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"code guest_account\", () => pm.expect(pm.response.json().code).to.eql(\"guest_account\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: end the guest session -> 204",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "refresh_token",
+              "value": "{{guestRefresh}}"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/demo/guest/logout"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
             ]
           }
         }
