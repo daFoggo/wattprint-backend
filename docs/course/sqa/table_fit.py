@@ -11,10 +11,14 @@ _fonts = {}
 
 
 def _words(line):
-    """Word breaks at spaces, and after hyphens only in long tokens (node paths), never inside an ID like TC-HD-01."""
+    """Word breaks at spaces, after hyphens only in long tokens (node paths), never inside an ID like TC-HD-01,
+    and at zero-width spaces put after the underscores of long identifiers."""
     out = []
     for token in line.split():
-        out += re.findall(r"[^-]+-?", token) if len(token) > 12 else [token]
+        if "\u200b" in token:  # a long identifier marked with break points after its underscores
+            out += re.findall(r"[^\u200b]+\u200b?", token)
+        else:
+            out += re.findall(r"[^-]+-?", token) if len(token) > 12 else [token]
     return out
 
 
@@ -37,7 +41,7 @@ def _lines(text, width_cm, font):
                 count, used = count + 1, 0.0
             while size > room:  # a word wider than the cell is cut, like Word does
                 count, size = count + 1, size - room
-            used += size + (0 if word.endswith("-") else font.getlength(" "))
+            used += size + (0 if word.endswith(("-", "\u200b")) else font.getlength(" "))
         total += count
     return total
 
@@ -95,7 +99,7 @@ def _climb(rows, widths, least, best, step, size):
     return widths, best
 
 
-def _start(rows, total_cm, size=12):
+def _start(rows, total_cm, size=12, keep_short=True):
     """First guess by water-filling, and each column's narrowest width that cuts no word."""
     n = len(rows[0])
     least, want = [0.0] * n, [0.0] * n
@@ -103,9 +107,12 @@ def _start(rows, total_cm, size=12):
         font = _font(i == 0, size)
         for j, text in enumerate(row):
             for line in str(text).split("\n"):
-                words = [line] if len(line) <= 14 else _words(line)  # a short cell ("Luật 2", "Hoàn thành") never wraps
+                # a short cell ("Luật 2", "Hoàn thành") never wraps, unless that leaves too little room for words
+                words = [line] if keep_short and len(line) <= 14 else _words(line)
                 least[j] = max(least[j], max((font.getlength(w) for w in words), default=0) * PT_TO_CM + PAD_CM)
                 want[j] = max(want[j], font.getlength(line) * PT_TO_CM + PAD_CM)
+    if keep_short and sum(least) > total_cm:
+        return _start(rows, total_cm, size, keep_short=False)
     if sum(want) <= total_cm:  # everything fits on one line: spread the spare width evenly
         spare = (total_cm - sum(want)) / n
         return [w + spare for w in want], least
@@ -132,3 +139,4 @@ if __name__ == "__main__":
     w = fit_widths([["STT", "Nội dung", "Kết quả"], ["1", "một câu dài " * 20, "409 already_has_home"]], 15.9)
     assert abs(sum(w) - 15.9) < 1e-6 and w[0] < 1.5 and w[1] > w[2], w
     print([round(x, 2) for x in w])
+    assert _words("test_\u200ba_\u200bb x") == ["test_\u200b", "a_\u200b", "b", "x"]

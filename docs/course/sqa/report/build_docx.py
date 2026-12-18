@@ -200,7 +200,7 @@ def add_markdown_table(doc, node):
             para = cell.paragraphs[0]
             para.style = "Bảng tiêu đề cột" if index == 0 else "Bảng nội dung"
             add_inline(para, markdown.children)
-            if index == 0:  # the header stays with the first row; longer tables may break across pages
+            if index == 0:  # the header stays with the first row and repeats when a table breaks across pages
                 para.paragraph_format.keep_with_next = True
 
 
@@ -261,7 +261,7 @@ def add_section(doc, path, new_page=False):
                 figure.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 figure.paragraph_format.keep_with_next = True
                 figure.add_run().add_picture(
-                    str((path.parent / image.attrs["src"]).resolve()), height=Cm(8.5)
+                    str((path.parent / image.attrs["src"]).resolve()), height=Cm(13)
                 )
                 add_caption(doc, image.content)
                 continue
@@ -389,7 +389,7 @@ def main():
     for name in SECTIONS:
         add_section(doc, SRC / name)
     tighten_body(doc, first)
-    figure_beside_code(doc, first)
+    # the hand-drawn graph is tall and narrow: on its own line it can be read when printed
     for path in sorted(SRC.glob("phu-luc-*.md")):
         add_section(doc, path, new_page=True)
     # Word keeps an empty paragraph after the last table: make it 1pt so it never starts a blank page

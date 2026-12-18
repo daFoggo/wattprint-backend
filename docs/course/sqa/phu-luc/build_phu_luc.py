@@ -187,7 +187,7 @@ fill("Tên nhóm:", "Nhóm 03")
 fill("Các thành viên trong nhóm:", "Nguyễn Trường Giang (Dự án cá nhân)")
 fill("Chức năng/Mô-đun được phân công:",
      "toàn bộ Project, gồm Backend FastAPI, Web Next.js và Mobile app Expo. Trong báo cáo này em chọn chức năng "
-     "gia nhập hộ gia đình bằng mã mời để trình bày minh họa.")
+     "gia nhập nhà bằng mã mời để trình bày minh họa.")
 
 # ---------------------------------------------------------------- 2
 tasks = doc.tables[0]
@@ -227,9 +227,9 @@ sub(fill("Minh chứng có thể kiểm tra", ""), (
 # ---------------------------------------------------------------- 4.1
 for prefix, text in (
     ("Phân tích yêu cầu", "em đọc đặc tả và code của chức năng mã mời, rút ra 6 luật:"),
-    ("Xác định rủi ro", "em thấy chức năng mã mời có ba rủi ro chính:"),
-    ("Xây dựng kế hoạch", "kiểm thử hộp đen bằng bảng quyết định trên API, kiểm thử hộp trắng bằng đường thi hành "
-     "cơ sở trên mã nguồn, đối chiếu với bộ test tự động đã có."),
+    ("Xác định rủi ro", "em thấy chức năng mã mời có bốn rủi ro chính:"),
+    ("Xây dựng kế hoạch", "kiểm thử hộp đen bằng bảng quyết định trên API, kiểm thử hộp trắng bằng đường cơ sở"
+     " trên mã nguồn, đối chiếu với bộ test tự động đã có."),
     ("Thiết kế Test Case hộp đen", "bảng quyết định 5 điều kiện (khách demo, quá 10 lần thử, nhà "
      "đang xóa, mã hợp lệ, đã thuộc nhà khác), 6 luật và 3 Test Case tiêu biểu (mục 4.2)."),
     ("Thực hiện kiểm thử hộp đen", "mỗi Test Case có một test tự động gọi API thật trên cơ sở dữ liệu test. Chạy "
@@ -259,21 +259,22 @@ sub(find("Xác định rủi ro"), (
     "đoán mã bằng cách thử nhiều lần (Cao).",
     "gia nhập đúng lúc chủ nhà xóa tài khoản, làm dữ liệu sai lệch (Cao).",
     "gia nhập thất bại nhưng mã vẫn bị đánh dấu đã dùng (Trung bình).",
+    "hai điều kiện cùng đúng nhưng bị xét sai thứ tự, người dùng nhận sai mã lỗi (Trung bình).",
 ))
 
 # ---------------------------------------------------------------- 4.2
 bb = doc.tables[1]
 set_rows(bb, [
-    ("TC-HD-01", "Gia nhập hộ bằng mã mời", "Bảng quyết định (luật 5, 6)",
-     "Mã HOPLE còn dùng được. Bước 1: tài khoản đã là thành viên nhà khác gửi mã. Bước 2: tài khoản chỉ "
+    ("TC-HD-01", "Gia nhập nhà bằng mã mời", "Bảng quyết định (luật 5, 6)",
+     "Mã HOPLE còn dùng được. Bước 1: tài khoản là chủ một nhà khác gửi mã. Bước 2: tài khoản chỉ "
      "đang xem nhà demo gửi cùng mã.",
      "Bước 1: 409 already_has_home, mã chưa bị dùng. Bước 2: 200, vào nhà với vai trò member, xem theo "
-     "ngày.", "Bước 1: 409, bước 2: 200. Đạt"),
-    ("TC-HD-02", "Gia nhập hộ bằng mã mời", "Bảng quyết định (luật 1)", "Tài khoản khách demo gửi mã HOPLE.",
-     "403 guest_cannot_join.", "403. Đạt"),
-    ("TC-HD-03", "Gia nhập hộ bằng mã mời", "Bảng quyết định (luật 3)",
+     "ngày.", "Bước 1: 409, bước 2: 200. Pass"),
+    ("TC-HD-02", "Gia nhập nhà bằng mã mời", "Bảng quyết định (luật 1)", "Tài khoản khách demo gửi mã HOPLE.",
+     "403 guest_cannot_join.", "403. Pass"),
+    ("TC-HD-03", "Gia nhập nhà bằng mã mời", "Bảng quyết định (luật 3)",
      "Tài khoản đã thuộc nhà khác gửi mã DANGXOA của nhà đang bị xóa dở.",
-     "409 home_closing, không phải 409 already_has_home.", "409. Đạt"),
+     "409 home_closing, không phải 409 already_has_home.", "409. Pass"),
 ])
 style_table(bb, (2.4, 2.0, 2.3, 3.6, 3.6, 2.1), size=11, center_cols=(5,))
 caption(find("4.2. Đóng góp")._p, "Bảng 2. Test Case hộp đen tiêu biểu.")
@@ -338,7 +339,7 @@ sub(fill("Giá trị CC", "hai cách tính cho cùng kết quả, nên cần 9 �
     "V(G) = E − N + 2 = 25 − 18 + 2 = 9.",
     "V(G) = P + 1 = 8 + 1 = 9.",
 ))
-sub(fill("Kỹ thuật kiểm thử hộp trắng", "kiểm thử đường thi hành cơ sở."), (
+sub(fill("Kỹ thuật kiểm thử hộp trắng", "kiểm thử đường cơ sở."), (
     "P1 là luồng chính: gia nhập thành công.",
     "mỗi đường sau đổi cung ra của một nút quyết định so với P1.",
     "riêng P4, P5 đổi trên P3, vì nút 5 và nút 7 chỉ đổi được khi đã có lượt thử.",
@@ -348,15 +349,15 @@ tcs = fill("Các Test Case đã thiết kế", "mỗi đường cơ sở trong B
 cap = caption(tcs._p, "Bảng 4. Chín đường cơ sở và dữ liệu kiểm thử.")
 table_after(cap._p, [
     ("Đường", "Đường chạy (nút)", "Dữ liệu đầu vào", "Kết quả mong đợi", "Kết quả thực tế"),
-    ("P1", "1-3-4-7-9-10-11-13-15-17-18", "Chưa có nhà, chưa thử lần nào, mã HOPLE", "200, vai trò member", "200. Đạt"),
-    ("P2", "1-2-18", "Khách demo, mã HOPLE", "403 guest_cannot_join", "403. Đạt"),
-    ("P3", "1-3-4-5-7-9-10-11-13-15-17-18", "Vừa đoán sai 1 lần, rồi gửi mã HOPLE", "200, vai trò member", "200. Đạt"),
-    ("P4", "1-3-4-5-6-4-7-9-10-11-13-15-17-18", "10 lượt thử cũ hơn 15 phút (vòng 4-5-6 lặp đến hết lượt cũ), mã HOPLE", "200, lượt cũ bị bỏ", "200. Đạt"),
-    ("P5", "1-3-4-5-7-8-18", "Đã có 10 lượt thử trong 15 phút", "429 invite_rate_limited", "429. Đạt"),
-    ("P6", "1-3-4-7-9-10-11-13-14-18", "Mã HOPLE đã quá 7 ngày", "404 invite_invalid", "404. Đạt"),
-    ("P7", "1-3-4-7-9-11-13-14-18", "Mã KHONGCO (không tồn tại)", "404 invite_invalid", "404. Đạt"),
-    ("P8", "1-3-4-7-9-10-11-12-18", "Mã DANGXOA của nhà đang xóa", "409 home_closing", "409. Đạt"),
-    ("P9", "1-3-4-7-9-10-11-13-15-16-18", "Tài khoản đã có nhà, mã HOPLE", "409 already_has_home, mã chưa dùng", "409. Đạt"),
+    ("P1", "1-3-4-7-9-10-11-13-15-17-18", "Chưa có nhà, chưa thử lần nào, mã HOPLE", "200, vai trò member", "200. Pass"),
+    ("P2", "1-2-18", "Khách demo, mã HOPLE", "403 guest_cannot_join", "403. Pass"),
+    ("P3", "1-3-4-5-7-9-10-11-13-15-17-18", "Vừa đoán sai 1 lần, rồi gửi mã HOPLE", "200, vai trò member", "200. Pass"),
+    ("P4", "1-3-4-5-6-4-7-9-10-11-13-15-17-18", "10 lượt thử cũ hơn 15 phút (vòng 4-5-6 lặp đến hết lượt cũ), mã HOPLE", "200, lượt cũ bị bỏ", "200. Pass"),
+    ("P5", "1-3-4-5-7-8-18", "Đã có 10 lượt thử trong 15 phút", "429 invite_rate_limited", "429. Pass"),
+    ("P6", "1-3-4-7-9-10-11-13-14-18", "Mã HOPLE đã quá 7 ngày", "404 invite_invalid", "404. Pass"),
+    ("P7", "1-3-4-7-9-11-13-14-18", "Mã KHONGCO (không tồn tại)", "404 invite_invalid", "404. Pass"),
+    ("P8", "1-3-4-7-9-10-11-12-18", "Mã DANGXOA của nhà đang xóa", "409 home_closing", "409. Pass"),
+    ("P9", "1-3-4-7-9-10-11-13-15-16-18", "Tài khoản đã có nhà, mã HOPLE", "409 already_has_home, mã chưa dùng", "409. Pass"),
 ], (1.6, 4.8, 3.9, 3.5, 2.2), size=11, center_cols=(0, 4))
 sub(fill("Kết quả thực tế", ""), (
     "chạy bằng pytest trên cơ sở dữ liệu test ngày 18/12/2026: 9 test của chức năng mã mời đều đạt.",

@@ -13,7 +13,7 @@ Các bước đã thực hiện với chức năng mã mời:
 
 ## 3.2. Chiến lược kiểm thử
 
-Project đã có bộ test tự động chạy trên GitHub Actions, nên báo cáo làm theo trường hợp 1 của đề.
+Project đã có bộ test tự động chạy trên GitHub Actions, nên em không viết lại toàn bộ mà chọn 5 Test Case tiêu biểu để phân tích, đối chiếu và bổ sung.
 
 - Chức năng ưu tiên: gia nhập bằng mã mời, vì đây là cách duy nhất để một tài khoản xem được dữ liệu của một nhà. Lỗi ở đây ảnh hưởng thẳng đến quyền riêng tư.
 - Phương pháp: kiểm thử tích hợp qua API trên PostgreSQL thật. Hộp đen dùng bảng quyết định, hộp trắng dùng kiểm thử đường cơ sở trên hàm accept_invite.

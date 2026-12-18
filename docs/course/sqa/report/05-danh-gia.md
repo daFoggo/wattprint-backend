@@ -5,13 +5,13 @@
 Đã kiểm chứng bằng chạy test:
 
 - Tính đúng đắn và mức đáp ứng yêu cầu: cả 6 luật cho đúng mã trả về như đặc tả.
-- Xử lý dữ liệu đầu vào: mã sai, quá hạn hoặc của nhà đang xóa đều bị từ chối với mã lỗi riêng.
+- Xử lý dữ liệu đầu vào: mã sai hoặc quá hạn trả 404, mã của nhà đang xóa trả 409 home_closing. Mã viết thường, có khoảng trắng hai đầu vẫn được nhận.
 - Tình huống bất thường: chủ nhà xóa tài khoản đúng lúc có người gia nhập thì chỉ một việc thành công.
 
 Mới nhận định qua phân tích:
 
 - Khả năng bảo trì: mỗi quy tắc là một lệnh if riêng với một lớp ngoại lệ riêng, đọc mã là thấy thứ tự xét.
-- Khả năng mở rộng: bộ đếm lượt thử nằm trong bộ nhớ, sai khi chạy nhiều tiến trình hoặc nhiều máy.
+- Khả năng mở rộng: còn hạn chế khi chạy nhiều tiến trình, do bộ đếm lượt thử (mục 3.2).
 
 ## 5.2. Công cụ hỗ trợ đảm bảo chất lượng
 
