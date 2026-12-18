@@ -58,6 +58,7 @@ def find_away(hours: pd.DataFrame) -> list[Away]:
     full = known.groupby(day).sum()
     days_kwh = (avg.fillna(0) / 1000).groupby(day).sum()[full >= FULL_DAY_HOURS]
     out = []
+    usual = pd.Series(True, index=f.index)  # not inside a run already found: a trip is no usual
     for lo, hi in _runs(quiet.to_numpy()):
         while lo < hi and not raw[lo]:  # the centred mean leaks past each edge: trim it back
             lo += 1
@@ -67,10 +68,14 @@ def find_away(hours: pd.DataFrame) -> list[Away]:
         if n < MIN_HOURS:
             continue
         before = slice(f.index[lo] - HISTORY, f.index[lo] - timedelta(hours=1))
+        gone = (~usual).groupby(day).sum() >= DAY_HOURS
         past = days_kwh[
-            (days_kwh.index >= before.start) & (days_kwh.index < f.index[lo].floor("D"))
+            (days_kwh.index >= before.start)
+            & (days_kwh.index < f.index[lo].floor("D"))
+            & ~gone.reindex(days_kwh.index).to_numpy()
         ]
-        if len(past) < MIN_DAYS or quiet[before].sum() > FLAT_SHARE * known[before].sum():
+        q, k = (quiet & usual)[before].sum(), (known & usual)[before].sum()
+        if len(past) < MIN_DAYS or q > FLAT_SHARE * k:
             continue  # a new home, or one kept flat by always-on loads: never marked away
         typical = float(past.median())
         if typical <= 0:
@@ -81,6 +86,7 @@ def find_away(hours: pd.DataFrame) -> list[Away]:
         depth = 1 - ratio / LOW_RATIO
         conf = 0.5 + 0.25 * depth + 0.25 * min(1.0, n / 72)
         start = f.index[lo].to_pydatetime()
+        usual.iloc[lo:hi] = False
         out.append(Away(start, start + timedelta(hours=n), round(conf, 2)))
     return out
 

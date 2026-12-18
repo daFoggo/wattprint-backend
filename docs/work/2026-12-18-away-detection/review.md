@@ -27,3 +27,26 @@ Package `sdlc-review-a488756-96d5c50.md`, `Snapshot: 96d5c50`. Counts: must=1 sh
 
 Declined by the reviewer as out of repo: how the web and Expo clients show `PlanDay.away`. That goes into the
 contract handoff for those workers.
+
+## R2 (scoped, Sonnet)
+
+Package `sdlc-review-96d5c50-cf4612d.md` (since R1 snapshot `96d5c50`). M1, S2 and S3 are fixed. Verdict: ship.
+Counts: must=0 should=0 minor=1.
+
+| # | Finding | Fix | Test |
+|---|---|---|---|
+| m1 | An earlier long trip made the 28 days before the next trip look like a flat home, so the next trip was missed | Runs already found are left out of the flat share and of the typical-day median for later runs | `test_a_long_trip_does_not_hide_the_next_one` (16 days away, 2 home, 3 away: both found) |
+
+The R2 reviewer did not check how pandas' time-window rolling `quantile` behaves in the api image. The test suite
+runs in that image (`test_away.py`, 13 passed), and the dev-data probe there finds the same four runs as before.
+
+Rulings: none. Debt added: none.
+
+## Verification
+
+| Command | Result |
+|---|---|
+| `pytest` on the touched files (`test_away`, `test_energy_api`, `test_savings_plans`, `test_plan_checkin`, `test_tools_plan`, `test_copilot_tools`, `test_device_anomaly`, `test_usage_anomaly`, `test_tools_internal`, `test_expect_features`, `tests/contract`) in the api container | 227 passed, 15 skipped. One failure: `test_actions_contract` cannot find `docs/work/...contract.schema.json`. The api container does not mount `docs/`, and neither the file nor `actions.py` changed. |
+| `pytest test_expect_features test_expect_model test_expect_device test_expect_api` | 44 passed (7.5 min) |
+| ruff check, format check, `check_boundaries`, `check_ownership` | clean |
+| Full suite | CI (see the push) |

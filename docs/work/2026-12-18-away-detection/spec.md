@@ -43,7 +43,7 @@ missing, when the meter covered under 54 minutes, or when max = min. A held valu
 | Run | 24 or more consecutive quiet hours, no unknown hour inside | An away period lasts at least one full day. A night dip (8 h) and an office day never qualify. |
 | Enough history | At least 7 full days (22 or more known hours) in the 28 days before the run | A new home has no "usual" to compare with |
 | Clearly low | The run's kWh per day < 0.5 × the median kWh of the full days in the 28 days before it | Rules out a frugal but occupied day. |
-| Always flat | No away when quiet hours are over 50 % of the known hours in the 28 days before the run | A home kept flat by always-on loads is never marked away |
+| Always flat | No away when quiet hours are over 50 % of the known hours in the 28 days before the run | A home kept flat by always-on loads is never marked away. Runs already found are left out of this share and of the median, so a long trip does not hide the next one. |
 | Confidence | 0.5 + 0.25 × depth + 0.25 × length, rounded to 0.01. depth = 1 − ratio / 0.5, length = min(1, hours / 72). | 0.5 at the edge of each rule, 1.0 for a 3-day run with no use |
 
 `away_periods(session, home_id, since, until)` reads `reading_1h` for [since − 28 days, until), so the floor and the

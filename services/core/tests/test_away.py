@@ -137,3 +137,9 @@ def test_whole_days_keeps_days_with_18_away_hours_and_merges_them():
     assert (day.start, day.end) == (T0 + timedelta(days=20), T0 + timedelta(days=21))
     # the run's last morning (6 quiet hours of 24/11) is under 18 h: not a day
     assert whole_days(runs, TZ, today=date(2026, 11, 30))[0].end == T0 + timedelta(days=22)
+
+
+def test_a_long_trip_does_not_hide_the_next_one():
+    f = frame(50, away=set(range(20, 36)) | {38, 39, 40})  # 16 days away, 2 home, 3 away
+    first, second = find_away(f)
+    assert second.start >= T0 + timedelta(days=37) and second.end >= T0 + timedelta(days=41)
