@@ -41,6 +41,7 @@ Thành viên hộ lập kế hoạch tiết kiệm, nhận cảnh báo, đặt w
 ### 05-NV-02. Đo và dừng kế hoạch
 
 - Ngày đã đo giữ nguyên khi mô hình huấn luyện lại.
+- Ngày vắng nhà (vắng từ 18 giờ) vẫn hiện trong kế hoạch nhưng không tính vào tiến độ: số ngày đo, kWh và tiền tiết kiệm.
 - Thiết bị có mô hình tin cậy được đo riêng.
 - Worker chờ số liệu NILM tối đa 2 ngày.
 - Dừng kế hoạch chuyển nó sang `stopped`.
