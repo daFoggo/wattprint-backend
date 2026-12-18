@@ -40,7 +40,7 @@ Kết quả thực tế lấy từ lần chạy test ngày 18/12/2026, TC-HD-03 
 ### d. Nhận xét
 
 - Phạm vi: 5 Test Case phủ đủ 6 luật. TC-HD-01 chỉ đổi điều kiện C5 mà kết quả đổi từ 409 sang 200, đồng thời kiểm mã không bị dùng mất khi bị từ chối.
-- Trường hợp quan trọng: TC-HD-02 và TC-HD-03 kiểm thứ tự xét điều kiện (các ô "-"). Khách demo bị chặn dù mã hợp lệ, nhà đang xóa được xét trước việc đã thuộc nhà khác.
+- Trường hợp quan trọng: TC-HD-02 kiểm khách demo bị chặn trước khi xét mã, dù mã hợp lệ. TC-HD-03 kiểm nhà đang xóa được xét trước việc đã thuộc nhà khác.
 - Bộ test hiện có: gọi API thật trên cơ sở dữ liệu thật và chạy mỗi lần đẩy code. Bộ test cũ chưa có trường hợp nhà đang xóa mà người gửi đã có nhà, nên em viết thêm test cho TC-HD-03.
 - Ngoài bảng: gửi lại một mã đã dùng chưa có Test Case riêng, nhưng test có sẵn của P1 đã kiểm và nhận 404 invite_invalid.
 
@@ -113,6 +113,9 @@ Bảng 4.3. Chín đường cơ sở và kết quả chạy.
 - Đã thiết kế và thực thi: 5 Test Case hộp đen và 9 Test Case đường cơ sở, chạy bằng 9 test tự động ở Bảng 4.4. Cả 9 test Pass ngày 18/12/2026, ba test do em viết thêm.
 - Lỗi hoặc nguy cơ lỗi: không có test Fail. Nguy cơ còn lại là giới hạn số lần thử (mục 3.2).
 - Chưa thể kiểm thử: hai tài khoản gửi cùng một mã cùng lúc (mục 4.2.d), vì khó dựng lại ổn định.
+- Hạn chế: chưa đo độ bao phủ bằng công cụ, mức bao phủ ở trên đếm tay từ đồ thị dòng.
+
+Bảng 4.4 cho biết mỗi test tự động chạy Test Case và đường cơ sở nào:
 
 | STT | Hàm test (tệp) | Test Case và đường |
 |---|---|---|
@@ -127,4 +130,3 @@ Bảng 4.3. Chín đường cơ sở và kết quả chạy.
 | 9 | test_​a_​join_​and_​the_​owners_​delete_​never_​both_​succeed (test_delete_account.py) | Gia nhập cùng lúc chủ nhà xóa tài khoản |
 
 Bảng 4.4. Test tự động ứng với từng Test Case và đường cơ sở.
-- Hạn chế: chưa đo độ bao phủ bằng công cụ, mức bao phủ ở trên đếm tay từ đồ thị dòng.

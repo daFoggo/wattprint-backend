@@ -195,7 +195,7 @@ set_rows(tasks, [
     ("1", "Xây dựng Project WattPrint",
      "Làm Backend FastAPI, Web Next.js, Mobile app Expo và viết tài liệu cho cả hệ thống.", "Hoàn thành"),
     ("2", "Phân tích chức năng và rủi ro chất lượng",
-     "Phân tích yêu cầu và rủi ro của các chức năng. Đối với chức năng mã mời, em rút ra 6 luật và 3 rủi "
+     "Phân tích yêu cầu và rủi ro của các chức năng. Đối với chức năng mã mời, em rút ra 6 luật và 4 rủi "
      "ro chính.", "Hoàn thành"),
     ("3", "Thiết kế và thực hiện kiểm thử",
      "Viết và chạy bộ test tự động của Project. Đối với chức năng mã mời, em lập bảng quyết định, vẽ đồ "
@@ -233,13 +233,13 @@ for prefix, text in (
     ("Thiết kế Test Case hộp đen", "bảng quyết định 5 điều kiện (khách demo, quá 10 lần thử, nhà "
      "đang xóa, mã hợp lệ, đã thuộc nhà khác), 6 luật và 3 Test Case tiêu biểu (mục 4.2)."),
     ("Thực hiện kiểm thử hộp đen", "mỗi Test Case có một test tự động gọi API thật trên cơ sở dữ liệu test. Chạy "
-     "ngày 18/12/2026, tất cả đạt."),
+     "ngày 18/12/2026, tất cả Pass."),
     ("Phân tích mã nguồn", "đọc kỹ hàm accept_invite, chủ yếu thứ tự các lệnh if, vòng while bỏ "
      "lượt thử cũ và các câu SQL quyết định kết quả."),
     ("Xây dựng sơ đồ CFG", "vẽ đồ thị dòng 18 nút, 25 cung, 8 nút quyết định (Hình 1)."),
     ("Xác định CC", "V(G) = 9, cách tính ở mục 4.3."),
     ("Thiết kế Test Case hộp trắng", "xác định 9 đường cơ sở và dữ liệu kiểm thử cho từng đường (Bảng 4)."),
-    ("Thực hiện kiểm thử hộp trắng", "mỗi đường có ít nhất một test tự động đi qua. Chạy ngày 18/12/2026, tất cả đạt."),
+    ("Thực hiện kiểm thử hộp trắng", "mỗi đường có ít nhất một test tự động đi qua. Chạy ngày 18/12/2026, tất cả Pass."),
     ("Đánh giá kết quả kiểm thử", "bộ test cũ chưa đi qua đường P3, P4 và chưa có TC-HD-03, nên em viết "
      "thêm 3 test cho ba chỗ này. Sau đó các test đi qua đủ 6 luật và 9 đường cơ sở."),
     ("Đề xuất cải tiến", "chuyển bộ đếm lượt thử vào cơ sở dữ liệu để dùng chung khi chạy nhiều tiến trình, "
@@ -252,7 +252,7 @@ sub(find("Phân tích yêu cầu"), (
     "Luật 2: mỗi tài khoản thử tối đa 10 lần trong 15 phút.",
     "Luật 3: nhà đang bị xóa thì từ chối.",
     "Luật 4: mã sai, đã dùng hoặc quá 7 ngày bị từ chối.",
-    "Luật 5: người đã là thành viên nhà khác bị từ chối, người chỉ đang xem nhà demo thì không.",
+    "Luật 5: người đã thuộc nhà khác (chủ hoặc thành viên) bị từ chối, người chỉ đang xem nhà demo thì không.",
     "Luật 6: các trường hợp còn lại gia nhập thành công.",
 ))
 sub(find("Xác định rủi ro"), (
@@ -360,7 +360,7 @@ table_after(cap._p, [
     ("P9", "1-3-4-7-9-10-11-13-15-16-18", "Tài khoản đã có nhà, mã HOPLE", "409 already_has_home, mã chưa dùng", "409. Pass"),
 ], (1.6, 4.8, 3.9, 3.5, 2.2), size=11, center_cols=(0, 4))
 sub(fill("Kết quả thực tế", ""), (
-    "chạy bằng pytest trên cơ sở dữ liệu test ngày 18/12/2026: 9 test của chức năng mã mời đều đạt.",
+    "chạy bằng pytest trên cơ sở dữ liệu test ngày 18/12/2026: 9 test của chức năng mã mời đều Pass.",
     "đường P3, P4 và TC-HD-03 dùng 3 test em viết thêm.",
     "chưa kiểm thử trường hợp hai tài khoản gửi cùng một mã cùng lúc.",
 ))
@@ -383,7 +383,7 @@ self_eval = find("Sinh viên tự đánh giá")
 for r in self_eval.runs[1:]:
     r._r.getparent().remove(r._r)
 self_eval.runs[0].text = ("Đây là dự án cá nhân nên toàn bộ Project và phần kiểm thử đều do em làm. Với chức năng "
-                          "mã mời, 9 test liên quan đều đạt (3 test em mới viết), đi qua đủ 6 luật và 9 đường cơ sở.")
+                          "mã mời, 9 test liên quan đều Pass (3 test em mới viết), đi qua đủ 6 luật và 9 đường cơ sở.")
 for prefix, value in (("Họ và tên sinh viên:", "Nguyễn Trường Giang"), ("Ngày khai báo:", "18/12/2026")):
     p = find(prefix)
     for r in p.runs[1:]:

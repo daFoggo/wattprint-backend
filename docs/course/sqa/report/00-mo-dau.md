@@ -2,7 +2,7 @@
 
 WattPrint là dự án cá nhân của em: một hệ thống giúp gia đình theo dõi điện năng, biết thiết bị nào tốn điện và tháng này phải trả bao nhiêu. Hệ thống gồm Backend FastAPI, Web Next.js và Mobile app Expo, đã có bộ test tự động chạy trên GitHub Actions.
 
-Một nhà thường có nhiều người cùng xem số liệu, nên chủ nhà mời người thân vào nhà bằng mã mời. Báo cáo chọn chức năng gia nhập nhà bằng mã mời để trình bày. Mã mời quyết định ai được xem số điện của cả nhà, và kết quả phụ thuộc vào năm điều kiện, nên em dùng nó cho cả kiểm thử hộp đen lẫn hộp trắng.
+Một nhà thường có nhiều người cùng xem số liệu, nên chủ nhà mời người thân vào nhà bằng mã mời. Trong báo cáo này, em chọn chức năng gia nhập nhà bằng mã mời để trình bày. Mã mời quyết định ai được xem số điện của cả nhà, và kết quả phụ thuộc vào năm điều kiện, nên em dùng nó cho cả kiểm thử hộp đen lẫn hộp trắng.
 
 Báo cáo gồm sáu phần:
 

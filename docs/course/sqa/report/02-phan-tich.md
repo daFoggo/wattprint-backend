@@ -6,7 +6,7 @@ Trong các chức năng ở mục 1.1, em chọn trình bày chức năng gia nh
 
 - Đầu vào: tài khoản đã đăng nhập và mã mời 10 ký tự, dùng một lần, hết hạn sau 7 ngày. Mã được bỏ khoảng trắng và đổi sang chữ hoa trước khi so khớp.
 - Xử lý: hàm accept_invite của dịch vụ Account nhận yêu cầu POST /api/v1/homes/invites/accept và xét lần lượt các quy tắc ở Bảng 2.1.
-- Đầu ra: nếu hợp lệ, tài khoản thành member của nhà với quyền xem theo ngày và mã bị đánh dấu đã dùng. Nếu không, hệ thống trả mã lỗi của quy tắc chặn yêu cầu.
+- Đầu ra: nếu hợp lệ, tài khoản vào nhà với vai trò member, xem theo ngày, và mã bị đánh dấu đã dùng. Nếu không, hệ thống trả mã lỗi của quy tắc chặn yêu cầu.
 
 | Quy tắc | Nội dung | Kết quả |
 |---|---|---|

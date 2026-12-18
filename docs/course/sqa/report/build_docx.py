@@ -333,6 +333,31 @@ def update_in_word(path):
         word.Quit()
 
 
+def keep_ids_whole(doc):
+    """Word breaks a line after any hyphen: TC-HD-05 and the "-" marks use non-breaking hyphens instead."""
+    for t in doc.element.body.iter(qn("w:t")):
+        text = t.text or ""
+        cuts = sorted({m.start() + i for m in re.finditer(r'TC-HD-\d+|"-"', text) for i, c in enumerate(m.group()) if c == "-"})
+        if not cuts:
+            continue
+        parts, start = [], 0
+        for cut in cuts:
+            parts.append(text[start:cut])
+            start = cut + 1
+        parts.append(text[start:])
+        t.text = parts[0]
+        anchor = t
+        for part in parts[1:]:
+            hyphen = OxmlElement("w:noBreakHyphen")
+            anchor.addnext(hyphen)
+            piece = OxmlElement("w:t")
+            piece.set(qn("xml:space"), "preserve")
+            piece.text = part
+            hyphen.addnext(piece)
+            anchor = piece
+        t.set(qn("xml:space"), "preserve")
+
+
 def tighten_body(doc, first):
     """The brief counts every page but the cover: body text at 13pt, 1.15 lines keeps it within 10.
     Set on the paragraphs, not on Normal, so the cover keeps the template's layout."""
@@ -389,6 +414,7 @@ def main():
     for name in SECTIONS:
         add_section(doc, SRC / name)
     tighten_body(doc, first)
+    keep_ids_whole(doc)
     # the hand-drawn graph is tall and narrow: on its own line it can be read when printed
     for path in sorted(SRC.glob("phu-luc-*.md")):
         add_section(doc, path, new_page=True)
