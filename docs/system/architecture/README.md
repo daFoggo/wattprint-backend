@@ -45,6 +45,8 @@ Worker `insight` kiểm tra mỗi `insight_poll_s` (60 giây) tác vụ nào đ�
 
 Nguồn: `services/core/app/modules/insight/worker.py`, `services/core/app/modules/insight/services/jobs.py`.
 
+Giai đoạn vắng nhà không có job riêng và không có bảng: core tính từ `reading_1h` khi cần ([quy tắc 03-NV-15](../../business/03-nang-luong-thiet-bi/README.md)). `GET /energy/away` trả cho client, `compare_periods` và `explain_usage` trả trường `away` cho Wappi. `expect_train`, `expect` và `alerts` bỏ giai đoạn vắng khỏi mức thường lệ. Job `expect` còn gắn `away` vào các ngày đã chốt của kế hoạch tiết kiệm (`PlanDay.away`); ngày đó không tính vào tiến độ.
+
 ## Wappi
 
 Copilot nhận `/copilot/chat` (SSE), gọi tối đa 4 lượt công cụ rồi trả lời. Công cụ, chế độ an toàn và đồng ý nằm ở [README](../../../README.md#trợ-lý-wappi). Giọng nói chạy qua OpenRouter (STT `microsoft/mai-transcribe-2.5`, TTS `microsoft/mai-voice-2.1-flash`, dự phòng `elevenlabs/eleven-flash-v2.5`) với các route `/copilot/voice/transcribe`, `/copilot/voice/speak`, `/copilot/voice/classify-reply` và `/copilot/messages/{id}/speech`, chung đồng ý `wappi` và trả 503 `voice_unavailable` khi thiếu khóa.
