@@ -214,7 +214,11 @@ fill("Vai trò cụ thể", "đây là dự án cá nhân, em tự làm từ ph�
 fill("Sản phẩm hoặc kết quả",
      "code Backend, Web, Mobile app, các tài liệu đi kèm, báo cáo và phụ lục này.")
 sub(fill("Minh chứng có thể kiểm tra", ""), (
-    "lịch sử commit trên Git, trong đó commit 9ca3651 thêm 3 test cho chức năng mã mời.",
+    "mã nguồn Backend: https://github.com/daFoggo/wattprint-backend",
+    "mã nguồn Web: https://github.com/daFoggo/wattprint-nextjs",
+    "mã nguồn Mobile app: https://github.com/daFoggo/wattprint-expo",
+    "bản demo Web: https://wattprint-dashboard.vercel.app/",
+    "lịch sử commit của repo Backend, trong đó commit 9ca3651 thêm 3 test cho chức năng mã mời.",
     "nhật ký chạy test ngày 18/12/2026, kèm lệnh đã chạy.",
     "bộ test tự động chạy trên GitHub Actions.",
     "đồ thị dòng và các bảng trong phụ lục này.",
@@ -412,7 +416,7 @@ assert not leftover, leftover
 assert len(doc.inline_shapes) == 1, "Hình 1 is missing"
 
 doc.core_properties.last_modified_by = "Nguyễn Trường Giang"  # author stays the lecturer's (Pham Chung)
-out = os.path.join(HERE, "phu-luc-ca-nhan-nguyen-truong-giang.docx")
+out = os.environ.get("PHU_LUC_OUT") or os.path.join(HERE, "phu-luc-ca-nhan-nguyen-truong-giang.docx")  # override when Word holds the file
 doc.save(out)
 print(out)
 if "--pdf" in sys.argv:
