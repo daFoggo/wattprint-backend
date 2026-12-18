@@ -25,6 +25,7 @@ Mục lục này chỉ dẫn tới các tài liệu của repo `wattprint-fastap
 | Môn SOA: báo cáo, Postman | [course/soa/README.md](course/soa/README.md) | Bàn giao |
 | Môn Lập trình Web nâng cao: đối chiếu đề với code | [requirement-map.md ở repo web](https://github.com/daFoggo/wattprint-nextjs/blob/main/docs/course/web/requirement-map.md) | Bàn giao |
 | Môn BA: luồng nghiệp vụ | [course/ba/business-flows.md](course/ba/business-flows.md) | Bàn giao |
+| Môn Đảm bảo chất lượng phần mềm: bài giảng, yêu cầu thi | [course/sqa/](course/sqa/) | Tham khảo |
 | Cuộc thi AI26C0062: slide cuối kỳ, tài nguyên Wappi | [contest/AI26C0062/](contest/AI26C0062/) | Bàn giao |
 | Phân công nhóm: thành viên, module, tài liệu | [course/phan-cong.md](course/phan-cong.md) | Bàn giao |
 | Quy chuẩn viết tài liệu (chung cho cả bốn repo) | [writing-standard.md](writing-standard.md) | Quy chuẩn |
