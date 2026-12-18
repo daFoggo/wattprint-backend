@@ -68,9 +68,11 @@ def style_table(t, widths, size=12, center_cols=()):
     t.alignment = 1
     t.autofit = False
     tblPr = t._tbl.tblPr
-    for tag in ("w:tblBorders", "w:tblCellMar", "w:tblLayout"):
+    for tag in ("w:tblBorders", "w:tblCellMar", "w:tblLayout", "w:tblCellSpacing"):
         for old in tblPr.findall(qn(tag)):
             tblPr.remove(old)
+    for old in t._tbl.iter(qn("w:tblCellSpacing")):  # the template's cell spacing draws double lines
+        old.getparent().remove(old)
     borders = OxmlElement("w:tblBorders")
     for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
         b = OxmlElement(f"w:{side}")
