@@ -189,8 +189,7 @@ fill("Chức năng/Mô-đun được phân công:",
 tasks = doc.tables[0]
 set_rows(tasks, [
     ("1", "Xây dựng Project WattPrint",
-     "Phân tích, thiết kế và lập trình backend FastAPI, web Next.js và app Expo; viết tài liệu nghiệp vụ và "
-     "tài liệu hệ thống.", "Hoàn thành"),
+     "Làm backend FastAPI, web Next.js, app Expo và viết tài liệu cho cả hệ thống.", "Hoàn thành"),
     ("2", "Phân tích chức năng và rủi ro chất lượng",
      "Phân tích yêu cầu và rủi ro của các chức năng; riêng chức năng mã mời rút ra 6 luật và 3 rủi ro "
      "chính.", "Hoàn thành"),
@@ -220,15 +219,15 @@ sub(fill("Minh chứng có thể kiểm tra", ""), (
 # ---------------------------------------------------------------- 4.1
 for prefix, text in (
     ("Phân tích yêu cầu", "em đọc đặc tả và code của chức năng mã mời, rút ra 6 luật:"),
-    ("Xác định rủi ro", "ba rủi ro chính của chức năng mã mời:"),
+    ("Xác định rủi ro", "em thấy chức năng mã mời có ba rủi ro chính:"),
     ("Xây dựng kế hoạch", "kiểm thử hộp đen bằng bảng quyết định trên API, kiểm thử hộp trắng bằng đường thi hành "
      "cơ sở trên mã nguồn, đối chiếu với bộ test tự động đã có."),
     ("Thiết kế Test Case hộp đen", "bảng quyết định 5 điều kiện (khách demo, quá 10 lần thử, nhà "
      "đang xóa, mã hợp lệ, đã thuộc nhà khác), 6 luật và 3 Test Case tiêu biểu (mục 4.2)."),
     ("Thực hiện kiểm thử hộp đen", "mỗi Test Case có một test tự động gọi API thật trên cơ sở dữ liệu test; chạy "
      "ngày 18/12/2026, tất cả đạt."),
-    ("Phân tích mã nguồn", "phân tích tĩnh hàm accept_invite: thứ tự kiểm tra, vòng lặp bỏ lượt thử cũ và các lệnh "
-     "SQL quyết định kết quả."),
+    ("Phân tích mã nguồn", "đọc kỹ hàm accept_invite, chủ yếu thứ tự các lệnh if, vòng while bỏ "
+     "lượt thử cũ và các câu SQL quyết định kết quả."),
     ("Xây dựng sơ đồ CFG", "vẽ đồ thị dòng 18 nút, 25 cung, 8 nút quyết định (Hình 1)."),
     ("Xác định CC", "V(G) = 9, cách tính ở mục 4.3."),
     ("Thiết kế Test Case hộp trắng", "xác định 9 đường cơ sở và dữ liệu kiểm thử cho từng đường (Bảng 4)."),
@@ -315,7 +314,7 @@ table_after(cap._p, [
     ("18", "Kết thúc", "Lệnh"),
 ], (1.2, 12.2, 2.6), center_cols=(0, 2))
 
-cfg = fill("Sơ đồ CFG đã thực hiện", "đồ thị dòng ở Hình 1, gồm 18 nút, 25 cung, 8 nút quyết định (tô màu).")
+cfg = fill("Sơ đồ CFG đã thực hiện", "đồ thị dòng ở Hình 1, gồm 18 nút, 25 cung, 8 nút quyết định.")
 pic = new_after(cfg._p)
 pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
 pic.paragraph_format.keep_with_next = True
