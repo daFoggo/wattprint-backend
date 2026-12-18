@@ -1,0 +1,9 @@
+# Đảm bảo chất lượng phần mềm
+
+| Tệp | Nội dung |
+|---|---|
+| [yeu-cau-thi-sqa.pdf](yeu-cau-thi-sqa.pdf) | Yêu cầu tiểu luận và bài thi. Báo cáo nhóm tối đa 4 trang A4, phụ lục cá nhân 1 trang/người, nộp trước 12h 19/12/2026 |
+| [bai-giang-sqa-ript.pdf](bai-giang-sqa-ript.pdf), [bai-giang-sqa-studocu.pdf](bai-giang-sqa-studocu.pdf) | Bài giảng |
+| [report/](report/) | Báo cáo: mục `01` đến `05` và `phu-luc-*.md` |
+
+`report/build_docx.py` dựng tệp Word theo mẫu của trường và in số trang thân bài (không tính bìa, phụ lục) để kiểm giới hạn 4 trang. Chạy `uv run build_docx.py` trong `report/`, máy cần có Word.

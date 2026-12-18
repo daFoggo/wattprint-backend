@@ -1,0 +1,268 @@
+"""Dựng báo cáo ĐBCLPM từ 01..05 và phu-luc-*.md bằng mẫu PTIT, xuất .docx và .pdf. Chạy uv run build_docx.py trên Windows có Word."""
+
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["markdown-it-py==4.0.0", "python-docx==1.2.0", "pywin32>=308"]
+# ///
+
+import os
+import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import win32com.client
+from docx import Document
+from docx.enum.style import WD_STYLE_TYPE
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt
+from docx.text.paragraph import Paragraph
+from markdown_it import MarkdownIt
+from markdown_it.tree import SyntaxTreeNode
+
+HERE = Path(__file__).resolve().parent
+TEMPLATE = HERE.parent.parent / "template" / "bao-cao-ptit.docx"
+OUTPUT = HERE / "bao-cao-sqa-wattprint.docx"
+PDF = OUTPUT.with_suffix(".pdf")
+
+COVER = {
+    "MÔN: [TÊN MÔN HỌC]": "MÔN: ĐẢM BẢO CHẤT LƯỢNG PHẦN MỀM",
+    "ĐỀ TÀI: [TÊN ĐỀ TÀI]": (
+        "ĐỀ TÀI: WattPrint - Hệ thống theo dõi tiêu thụ thiết bị và "
+        "Trợ lý năng lượng cá nhân hóa cho gia đình"
+    ),
+    "[Học hàm, họ tên giảng viên]": "Phạm Đình Chung",
+    "[Mã lớp học phần]": "INT1416-20261-01",
+}
+MEMBERS = {"Nguyễn Trường Giang"}  # cover rows kept; the template lists the whole team
+SECTIONS = ("01-chuc-nang.md", "02-ly-thuyet.md", "03-hop-den.md", "04-hop-trang.md", "05-nhan-xet.md")
+REFERENCES = (
+    "Bài giảng Đảm bảo chất lượng phần mềm, Học viện Công nghệ Bưu chính Viễn thông.",
+    "Yêu cầu tiểu luận Project và ôn tập thi cuối kỳ, học phần Đảm bảo chất lượng phần mềm.",
+)
+TABLE_WIDTHS = {
+    ("Mục", 2): (4.4, 11.5),
+    ("Mục", 3): (3.5, 6.2, 6.2),
+    ("Mục", 4): (3.1, 4.27, 4.27, 4.26),
+}
+PARSER = MarkdownIt("commonmark").enable("table")
+
+
+def field(paragraph, instruction):
+    element = OxmlElement("w:fldSimple")
+    element.set(qn("w:instr"), instruction)
+    paragraph._p.append(element)
+
+
+def fill_template():
+    doc = Document(TEMPLATE)
+    body = doc.element.body
+    cover_end = next(p._p for p in doc.paragraphs if p._p.xpath("./w:pPr/w:sectPr"))
+    # a 3-4 page report needs no front matter: everything after the cover goes, except the body section
+    for element in list(body)[body.index(cover_end) + 1 : -1]:
+        body.remove(element)
+
+    for element in body.xpath(".//w:p"):
+        para = Paragraph(element, doc)
+        if para.text in COVER:
+            runs = [run for run in para.runs if run.text]
+            existing = para.text
+            label, _, _ = existing.partition(" [")
+            if len(runs) > 1 and runs[0].text.strip() == label.strip():
+                runs[1].text = COVER[existing][len(runs[0].text) :]
+                for run in runs[2:]:
+                    run.text = ""
+            else:
+                runs[0].text = COVER[existing]
+                for run in runs[1:]:
+                    run.text = ""
+        for run in para.runs:
+            if run.style.name == "Điền vào":
+                run.style = None
+            run.font.highlight_color = None
+
+    cover = doc.tables[0]
+    for row in list(cover.rows[3:]):
+        if row.cells[0].text not in MEMBERS:
+            row._tr.getparent().remove(row._tr)
+    for row in cover.rows[1:]:  # the template indents the member rows further than the rows above them
+        for top, cell in zip(cover.rows[0].cells, row.cells, strict=True):
+            cell.paragraphs[0].paragraph_format.left_indent = top.paragraphs[0].paragraph_format.left_indent
+    for section in doc.sections:  # the page number sits in a content control, out of .paragraphs
+        for element in section.footer._element.xpath(".//w:p"):
+            Paragraph(element, section.footer).alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+    for name in ("Chú thích bảng", "Chú thích hình"):
+        if name not in doc.styles:
+            doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH).base_style = doc.styles["Caption"]
+    doc.styles["Chú thích bảng"].paragraph_format.keep_with_next = True
+    doc.styles["Chú thích hình"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    return doc
+
+
+def add_caption(doc, text, category):
+    label, _, separator = re.match(r"^(Hình|Bảng) (\d+\.\d+)(\.? )", text).groups()
+    caption = doc.add_paragraph(style=f"Chú thích {label.lower()}")
+    caption.add_run(f"{label} ")
+    field(caption, r"STYLEREF 1 \s")
+    caption.add_run(".")
+    field(caption, rf"SEQ {category} \s 1")
+    caption.add_run(separator + re.sub(r"^(Hình|Bảng) \d+\.\d+\.? ", "", text))
+
+
+def add_inline(paragraph, nodes, bold=False, italic=False):
+    for node in nodes:
+        if node.type in {"text", "code_inline"}:
+            run = paragraph.add_run(node.content)
+            run.bold = bold or None
+            run.italic = italic or None
+            if node.type == "code_inline":
+                run.font.name = "Consolas"
+                run.font.size = Pt(10)
+        elif node.type in {"softbreak", "hardbreak"}:
+            paragraph.add_run(" ")
+        elif node.type in {"strong", "em", "link", "inline"}:
+            add_inline(paragraph, node.children, bold or node.type == "strong", italic or node.type == "em")
+        else:
+            raise ValueError(f"Inline Markdown không hỗ trợ: {node.type}")
+
+
+def add_markdown_table(doc, node):
+    rows = [row.children for group in node.children for row in group.children]
+    header = rows[0][0].children[0].content
+    column_count = len(rows[0])
+    widths = TABLE_WIDTHS.get((header, column_count), (15.9 / column_count,) * column_count)
+    assert len(widths) == column_count, (header, column_count)
+
+    table = doc.add_table(rows=len(rows), cols=column_count)
+    table.style = "Bảng báo cáo"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+    for column, width in zip(table.columns, widths, strict=True):
+        column.width = Cm(width)
+    for index, (row, contents) in enumerate(zip(table.rows, rows, strict=True)):
+        properties = row._tr.get_or_add_trPr()
+        properties.append(OxmlElement("w:cantSplit"))
+        if index == 0:
+            properties.append(OxmlElement("w:tblHeader"))
+        for cell, markdown, width in zip(row.cells, contents, widths, strict=True):
+            cell.width = Cm(width)
+            para = cell.paragraphs[0]
+            para.style = "Bảng tiêu đề cột" if index == 0 else "Bảng nội dung"
+            add_inline(para, markdown.children)
+            if index == 0 or (len(rows) <= 8 and index < len(rows) - 1):
+                para.paragraph_format.keep_with_next = True
+
+
+def new_list_number(doc):
+    """A fresh numbering for one ordered list, so each list starts at 1 instead of running on."""
+    numbering = doc.part.numbering_part.element
+    style_num = doc.styles["List Number"].element.pPr.numPr.numId.val
+    abstract = numbering.xpath(f'./w:num[@w:numId="{style_num}"]/w:abstractNumId')[0].get(qn("w:val"))
+    num_id = max(int(n.get(qn("w:numId"))) for n in numbering.xpath("./w:num")) + 1
+    num = OxmlElement("w:num")
+    num.set(qn("w:numId"), str(num_id))
+    ref = OxmlElement("w:abstractNumId")
+    ref.set(qn("w:val"), abstract)
+    override = OxmlElement("w:lvlOverride")
+    override.set(qn("w:ilvl"), "0")
+    start = OxmlElement("w:startOverride")
+    start.set(qn("w:val"), "1")
+    override.append(start)
+    num.extend([ref, override])
+    numbering.append(num)
+    return num_id
+
+
+def add_section(doc, path, appendix=False):
+    nodes = SyntaxTreeNode(PARSER.parse(path.read_text(encoding="utf-8"))).children
+    for index, node in enumerate(nodes):
+        if node.type == "heading":
+            level = int(node.tag[1])
+            text = re.sub(r"^(?:Phụ lục [A-Z]\.|(?:[A-Z]|\d+)(?:\.\d+)*\.)\s+", "", node.children[0].content)
+            if appendix:
+                heading = doc.add_paragraph(text.upper() if level == 1 else text, f"Appendix {level}")
+            else:
+                heading = doc.add_heading(text.upper() if level == 1 else text, level)
+            # sections run on to fit the page cap; only an appendix starts a new page
+            heading.paragraph_format.page_break_before = appendix and level == 1
+            if level == 1:
+                heading.paragraph_format.space_before = Pt(18)
+        elif node.type == "table":
+            if index + 1 < len(nodes) and re.match(r"Bảng \d+\.\d+", nodes[index + 1].children[0].content):
+                add_caption(doc, nodes[index + 1].children[0].content.replace("`", ""), "Table")
+            add_markdown_table(doc, node)
+        elif node.type == "paragraph":
+            inline = node.children[0]
+            if index and nodes[index - 1].type == "table" and re.match(r"Bảng \d+\.\d+", inline.content):
+                continue
+            paragraph = doc.add_paragraph()
+            if index + 1 < len(nodes) and nodes[index + 1].type in {"fence", "bullet_list", "ordered_list"}:
+                paragraph.paragraph_format.keep_with_next = True
+            add_inline(paragraph, node.children)
+        elif node.type in {"bullet_list", "ordered_list"}:
+            style = "List Bullet" if node.type == "bullet_list" else "List Number"
+            num_id = new_list_number(doc) if node.type == "ordered_list" else None
+            for item in node.children:
+                for para in item.children:
+                    paragraph = doc.add_paragraph(style=style)
+                    if num_id:
+                        numbering = paragraph._p.get_or_add_pPr().get_or_add_numPr()
+                        numbering.get_or_add_ilvl().val = 0
+                        numbering.get_or_add_numId().val = num_id
+                    add_inline(paragraph, para.children)
+        elif node.type == "fence":
+            for line in node.content.splitlines():
+                doc.add_paragraph(line, "Mã nguồn")
+        elif node.type == "blockquote":
+            for para in node.children:
+                add_inline(doc.add_paragraph(style="Ghi chú"), para.children)
+        elif node.type != "hr":
+            raise ValueError(f"Markdown không hỗ trợ trong {path.name}: {node.type}")
+
+
+def update_in_word(path):
+    word = win32com.client.DispatchEx("Word.Application")
+    word.DisplayAlerts = 0
+    try:
+        doc = word.Documents.Open(str(path), AddToRecentFiles=False)
+        try:
+            doc.Fields.Update()
+            doc.Repaginate()
+            doc.Save()
+            doc.ExportAsFixedFormat(str(PDF), 17)  # wdExportFormatPDF
+            total = doc.ComputeStatistics(2)  # wdStatisticPages
+            first_appendix = next(
+                (p.Range.Information(3) for p in doc.Paragraphs if p.Style.NameLocal == "Appendix 1"), total + 1
+            )  # wdActiveEndAdjustedPageNumber, counted from the cover
+            print(f"pages {total}; report body {first_appendix - 2} (cap 4, cover and appendices excluded)")
+        finally:
+            doc.Close(False)
+    finally:
+        word.Quit()
+
+
+def main():
+    doc = fill_template()
+    for name in SECTIONS:
+        add_section(doc, HERE / name)
+    heading = doc.add_paragraph("TÀI LIỆU THAM KHẢO", "Heading Unnumbered")
+    heading.paragraph_format.page_break_before = False  # counts toward the 4-page body
+    heading.paragraph_format.space_before = Pt(18)
+    for source in REFERENCES:
+        doc.add_paragraph(source, "Tài liệu tham khảo")
+    for path in sorted(HERE.glob("phu-luc-*.md")):
+        add_section(doc, path, appendix=True)
+
+    with TemporaryDirectory(dir=HERE) as temporary:
+        path = Path(temporary) / OUTPUT.name
+        doc.save(path)
+        update_in_word(path)
+        os.replace(path, OUTPUT)
+    print(OUTPUT)
+
+
+if __name__ == "__main__":
+    main()
