@@ -50,12 +50,6 @@ TABLE_WIDTHS = {
 PARSER = MarkdownIt("commonmark").enable("table")
 
 
-def field(paragraph, instruction):
-    element = OxmlElement("w:fldSimple")
-    element.set(qn("w:instr"), instruction)
-    paragraph._p.append(element)
-
-
 def fill_template():
     doc = Document(TEMPLATE)
     body = doc.element.body
@@ -102,14 +96,20 @@ def fill_template():
     return doc
 
 
-def add_caption(doc, text, category):
-    label, _, separator = re.match(r"^(Hình|Bảng) (\d+\.\d+)(\.? )", text).groups()
-    caption = doc.add_paragraph(style=f"Chú thích {label.lower()}")
-    caption.add_run(f"{label} ")
-    field(caption, r"STYLEREF 1 \s")
-    caption.add_run(".")
-    field(caption, rf"SEQ {category} \s 1")
-    caption.add_run(separator + re.sub(r"^(Hình|Bảng) \d+\.\d+\.? ", "", text))
+def add_caption(doc, text):
+    # numbers come from the Markdown: with no chapter heading, STYLEREF 1 has nothing to read
+    doc.add_paragraph(text, f"Chú thích {text.split()[0].lower()}")
+
+
+def add_heading(doc, text, level):
+    """Plain section heading "1." / "1.1." as written in the Markdown, without the chapter numbering."""
+    heading = doc.add_paragraph(text, f"Heading {level + 1}")
+    numbering = heading._p.get_or_add_pPr().get_or_add_numPr()
+    numbering.get_or_add_ilvl().val = 0
+    numbering.get_or_add_numId().val = 0  # 0 switches off the style's list numbering
+    heading.paragraph_format.left_indent = Cm(0)
+    heading.paragraph_format.first_line_indent = Cm(0)
+    return heading
 
 
 def add_inline(paragraph, nodes, bold=False, italic=False):
@@ -181,18 +181,12 @@ def add_section(doc, path, appendix=False):
     for index, node in enumerate(nodes):
         if node.type == "heading":
             level = int(node.tag[1])
-            text = re.sub(r"^(?:Phụ lục [A-Z]\.|(?:[A-Z]|\d+)(?:\.\d+)*\.)\s+", "", node.children[0].content)
-            if appendix:
-                heading = doc.add_paragraph(text.upper() if level == 1 else text, f"Appendix {level}")
-            else:
-                heading = doc.add_heading(text.upper() if level == 1 else text, level)
+            heading = add_heading(doc, node.children[0].content, level)
             # sections run on to fit the page cap; only an appendix starts a new page
             heading.paragraph_format.page_break_before = appendix and level == 1
-            if level == 1:
-                heading.paragraph_format.space_before = Pt(18)
         elif node.type == "table":
             if index + 1 < len(nodes) and re.match(r"Bảng \d+\.\d+", nodes[index + 1].children[0].content):
-                add_caption(doc, nodes[index + 1].children[0].content.replace("`", ""), "Table")
+                add_caption(doc, nodes[index + 1].children[0].content.replace("`", ""))
             add_markdown_table(doc, node)
         elif node.type == "paragraph":
             inline = node.children[0]
@@ -235,7 +229,7 @@ def update_in_word(path):
             doc.ExportAsFixedFormat(str(PDF), 17)  # wdExportFormatPDF
             total = doc.ComputeStatistics(2)  # wdStatisticPages
             first_appendix = next(
-                (p.Range.Information(3) for p in doc.Paragraphs if p.Style.NameLocal == "Appendix 1"), total + 1
+                (p.Range.Information(3) for p in doc.Paragraphs if p.Range.Text.startswith("Phụ lục")), total + 1
             )  # wdActiveEndAdjustedPageNumber, counted from the cover
             print(f"pages {total}; report body {first_appendix - 2} (cap 4, cover and appendices excluded)")
         finally:
@@ -248,9 +242,7 @@ def main():
     doc = fill_template()
     for name in SECTIONS:
         add_section(doc, HERE / name)
-    heading = doc.add_paragraph("TÀI LIỆU THAM KHẢO", "Heading Unnumbered")
-    heading.paragraph_format.page_break_before = False  # counts toward the 4-page body
-    heading.paragraph_format.space_before = Pt(18)
+    add_heading(doc, "Tài liệu tham khảo", 1)  # counts toward the 4-page body
     for source in REFERENCES:
         doc.add_paragraph(source, "Tài liệu tham khảo")
     for path in sorted(HERE.glob("phu-luc-*.md")):
