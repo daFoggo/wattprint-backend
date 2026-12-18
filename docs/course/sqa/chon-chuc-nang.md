@@ -41,13 +41,18 @@ Lấy từ yêu cầu đề (mục II.1, V.2, VII). Mỗi tiêu chí chấm 1 đ
 5. **Bất thường.** Hàm thuần và có nhiều nhánh, nhưng ngưỡng dựa trên mô hình P50/P95. Các giá trị `factor` và `min_vnd` không ghi trong tài liệu, nên Expected Output thiếu căn cứ.
 6. **Kế hoạch tiết kiệm.** Có hai hàm thuần, nhưng kết luận tiến độ cần σ√n. Tính tay chậm, và giải thích dài.
 
-## Gợi ý triển khai cho hạng 1
+## Phương án chốt
 
-| Phần | Gợi ý |
-|---|---|
-| Hộp đen | Giá trị biên quanh mốc 100 và 200 kWh: 3 Test Case, ví dụ 100, 101 và 0 kWh |
-| Hộp trắng | Kiểm thử vòng lặp hoặc nhánh trên `_tier_split`: một ca dừng ở bậc 1 (các bậc sau dùng 0 kWh qua `max`), một ca vượt bậc cuối (nhánh `to_kwh is None` lấy hết phần còn lại) |
-| Phụ lục cá nhân | Một biên khác, ví dụ 700/701 kWh, hoặc làm tròn từng bậc |
-| Giả định cần ghi | Số kWh của kỳ là số không âm; Expected Output tính trước VAT và theo biểu giá 5 bậc |
+Một chức năng, một hàm, một quy tắc: tính tiền điện theo biểu giá 5 bậc (QĐ 2892), hàm `_tier_split` ở `bill.py:34`. Số tiền dưới đây chưa VAT, đã kiểm bằng script.
+
+| Phần | Kỹ thuật | Test Case | Expected Output |
+|---|---|---|---|
+| Hộp đen | Giá trị biên quanh mốc 100 kWh | 0, 100, 101 kWh | 0 đ; 190.100 đ; 192.389 đ |
+| Hộp trắng | Kiểm thử nhánh | 50, 750 kWh | 95.050 đ; 2.226.800 đ |
+| Phụ lục cá nhân | Giá trị biên quanh mốc 700 kWh | 700 hoặc 701 kWh | 2.034.600 đ; 2.038.444 đ |
+
+Hộp trắng xét ba quyết định trong mỗi lượt lặp: bậc có trần không (`to_kwh is None`), `min` lấy `kwh` hay lấy trần (`kwh < to_kwh`), `max` có chặn về 0 không (`top > from_kwh`). Ca 50 kWh phủ 5/6 nhánh (thiếu "`kwh` vượt trần"), ca 750 kWh phủ 4/6 (thiếu "`kwh` dưới trần" và "chặn về 0"). Gộp hai ca phủ đủ 6/6.
+
+Giả định cần ghi: số kWh của kỳ do công tơ đo, người dùng không nhập, nên không có lớp kWh âm; kiểm ở mức hàm với số kWh cho trước.
 
 Không xét: các phần cần mô hình (NILM, Wappi), vì Expected Output không cố định.
