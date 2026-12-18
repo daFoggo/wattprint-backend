@@ -63,7 +63,8 @@ def sub(after, items):
         pPr.find(qn("w:numPr")).find(qn("w:ilvl")).set(qn("w:val"), "1")
         after._p.addnext(el)
         after = Paragraph(el, PLAIN._parent)
-        after.add_run(item)
+        item = item[0].upper() + item[1:]  # each point is a sentence: capital first, full stop last
+        after.add_run(item[:-1] + "." if item.endswith(";") else item)
         after.paragraph_format.space_before, after.paragraph_format.space_after = Pt(0), Pt(2)
     after.paragraph_format.space_after = Pt(6)
     return after
@@ -302,15 +303,15 @@ table_after(cap._p, [
     ("7", "if len(tries) >= 10", "Quyết định"),
     ("8", "raise InviteRateLimitedError (429)", "Lệnh"),
     ("9", "tries.append(now); tìm nhà của mã; if invited_home", "Quyết định"),
-    ("10", "khóa theo nhà (advisory lock)", "Lệnh"),
-    ("11", "tìm yêu cầu xóa nhà đang chạy; if closing", "Quyết định"),
+    ("10", "Khóa theo nhà (advisory lock)", "Lệnh"),
+    ("11", "Tìm yêu cầu xóa nhà đang chạy; if closing", "Quyết định"),
     ("12", "raise HomeClosingError (409 home_closing)", "Lệnh"),
     ("13", "UPDATE mã (đúng, chưa dùng, còn hạn); if home_id is None", "Quyết định"),
     ("14", "raise InviteInvalidError (404)", "Lệnh"),
     ("15", "INSERT thành viên; if joined is None", "Quyết định"),
     ("16", "rollback; raise AlreadyHasHomeError (409 already_has_home)", "Lệnh"),
     ("17", "commit; trả về thành viên (200)", "Lệnh"),
-    ("18", "kết thúc", "Lệnh"),
+    ("18", "Kết thúc", "Lệnh"),
 ], (1.2, 12.2, 2.6), center_cols=(0, 2))
 
 cfg = fill("Sơ đồ CFG đã thực hiện", "đồ thị dòng ở Hình 1, gồm 18 nút, 25 cung, 8 nút quyết định (tô màu).")
