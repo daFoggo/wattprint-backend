@@ -49,4 +49,5 @@ Rulings: none. Debt added: none.
 | `pytest` on the touched files (`test_away`, `test_energy_api`, `test_savings_plans`, `test_plan_checkin`, `test_tools_plan`, `test_copilot_tools`, `test_device_anomaly`, `test_usage_anomaly`, `test_tools_internal`, `test_expect_features`, `tests/contract`) in the api container | 227 passed, 15 skipped. One failure: `test_actions_contract` cannot find `docs/work/...contract.schema.json`. The api container does not mount `docs/`, and neither the file nor `actions.py` changed. |
 | `pytest test_expect_features test_expect_model test_expect_device test_expect_api` | 44 passed (7.5 min) |
 | ruff check, format check, `check_boundaries`, `check_ownership` | clean |
-| Full suite | CI (see the push) |
+| Full suite, CI run 50213727576 | 1 failed: `test_permissions` needs a row for each new route. Fixed by adding `/energy/away` to the matrix (code, test and `docs/eval/legal/privacy/permission-matrix-after.md`). |
+| Full suite, CI run [50215371867](https://github.com/daFoggo/wattprint-backend/actions/runs/50215371867) | lint, test and text2sql green |
