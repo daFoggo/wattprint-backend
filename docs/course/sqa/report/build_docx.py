@@ -2,16 +2,18 @@
 
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["markdown-it-py==4.0.0", "python-docx==1.2.0", "pywin32>=308"]
+# dependencies = ["markdown-it-py==4.0.0", "python-docx==1.2.0", "pywin32>=308", "pillow", "pymupdf"]
 # ///
 
 import os
+import shutil
 import copy
 import re
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import fitz
 import win32com.client
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
@@ -24,12 +26,16 @@ from docx.text.paragraph import Paragraph
 from markdown_it import MarkdownIt
 from markdown_it.tree import SyntaxTreeNode
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from table_fit import fit_widths  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 # optional argument: another folder of 00..05 .md (a parallel report); output goes there
 SRC = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
 TEMPLATE = HERE.parent.parent / "template" / "bao-cao-ptit.docx"
 OUTPUT = SRC / "bao-cao-sqa-wattprint.docx"
 PDF = OUTPUT.with_suffix(".pdf")
+APPENDIX = SRC.parent / "phu-luc" / "phu-luc-ca-nhan-nguyen-truong-giang.docx"
 
 COVER = {
     "MÔN: [TÊN MÔN HỌC]": "MÔN: ĐẢM BẢO CHẤT LƯỢNG PHẦN MỀM",
@@ -42,22 +48,13 @@ COVER = {
 }
 MEMBERS = {"Nguyễn Trường Giang"}  # cover rows kept; the template lists the whole team
 SECTIONS = (
-    "01-chuc-nang.md",
-    "02-ly-thuyet.md",
-    "03-hop-den.md",
-    "04-hop-trang.md",
-    "05-nhan-xet.md",
+    "01-tong-quan.md",
+    "02-phan-tich.md",
+    "03-ke-hoach.md",
+    "04-kiem-thu.md",
+    "05-danh-gia.md",
+    "06-phan-cong.md",
 )
-TABLE_WIDTHS = {
-    ("Mục", 2): (4.4, 11.5),
-    ("Mục", 3): (3.0, 6.45, 6.45),
-    ("Ý", 3): (2.7, 6.6, 6.6),
-    ("Mục", 4): (3.1, 4.27, 4.27, 4.26),
-    ("Điều kiện và hành động", 7): (6.3, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6),
-    ("Mã", 2): (1.2, 14.7),
-    ("Test Case ID và Test Objective", 5): (3.0, 4.9, 1.8, 1.3, 4.9),
-    ("Test Case", 6): (2.3, 3.0, 2.0, 2.9, 2.6, 3.1),
-}
 PARSER = MarkdownIt("commonmark").enable("table")
 
 
@@ -123,11 +120,12 @@ def fill_template():
     for name in ("Chú thích bảng", "Chú thích hình"):
         if name not in doc.styles:
             doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH).base_style = doc.styles["Caption"]
-    doc.styles["Chú thích bảng"].paragraph_format.keep_with_next = True
+    doc.styles["Chú thích bảng"].paragraph_format.keep_with_next = False
     doc.styles["Chú thích hình"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
     # bullets carry one idea each: tighter and left-aligned so long code tokens do not stretch lines
+    doc.styles["Bảng nội dung"].font.size = Pt(11)
     bullets = doc.styles["List Bullet"].paragraph_format
-    bullets.line_spacing = 1.2
+    bullets.line_spacing = 1.15
     bullets.space_after = Pt(3)
     bullets.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
@@ -178,10 +176,13 @@ def add_inline(paragraph, nodes, bold=False, italic=False):
 
 def add_markdown_table(doc, node):
     rows = [row.children for group in node.children for row in group.children]
-    header = rows[0][0].children[0].content
     column_count = len(rows[0])
-    widths = TABLE_WIDTHS.get((header, column_count), (15.9 / column_count,) * column_count)
-    assert len(widths) == column_count, (header, column_count)
+    texts = [
+        [c.children[0].content.replace("`", "").replace("**", "") if c.children else "" for c in row]
+        for row in rows
+    ]
+    size = 11  # the "Bảng nội dung" size set in fill_template
+    widths = fit_widths(texts, 16.5, size)  # A4 21 cm minus 3 + 1.5 cm margins
 
     table = doc.add_table(rows=len(rows), cols=column_count)
     table.style = "Bảng báo cáo"
@@ -199,7 +200,7 @@ def add_markdown_table(doc, node):
             para = cell.paragraphs[0]
             para.style = "Bảng tiêu đề cột" if index == 0 else "Bảng nội dung"
             add_inline(para, markdown.children)
-            if index == 0 or (len(rows) <= 8 and index < len(rows) - 1):
+            if index == 0:  # the header stays with the first row; longer tables may break across pages
                 para.paragraph_format.keep_with_next = True
 
 
@@ -237,8 +238,15 @@ def add_section(doc, path, new_page=False):
             if index + 1 < len(nodes) and re.match(
                 r"Bảng \d+\.\d+", nodes[index + 1].children[0].content
             ):
-                add_caption(doc, nodes[index + 1].children[0].content.replace("`", ""))
+                caption = nodes[index + 1].children[0].content.replace("`", "")
+            else:
+                caption = None
             add_markdown_table(doc, node)
+            if caption:  # the caption sits under its table, like a figure's
+                for cell in doc.tables[-1].rows[-1].cells:
+                    for para in cell.paragraphs:
+                        para.paragraph_format.keep_with_next = True
+                add_caption(doc, caption)
         elif node.type == "paragraph":
             inline = node.children[0]
             if (
@@ -246,6 +254,16 @@ def add_section(doc, path, new_page=False):
                 and nodes[index - 1].type == "table"
                 and re.match(r"Bảng \d+\.\d+", inline.content)
             ):
+                continue
+            image = inline.children[0] if inline.children else None
+            if image is not None and image.type == "image":
+                figure = doc.add_paragraph()
+                figure.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                figure.paragraph_format.keep_with_next = True
+                figure.add_run().add_picture(
+                    str((path.parent / image.attrs["src"]).resolve()), height=Cm(8.5)
+                )
+                add_caption(doc, image.content)
                 continue
             paragraph = doc.add_paragraph()
             if index + 1 < len(nodes) and nodes[index + 1].type in {
@@ -267,8 +285,11 @@ def add_section(doc, path, new_page=False):
                         numbering.get_or_add_numId().val = num_id
                     add_inline(paragraph, para.children)
         elif node.type == "fence":
-            for line in node.content.splitlines():
-                doc.add_paragraph(line, "Mã nguồn")
+            lines = node.content.splitlines()
+            for number, line in enumerate(lines):
+                # a long listing may break across a page, but not after its first or before its last lines
+                code = doc.add_paragraph(line, "Mã nguồn")
+                code.paragraph_format.keep_with_next = number < 2 or number >= len(lines) - 3
         elif node.type == "blockquote":
             for para in node.children:
                 add_inline(doc.add_paragraph(style="Ghi chú"), para.children)
@@ -282,6 +303,21 @@ def update_in_word(path):
     try:
         doc = word.Documents.Open(str(path), AddToRecentFiles=False)
         try:
+            doc.Repaginate()
+            body_end = doc.Content.Information(3)  # wdActiveEndPageNumber: last page before the appendix
+            end = doc.Content
+            end.Collapse(0)  # wdCollapseEnd
+            end.InsertBreak(7)  # wdPageBreak: the personal appendix starts on its own page
+            end = doc.Content
+            end.Collapse(0)
+            # paste with the source formatting: both files share style names with different definitions,
+            # so a plain InsertFile restyles the appendix with the report's indents and breaks its tables
+            source = word.Documents.Open(str(APPENDIX), ReadOnly=True, AddToRecentFiles=False)
+            try:
+                source.Content.Copy()
+            finally:
+                source.Close(False)
+            end.PasteAndFormat(16)  # wdFormatOriginalFormatting
             doc.Fields.Update()
             doc.TablesOfContents(1).Update()
             doc.Repaginate()
@@ -289,42 +325,101 @@ def update_in_word(path):
             doc.Save()
             doc.ExportAsFixedFormat(str(PDF), 17)  # wdExportFormatPDF
             total = doc.ComputeStatistics(2)  # wdStatisticPages
-            # absolute page numbers (wdActiveEndPageNumber); body = first heading to the appendix
-            starts = [
-                p.Range.Information(3)
-                for p in doc.Paragraphs
-                if p.OutlineLevel == 2  # wdOutlineLevel2; style names are localised in Word
-                and p.Range.Text.startswith(("1. ", "Phụ lục"))
-            ]
-            body_pages = (starts[1] if len(starts) > 1 else total + 1) - starts[0]
-            print(
-                f"pages {total}; report body {body_pages} (cap 5: 4 shared + 1 personal, merged here; cover, contents, intro excluded)"
-            )
+            # the brief excludes the cover, references and the personal appendix
+            print(f"pages {total}; report {body_end} incl. cover, appendix {total - body_end}")
         finally:
             doc.Close(False)
     finally:
         word.Quit()
 
 
+def tighten_body(doc, first):
+    """The brief counts every page but the cover: body text at 13pt, 1.15 lines keeps it within 10.
+    Set on the paragraphs, not on Normal, so the cover keeps the template's layout."""
+    for para in doc.paragraphs[first:]:
+        if para.style.name in {"Normal", "List Bullet", "List Number"}:
+            para.paragraph_format.line_spacing = 1.15
+            after_table = para._p.getprevious() is not None and para._p.getprevious().tag == qn("w:tbl")
+            para.paragraph_format.space_before = Pt(3 if after_table else 0)
+            for run in para.runs:
+                run.font.size = Pt(13)
+
+
+def figure_beside_code(doc, first):
+    """The flow graph is tall and narrow: set it beside the code it was drawn from, so lines map to nodes at a glance."""
+    figure = next(p for p in doc.paragraphs[first:] if p._p.xpath(".//w:drawing"))
+    caption = figure._p.getnext()
+    code = [p._p for p in doc.paragraphs[first:] if p.style.name == "Mã nguồn"]
+    anchor = code[0].getprevious()
+    table = doc.add_table(rows=1, cols=2)
+    borders = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        line = OxmlElement(f"w:{edge}")
+        line.set(qn("w:val"), "nil")
+        borders.append(line)
+    table._tbl.tblPr.append(borders)
+    row = OxmlElement("w:trPr")
+    row.append(OxmlElement("w:cantSplit"))
+    table.rows[0]._tr.insert(0, row)
+    code_cell, figure_cell = table.rows[0].cells
+    code_cell.width, figure_cell.width = Cm(12.5), Cm(4)
+    for cell, moved in ((code_cell, code), (figure_cell, [figure._p, caption])):
+        cell._tc.remove(cell.paragraphs[0]._p)
+        for element in moved:
+            cell._tc.append(element)
+    for element in code:
+        Paragraph(element, code_cell).paragraph_format.keep_with_next = False
+    anchor.addnext(table._tbl)
+
+
 def main():
     doc = fill_template()
-    # the introduction sits in the front matter on its own page, outside the 4-page body
+    # Vietnamese admin-document margins (Nghị định 30/2020): more room than the template's 2.54 cm
+    for section in doc.sections[1:]:
+        section.top_margin = section.bottom_margin = Cm(2)
+        section.left_margin, section.right_margin = Cm(3), Cm(1.5)
+    # the introduction sits in the front matter on its own page, after the contents
     body = doc.element.body
     first_new = len(body) - 1  # the last child is the body's sectPr
     add_section(doc, SRC / "00-mo-dau.md", new_page=True)
     front_end = body.xpath("./w:p[w:pPr/w:sectPr]")[1]
     for element in list(body)[first_new:-1]:
         front_end.addprevious(element)
+    first = len(doc.paragraphs)
     for name in SECTIONS:
         add_section(doc, SRC / name)
+    tighten_body(doc, first)
+    figure_beside_code(doc, first)
     for path in sorted(SRC.glob("phu-luc-*.md")):
         add_section(doc, path, new_page=True)
+    # Word keeps an empty paragraph after the last table: make it 1pt so it never starts a blank page
+    last = doc.add_paragraph()  # python-docx leaves none; Word would add a full-size one
+    last.paragraph_format.space_before = last.paragraph_format.space_after = Pt(0)
+    last.paragraph_format.line_spacing = Pt(1)
+    mark = OxmlElement("w:rPr")  # paragraph-mark run properties: the mark itself at 1pt
+    size = OxmlElement("w:sz")
+    size.set(qn("w:val"), "2")
+    mark.append(size)
+    last._p.get_or_add_pPr().append(mark)
 
     with TemporaryDirectory(dir=SRC) as temporary:
         path = Path(temporary) / OUTPUT.name
         doc.save(path)
         update_in_word(path)
-        os.replace(path, OUTPUT)
+        saved = Document(path)  # Word stamps its own user on save: set the authors after it
+        saved.core_properties.author = "Pham Chung"
+        saved.core_properties.last_modified_by = "Nguyễn Trường Giang"
+        saved.save(path)
+        try:
+            os.replace(path, OUTPUT)
+        except PermissionError:  # the user has it open in Word: never close their window, leave a copy instead
+            fallback = Path(os.environ["TEMP"]) / OUTPUT.name
+            shutil.copy(path, fallback)
+            print(f"{OUTPUT.name} is open in Word; new version saved to {fallback}")
+    pdf = fitz.open(PDF)
+    pdf.set_metadata({**pdf.metadata, "author": "Pham Chung"})
+    pdf.saveIncr()
+    pdf.close()
     print(OUTPUT)
 
 

@@ -1,22 +1,14 @@
 # Mở đầu
 
-WattPrint là hệ thống theo dõi điện năng cho hộ gia đình: một công tơ đo tổng, hệ thống tách ra mức dùng của từng thiết bị và một trợ lý giải thích hóa đơn. Một nhà có nhiều người cùng xem, nên chủ nhà cấp mã mời để người thân gia nhập. Báo cáo này kiểm thử chức năng gia nhập hộ bằng mã mời.
+WattPrint là dự án cá nhân của em: một hệ thống giúp gia đình theo dõi điện năng, biết thiết bị nào tốn điện và tháng này phải trả bao nhiêu. Hệ thống gồm Backend FastAPI, Web Next.js và Mobile app Expo, đã có bộ test tự động chạy trên GitHub Actions.
 
-- **Lý do chọn:** kết quả do tổ hợp năm điều kiện quyết định, mỗi trường hợp có mã lỗi riêng.
-- **Phần kế thừa:** quy tắc R1-R6, lấy từ tài liệu nghiệp vụ và mã nguồn của Project (Project đã có kiểm thử tự động).
-- **Phần tự thiết kế:** bảng quyết định và 5 Test Case.
-- **Phạm vi:** dừng ở mức thiết kế Test Case, không ghi Actual Output.
-- **Phần cá nhân:** nhóm chỉ có một thành viên, người làm toàn bộ Project, nên phần cá nhân gộp vào Bảng 0.1 thay cho phụ lục riêng.
-- **Bố cục:** mục 1 chức năng và quy tắc, mục 2 cơ sở chọn kỹ thuật, mục 3 hộp đen, mục 4 hộp trắng, mục 5 nhận xét.
+Một nhà thường có nhiều người cùng xem số liệu, nên chủ nhà mời người thân vào nhà bằng mã mời. Báo cáo chọn chức năng gia nhập nhà bằng mã mời để trình bày. Chức năng này quyết định ai được xem dữ liệu điện của một gia đình, và kết quả của nó phụ thuộc vào nhiều điều kiện cùng lúc. Vì vậy, chức năng này hợp với cả kiểm thử hộp đen lẫn hộp trắng.
 
-| Mục | Nội dung |
-|---|---|
-| Nhóm | Nhóm 03 |
-| Project | WattPrint - Hệ thống theo dõi tiêu thụ thiết bị và Trợ lý năng lượng cá nhân hóa cho gia đình |
-| Thành viên | Nguyễn Trường Giang (B23DCCC055) |
-| Phần việc | Toàn bộ Project (phân tích, thiết kế, mã nguồn, tài liệu) và toàn bộ báo cáo, gồm 5 Test Case ở mục 3 và 4 |
-| Test Case tiêu biểu | TC-HD-01: cùng một mã, chỉ đổi C5 mà kết quả đổi từ 409 sang 200; kiểm mã không bị mất khi gia nhập thất bại |
-| Chức năng được chọn | Gia nhập hộ gia đình bằng mã mời (`POST /api/v1/homes/invites/accept`) |
-| Kỹ thuật | Hộp đen: bảng quyết định. Hộp trắng: phủ nhánh và điều kiện con (phủ cấp 4, kiểm thử luồng điều khiển) |
+Báo cáo gồm sáu phần:
 
-Bảng 0.1. Thông tin chung của báo cáo.
+- Phần 1 giới thiệu Project và các kỹ thuật kiểm thử được dùng.
+- Phần 2 phân tích chức năng và rủi ro chất lượng.
+- Phần 3 trình bày quy trình, chiến lược và kế hoạch kiểm thử.
+- Phần 4 thiết kế Test Case hộp đen bằng bảng quyết định, hộp trắng bằng kiểm thử đường cơ sở, và ghi kết quả chạy thật.
+- Phần 5 đánh giá chất lượng và đề xuất cải tiến.
+- Phần 6 là bảng phân công công việc.

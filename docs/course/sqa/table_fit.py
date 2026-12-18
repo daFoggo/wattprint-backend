@@ -103,7 +103,7 @@ def _start(rows, total_cm, size=12):
         font = _font(i == 0, size)
         for j, text in enumerate(row):
             for line in str(text).split("\n"):
-                words = _words(line)
+                words = [line] if len(line) <= 14 else _words(line)  # a short cell ("Luật 2", "Hoàn thành") never wraps
                 least[j] = max(least[j], max((font.getlength(w) for w in words), default=0) * PT_TO_CM + PAD_CM)
                 want[j] = max(want[j], font.getlength(line) * PT_TO_CM + PAD_CM)
     if sum(want) <= total_cm:  # everything fits on one line: spread the spare width evenly
