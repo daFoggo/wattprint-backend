@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "WattPrint - Mã mời (demo SQA)",
+    "description": "Gọi thẳng backend prod để xem mã trả về của chức năng gia nhập nhà bằng mã mời. Điền biến của collection: token_owner (chủ nhà A), token_other (chủ nhà khác), token_new (tài khoản chưa có nhà), token_spam (tài khoản dùng để thử 429, bị khóa 15 phút sau đó). token_guest và code tự được điền khi chạy request 0 và 1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://api-wattprint.ript.vn/api/v1" },
+    { "key": "token_owner", "value": "" },
+    { "key": "token_other", "value": "" },
+    { "key": "token_new", "value": "" },
+    { "key": "token_spam", "value": "" },
+    { "key": "token_guest", "value": "" },
+    { "key": "demo_key", "value": "" },
+    { "key": "code", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0a. Danh sách nhà demo (lấy demo_key)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const homes = pm.response.json();",
+        "if (homes.length) pm.collectionVariables.set('demo_key', homes[0].key);"
+      ] } }],
+      "request": { "method": "GET", "url": "{{base_url}}/demo/homes" }
+    },
+    {
+      "name": "0b. Tạo khách demo (lấy token_guest)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.collectionVariables.set('token_guest', pm.response.json().access_token);"
+      ] } }],
+      "request": { "method": "POST", "url": "{{base_url}}/demo/homes/{{demo_key}}/guest/mobile" }
+    },
+    {
+      "name": "1. Chủ nhà A tạo mã mời (lấy code)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.collectionVariables.set('code', pm.response.json().code);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_owner}}" }],
+        "url": "{{base_url}}/homes/current/invites"
+      }
+    },
+    {
+      "name": "TC-HD-02. Khách demo gửi mã -> 403 guest_cannot_join",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_guest}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"code\": \"{{code}}\"}" },
+        "url": "{{base_url}}/homes/invites/accept"
+      }
+    },
+    {
+      "name": "TC-HD-01 (A). Chủ nhà khác gửi mã -> 409 already_has_home",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_other}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"code\": \"{{code}}\"}" },
+        "url": "{{base_url}}/homes/invites/accept"
+      }
+    },
+    {
+      "name": "P7. Mã không tồn tại -> 404 invite_invalid",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_new}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"code\": \"KHONGCO123\"}" },
+        "url": "{{base_url}}/homes/invites/accept"
+      }
+    },
+    {
+      "name": "TC-HD-01 (B). Tài khoản chưa có nhà gửi mã -> 200",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_new}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"code\": \"{{code}}\"}" },
+        "url": "{{base_url}}/homes/invites/accept"
+      }
+    },
+    {
+      "name": "P1. Gửi lại mã đã dùng -> 404 invite_invalid",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_other}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"code\": \"{{code}}\"}" },
+        "url": "{{base_url}}/homes/invites/accept"
+      }
+    },
+    {
+      "name": "TC-HD-04. Mã sai, bấm Send 10 lần -> lần 10 trả 429 invite_rate_limited",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_spam}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"code\": \"SAIMA12345\"}" },
+        "url": "{{base_url}}/homes/invites/accept"
+      }
+    }
+  ]
+}
