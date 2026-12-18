@@ -43,16 +43,18 @@ Lấy từ yêu cầu đề (mục II.1, V.2, VII). Mỗi tiêu chí chấm 1 đ
 
 ## Phương án chốt
 
-Một chức năng, một hàm, một quy tắc: tính tiền điện theo biểu giá 5 bậc (QĐ 2892), hàm `_tier_split` ở `bill.py:34`. Số tiền dưới đây chưa VAT, đã kiểm bằng script.
+Chốt ngày 2026-12-18: **gia nhập hộ bằng mã mời** (`accept_invite`, `services/account/account_service/services/members.py:57`). Tiền điện theo bậc chấm điểm cao hơn cho riêng báo cáo, nhưng chủ báo cáo muốn một chức năng để ôn đủ mọi kỹ thuật thi; mã mời có đủ bảng quyết định, chuyển trạng thái, giá trị biên, vòng lặp và luồng dữ liệu.
 
 | Phần | Kỹ thuật | Test Case | Expected Output |
 |---|---|---|---|
-| Hộp đen | Giá trị biên quanh mốc 100 kWh | 0, 100, 101 kWh | 0 đ; 190.100 đ; 192.389 đ |
-| Hộp trắng | Kiểm thử nhánh | 50, 750 kWh | 95.050 đ; 2.226.800 đ |
-| Phụ lục cá nhân | Giá trị biên quanh mốc 700 kWh | 700 hoặc 701 kWh | 2.034.600 đ; 2.038.444 đ |
+| Hộp đen | Bảng quyết định, 5 điều kiện, 6 luật | L6 viewer nhà demo gia nhập; L5 đã có nhà; L4 mã quá hạn | 200 member `daily`; 409 `already_has_home`; 404 `invite_invalid` |
+| Hộp trắng | Phủ nhánh và điều kiện, đoạn giới hạn lượt thử (dòng 59-68) | 1 lượt cũ hơn 15 phút; 10 lượt trong 15 phút | qua giới hạn rồi 404; 429 `invite_rate_limited` |
+| Phụ lục cá nhân | Bảng quyết định, luật L1 | Khách demo gửi mã đúng | 403 `guest_cannot_join` |
 
-Hộp trắng xét ba quyết định trong mỗi lượt lặp: bậc có trần không (`to_kwh is None`), `min` lấy `kwh` hay lấy trần (`kwh < to_kwh`), `max` có chặn về 0 không (`top > from_kwh`). Ca 50 kWh phủ 5/6 nhánh (thiếu "`kwh` vượt trần"), ca 750 kWh phủ 4/6 (thiếu "`kwh` dưới trần" và "chặn về 0"). Gộp hai ca phủ đủ 6/6.
+Cách gỡ các hạn chế, không sửa code: hộp trắng chỉ xét đoạn giới hạn lượt thử (Python thuần, không cần database); ba lý do mã sai, quá hạn, đã dùng là ba lớp ở hộp đen nhưng là một quyết định `home_id is None` ở mã; đoạn trích giữ nguyên văn, phần lược thay bằng `...`.
 
-Giả định cần ghi: số kWh của kỳ do công tơ đo, người dùng không nhập, nên không có lớp kWh âm; kiểm ở mức hàm với số kWh cho trước.
+Giả định cần ghi: giới hạn 10 lần trong 15 phút tính cho mỗi tài khoản, Account chạy một tiến trình (code đếm theo tiến trình, có `shortcut:`).
+
+Chưa có test tự động cho giới hạn lượt thử (`services/account/tests` không có ca `invite_rate_limited`).
 
 Không xét: các phần cần mô hình (NILM, Wappi), vì Expected Output không cố định.
