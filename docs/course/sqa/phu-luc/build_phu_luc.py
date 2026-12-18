@@ -50,13 +50,21 @@ def new_after(anchor_el, text="", like=PLAIN, lead=""):
 
 
 def sub(after, items):
-    """Dash sub-points under a template bullet, one idea per line; returns the last one."""
+    """Second-level points under a template bullet, with the list's own level-2 bullet (o); returns the last."""
+    parent = after
     for item in items:
         after.paragraph_format.keep_with_next = True  # a label never ends a page without its points
-        after = new_after(after._p, "– " + item)
-        f = after.paragraph_format
-        f.left_indent, f.first_line_indent = Cm(1.9), Cm(-0.45)
-        f.space_before, f.space_after = Pt(0), Pt(2)
+        el = copy.deepcopy(parent._p)
+        for r in el.findall(qn("w:r")):
+            el.remove(r)
+        pPr = el.find(qn("w:pPr"))
+        for ind in pPr.findall(qn("w:ind")):
+            pPr.remove(ind)  # the numbering's level-2 indent applies
+        pPr.find(qn("w:numPr")).find(qn("w:ilvl")).set(qn("w:val"), "1")
+        after._p.addnext(el)
+        after = Paragraph(el, PLAIN._parent)
+        after.add_run(item)
+        after.paragraph_format.space_before, after.paragraph_format.space_after = Pt(0), Pt(2)
     after.paragraph_format.space_after = Pt(6)
     return after
 
@@ -385,6 +393,11 @@ for t in doc.tables:  # a line of air between a table and the text after it
 for p in doc.paragraphs:  # left-aligned body: justified lines stretch around file and code names
     if p.alignment in (None, WD_ALIGN_PARAGRAPH.JUSTIFY) and not p.text.startswith("PHỤ LỤC CÁ NHÂN"):
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-"})
+for run in [r for p in doc.paragraphs for r in p.runs] + [
+    r for t in doc.tables for row in t.rows for c in row.cells for p in c.paragraphs for r in p.runs
+]:
+    run.text = run.text.translate(DASHES)
 for run in (r for p in doc.paragraphs for r in p.runs):
     run.font.name = "Times New Roman"
     run._r.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), "Times New Roman")
