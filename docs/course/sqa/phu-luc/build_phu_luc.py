@@ -126,7 +126,7 @@ def style_table(t, widths, size=12, center_cols=()):
                 f.line_spacing = 1.1
                 f.first_line_indent = Cm(0)
                 f.keep_with_next = i == 0
-                p.alignment = WD_ALIGN_PARAGRAPH.CENTER if i == 0 or j in center_cols else WD_ALIGN_PARAGRAPH.LEFT
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER if i == 0 or j in center_cols else None
                 for r in p.runs:
                     r.font.size = Pt(size)
                     r.bold = i == 0 or None
@@ -180,22 +180,22 @@ fill("Mã sinh viên:", "B23DCCC055")
 fill("Lớp:", "INT1416-20261-01")
 fill("Tên Project:", "WattPrint – Hệ thống theo dõi tiêu thụ thiết bị và Trợ lý năng lượng cá nhân hóa cho gia đình")
 fill("Tên nhóm:", "Nhóm 03")
-fill("Các thành viên trong nhóm:", "Nguyễn Trường Giang (nhóm có một thành viên)")
+fill("Các thành viên trong nhóm:", "Nguyễn Trường Giang (Dự án cá nhân)")
 fill("Chức năng/Mô-đun được phân công:",
-     "toàn bộ Project, gồm backend FastAPI, web Next.js và app Expo. Báo cáo chọn chức năng gia nhập hộ gia "
-     "đình bằng mã mời để trình bày minh họa.")
+     "toàn bộ Project, gồm Backend FastAPI, Web Next.js và Mobile app Expo. Trong báo cáo này em chọn chức năng "
+     "gia nhập hộ gia đình bằng mã mời để trình bày minh họa.")
 
 # ---------------------------------------------------------------- 2
 tasks = doc.tables[0]
 set_rows(tasks, [
     ("1", "Xây dựng Project WattPrint",
-     "Làm backend FastAPI, web Next.js, app Expo và viết tài liệu cho cả hệ thống.", "Hoàn thành"),
+     "Làm Backend FastAPI, Web Next.js, Mobile app Expo và viết tài liệu cho cả hệ thống.", "Hoàn thành"),
     ("2", "Phân tích chức năng và rủi ro chất lượng",
-     "Phân tích yêu cầu và rủi ro của các chức năng; riêng chức năng mã mời rút ra 6 luật và 3 rủi ro "
-     "chính.", "Hoàn thành"),
+     "Phân tích yêu cầu và rủi ro của các chức năng; đối với chức năng mã mời, em rút ra 6 luật và 3 rủi "
+     "ro chính.", "Hoàn thành"),
     ("3", "Thiết kế và thực hiện kiểm thử",
-     "Viết và chạy bộ test tự động của Project; riêng chức năng mã mời, lập bảng quyết định, vẽ đồ thị "
-     "dòng, tính V(G) = 9, viết thêm 3 test còn thiếu rồi chạy lại.", "Hoàn thành"),
+     "Viết và chạy bộ test tự động của Project; đối với chức năng mã mời, em lập bảng quyết định, vẽ đồ "
+     "thị dòng, tính V(G) = 9, viết thêm 3 test còn thiếu rồi chạy lại.", "Hoàn thành"),
 ])
 style_table(tasks, (1.2, 3.6, 9.0, 2.2), center_cols=(0, 3))
 caption(find("2. NHIỆM VỤ")._p, "Bảng 1. Nhiệm vụ được giao và công việc thực tế.")
@@ -205,10 +205,10 @@ fill("Chức năng hoặc mô-đun đã tham gia",
      "toàn bộ các chức năng của WattPrint.")
 fill("File mã nguồn, lớp, hàm",
      "hàm accept_invite trong tệp members.py (dịch vụ Account). Test của hàm nằm trong ba tệp test_members.py, "
-     "test_deletion_saga.py và test_delete_account.py.").alignment = WD_ALIGN_PARAGRAPH.LEFT  # file names would stretch a justified line
-fill("Vai trò cụ thể", "thành viên duy nhất của nhóm, tự làm từ phân tích, code, test đến tài liệu.")
+     "test_deletion_saga.py và test_delete_account.py.")
+fill("Vai trò cụ thể", "đây là dự án cá nhân, em tự làm từ phân tích, code, test đến tài liệu.")
 fill("Sản phẩm hoặc kết quả",
-     "code backend, web, app di động và các tài liệu đi kèm; báo cáo và phụ lục này.")
+     "code Backend, Web, Mobile app và các tài liệu đi kèm; báo cáo và phụ lục này.")
 sub(fill("Minh chứng có thể kiểm tra", ""), (
     "lịch sử commit trên Git, trong đó commit 9ca3651 thêm 3 test cho chức năng mã mời;",
     "nhật ký chạy test ngày 18/12/2026, kèm lệnh đã chạy;",
@@ -373,7 +373,7 @@ sub(fill("Kết quả đạt được", ""), (
 self_eval = find("Sinh viên tự đánh giá")
 for r in self_eval.runs[1:]:
     r._r.getparent().remove(r._r)
-self_eval.runs[0].text = ("Nhóm chỉ có mình em nên toàn bộ Project và phần kiểm thử đều do em làm. Với chức năng "
+self_eval.runs[0].text = ("Đây là dự án cá nhân nên toàn bộ Project và phần kiểm thử đều do em làm. Với chức năng "
                           "mã mời, 9 test liên quan đều đạt (3 test em mới viết), đi qua đủ 6 luật và 9 đường cơ sở.")
 for prefix, value in (("Họ và tên sinh viên:", "Nguyễn Trường Giang"), ("Ngày khai báo:", "18/12/2026")):
     p = find(prefix)
@@ -390,9 +390,6 @@ for t in doc.tables:  # a line of air between a table and the text after it
     nxt = t._tbl.getnext()
     if nxt is not None and nxt.tag == qn("w:p"):
         Paragraph(nxt, PLAIN._parent).paragraph_format.space_before = Pt(8)
-for p in doc.paragraphs:  # left-aligned body: justified lines stretch around file and code names
-    if p.alignment in (None, WD_ALIGN_PARAGRAPH.JUSTIFY) and not p.text.startswith("PHỤ LỤC CÁ NHÂN"):
-        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
 DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-"})
 for run in [r for p in doc.paragraphs for r in p.runs] + [
     r for t in doc.tables for row in t.rows for c in row.cells for p in c.paragraphs for r in p.runs
@@ -417,7 +414,7 @@ print(out)
 if "--pdf" in sys.argv:
     import win32com.client
 
-    word = win32com.client.Dispatch("Word.Application")
+    word = win32com.client.DispatchEx("Word.Application")  # own instance: never attach to and quit the user's Word
     try:
         d = word.Documents.Open(out)
         d.ExportAsFixedFormat(out.replace(".docx", ".pdf"), 17)
@@ -425,3 +422,8 @@ if "--pdf" in sys.argv:
         d.Close(False)
     finally:
         word.Quit()
+    import fitz  # Word's export leaves the PDF author empty
+
+    pdf = fitz.open(out.replace(".docx", ".pdf"))
+    pdf.set_metadata({**pdf.metadata, "author": "Pham Chung"})
+    pdf.saveIncr()
