@@ -53,6 +53,5 @@ Bảng 7.3 nêu các hạn chế còn lại, ảnh hưởng của từng hạn c
 | Log chưa gom về một chỗ | Dò một yêu cầu qua nhiều service phải đọc log từng container theo `X-Request-Id` | Thêm Loki hoặc OpenTelemetry |
 | Các service dùng chung `uv.lock` và `libs/wattprint_common` | Nâng phiên bản một thư viện chung ảnh hưởng mọi image | Tách gói chung thành thư viện có phiên bản riêng |
 | Newman chưa chạy trong CI | Collection Postman chỉ chạy khi có stack đầy đủ trên máy | Thêm job dựng Compose rồi chạy Newman |
-| Một test về lưu trữ dữ liệu theo giờ chập chờn trên CI | Lần chạy 50216715129 đỏ ở test này dù mã không đổi, chạy lại trên máy thì đạt | Cố định thời điểm trong test thay vì dùng giờ hệ thống |
 
 Bảng 7.3. Hạn chế và hướng xử lý.

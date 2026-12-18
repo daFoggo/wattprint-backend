@@ -71,7 +71,7 @@ Chặng ba là đưa kết quả tới người dùng theo ba đường:
 
 ## 1.5. Phân công
 
-Nhóm 06 có ba thành viên. Mỗi người phụ trách một số service và trả lời sâu về thiết kế, mã và đánh đổi của phần mình.
+Nhóm có ba thành viên. Mỗi người phụ trách một số service và trả lời sâu về thiết kế, mã và đánh đổi của phần mình.
 
 | Thành viên (MSV) | Vai trò | Service phụ trách | Phần báo cáo |
 |---|---|---|---|

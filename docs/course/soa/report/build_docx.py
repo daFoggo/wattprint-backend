@@ -35,7 +35,7 @@ COVER = {
         "Trợ lý năng lượng cá nhân hóa cho gia đình"
     ),
     "[Học hàm, họ tên giảng viên]": "Nguyễn Việt Dũng",
-    "[Mã lớp học phần]": "INT1448-20261-01 (Nhóm 06)",
+    "[Mã lớp học phần]": "INT1448-20261-01",
 }
 ABSTRACT = (
     "WattPrint theo dõi điện năng theo từng thiết bị trong nhà và có trợ lý Wappi trả lời câu hỏi về "
@@ -77,7 +77,7 @@ REFERENCES = (
 )
 FIG_WIDTHS = {
     "ch02-luong-chinh.png": 16,
-    "ch03-kien-truc-tong-the.png": 11.5,  # rotated to fill one page
+    "ch03-kien-truc-tong-the.png": 11.5,  # turned clockwise to fill a portrait page
     "h4-1-request-path.png": 14,
     "h5-2-events.png": 15,
     "h5-3-saga.png": 16,
@@ -149,6 +149,15 @@ def fill_template():
             if run.style.name == "Điền vào":
                 run.style = None
             run.font.highlight_color = None
+
+    # the template indents the member rows further than the rows above them
+    cover = doc.tables[0]
+    for row in cover.rows[1:]:
+        for top, cell in zip(cover.rows[0].cells, row.cells, strict=True):
+            cell.paragraphs[0].paragraph_format.left_indent = top.paragraphs[0].paragraph_format.left_indent
+    for section in doc.sections:  # the page number sits in a content control, out of .paragraphs
+        for element in section.footer._element.xpath(".//w:p"):
+            Paragraph(element, section.footer).alignment = WD_ALIGN_PARAGRAPH.CENTER
 
     for name in ("Chú thích bảng", "Chú thích hình"):
         if name not in doc.styles:
@@ -282,7 +291,7 @@ def add_chapter(doc, path):
                 para.paragraph_format.keep_with_next = True
                 if source.name in ROTATE:
                     rotated = Path(TEMP.name) / source.name
-                    Image.open(source).rotate(90, expand=True).save(rotated)
+                    Image.open(source).rotate(-90, expand=True).save(rotated)  # clockwise
                     source = rotated
                 picture = para.add_run().add_picture(str(source), width=Cm(FIG_WIDTHS[source.name]))
                 picture._inline.docPr.set("descr", image.content)

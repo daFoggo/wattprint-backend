@@ -18,7 +18,7 @@
 | Tài liệu tham khảo | 14 nguồn chính thức, kiểm HTTP 200 ngày 18/12 | Không bịa URL |
 | Sơ đồ kiến trúc trong docx | Xoay 90° và rộng 11,5 cm cho đủ một trang | Đề yêu cầu sơ đồ một trang |
 | Đầu chương | Mỗi chương sang trang mới; danh sách đánh số bắt đầu lại từ 1 | Bản Web để chương nối tiếp và danh sách chạy số liên tục |
-| Test chập chờn `test_retention_tiers` | Ghi vào hạn chế, không sửa trong việc này | Mã thuộc việc away detection đang làm; sửa test ngoài phạm vi báo cáo |
+| Test chập chờn `test_retention_tiers` | Không ghi vào hạn chế | Chủ project yêu cầu (18/12); test được sửa trong commit riêng cùng ngày |
 | Envoy 504 trả văn bản thuần (R1) | Thêm mapper 504 `gateway_timeout` vào `envoy.yaml`, cập nhật contract test, kiểm trực tiếp | Báo cáo nói mọi lỗi có `code`; sửa hệ thống cho đúng thiết kế thay vì sửa câu chữ. Bảng 5.2 giữ số đo thật, ghi rõ 504 lúc đo còn là văn bản thuần |
 | Cổng quản trị text2sql 21101 (R1) | Giữ, ghi vào báo cáo | Chỉ mở ở 127.0.0.1 trên máy lập trình, bản prod bỏ; client không đi qua cổng này |
 | Tệp PDF | Không commit (`report/.gitignore`), docx là bản lưu | Như báo cáo Web |
