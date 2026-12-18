@@ -26,6 +26,10 @@ static_resources:
                       body_format_override:
                         json_format: { code: gateway_unavailable, detail: "A service behind the gateway did not answer" }
                         content_type: application/json
+                    - filter: { status_code_filter: { comparison: { op: EQ, value: { default_value: 504, runtime_key: gw_504 } } } }
+                      body_format_override:
+                        json_format: { code: gateway_timeout, detail: "A service behind the gateway took too long to answer" }
+                        content_type: application/json
                     - filter: { status_code_filter: { comparison: { op: EQ, value: { default_value: 429, runtime_key: gw_429 } } } }
                       body_format_override:
                         json_format: { code: gateway_busy, detail: "Too many requests" }
