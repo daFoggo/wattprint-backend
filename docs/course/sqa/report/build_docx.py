@@ -7,6 +7,7 @@
 
 import os
 import re
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -23,8 +24,10 @@ from markdown_it import MarkdownIt
 from markdown_it.tree import SyntaxTreeNode
 
 HERE = Path(__file__).resolve().parent
+# optional argument: another folder of 00..05 .md (a parallel report); output goes there
+SRC = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
 TEMPLATE = HERE.parent.parent / "template" / "bao-cao-ptit.docx"
-OUTPUT = HERE / "bao-cao-sqa-wattprint.docx"
+OUTPUT = SRC / "bao-cao-sqa-wattprint.docx"
 PDF = OUTPUT.with_suffix(".pdf")
 
 COVER = {
@@ -48,9 +51,10 @@ TABLE_WIDTHS = {
     ("Mục", 2): (4.4, 11.5),
     ("Mục", 3): (3.5, 6.2, 6.2),
     ("Mục", 4): (3.1, 4.27, 4.27, 4.26),
-    ("Điều kiện và hành động", 7): (5.7, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7),
+    ("Điều kiện và hành động", 7): (6.3, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6),
     ("Mã", 2): (1.2, 14.7),
-    ("Test Case và mục tiêu", 5): (3.1, 4.0, 2.2, 2.1, 4.5),
+    ("Test Case và mục tiêu", 5): (3.6, 4.3, 2.0, 1.6, 4.4),
+    ("Test Case", 6): (2.3, 3.0, 2.0, 2.9, 2.6, 3.1),
 }
 PARSER = MarkdownIt("commonmark").enable("table")
 
@@ -284,16 +288,16 @@ def main():
     # the introduction sits in the front matter on its own page, outside the 4-page body
     body = doc.element.body
     first_new = len(body) - 1  # the last child is the body's sectPr
-    add_section(doc, HERE / "00-mo-dau.md", new_page=True)
+    add_section(doc, SRC / "00-mo-dau.md", new_page=True)
     front_end = body.xpath("./w:p[w:pPr/w:sectPr]")[1]
     for element in list(body)[first_new:-1]:
         front_end.addprevious(element)
     for name in SECTIONS:
-        add_section(doc, HERE / name)
-    for path in sorted(HERE.glob("phu-luc-*.md")):
+        add_section(doc, SRC / name)
+    for path in sorted(SRC.glob("phu-luc-*.md")):
         add_section(doc, path, new_page=True)
 
-    with TemporaryDirectory(dir=HERE) as temporary:
+    with TemporaryDirectory(dir=SRC) as temporary:
         path = Path(temporary) / OUTPUT.name
         doc.save(path)
         update_in_word(path)
