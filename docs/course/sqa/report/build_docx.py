@@ -6,6 +6,7 @@
 # ///
 
 import os
+import copy
 import re
 import sys
 from pathlib import Path
@@ -18,7 +19,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt
+from docx.shared import Cm, Pt, Twips
 from docx.text.paragraph import Paragraph
 from markdown_it import MarkdownIt
 from markdown_it.tree import SyntaxTreeNode
@@ -49,11 +50,12 @@ SECTIONS = (
 )
 TABLE_WIDTHS = {
     ("Mục", 2): (4.4, 11.5),
-    ("Mục", 3): (3.5, 6.2, 6.2),
+    ("Mục", 3): (3.0, 6.45, 6.45),
+    ("Ý", 3): (2.7, 6.6, 6.6),
     ("Mục", 4): (3.1, 4.27, 4.27, 4.26),
     ("Điều kiện và hành động", 7): (6.3, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6),
     ("Mã", 2): (1.2, 14.7),
-    ("Test Case ID và Test Objective", 5): (3.3, 4.6, 2.0, 1.5, 4.5),
+    ("Test Case ID và Test Objective", 5): (3.0, 4.9, 1.8, 1.3, 4.9),
     ("Test Case", 6): (2.3, 3.0, 2.0, 2.9, 2.6, 3.1),
 }
 PARSER = MarkdownIt("commonmark").enable("table")
@@ -91,6 +93,22 @@ def fill_template():
     for row in list(cover.rows[3:]):
         if row.cells[0].text not in MEMBERS:
             row._tr.getparent().remove(row._tr)
+    # one member: "Họ và tên : <name>" and "MSV : <id>" rows replace the name/MSV list
+    header, member = cover.rows[2], cover.rows[3]
+    name, student_id = member.cells[0].text.strip(), member.cells[2].text.strip()
+    for old in (header, member):  # the "Mã lớp" row has the wide value cell, so names do not wrap
+        old._tr.addprevious(copy.deepcopy(cover.rows[1]._tr))
+        old._tr.getparent().remove(old._tr)
+    for row, (label, value) in zip(cover.rows[2:4], [("Họ và tên", name), ("MSV", student_id)], strict=True):
+        for cell, text in ((row.cells[0], label), (row.cells[2], value)):
+            runs = [run for run in cell.paragraphs[0].runs if run.text]
+            runs[0].text = text
+            for run in runs[1:]:
+                run.text = ""
+    # widen the value column so the member name stays on one line
+    cover._tbl.tblGrid.findall(qn("w:gridCol"))[2].set(qn("w:w"), "3800")
+    for row in cover.rows:
+        row.cells[2].width = Twips(3800)
     for row in cover.rows[
         1:
     ]:  # the template indents the member rows further than the rows above them
@@ -107,6 +125,11 @@ def fill_template():
             doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH).base_style = doc.styles["Caption"]
     doc.styles["Chú thích bảng"].paragraph_format.keep_with_next = True
     doc.styles["Chú thích hình"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    # bullets carry one idea each: tighter and left-aligned so long code tokens do not stretch lines
+    bullets = doc.styles["List Bullet"].paragraph_format
+    bullets.line_spacing = 1.2
+    bullets.space_after = Pt(3)
+    bullets.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
     title = doc.add_paragraph("Mục lục", "TOC Heading")
     toc = doc.add_paragraph()
@@ -275,7 +298,7 @@ def update_in_word(path):
             ]
             body_pages = (starts[1] if len(starts) > 1 else total + 1) - starts[0]
             print(
-                f"pages {total}; report body {body_pages} (cap 4: cover, contents, appendices excluded)"
+                f"pages {total}; report body {body_pages} (cap 5: 4 shared + 1 personal, merged here; cover, contents, intro excluded)"
             )
         finally:
             doc.Close(False)
