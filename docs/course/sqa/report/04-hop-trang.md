@@ -29,7 +29,7 @@ Mã thật, `members.py` dòng 61-68 (dịch vụ Account), phần thực hiện
 | Preconditions | Tài khoản có 1 lượt thử, cách 1000 giây | Tài khoản có 10 lượt thử, cũ nhất cách 600 giây |
 | Input/Test Data | Mã `KHONGCO` (không tồn tại) | Mã `HOPLE` |
 | Steps | S1, S2 (mục 3) | S1, S2 (mục 3) |
-| Expected Output | `404 invite_invalid` (qua giới hạn); `tries` còn 1 lượt | `429 invite_rate_limited`; `tries` vẫn 10 lượt |
+| Expected Output | `404 invite_invalid` (không bị chặn vì lượt thử); `tries` còn 1 lượt (lượt vừa thêm) | `429 invite_rate_limited`; `tries` vẫn 10 lượt |
 | Nhánh đi qua | D1 đúng (1000 > 900) rồi sai (rỗng); D2 sai (0 < 10) | D1 sai (600 ≤ 900); D2 đúng (10 ≥ 10) |
 | Điều kiện con D1 | Vòng 1: khác rỗng đúng, quá 900 giây đúng; vòng 2: khác rỗng sai (vế sau không xét) | Khác rỗng đúng, quá 900 giây sai |
 

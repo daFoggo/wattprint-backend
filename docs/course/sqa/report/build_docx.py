@@ -53,7 +53,7 @@ TABLE_WIDTHS = {
     ("Mục", 4): (3.1, 4.27, 4.27, 4.26),
     ("Điều kiện và hành động", 7): (6.3, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6),
     ("Mã", 2): (1.2, 14.7),
-    ("Test Case và mục tiêu", 5): (3.5, 3.3, 2.0, 1.5, 5.6),
+    ("Test Case và mục tiêu", 5): (3.3, 4.6, 2.0, 1.5, 4.5),
     ("Test Case", 6): (2.3, 3.0, 2.0, 2.9, 2.6, 3.1),
 }
 PARSER = MarkdownIt("commonmark").enable("table")

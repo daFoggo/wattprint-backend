@@ -2,7 +2,7 @@
 
 ## 2.1. Kỹ thuật hộp đen: bảng quyết định
 
-Bảng quyết định (bảng hỗ trợ quyết định) đặt các điều kiện (nguyên nhân) và hành động (kết quả mong đợi) vào một ma trận; mỗi cột là một luật. Các bước: liệt kê điều kiện, tính số tổ hợp, rút bớt, kiểm tra bao phủ, điền hành động. Hợp vì kết quả gia nhập do năm điều kiện R1-R5 cùng quyết định.
+Bảng quyết định (bảng hỗ trợ quyết định) đặt các điều kiện (nguyên nhân) và hành động (kết quả mong đợi) vào một ma trận; mỗi cột là một luật. Các bước: liệt kê điều kiện, tính số tổ hợp, rút bớt, kiểm tra bao phủ, điền hành động. Hợp vì kết quả gia nhập do năm điều kiện C1-C5 (ứng với R1-R5) cùng quyết định.
 
 ## 2.2. Kỹ thuật hộp trắng: phủ nhánh và điều kiện con
 
