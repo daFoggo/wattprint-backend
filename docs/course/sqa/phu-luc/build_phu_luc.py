@@ -1,7 +1,7 @@
 """Fills the lecturer's personal-appendix template (mau-phu-luc-ca-nhan-sqa.docx) in place: its headings,
 labels and bullets stay; the template's own instructions go; only the tables take the course report's look.
 
-Run: PYTHONIOENCODING=utf-8 uv run --with python-docx --with pywin32 python build_phu_luc.py --pdf
+Run: PYTHONIOENCODING=utf-8 uv run --with python-docx --with pywin32 --with pymupdf --with pillow python build_phu_luc.py --pdf
 """
 
 import copy
@@ -14,6 +14,9 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 from docx.text.paragraph import Paragraph
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from table_fit import fit_widths  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 doc = Document(os.path.join(HERE, "..", "mau-phu-luc-ca-nhan-sqa.docx"))
@@ -88,6 +91,7 @@ def style_table(t, widths, size=12, center_cols=()):
     """The course report's table: centered, thin borders, bold header that repeats, rows never split."""
     t.alignment = 1
     t.autofit = False
+    widths = fit_widths([[c.text for c in r.cells] for r in t.rows], sum(widths), size)
     tblPr = t._tbl.tblPr
     for tag in ("w:tblBorders", "w:tblCellMar", "w:tblLayout", "w:tblCellSpacing"):
         for old in tblPr.findall(qn(tag)):
