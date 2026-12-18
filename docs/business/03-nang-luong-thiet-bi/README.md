@@ -20,6 +20,7 @@ Core đọc công tơ, tổng hợp điện năng, ước lượng điện từn
 | 03-NV-12 | Bật và tắt sự kiện demo. Vận hành. | Có năm sự kiện: `forgotten_load`, `base_up`, `away`, `cold_spell`, `echo_run`.<br>Replay cộng sự kiện vào số đo của nhà demo.<br>`cold_spell` chỉ đổi thời tiết.<br>Mô hình mức dùng không học các giờ có sự kiện. [Lệnh][scenario] · [Tác động][scenarios] | CLI | Không có UI |
 | 03-NV-13 | Rút ngắn thời hạn lưu số đo. Vận hành. | Mặc định script chỉ xem trước.<br>`--apply` xóa dữ liệu và không khôi phục được. `--revert` chỉ trả lại chính sách cũ.<br>Số đo thô còn 30 ngày, bản 1 phút 90 ngày, bản giờ 400 ngày, bản ngày 800 ngày.<br>Lượt chạy thiết bị còn 90 ngày. [Script][retention] | CLI | Không có UI |
 | 03-NV-14 | Bù ước lượng thiết bị cho nhà demo. Vận hành. | Script sinh ước tính cho các ngày còn thiếu, tới checkpoint hiện tại.<br>Script không đổi checkpoint và bỏ qua ngày đã có số. [Script][backfill] | CLI | 03-MH-01 đến 03-MH-04 |
+| 03-NV-15 | Nhận biết thời gian vắng nhà. Thành viên hộ. | Core tự tìm từ số đo của chính hộ, không dùng ngày lễ hay cấu hình: ít nhất 24 giờ liền chỉ còn mức nền (ngưỡng p5 công suất giờ của 28 ngày trước), không có thiết bị lớn bật, và điện mỗi ngày dưới một nửa ngày thường của hộ.<br>Hộ mới dưới 7 ngày đủ số, hoặc hộ phẳng quá nửa thời gian, không bao giờ bị đánh dấu.<br>Thành viên xem theo ngày chỉ nhận trọn các ngày đã qua có từ 18 giờ vắng.<br>Mô hình dự báo, mức 7 ngày, thói quen có người, lịch sử thiết bị và ngày của kế hoạch tiết kiệm bỏ qua giai đoạn vắng. Hóa đơn không đổi. [Router][dashboard-api] · [Quy tắc][away] | `GET /energy/away` | 03-MH-01, 03-MH-02 |
 
 <a id="nap-so-do"></a>
 
@@ -49,13 +50,14 @@ Core đọc công tơ, tổng hợp điện năng, ước lượng điện từn
 
 ## API
 
-13 decorator, gồm 7 route người dùng của energy, 2 route nội bộ của energy, 3 route nội bộ của tools và 1 healthcheck. Gateway xác định thành viên và hộ. Thiếu danh tính trả 401, thiếu hộ trả 404. Thành viên xem theo ngày gọi route theo giờ nhận 403 `detail_restricted`. [Core main][main]
+14 decorator, gồm 8 route người dùng của energy, 2 route nội bộ của energy, 3 route nội bộ của tools và 1 healthcheck. Gateway xác định thành viên và hộ. Thiếu danh tính trả 401, thiếu hộ trả 404. Thành viên xem theo ngày gọi route theo giờ nhận 403 `detail_restricted`. [Core main][main]
 
 | API đầy đủ | Handler | Quyền | Màn hoặc bên gọi |
 | --- | --- | --- | --- |
 | `GET /api/v1/health` | [`health`](../../../services/core/app/routers/health.py#L9) | Công khai | Healthcheck vận hành |
 | `GET /api/v1/energy/overview` | [`overview`][dashboard-api] | Thành viên | 03-MH-01 đến 03-MH-04 |
 | `GET /api/v1/energy/series` | [`series`][dashboard-api] | Thành viên, theo mức chi tiết | 03-MH-01, 03-MH-02 |
+| `GET /api/v1/energy/away` | [`away`][dashboard-api] | Thành viên, theo mức chi tiết | 03-MH-01, 03-MH-02 |
 | `GET /api/v1/energy/stream` | [`stream`][dashboard-api] | Thành viên xem theo giờ | Không có UI. Web đọc theo từng lượt tải trang. |
 | `GET /api/v1/energy/devices` | [`list_devices`][devices-api] | Thành viên | 03-MH-01 đến 03-MH-04 |
 | `GET /api/v1/energy/devices/{device_id}` | [`get_device`][devices-api] | Thành viên, thiết bị của hộ | 03-MH-04 |
@@ -96,6 +98,7 @@ Nhóm có 4 page. Chúng dùng [dashboard layout][layout] và [pages layout][pag
 [tools-api]: ../../../services/core/app/modules/tools/routes/internal.py
 [tools]: ../../../services/core/app/modules/tools/services/tools.py
 [meter]: ../../../services/core/app/modules/energy/services/meter.py
+[away]: ../../../services/core/app/modules/energy/services/away.py
 [devices]: ../../../services/core/app/modules/energy/services/devices.py
 [weather]: ../../../services/core/app/modules/energy/services/weather.py
 [home]: ../../../services/core/app/modules/home/services/home.py

@@ -51,6 +51,26 @@ def test_freeze_days_sets_a_day_once_with_the_mean_error_added():
     }
 
 
+def test_an_away_day_is_frozen_marked_and_left_out_of_progress():
+    totals = {
+        date(2026, 12, 15): {"expected": 15.0, "actual": 13.0, "n": 24},
+        date(2026, 12, 16): {"expected": 15.0, "actual": 2.0, "n": 24},  # nobody home
+    }
+    days = freeze_days({}, totals, 0.0, away={date(2026, 12, 16)})
+    assert days["2026-12-16"] == {"expected": 15.0, "actual": 2.0, "away": True}
+    assert "away" not in days["2026-12-15"]
+    plan = SimpleNamespace(
+        id=uuid.uuid4(),
+        start_on=date(2026, 12, 15),
+        end_on=date(2026, 12, 28),
+        days=days,
+        sigma=0.5,
+        actions=[{"kwh": 1.0, "amount": 3000}],
+    )
+    got = plans_service.progress(plan, date(2026, 12, 17))
+    assert (got["days_measured"], got["saved_kwh"]) == (1, 2.0)  # 15 - 13, not + 13 more
+
+
 # --- API: POST/GET/DELETE /api/v1/insights/plans ----------------------------------------------
 
 URL = "/api/v1/insights/plans"
@@ -446,7 +466,13 @@ async def test_history_lists_finished_plans_of_mine_and_the_owners(client, make_
     assert [p["id"] for p in got] == [str(i) for i in want]
     assert [p["mine"] for p in got] == [True, False, False, False]
     assert {str(mine_ended), str(blank)}.isdisjoint(p["id"] for p in got)
-    day = {"date": d(30).isoformat(), "expected": 12.0, "actual": 10.5, "devices": {}}
+    day = {
+        "date": d(30).isoformat(),
+        "expected": 12.0,
+        "actual": 10.5,
+        "devices": {},
+        "away": False,
+    }
     assert got[0]["days"] == [day]
     assert got[0]["stopped_at"] is not None and got[3]["stopped_at"] is None
     assert str(owners_running) not in {p["id"] for p in got}

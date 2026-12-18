@@ -79,7 +79,7 @@
   "type": "function",
   "function": {
    "name": "explain_usage",
-   "description": "Why usage was high or low: actual vs the model's expectation and the change from the previous period split by weather, calendar, routine and trend.",
+   "description": "Why usage was high or low: actual vs the model's expectation and the change from the previous period split by weather, calendar, routine and trend; `away` lists the days the home stood empty (standby only) in either period.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -103,7 +103,7 @@
   "type": "function",
   "function": {
    "name": "compare_periods",
-   "description": "Daily kWh of this week (last 7 days) or this billing cycle against the previous one.",
+   "description": "Daily kWh of this week (last 7 days) or this billing cycle against the previous one; `away` lists the days the home stood empty (standby only) in either period.",
    "parameters": {
     "type": "object",
     "properties": {

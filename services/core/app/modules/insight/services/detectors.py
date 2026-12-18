@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.modules.billing.api import current_bill, forecast_bill
-from app.modules.energy.api import analyzed_until, weather_inputs
+from app.modules.energy.api import analyzed_until, away_periods, weather_inputs
 from app.modules.expect.api import (
     ExpectModel,
     activity_ratio,
@@ -422,6 +422,8 @@ async def _device_anomalies(s: AsyncSession, home_id: uuid.UUID, until: datetime
         for sc in await scenarios_between(s, home_id, until - HISTORY, until)
         if not sc.train
     ]
+    # An away period is no usual day either: its idle runs must not become the device's past.
+    events += [(p.start, p.end) for p in await away_periods(s, home_id, until - HISTORY, until)]
     out = []
     for d in devices:
         rows = await _device_runs(s, d.id, until - HISTORY, until)

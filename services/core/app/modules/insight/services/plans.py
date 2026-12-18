@@ -18,6 +18,7 @@ from wattprint_common.events import emit
 
 from app.common import membership
 from app.modules.billing.api import forecast_bill
+from app.modules.energy.api import away_periods, whole_days
 from app.modules.expect.api import (
     active_bundle,
     device_actual,
@@ -78,13 +79,17 @@ def freeze_days(
     totals: dict[date, dict[str, Any]],
     bias: float,
     devices: dict[date, dict[str, dict[str, float]]] | None = None,
+    away: set[date] = frozenset(),
 ) -> dict[str, dict[str, Any]]:
     """The plan's days with the newly complete ones set, each once: its expectation plus the
     model's mean error scaled to the hours measured, and the meter's kWh over those hours; with
-    the planned devices' own (`devices`, already frozen) when there are any."""
+    the planned devices' own (`devices`, already frozen) when there are any. A day the home was
+    away is marked: an empty house is no saving."""
     devices = devices or {}
     new = {
-        day.isoformat(): _frozen(t, bias) | ({"devices": devices[day]} if devices.get(day) else {})
+        day.isoformat(): _frozen(t, bias)
+        | ({"devices": devices[day]} if devices.get(day) else {})
+        | ({"away": True} if day in away else {})
         for day, t in totals.items()
     }
     return {**new, **stored}
@@ -247,8 +252,8 @@ async def create_plan(
 def progress(plan: Any, today: date) -> dict[str, Any]:
     """How a plan does so far, as the plan page reads it: its frozen days summed, the kWh saved
     against the 2-sigma band of that many days (`saving`, `more`, or `early` inside it), priced
-    at the rate its actions were priced at."""
-    days = (plan.days or {}).values()
+    at the rate its actions were priced at. Away days are left out (shown, never summed)."""
+    days = [d for d in (plan.days or {}).values() if not d.get("away")]
     n = len(days)
     expected = sum(d["expected"] for d in days)
     actual = sum(d["actual"] for d in days)
@@ -464,4 +469,10 @@ async def freeze_plans(s: AsyncSession, home_id: uuid.UUID, now: datetime) -> No
         totals = await measure_days(s, home_id, bundle, plan.start_on, missing, now, x)
         if totals:
             devices = await measure_devices(s, home_id, plan.actions, plan.start_on, x)
-            plan.days = freeze_days(plan.days, totals, day_bias(plan, bundle), devices)
+            lo, hi = _midnight(min(totals), tz), _midnight(max(totals) + timedelta(days=1), tz)
+            away = {
+                p.start.astimezone(tz).date() + timedelta(days=i)
+                for p in whole_days(await away_periods(s, home_id, lo, hi), str(tz), today)
+                for i in range((p.end - p.start).days)
+            }
+            plan.days = freeze_days(plan.days, totals, day_bias(plan, bundle), devices, away)

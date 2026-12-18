@@ -275,3 +275,28 @@ async def test_at_daily_an_odd_hour_alert_keeps_no_start_hour(make_member):
         ctx = tools.Ctx(s, me.home_id, datetime.now(UTC), "vi", detail="daily")
         out = await tools.alerts(ctx)
     assert out.data[0]["figures"] == {"signal": "odd_hour", "usual": 1.5, "unit": "%"}
+
+
+async def test_compare_periods_names_the_days_the_home_was_away(make_member, monkeypatch):
+    from test_away import T0
+    from test_away import frame as hourly_frame
+
+    from app.modules.energy.services import away
+
+    async def hourly(s, home_id, lo, hi):
+        return hourly_frame(28, away={20, 21})
+
+    monkeypatch.setattr(away, "_hourly", hourly)
+    me = await make_member("owner")
+    now = T0 + timedelta(days=27, hours=12)  # 29/11 12:00 local
+    async with SessionLocal() as s:
+        out = await tools.compare_periods(tools.Ctx(s, me.home_id, now, "en"), "week")
+        hourly_out = await tools.compare_periods(
+            tools.Ctx(s, me.home_id, now, "en", detail="hourly"), "week"
+        )
+    # a daily-detail member: whole local days, 22/11 and 23/11
+    assert out.data["away"] == [
+        {"from": "2026-11-22T00:00+07:00", "to": "2026-11-24T00:00+07:00", "confidence": 0.84}
+    ]
+    (h,) = hourly_out.data["away"]
+    assert h["from"] == "2026-11-22T01:00+07:00"

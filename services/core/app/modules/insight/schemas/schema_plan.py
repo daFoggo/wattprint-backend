@@ -38,12 +38,14 @@ class DeviceDay(BaseModel):
 
 class PlanDay(BaseModel):
     """`expected` and `actual` are the home's; `devices` the planned devices measured against
-    their own model (the trusted ones), keyed by device id."""
+    their own model (the trusted ones), keyed by device id. `away`: the home stood empty that
+    day, so the plan's progress leaves it out."""
 
     date: date
     expected: float
     actual: float
     devices: dict[uuid.UUID, DeviceDay] = {}
+    away: bool = False
 
 
 class PlanRead(BaseModel):

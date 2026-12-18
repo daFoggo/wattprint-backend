@@ -14,6 +14,7 @@ from app.modules.expect.services.features import (
     calendar_frame,
     hourly_actual,
     presence_frame,
+    without_away,
 )
 from scripts import refit
 
@@ -77,6 +78,21 @@ def test_base_7d_is_held_for_future_rows():
     assert got.iloc[0] == pytest.approx(10.0)  # the 7 days before Nov 14
     assert got.iloc[1] == pytest.approx(20.0)  # Nov 14..20 without the 19th
     assert got.iloc[2] == got.iloc[1]
+
+
+def test_away_days_leave_the_level_and_away_hours_leave_the_routine():
+    days = [date(2026, 11, 10) + timedelta(days=i) for i in range(10)]
+    daily = pd.Series([15.0] * 10, index=days)
+    idx = hours(pd.Timestamp("2026-11-09 17:00", tz=UTC), 240)  # 10 local days
+    active = pd.Series(True, index=idx)
+    away = pd.Series(False, index=idx)
+    away[idx[24 * 3 + 2 : 24 * 5]] = True  # 13/11 from 02:00 (22 h) and all of 14/11
+    away[idx[24 * 6 : 24 * 6 + 12]] = True  # half of 16/11: still a usual day
+    level, routine = without_away(daily, active, away, TZ)
+    assert level.isna().tolist() == [False] * 3 + [True, True] + [False] * 5
+    assert len(routine) == 240 - 46 - 12 and not routine.index.isin(away[away].index).any()
+    x = base_frame(level, hours(pd.Timestamp("2026-11-19 17:00", tz=UTC), 1), TZ, NOW)
+    assert x.iloc[0] == 15.0  # the mean of the usual days only
 
 
 def test_feature_names_are_unique_and_grouped():

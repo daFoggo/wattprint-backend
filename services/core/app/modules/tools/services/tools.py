@@ -25,7 +25,7 @@ from app.modules.billing.api import (
     device_forecasts,
     forecast_bill,
 )
-from app.modules.energy.api import device_breakdown, stored_weather, weather_at
+from app.modules.energy.api import away_periods, device_breakdown, stored_weather, weather_at
 from app.modules.expect.api import expected, hourly_actual
 from app.modules.home.api import Device, Home, Province
 from app.modules.insight.api import (
@@ -134,6 +134,22 @@ async def _daily_kwh(ctx: Ctx, lo: date, hi: date) -> dict[date, float]:
         {"h": ctx.home_id, "lo": _midnight(lo), "hi": _midnight(hi)},
     )
     return {r.bucket.astimezone(ICT).date(): float(r.kwh) for r in rows}
+
+
+async def _away(ctx: Ctx, lo: datetime, hi: datetime) -> list[dict[str, Any]]:
+    """The home's away periods (a day or more on standby only) over [lo, hi), whole days for a
+    daily-detail member: so Wappi can say "you were away" instead of calling it a saving."""
+    found = await away_periods(
+        ctx.session, ctx.home_id, lo, hi, daily=ctx.detail != "hourly", now=ctx.now
+    )
+    return [
+        {
+            "from": p.start.astimezone(ICT).isoformat(timespec="minutes"),
+            "to": p.end.astimezone(ICT).isoformat(timespec="minutes"),
+            "confidence": p.confidence,
+        }
+        for p in found
+    ]
 
 
 async def devices_breakdown(ctx: Ctx, days: int = 30) -> Outcome:
@@ -446,6 +462,7 @@ async def explain_usage(ctx: Ctx, period: str = "cycle") -> Outcome:
             "from": lo.astimezone(ICT).isoformat(timespec="minutes"),
             "previous_from": prev_lo.astimezone(ICT).isoformat(timespec="minutes"),
             **explain_parts(cur, prev),
+            "away": await _away(ctx, prev_lo, lo + span),
         },
         detail=vi(ctx, "Mô hình mức dùng · công tơ tổng", "Usage model · main meter"),
         tier="estimated",
@@ -503,6 +520,7 @@ async def compare_periods(ctx: Ctx, period: str = "week") -> Outcome:
             "kwh_current": round(total[0], 1),
             "kwh_previous": round(total[1], 1),
             "by_day": data,
+            "away": await _away(ctx, _midnight(prev), _midnight(start + timedelta(days=n))),
         },
         detail=vi(ctx, f"Công tơ tổng · {n} ngày", f"Main meter · {n} days"),
         sources=["meter"],
@@ -1158,7 +1176,8 @@ TOOLS: dict[str, tuple[Tool, dict]] = {
         fn_spec(
             "explain_usage",
             "Why usage was high or low: actual vs the model's expectation and the change from "
-            "the previous period split by weather, calendar, routine and trend.",
+            "the previous period split by weather, calendar, routine and trend; `away` lists the "
+            "days the home stood empty (standby only) in either period.",
             {"period": {"type": "string", "enum": ["today", "week", "cycle"]}},
             ["period"],
         ),
@@ -1167,7 +1186,8 @@ TOOLS: dict[str, tuple[Tool, dict]] = {
         compare_periods,
         fn_spec(
             "compare_periods",
-            "Daily kWh of this week (last 7 days) or this billing cycle against the previous one.",
+            "Daily kWh of this week (last 7 days) or this billing cycle against the previous one; "
+            "`away` lists the days the home stood empty (standby only) in either period.",
             {"period": {"type": "string", "enum": ["week", "cycle"]}},
             ["period"],
         ),

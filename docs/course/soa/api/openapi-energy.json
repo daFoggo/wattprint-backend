@@ -3630,6 +3630,11 @@
             "type": "object",
             "title": "Devices",
             "default": {}
+          },
+          "away": {
+            "type": "boolean",
+            "title": "Away",
+            "default": false
           }
         },
         "type": "object",
@@ -3639,7 +3644,7 @@
           "actual"
         ],
         "title": "PlanDay",
-        "description": "`expected` and `actual` are the home's; `devices` the planned devices measured against\ntheir own model (the trusted ones), keyed by device id."
+        "description": "`expected` and `actual` are the home's; `devices` the planned devices measured against\ntheir own model (the trusted ones), keyed by device id. `away`: the home stood empty that\nday, so the plan's progress leaves it out."
       },
       "PlanHistoryItem": {
         "properties": {

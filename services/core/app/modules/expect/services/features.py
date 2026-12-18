@@ -6,7 +6,7 @@ import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.energy.api import on_w, weather_inputs
+from app.modules.energy.api import away_hours, on_w, weather_inputs
 from app.modules.ops.api import scenarios_between
 
 from . import calendar
@@ -32,6 +32,7 @@ FEATURES = tuple(f for g in GROUPS.values() for f in g)
 HUMAN = ("kettle", "microwave", "toaster", "washing_machine", "dishwasher")
 FULL_HOUR_MIN = 54  # an hour counts when the meter reported 90 % of it
 FULL_DAY_MIN = 0.9 * 24 * 60
+AWAY_DAY_HOURS = 18  # a day with this many away hours is no usual day (energy.away.DAY_HOURS)
 WEEK = pd.Timedelta(days=7)
 ROUTINE_WEEKS = 4  # presence: the same weekday-hour over the 4 weeks before
 
@@ -87,6 +88,18 @@ def base_frame(daily: pd.Series, index: pd.DatetimeIndex, tz: str, now: pd.Times
             by_day[ref] = float(window.mean()) if window.notna().any() else np.nan
         by_day[d] = by_day[ref]
     return pd.Series([by_day[d] for d in index.tz_convert(tz).date], index=index)
+
+
+def without_away(
+    daily: pd.Series, active: pd.Series, away: pd.Series, tz: str
+) -> tuple[pd.Series, pd.Series]:
+    """The daily kWh with away days unknown, and the activity without away hours: an empty
+    house is neither the home's usual level nor its routine."""
+    hours = away[away]
+    days = hours.groupby(hours.index.tz_convert(tz).date).size()
+    gone = set(days[days >= AWAY_DAY_HOURS].index)
+    daily = daily.where(~daily.index.isin(gone))
+    return daily, active[~away.reindex(active.index, fill_value=False).to_numpy()]
 
 
 async def _main_series(s: AsyncSession, home_id: uuid.UUID):
@@ -179,7 +192,10 @@ async def activity_ratio(s: AsyncSession, home_id: uuid.UUID, lo: datetime, hi: 
     index = _hours(lo, hi)
     if not len(index):
         return 1.0
-    active = await _activity(s, home_id, index[0] - (ROUTINE_WEEKS + 1) * WEEK, hi)
+    since = index[0] - (ROUTINE_WEEKS + 1) * WEEK
+    active = await _activity(s, home_id, since, hi)
+    away = await away_hours(s, home_id, since, hi)
+    active = active[~away.reindex(active.index, fill_value=False).to_numpy()]
     expected = presence_frame(active, index, index[0]).sum()
     seen = active.reindex(index).fillna(False).astype(float).sum()
     if expected <= 0:
@@ -190,9 +206,10 @@ async def activity_ratio(s: AsyncSession, home_id: uuid.UUID, lo: datetime, hi: 
 async def excluded_hours(
     s: AsyncSession, home_id: uuid.UUID, lo: datetime, hi: datetime
 ) -> pd.Series:
-    """True for the hours inside a demo event (train = false): kept out of training and scoring."""
+    """True for the hours inside a demo event (train = false) or an away period: kept out of
+    training and scoring."""
     index = _hours(lo, hi)
-    out = pd.Series(False, index=index)
+    out = (await away_hours(s, home_id, lo, hi)).reindex(index, fill_value=False)
     for sc in await scenarios_between(s, home_id, lo, hi):
         if sc.train:
             continue
@@ -215,12 +232,13 @@ async def feature_frame(
     frame["temp_24h"] = temp.rolling(24, min_periods=12).mean().reindex(index)
     frame["temp_72h"] = temp.rolling(72, min_periods=36).mean().reindex(index)
     frame = frame.join(calendar_frame(index, tz, shift))
-    active = await _activity(
-        s, home_id, index[0] - (ROUTINE_WEEKS + 1) * WEEK, min(pd.Timestamp(hi), now_)
-    )
-    frame["presence"] = presence_frame(active, index, now_)
+    since, known = index[0] - (ROUTINE_WEEKS + 1) * WEEK, min(pd.Timestamp(hi), now_)
+    active = await _activity(s, home_id, since, known)
     daily = await _daily(
         s, home_id, index[0] - pd.Timedelta(days=9), now_ + pd.Timedelta(days=1), tz
     )
+    away = await away_hours(s, home_id, since, max(known, since))
+    daily, active = without_away(daily, active, away, tz)
+    frame["presence"] = presence_frame(active, index, now_)
     frame["base_7d"] = base_frame(daily, index, tz, now_)
     return frame[list(FEATURES)].astype(float)
