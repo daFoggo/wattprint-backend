@@ -79,20 +79,44 @@ def freeze_days(
     totals: dict[date, dict[str, Any]],
     bias: float,
     devices: dict[date, dict[str, dict[str, float]]] | None = None,
-    away: set[date] = frozenset(),
 ) -> dict[str, dict[str, Any]]:
     """The plan's days with the newly complete ones set, each once: its expectation plus the
     model's mean error scaled to the hours measured, and the meter's kWh over those hours; with
-    the planned devices' own (`devices`, already frozen) when there are any. A day the home was
-    away is marked: an empty house is no saving."""
+    the planned devices' own (`devices`, already frozen) when there are any."""
     devices = devices or {}
     new = {
-        day.isoformat(): _frozen(t, bias)
-        | ({"devices": devices[day]} if devices.get(day) else {})
-        | ({"away": True} if day in away else {})
+        day.isoformat(): _frozen(t, bias) | ({"devices": devices[day]} if devices.get(day) else {})
         for day, t in totals.items()
     }
     return {**new, **stored}
+
+
+def mark_away(days: dict[str, dict[str, Any]], away: set[date]) -> dict[str, dict[str, Any]]:
+    """The plan's days with `away` set on the days the home stood empty, cleared elsewhere. Only
+    a flag, so it follows the data: a trip's first day shows as away once the trip has lasted a
+    day, which is often after that day was frozen."""
+    return {
+        k: {**v, "away": True}
+        if date.fromisoformat(k) in away
+        else {f: x for f, x in v.items() if f != "away"}
+        for k, v in days.items()
+    }
+
+
+async def away_days(s: AsyncSession, home_id: uuid.UUID, lo: date, now: datetime) -> set[date]:
+    """The local days from `lo` to yesterday the home was away (18 or more away hours)."""
+    tz = await _tz(s, home_id)
+    since = max(_midnight(lo, tz), now - timedelta(days=89))  # the detector's 90-day window
+    if since >= now:
+        return set()
+    periods = whole_days(
+        await away_periods(s, home_id, since, now), str(tz), now.astimezone(tz).date()
+    )
+    return {
+        p.start.astimezone(tz).date() + timedelta(days=i)
+        for p in periods
+        for i in range((p.end - p.start).days)
+    }
 
 
 def model_error(residuals: list[float]) -> tuple[float | None, float]:
@@ -463,16 +487,14 @@ async def freeze_plans(s: AsyncSession, home_id: uuid.UUID, now: datetime) -> No
                 last = min(last, max(done, today - timedelta(days=1) - NILM_WAIT))
         span = [plan.start_on + timedelta(days=i) for i in range((last - plan.start_on).days + 1)]
         missing = [d for d in span if d.isoformat() not in plan.days]
-        if not missing:
-            continue
-        x = await pinned_frame(s, home_id, plan.start_on, missing, now)
-        totals = await measure_days(s, home_id, bundle, plan.start_on, missing, now, x)
-        if totals:
-            devices = await measure_devices(s, home_id, plan.actions, plan.start_on, x)
-            lo, hi = _midnight(min(totals), tz), _midnight(max(totals) + timedelta(days=1), tz)
-            away = {
-                p.start.astimezone(tz).date() + timedelta(days=i)
-                for p in whole_days(await away_periods(s, home_id, lo, hi), str(tz), today)
-                for i in range((p.end - p.start).days)
-            }
-            plan.days = freeze_days(plan.days, totals, day_bias(plan, bundle), devices, away)
+        days = plan.days
+        if missing:
+            x = await pinned_frame(s, home_id, plan.start_on, missing, now)
+            totals = await measure_days(s, home_id, bundle, plan.start_on, missing, now, x)
+            if totals:
+                devices = await measure_devices(s, home_id, plan.actions, plan.start_on, x)
+                days = freeze_days(days, totals, day_bias(plan, bundle), devices)
+        if days:  # stored days too: a trip is known a day after it starts
+            days = mark_away(days, await away_days(s, home_id, plan.start_on, now))
+        if days != plan.days:
+            plan.days = days

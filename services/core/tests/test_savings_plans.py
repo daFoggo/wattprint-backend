@@ -51,14 +51,18 @@ def test_freeze_days_sets_a_day_once_with_the_mean_error_added():
     }
 
 
-def test_an_away_day_is_frozen_marked_and_left_out_of_progress():
-    totals = {
-        date(2026, 12, 15): {"expected": 15.0, "actual": 13.0, "n": 24},
-        date(2026, 12, 16): {"expected": 15.0, "actual": 2.0, "n": 24},  # nobody home
+def test_an_away_day_is_marked_and_left_out_of_progress():
+    days = {
+        "2026-12-15": {"expected": 15.0, "actual": 13.0},
+        "2026-12-16": {"expected": 15.0, "actual": 2.0},  # nobody home
+        "2026-12-17": {"expected": 15.0, "actual": 14.0, "away": True},  # no longer away
     }
-    days = freeze_days({}, totals, 0.0, away={date(2026, 12, 16)})
-    assert days["2026-12-16"] == {"expected": 15.0, "actual": 2.0, "away": True}
-    assert "away" not in days["2026-12-15"]
+    days = plans_service.mark_away(days, {date(2026, 12, 16)})
+    assert days == {
+        "2026-12-15": {"expected": 15.0, "actual": 13.0},
+        "2026-12-16": {"expected": 15.0, "actual": 2.0, "away": True},
+        "2026-12-17": {"expected": 15.0, "actual": 14.0},
+    }
     plan = SimpleNamespace(
         id=uuid.uuid4(),
         start_on=date(2026, 12, 15),
@@ -67,8 +71,69 @@ def test_an_away_day_is_frozen_marked_and_left_out_of_progress():
         sigma=0.5,
         actions=[{"kwh": 1.0, "amount": 3000}],
     )
-    got = plans_service.progress(plan, date(2026, 12, 17))
-    assert (got["days_measured"], got["saved_kwh"]) == (1, 2.0)  # 15 - 13, not + 13 more
+    got = plans_service.progress(plan, date(2026, 12, 18))
+    assert (got["days_measured"], got["saved_kwh"]) == (2, 3.0)  # 2 + 1, not + 13 more
+
+
+async def test_a_trips_first_day_is_marked_once_the_trip_has_lasted_a_day(make_member, monkeypatch):
+    from test_away import T0
+    from test_away import frame as hourly_frame
+
+    from app.modules.energy.services import away
+    from app.modules.insight.models import SavingsPlan
+
+    meter = hourly_frame(28, away={20, 21})
+    leave = T0 + timedelta(days=20)  # 22/11: up until 04:00, then away to 24/11 06:00 local
+    meter.loc[leave : leave + timedelta(hours=3), ["avg_w", "max_w"]] = (900.0, 3500.0)
+
+    async def hourly(s, home_id, lo, hi):
+        return meter[(meter.index >= lo) & (meter.index < hi)]  # what the meter had by then
+
+    async def bundle(s, home_id):
+        return SimpleNamespace(version="ctx-v2-a", residuals=[])
+
+    async def frame(s, home_id, lo, hi, at):
+        idx = pd.date_range(pd.Timestamp(lo), pd.Timestamp(hi), freq="h", inclusive="left")
+        return pd.DataFrame({"base_7d": 15.0, "presence": 0.5}, index=idx)
+
+    async def actual(s, home_id, lo, hi):
+        idx = pd.date_range(pd.Timestamp(lo), pd.Timestamp(hi), freq="h", inclusive="left")
+        return pd.Series(0.1, index=idx.tz_convert(UTC), dtype=float)
+
+    monkeypatch.setattr(away, "_hourly", hourly)
+    monkeypatch.setattr(plans_service, "active_bundle", bundle)
+    monkeypatch.setattr(plans_service, "feature_frame", frame)
+    monkeypatch.setattr(plans_service, "predict", lambda b, x: pd.DataFrame({"p50": 0.6}, x.index))
+    monkeypatch.setattr(plans_service, "hourly_actual", actual)
+    me = await make_member("owner")
+    first = date(2026, 11, 22)
+    async with SessionLocal() as s, s.begin():
+        s.add(
+            SavingsPlan(
+                user_id=me.user_id,
+                home_id=me.home_id,
+                start_on=first,
+                end_on=first + timedelta(days=13),
+                model_version="ctx-v2-a",
+                sigma=None,
+                bias=Decimal(0),
+                forecast_kwh=Decimal(400),
+                actions=[],
+                days={},
+            )
+        )
+
+    async def days_after(now):
+        async with SessionLocal() as s, s.begin():
+            await plans_service.freeze_plans(s, me.home_id, now)
+        async with SessionLocal() as s:
+            plan = await s.scalar(select(SavingsPlan).where(SavingsPlan.home_id == me.home_id))
+            return {k: v.get("away", False) for k, v in plan.days.items()}
+
+    # 23/11 00:00: 22/11 is frozen, but 19 quiet hours are no trip yet
+    assert await days_after(T0 + timedelta(days=21)) == {"2026-11-22": False}
+    # a day later the trip is known: the stored day is marked, the new one frozen marked
+    assert await days_after(T0 + timedelta(days=22)) == {"2026-11-22": True, "2026-11-23": True}
 
 
 # --- API: POST/GET/DELETE /api/v1/insights/plans ----------------------------------------------

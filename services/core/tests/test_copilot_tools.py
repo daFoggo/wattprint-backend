@@ -295,8 +295,31 @@ async def test_compare_periods_names_the_days_the_home_was_away(make_member, mon
             tools.Ctx(s, me.home_id, now, "en", detail="hourly"), "week"
         )
     # a daily-detail member: whole local days, 22/11 and 23/11
-    assert out.data["away"] == [
-        {"from": "2026-11-22T00:00+07:00", "to": "2026-11-24T00:00+07:00", "confidence": 0.84}
-    ]
+    (d,) = out.data["away"]
+    assert (d["from"], d["to"]) == ("2026-11-22T00:00+07:00", "2026-11-24T00:00+07:00")
+    assert 0.5 < d["confidence"] <= 1
     (h,) = hourly_out.data["away"]
-    assert h["from"] == "2026-11-22T01:00+07:00"
+    assert h["from"] == "2026-11-22T00:00+07:00"  # the first quiet hour
+
+
+async def test_compare_periods_lists_only_trips_inside_the_compared_days(make_member, monkeypatch):
+    from test_away import T0
+    from test_away import frame as hourly_frame
+
+    from app.modules.energy.services import away
+
+    async def hourly(s, home_id, lo, hi):
+        return hourly_frame(28, away={20, 21})  # 22-23/11
+
+    monkeypatch.setattr(away, "_hourly", hourly)
+    me = await make_member("owner")
+    async with SessionLocal() as s, s.begin():
+        await s.execute(
+            text("UPDATE public.tb_home SET billing_cycle_day = 27 WHERE id = :h"),
+            {"h": me.home_id},
+        )
+    now = T0 + timedelta(days=27, hours=12)  # 29/11: day 3 of the cycle from 27/11
+    async with SessionLocal() as s:
+        out = await tools.compare_periods(tools.Ctx(s, me.home_id, now, "en"), "cycle")
+    # 27-28/11 against 27-28/10: the trip lies between them, in neither
+    assert out.data["days"] == 2 and out.data["away"] == []

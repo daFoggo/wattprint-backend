@@ -195,7 +195,7 @@ async def test_away_route_lists_the_periods_hours_for_full_members_days_for_dail
     assert r.status_code == 200, r.text
     (hours,) = r.json()
     assert hours["kind"] == "away" and 0.5 < hours["confidence"] <= 1
-    assert hours["start"] == (T0 + timedelta(days=20, hours=1)).isoformat().replace("+00:00", "Z")
+    assert hours["start"] == (T0 + timedelta(days=20)).isoformat().replace("+00:00", "Z")
     await make_daily(client, token)
     (days,) = (await client.get("/api/v1/energy/away", headers=bearer(token), params=params)).json()
     assert (days["start"], days["end"]) == ("2026-11-21T17:00:00Z", "2026-11-23T17:00:00Z")

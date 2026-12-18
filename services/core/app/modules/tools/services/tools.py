@@ -136,12 +136,24 @@ async def _daily_kwh(ctx: Ctx, lo: date, hi: date) -> dict[date, float]:
     return {r.bucket.astimezone(ICT).date(): float(r.kwh) for r in rows}
 
 
-async def _away(ctx: Ctx, lo: datetime, hi: datetime) -> list[dict[str, Any]]:
-    """The home's away periods (a day or more on standby only) over [lo, hi), whole days for a
-    daily-detail member: so Wappi can say "you were away" instead of calling it a saving."""
-    found = await away_periods(
-        ctx.session, ctx.home_id, lo, hi, daily=ctx.detail != "hourly", now=ctx.now
-    )
+async def _away(ctx: Ctx, *spans: tuple[datetime, datetime]) -> list[dict[str, Any]]:
+    """The home's away periods (a day or more on standby only) overlapping the compared spans,
+    whole days for a daily-detail member: so Wappi can say "you were away", not "you saved"."""
+    spans = tuple((lo, hi) for lo, hi in spans if lo < hi)
+    if not spans:
+        return []
+    found = [  # one read over both, so a trip across them comes back once, whole
+        p
+        for p in await away_periods(
+            ctx.session,
+            ctx.home_id,
+            min(lo for lo, _ in spans),
+            max(hi for _, hi in spans),
+            daily=ctx.detail != "hourly",
+            now=ctx.now,
+        )
+        if any(p.end > lo and p.start < hi for lo, hi in spans)
+    ]
     return [
         {
             "from": p.start.astimezone(ICT).isoformat(timespec="minutes"),
@@ -462,7 +474,7 @@ async def explain_usage(ctx: Ctx, period: str = "cycle") -> Outcome:
             "from": lo.astimezone(ICT).isoformat(timespec="minutes"),
             "previous_from": prev_lo.astimezone(ICT).isoformat(timespec="minutes"),
             **explain_parts(cur, prev),
-            "away": await _away(ctx, prev_lo, lo + span),
+            "away": await _away(ctx, (prev_lo, prev_lo + span), (lo, lo + span)),
         },
         detail=vi(ctx, "Mô hình mức dùng · công tơ tổng", "Usage model · main meter"),
         tier="estimated",
@@ -520,7 +532,11 @@ async def compare_periods(ctx: Ctx, period: str = "week") -> Outcome:
             "kwh_current": round(total[0], 1),
             "kwh_previous": round(total[1], 1),
             "by_day": data,
-            "away": await _away(ctx, _midnight(prev), _midnight(start + timedelta(days=n))),
+            "away": await _away(
+                ctx,
+                (_midnight(prev), _midnight(prev + timedelta(days=n))),
+                (_midnight(start), _midnight(start + timedelta(days=n))),
+            ),
         },
         detail=vi(ctx, f"Công tơ tổng · {n} ngày", f"Main meter · {n} days"),
         sources=["meter"],

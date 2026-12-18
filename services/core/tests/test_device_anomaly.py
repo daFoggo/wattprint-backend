@@ -272,3 +272,21 @@ async def test_a_training_scenario_keeps_its_runs_in_the_history(device):
         found = await detectors._device_anomalies(s, hid, UNTIL, UNTIL)
     # the 200-minute runs are peers: 190 is inside their 95th percentile (D3 may still show)
     assert "long_run" not in [f.payload["signal"] for f in found]
+
+
+async def test_runs_while_the_home_was_away_do_not_become_peers(device, monkeypatch):
+    from app.modules.energy.api import Away
+
+    hid, did = device
+    await _staged(hid, did, train=True)  # the long runs stay history, unless the home was away
+    async with SessionLocal() as s, s.begin():
+        await s.execute(text("DELETE FROM public.tb_demo_scenario WHERE home_id = :h"), {"h": hid})
+    trip = Away(UNTIL - timedelta(days=41), UNTIL - timedelta(days=29), 0.9)
+
+    async def away_periods(s, home_id, lo, hi):
+        return [trip]
+
+    monkeypatch.setattr(detectors, "away_periods", away_periods)
+    async with SessionLocal() as s:
+        found = await detectors._device_anomalies(s, hid, UNTIL, UNTIL)
+    assert [f.payload["signal"] for f in found] == ["long_run"]  # judged against 100-minute runs

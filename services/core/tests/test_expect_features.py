@@ -146,3 +146,21 @@ async def test_frame_has_every_hour_and_feature(main_series):
     assert list(frame.columns) == list(FEATURES)
     assert len(frame) == 30
     assert frame["hour"].notna().all() and frame["holiday"].eq(0).all()  # a real home: no REFIT
+
+
+async def test_away_hours_are_kept_out_of_training(make_member, monkeypatch):
+    from test_away import T0
+    from test_away import frame as hourly_frame
+
+    from app.modules.energy.services import away
+    from app.modules.expect.services.features import excluded_hours
+
+    async def hourly(s, home_id, lo, hi):
+        return hourly_frame(28, away={20, 21})
+
+    monkeypatch.setattr(away, "_hourly", hourly)
+    me = await make_member("owner")
+    async with SessionLocal() as s:
+        got = await excluded_hours(s, me.home_id, T0 + timedelta(days=18), T0 + timedelta(days=24))
+    assert got[pd.Timestamp(T0 + timedelta(days=21))]  # inside the trip
+    assert not got[pd.Timestamp(T0 + timedelta(days=19, hours=12))]  # a usual day

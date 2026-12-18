@@ -41,24 +41,22 @@ def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
 
 def find_away(hours: pd.DataFrame) -> list[Away]:
     """Away runs in an hourly frame (UTC index, columns avg_w, min_w, max_w; NaN when unknown).
-    An hour whose max equals its min is a held reading, unknown too."""
+    An hour whose max equals its min is a held reading, unknown too. Every threshold comes from
+    the 28 days before the hour or the run (trailing), so a run is found the same whatever span
+    the caller read, as long as it holds those 28 days."""
     if hours.empty:
         return []
     f = hours.asfreq("h")  # a missing hour is a gap, never quiet
     avg = f["avg_w"].where(f["max_w"] - f["min_w"] >= 1)
     known = avg.notna()
-    full = known.groupby(f.index.floor("D")).sum()  # UTC days: only a count of history
-    days_kwh = (avg.fillna(0) / 1000).groupby(f.index.floor("D")).sum()[full >= FULL_DAY_HOURS]
-    if len(days_kwh) < MIN_DAYS:
-        return []
-    floor = float(avg.quantile(FLOOR_Q))
+    floor = avg.rolling(HISTORY, min_periods=1).quantile(FLOOR_Q)
     limit = floor * QUIET_RATIO + QUIET_PLUS_W
     smooth = avg.rolling(3, center=True, min_periods=1).mean()
     quiet = known & (smooth <= limit) & (f["max_w"] <= floor + APPLIANCE_W)
-    if quiet.sum() > FLAT_SHARE * known.sum():
-        return []
-    typical = float(days_kwh.median())
     raw = (avg <= limit).to_numpy()
+    day = f.index.floor("D")  # UTC days: only history counts and medians, never shown
+    full = known.groupby(day).sum()
+    days_kwh = (avg.fillna(0) / 1000).groupby(day).sum()[full >= FULL_DAY_HOURS]
     out = []
     for lo, hi in _runs(quiet.to_numpy()):
         while lo < hi and not raw[lo]:  # the centred mean leaks past each edge: trim it back
@@ -66,7 +64,16 @@ def find_away(hours: pd.DataFrame) -> list[Away]:
         while hi > lo and not raw[hi - 1]:
             hi -= 1
         n = int(hi - lo)
-        if n < MIN_HOURS or typical <= 0:
+        if n < MIN_HOURS:
+            continue
+        before = slice(f.index[lo] - HISTORY, f.index[lo] - timedelta(hours=1))
+        past = days_kwh[
+            (days_kwh.index >= before.start) & (days_kwh.index < f.index[lo].floor("D"))
+        ]
+        if len(past) < MIN_DAYS or quiet[before].sum() > FLAT_SHARE * known[before].sum():
+            continue  # a new home, or one kept flat by always-on loads: never marked away
+        typical = float(past.median())
+        if typical <= 0:
             continue
         ratio = float(avg.iloc[lo:hi].mean()) * 24 / 1000 / typical
         if ratio >= LOW_RATIO:

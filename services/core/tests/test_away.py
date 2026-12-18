@@ -68,6 +68,15 @@ def test_a_home_flat_all_the_time_is_never_away():
     f[:] = (300.0, 290.0, 320.0)  # always-on loads, nothing else
     f["avg_w"] += np.random.default_rng(1).uniform(-5, 5, len(f))
     assert find_away(f) == []
+    f.loc[T0 + timedelta(days=14, hours=19), ["avg_w", "max_w"]] = (900.0, 2500.0)  # one evening
+    assert find_away(f) == []  # the flat fortnight after it is no trip either
+
+
+def test_a_run_is_found_the_same_whatever_span_was_read():
+    f = frame(70, away={60, 61})
+    (whole,) = find_away(f)
+    (tail,) = find_away(f[f.index >= whole.start - timedelta(days=28)])
+    assert whole == tail
 
 
 def test_a_short_night_dip_is_not_away():
