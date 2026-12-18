@@ -209,12 +209,20 @@ def test_gateway_refusals_use_the_api_error_shape():
     cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     hcm = cfg["static_resources"]["listeners"][0]["filter_chains"][0]["filters"][0]["typed_config"]
     mappers = hcm["local_reply_config"]["mappers"]
-    statuses = {
-        m["filter"]["status_code_filter"]["comparison"]["value"]["default_value"] for m in mappers
+    codes = {
+        m["filter"]["status_code_filter"]["comparison"]["value"]["default_value"]: m[
+            "body_format_override"
+        ]["json_format"]
+        for m in mappers
     }
-    assert statuses == {401, 429, 503, 504}
-    for m in mappers:
-        assert set(m["body_format_override"]["json_format"]) == {"code", "detail"}
+    assert len(codes) == len(mappers)  # one mapper per status
+    assert {status: body["code"] for status, body in codes.items()} == {
+        401: "invalid_credentials",
+        429: "gateway_busy",
+        503: "gateway_unavailable",
+        504: "gateway_timeout",
+    }
+    assert all(set(body) == {"code", "detail"} for body in codes.values())
 
 
 def test_slow_calls_get_more_than_the_default_timeout():

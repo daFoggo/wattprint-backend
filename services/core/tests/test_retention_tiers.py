@@ -11,6 +11,7 @@ from app.config import settings
 from app.database import SessionLocal, engine
 from app.modules.billing.services import device_forecast
 from app.modules.energy.api import backfill_aggregates
+from app.modules.energy.services.retention import keep_days
 from app.modules.insight.services import cycles, detectors, jobs
 from scripts import apply_retention
 
@@ -138,10 +139,20 @@ async def test_the_nightly_cleanup_is_off_until_asked(make_member, monkeypatch):
     assert await _left(home) == [1, 1, 1]  # the last good run stays: it says how far NILM got
 
 
-async def test_a_window_older_than_the_minutes_kept_comes_back_hourly(client, make_member):
+async def test_a_window_older_than_the_minutes_kept_comes_back_hourly(
+    client, make_member, monkeypatch
+):
+    from app.modules.energy.services import meter
+
+    async def kept(_):
+        return {"reading_1m": 90, "reading_1h": 400}
+
+    # the tiers, not the database's policies: the baseline keeps the minutes 400 days, as long as
+    # the raw readings, so a window past them has nothing left to aggregate
+    monkeypatch.setattr(meter, "keep_days", kept)
     m = await make_member("owner")
     now = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
-    old, recent = now - timedelta(days=450), now - timedelta(days=2)
+    old, recent = now - timedelta(days=200), now - timedelta(days=2)
     async with SessionLocal() as s, s.begin():
         sid = await s.scalar(
             text(
@@ -157,6 +168,9 @@ async def test_a_window_older_than_the_minutes_kept_comes_back_hourly(client, ma
             )
     async with engine.connect() as c:
         c = await c.execution_options(isolation_level="AUTOCOMMIT")
+        # the background retention jobs may run at any moment (CI flake, run 50213727576): the
+        # window must lie inside what they keep, or its raw readings can go before the backfill
+        assert (await keep_days(c))["tb_reading"] > 200
         for at in (old, recent):
             await _backfill(c, at - timedelta(days=1), at + timedelta(days=1))
 
