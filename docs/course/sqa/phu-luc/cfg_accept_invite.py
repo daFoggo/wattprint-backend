@@ -6,31 +6,31 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-DECISIONS = {1, 3, 4, 6, 8, 10, 12, 14}
+DECISIONS = {1, 4, 5, 7, 9, 11, 13, 15}
 POS = {
-    1: (0, 16), 2: (2.2, 16), 3: (0, 14.5), 4: (0, 13), 5: (-1.8, 13.75), 6: (0, 11.5), 7: (2.2, 11.5),
-    8: (0, 10), 9: (-1.8, 9.25), 10: (0, 8.5), 11: (2.2, 8.5), 12: (0, 7), 13: (2.2, 7),
-    14: (0, 5.5), 15: (2.2, 5.5), 16: (0, 4), 17: (0, 2.5),
+    1: (0, 17.5), 2: (2.2, 17.5), 3: (0, 16), 4: (0, 14.5), 5: (0, 13), 6: (-1.8, 13.75),
+    7: (0, 11.5), 8: (2.2, 11.5), 9: (0, 10), 10: (-1.8, 9.25), 11: (0, 8.5), 12: (2.2, 8.5),
+    13: (0, 7), 14: (2.2, 7), 15: (0, 5.5), 16: (2.2, 5.5), 17: (0, 4), 18: (0, 2.5),
 }
 # (from, to, label, curve)
 EDGES = [
-    (1, 2, "T", 0), (1, 3, "F", 0), (3, 4, "T", 0), (3, 6, "F", -0.55), (4, 5, "T", 0), (4, 6, "F", 0),
-    (5, 3, "", 0), (6, 7, "T", 0), (6, 8, "F", 0), (8, 9, "T", 0), (8, 10, "F", 0), (9, 10, "", 0),
-    (10, 11, "T", 0), (10, 12, "F", 0), (12, 13, "T", 0), (12, 14, "F", 0), (14, 15, "T", 0),
-    (14, 16, "F", 0), (16, 17, "", 0),
-    (2, 17, "", 0), (7, 17, "", 0), (11, 17, "", 0), (13, 17, "", 0), (15, 17, "", 0),
+    (1, 2, "T", 0), (1, 3, "F", 0), (3, 4, "", 0), (4, 5, "T", 0), (4, 7, "F", -0.55),
+    (5, 6, "T", 0), (5, 7, "F", 0), (6, 4, "", 0), (7, 8, "T", 0), (7, 9, "F", 0),
+    (9, 10, "T", 0), (9, 11, "F", 0), (10, 11, "", 0), (11, 12, "T", 0), (11, 13, "F", 0),
+    (13, 14, "T", 0), (13, 15, "F", 0), (15, 16, "T", 0), (15, 17, "F", 0), (17, 18, "", 0),
+    (2, 18, "", 0), (8, 18, "", 0), (12, 18, "", 0), (14, 18, "", 0), (16, 18, "", 0),
 ]
 N, E, P = len(POS), len(EDGES), len(DECISIONS)
-assert E - N + 2 == P + 1 == 9, (E, N, P)
+assert (N, E, P) == (18, 25, 8) and E - N + 2 == P + 1 == 9, (E, N, P)
 
 R = 0.36
-fig, ax = plt.subplots(figsize=(5.6, 8.4))
+fig, ax = plt.subplots(figsize=(5.6, 9.2))
 ax.set_xlim(-2.8, 3.9)
-ax.set_ylim(1.4, 16.8)
+ax.set_ylim(1.4, 18.3)
 ax.set_aspect("equal")
 ax.axis("off")
 BUS = 3.25
-exits = (2, 7, 11, 13, 15)
+exits = (2, 8, 12, 14, 16)
 
 
 def rim(a, b):
@@ -42,7 +42,7 @@ def rim(a, b):
 
 arrow = dict(arrowstyle="-|>", lw=0.9, color="#222", shrinkA=0, shrinkB=0)
 for a, b, label, curve in EDGES:
-    if b == 17 and a in exits:
+    if b == 18 and a in exits:
         continue
     p, q = rim(a, b)
     ax.annotate("", xy=q, xytext=p, arrowprops={**arrow, "connectionstyle": f"arc3,rad={curve}"})
@@ -58,10 +58,10 @@ for a, b, label, curve in EDGES:
             lx, ly = (p[0] + q[0]) / 2 + 0.05, (p[1] + q[1]) / 2 + 0.25
         ax.text(lx, ly, label, ha="center", va="center", fontsize=9, fontweight="bold", color="#b00020")
 # exits share one line down to node 17
-ax.plot([BUS, BUS], [POS[2][1], POS[17][1]], color="#222", lw=0.9)
+ax.plot([BUS, BUS], [POS[2][1], POS[18][1]], color="#222", lw=0.9)
 for k in exits:
     ax.plot([POS[k][0] + R, BUS], [POS[k][1]] * 2, color="#222", lw=0.9)
-ax.annotate("", xy=(POS[17][0] + R, POS[17][1]), xytext=(BUS, POS[17][1]), arrowprops=arrow)
+ax.annotate("", xy=(POS[18][0] + R, POS[18][1]), xytext=(BUS, POS[18][1]), arrowprops=arrow)
 
 for n, (x, y) in POS.items():
     face = "#f4a259" if n in DECISIONS else "#ffffff"
