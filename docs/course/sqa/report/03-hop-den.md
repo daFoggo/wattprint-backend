@@ -13,12 +13,12 @@ Năm điều kiện Y/N (R1-R5) cho 2⁵ = 32 tổ hợp. Hệ thống xét lầ
 
 Bảng 3.1. Bảng quyết định của chức năng gia nhập bằng mã mời.
 
-Ba Test Case dưới đây cùng hai Test Case ở mục 4 (luật 2, luật 4) phủ đủ 6 luật. TC-HD-01 đặt luật 5 cạnh luật 6: cùng mã hợp lệ, chỉ khác C5 mà kết quả đổi từ 409 sang 200. Mã đặt tên theo nghĩa (mã thật 10 ký tự ngẫu nhiên): `HOPLE` còn dùng được, tạo 1 ngày trước; `DANGXOA` thuộc nhà đang bị xóa. Các bước: S1 đăng nhập bằng tài khoản ở cột Preconditions; S2 gửi `POST /api/v1/homes/invites/accept` với mã ở cột Input; S3 một tài khoản chưa có nhà gửi cùng mã.
+Ba Test Case dưới đây cùng hai Test Case ở mục 4 (luật 2, luật 4) phủ đủ 6 luật. TC-HD-01 đặt luật 5 cạnh luật 6: cùng mã hợp lệ, chỉ khác C5 mà kết quả đổi từ 409 sang 200. TC-HD-02 và TC-HD-03 kiểm các ô "–": điều kiện đứng trước quyết định kết quả dù điều kiện đứng sau cũng đúng. Tên mã đặt theo nghĩa: `HOPLE` còn dùng được, `DANGXOA` thuộc nhà đang bị xóa. Các bước: S1 đăng nhập bằng tài khoản ở cột Preconditions; S2 gửi `POST /api/v1/homes/invites/accept` với mã ở cột Input; S3 một tài khoản chưa có nhà gửi cùng mã.
 
 | Test Case và mục tiêu | Preconditions | Input | Steps | Expected Output |
 |---|---|---|---|---|
 | TC-HD-01 (luật 5, 6): đã có nhà thì bị chặn, chưa có nhà thì vào được | Tài khoản là member nhà khác | `HOPLE` | S1, S2, S3 | S2: `409 already_has_home`, `HOPLE` chưa bị dùng; S3: `200`, tài khoản thành member `daily`, `HOPLE` đã dùng |
 | TC-HD-02 (luật 1): chặn khách demo | Tài khoản khách demo | `HOPLE` | S1, S2 | `403 guest_cannot_join`; `HOPLE` chưa bị dùng |
-| TC-HD-03 (luật 3): chặn nhà đang bị xóa | Chủ duy nhất của nhà có mã `DANGXOA` xóa tài khoản khi dịch vụ Energy ngừng, nhận `202` (xóa dở) | `DANGXOA` | S1, S2 | `409 home_closing`; tài khoản vẫn chưa có nhà |
+| TC-HD-03 (luật 3): nhà đang xóa xét trước đã có nhà | Tài khoản là member nhà khác; chủ duy nhất của nhà có `DANGXOA` xóa tài khoản khi Energy ngừng (`202`, xóa dở) | `DANGXOA` | S1, S2 | `409 home_closing`, không phải `409 already_has_home` |
 
 Bảng 3.2. Test Case hộp đen.
