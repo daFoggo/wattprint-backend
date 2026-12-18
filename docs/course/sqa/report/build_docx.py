@@ -37,7 +37,14 @@ COVER = {
     "[Mã lớp học phần]": "INT1416-20261-01",
 }
 MEMBERS = {"Nguyễn Trường Giang"}  # cover rows kept; the template lists the whole team
-SECTIONS = ("01-chuc-nang.md", "02-ly-thuyet.md", "03-hop-den.md", "04-hop-trang.md", "05-nhan-xet.md")
+SECTIONS = (
+    "00-mo-dau.md",
+    "01-chuc-nang.md",
+    "02-ly-thuyet.md",
+    "03-hop-den.md",
+    "04-hop-trang.md",
+    "05-nhan-xet.md",
+)
 REFERENCES = (
     "Bài giảng Đảm bảo chất lượng phần mềm, Học viện Công nghệ Bưu chính Viễn thông.",
     "Yêu cầu tiểu luận Project và ôn tập thi cuối kỳ, học phần Đảm bảo chất lượng phần mềm.",
@@ -53,10 +60,11 @@ PARSER = MarkdownIt("commonmark").enable("table")
 def fill_template():
     doc = Document(TEMPLATE)
     body = doc.element.body
-    cover_end = next(p._p for p in doc.paragraphs if p._p.xpath("./w:pPr/w:sectPr"))
-    # a 3-4 page report needs no front matter: everything after the cover goes, except the body section
+    cover_end, front_end = [p._p for p in doc.paragraphs if p._p.xpath("./w:pPr/w:sectPr")]
+    # front matter keeps only the table of contents; the template's samples go
     for element in list(body)[body.index(cover_end) + 1 : -1]:
-        body.remove(element)
+        if element is not front_end:
+            body.remove(element)
 
     for element in body.xpath(".//w:p"):
         para = Paragraph(element, doc)
@@ -81,9 +89,13 @@ def fill_template():
     for row in list(cover.rows[3:]):
         if row.cells[0].text not in MEMBERS:
             row._tr.getparent().remove(row._tr)
-    for row in cover.rows[1:]:  # the template indents the member rows further than the rows above them
+    for row in cover.rows[
+        1:
+    ]:  # the template indents the member rows further than the rows above them
         for top, cell in zip(cover.rows[0].cells, row.cells, strict=True):
-            cell.paragraphs[0].paragraph_format.left_indent = top.paragraphs[0].paragraph_format.left_indent
+            cell.paragraphs[0].paragraph_format.left_indent = top.paragraphs[
+                0
+            ].paragraph_format.left_indent
     for section in doc.sections:  # the page number sits in a content control, out of .paragraphs
         for element in section.footer._element.xpath(".//w:p"):
             Paragraph(element, section.footer).alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -93,6 +105,14 @@ def fill_template():
             doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH).base_style = doc.styles["Caption"]
     doc.styles["Chú thích bảng"].paragraph_format.keep_with_next = True
     doc.styles["Chú thích hình"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+    title = doc.add_paragraph("Mục lục", "TOC Heading")
+    toc = doc.add_paragraph()
+    field = OxmlElement("w:fldSimple")
+    field.set(qn("w:instr"), r'TOC \o "1-3" \h \z \u')
+    toc._p.append(field)
+    front_end.addprevious(title._p)
+    front_end.addprevious(toc._p)
     return doc
 
 
@@ -124,7 +144,9 @@ def add_inline(paragraph, nodes, bold=False, italic=False):
         elif node.type in {"softbreak", "hardbreak"}:
             paragraph.add_run(" ")
         elif node.type in {"strong", "em", "link", "inline"}:
-            add_inline(paragraph, node.children, bold or node.type == "strong", italic or node.type == "em")
+            add_inline(
+                paragraph, node.children, bold or node.type == "strong", italic or node.type == "em"
+            )
         else:
             raise ValueError(f"Inline Markdown không hỗ trợ: {node.type}")
 
@@ -160,7 +182,9 @@ def new_list_number(doc):
     """A fresh numbering for one ordered list, so each list starts at 1 instead of running on."""
     numbering = doc.part.numbering_part.element
     style_num = doc.styles["List Number"].element.pPr.numPr.numId.val
-    abstract = numbering.xpath(f'./w:num[@w:numId="{style_num}"]/w:abstractNumId')[0].get(qn("w:val"))
+    abstract = numbering.xpath(f'./w:num[@w:numId="{style_num}"]/w:abstractNumId')[0].get(
+        qn("w:val")
+    )
     num_id = max(int(n.get(qn("w:numId"))) for n in numbering.xpath("./w:num")) + 1
     num = OxmlElement("w:num")
     num.set(qn("w:numId"), str(num_id))
@@ -185,15 +209,25 @@ def add_section(doc, path, appendix=False):
             # sections run on to fit the page cap; only an appendix starts a new page
             heading.paragraph_format.page_break_before = appendix and level == 1
         elif node.type == "table":
-            if index + 1 < len(nodes) and re.match(r"Bảng \d+\.\d+", nodes[index + 1].children[0].content):
+            if index + 1 < len(nodes) and re.match(
+                r"Bảng \d+\.\d+", nodes[index + 1].children[0].content
+            ):
                 add_caption(doc, nodes[index + 1].children[0].content.replace("`", ""))
             add_markdown_table(doc, node)
         elif node.type == "paragraph":
             inline = node.children[0]
-            if index and nodes[index - 1].type == "table" and re.match(r"Bảng \d+\.\d+", inline.content):
+            if (
+                index
+                and nodes[index - 1].type == "table"
+                and re.match(r"Bảng \d+\.\d+", inline.content)
+            ):
                 continue
             paragraph = doc.add_paragraph()
-            if index + 1 < len(nodes) and nodes[index + 1].type in {"fence", "bullet_list", "ordered_list"}:
+            if index + 1 < len(nodes) and nodes[index + 1].type in {
+                "fence",
+                "bullet_list",
+                "ordered_list",
+            }:
                 paragraph.paragraph_format.keep_with_next = True
             add_inline(paragraph, node.children)
         elif node.type in {"bullet_list", "ordered_list"}:
@@ -224,14 +258,23 @@ def update_in_word(path):
         doc = word.Documents.Open(str(path), AddToRecentFiles=False)
         try:
             doc.Fields.Update()
+            doc.TablesOfContents(1).Update()
             doc.Repaginate()
+            doc.TablesOfContents(1).UpdatePageNumbers()
             doc.Save()
             doc.ExportAsFixedFormat(str(PDF), 17)  # wdExportFormatPDF
             total = doc.ComputeStatistics(2)  # wdStatisticPages
-            first_appendix = next(
-                (p.Range.Information(3) for p in doc.Paragraphs if p.Range.Text.startswith("Phụ lục")), total + 1
-            )  # wdActiveEndAdjustedPageNumber, counted from the cover
-            print(f"pages {total}; report body {first_appendix - 2} (cap 4, cover and appendices excluded)")
+            # absolute page numbers (wdActiveEndPageNumber); body = first heading to the appendix
+            starts = [
+                p.Range.Information(3)
+                for p in doc.Paragraphs
+                if p.OutlineLevel == 2  # wdOutlineLevel2; style names are localised in Word
+                and p.Range.Text.startswith(("Mở đầu", "Phụ lục"))
+            ]
+            body_pages = (starts[1] if len(starts) > 1 else total + 1) - starts[0]
+            print(
+                f"pages {total}; report body {body_pages} (cap 4: cover, contents, appendices excluded)"
+            )
         finally:
             doc.Close(False)
     finally:
