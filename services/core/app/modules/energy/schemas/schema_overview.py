@@ -1,6 +1,7 @@
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Power(BaseModel):
@@ -31,3 +32,15 @@ class SeriesPoint(BaseModel):
     max_w: float
     energy_wh: float
     coarsened: bool = False
+
+
+class AwayPeriod(BaseModel):
+    """A stretch of a day or more when the home ran on standby only, found from its own history:
+    whole local days (midnight to midnight) for a member who sees days only."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    start: datetime
+    end: datetime
+    kind: Literal["away"] = "away"
+    confidence: float = Field(ge=0, le=1)

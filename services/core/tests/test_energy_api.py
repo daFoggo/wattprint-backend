@@ -173,3 +173,63 @@ async def test_stream_sends_the_backlog_oldest_first_then_closes(client, member,
     events = [line for line in r.text.splitlines() if line.startswith("data: ")]
     assert ['"watts":100.0' in events[0], '"watts":200.0' in events[1]] == [True, True]
     assert len(events) == 2  # each sample once, though the stream polled many times
+
+
+async def test_away_route_lists_the_periods_hours_for_full_members_days_for_daily(
+    client, member, monkeypatch
+):
+    from test_away import T0, frame
+
+    from app.modules.energy.services import away
+
+    async def hourly(s, home_id, lo, hi):
+        return frame(28, away={20, 21})
+
+    monkeypatch.setattr(away, "_hourly", hourly)
+    token, _ = member
+    params = {"since": (T0 + timedelta(days=14)).isoformat(), "until": T0.isoformat()}
+    r = await client.get("/api/v1/energy/away", headers=bearer(token), params=params)
+    assert r.status_code == 422  # until before since
+    params["until"] = (T0 + timedelta(days=28)).isoformat()
+    r = await client.get("/api/v1/energy/away", headers=bearer(token), params=params)
+    assert r.status_code == 200, r.text
+    (hours,) = r.json()
+    assert hours["kind"] == "away" and 0.5 < hours["confidence"] <= 1
+    assert hours["start"] == (T0 + timedelta(days=20, hours=1)).isoformat().replace("+00:00", "Z")
+    await make_daily(client, token)
+    (days,) = (await client.get("/api/v1/energy/away", headers=bearer(token), params=params)).json()
+    assert (days["start"], days["end"]) == ("2026-11-21T17:00:00Z", "2026-11-23T17:00:00Z")
+    assert days["confidence"] == hours["confidence"]
+
+
+async def test_away_reads_whole_hours_of_the_main_meter(member):
+    from app.modules.energy.services.away import _hourly
+
+    _, now = member
+    full = now.replace(minute=0, second=0) - timedelta(hours=3)
+    async with SessionLocal() as session, session.begin():
+        sid, home = (
+            await session.execute(
+                text(
+                    "SELECT s.series_id, s.home_id FROM public.tb_series s "
+                    "JOIN public.tb_reading r USING (series_id) WHERE r.ts = :t"
+                ),
+                {"t": now - timedelta(minutes=1)},
+            )
+        ).one()
+        await session.execute(  # a whole hour at 80 W, then half an hour
+            text(
+                "INSERT INTO public.tb_reading (series_id, ts, value, quality) "
+                "SELECT :s, CAST(:t AS timestamptz) + m * interval '1 minute', "
+                "80 + (m % 2) * 20, 0 "
+                "FROM generate_series(0, 89) m"
+            ),
+            {"s": sid, "t": full},
+        )
+    async with engine.connect() as c:
+        c = await c.execution_options(isolation_level="AUTOCOMMIT")
+        await backfill_aggregates(c, full, full + timedelta(hours=2))
+    async with SessionLocal() as s:
+        got = await _hourly(s, home, full, full + timedelta(hours=2))
+    assert list(got.index) == [full]  # the half hour is a gap
+    assert got.iloc[0].to_dict() == {"avg_w": 90.0, "min_w": 80.0, "max_w": 100.0}

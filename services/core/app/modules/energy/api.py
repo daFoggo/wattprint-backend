@@ -8,10 +8,13 @@ from .models import (
     reading_table,
 )
 from .services import (
+    Away,
     DeviceEnergy,
     LatestPower,
     Point,
     analyzed_until,
+    away_hours,
+    away_periods,
     backfill_aggregates,
     daily_now,
     device_breakdown,
@@ -26,9 +29,11 @@ from .services import (
     today_energy,
     weather_at,
     weather_inputs,
+    whole_days,
 )
 
 __all__ = [
+    "Away",
     "HomeWeatherHourly",
     "CurrentHome",
     "DetailedHome",
@@ -39,6 +44,8 @@ __all__ = [
     "Series",
     "WeatherHourly",
     "analyzed_until",
+    "away_hours",
+    "away_periods",
     "backfill_aggregates",
     "daily_now",
     "device_breakdown",
@@ -55,4 +62,5 @@ __all__ = [
     "today_energy",
     "weather_at",
     "weather_inputs",
+    "whole_days",
 ]

@@ -12,7 +12,7 @@ from app.dependencies import DbSession
 from app.modules.home.api import DETAILED_ERRORS, MEMBERSHIP_ERRORS, DetailedMembership, Membership
 
 from .. import services
-from ..schemas import Overview, Power, SeriesPoint, Today
+from ..schemas import AwayPeriod, Overview, Power, SeriesPoint, Today
 
 router = APIRouter()
 
@@ -61,6 +61,22 @@ async def series(
     except ValueError as exc:  # naive datetimes, empty or > 90 day window
         raise UnprocessableError(str(exc)) from None
     return [SeriesPoint.model_validate(p) for p in points]
+
+
+@router.get(
+    "/away",
+    summary="Away periods (a day or more on standby only) overlapping the window",
+    responses=errors(MEMBERSHIP_ERRORS),
+)
+async def away(
+    member: Membership, db: DbSession, since: datetime, until: datetime
+) -> list[AwayPeriod]:
+    daily = member.detail == "daily"  # whole days only: hours would tell when people come and go
+    try:
+        found = await services.away_periods(db, member.home_id, since, until, daily=daily)
+    except ValueError as exc:  # naive datetimes, empty or > 90 day window
+        raise UnprocessableError(str(exc)) from None
+    return [AwayPeriod.model_validate(p) for p in found]
 
 
 @router.get(

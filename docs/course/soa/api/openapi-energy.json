@@ -417,6 +417,83 @@
         }
       }
     },
+    "/api/v1/energy/away": {
+      "get": {
+        "tags": [
+          "energy"
+        ],
+        "summary": "Away periods (a day or more on standby only) overlapping the window",
+        "operationId": "away_api_v1_energy_away_get",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Since"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AwayPeriod"
+                  },
+                  "title": "Response Away Api V1 Energy Away Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "home_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/energy/stream": {
       "get": {
         "tags": [
@@ -1978,6 +2055,40 @@
         ],
         "title": "AlertUpdate",
         "description": "Seen: the alert leaves the Overview. Resolving is the detector's, when the cause is gone."
+      },
+      "AwayPeriod": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "kind": {
+            "type": "string",
+            "const": "away",
+            "title": "Kind",
+            "default": "away"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "confidence"
+        ],
+        "title": "AwayPeriod",
+        "description": "A stretch of a day or more when the home ran on standby only, found from its own history:\nwhole local days (midnight to midnight) for a member who sees days only."
       },
       "Cohort": {
         "properties": {

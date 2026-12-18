@@ -1,4 +1,5 @@
 from .aggregates import SKIP_REASON, SkippedWindow, backfill_aggregates
+from .away import Away, away_hours, away_periods, whole_days
 from .devices import (
     Cycle,
     DeviceDetail,
@@ -30,6 +31,10 @@ from .weather_inputs import weather_inputs
 
 __all__ = [
     "kept_history",
+    "Away",
+    "away_hours",
+    "away_periods",
+    "whole_days",
     "SKIP_REASON",
     "Cycle",
     "DeviceDetail",
