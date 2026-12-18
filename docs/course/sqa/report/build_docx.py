@@ -1,4 +1,4 @@
-"""Dựng báo cáo ĐBCLPM từ 01..05 và phu-luc-*.md bằng mẫu PTIT, xuất .docx và .pdf. Chạy uv run build_docx.py trên Windows có Word."""
+"""Dựng báo cáo ĐBCLPM từ 00..05 (và phu-luc-*.md nếu có) bằng mẫu PTIT, xuất .docx và .pdf. Chạy uv run build_docx.py trên Windows có Word."""
 
 # /// script
 # requires-python = ">=3.12"
@@ -44,16 +44,13 @@ SECTIONS = (
     "04-hop-trang.md",
     "05-nhan-xet.md",
 )
-REFERENCES = (
-    "Bài giảng Đảm bảo chất lượng phần mềm, Học viện Công nghệ Bưu chính Viễn thông.",
-    "Yêu cầu tiểu luận Project và ôn tập thi cuối kỳ, học phần Đảm bảo chất lượng phần mềm.",
-)
 TABLE_WIDTHS = {
     ("Mục", 2): (4.4, 11.5),
     ("Mục", 3): (3.5, 6.2, 6.2),
     ("Mục", 4): (3.1, 4.27, 4.27, 4.26),
     ("Điều kiện và kết quả", 7): (5.7, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7),
     ("Mã", 2): (1.2, 14.7),
+    ("Test Case và mục tiêu", 5): (3.1, 4.0, 2.2, 2.1, 4.5),
 }
 PARSER = MarkdownIt("commonmark").enable("table")
 
@@ -293,9 +290,6 @@ def main():
         front_end.addprevious(element)
     for name in SECTIONS:
         add_section(doc, HERE / name)
-    add_heading(doc, "Tài liệu tham khảo", 1)  # counts toward the 4-page body
-    for source in REFERENCES:
-        doc.add_paragraph(source, "Tài liệu tham khảo")
     for path in sorted(HERE.glob("phu-luc-*.md")):
         add_section(doc, path, new_page=True)
 
