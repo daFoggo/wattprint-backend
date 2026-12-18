@@ -9,11 +9,11 @@ Nhóm chỉ có một thành viên, người đã làm toàn bộ Project, nên 
 | Nhóm | Nhóm 03 |
 | Project | WattPrint - Hệ thống theo dõi tiêu thụ thiết bị và Trợ lý năng lượng cá nhân hóa cho gia đình |
 | Thành viên | Nguyễn Trường Giang (B23DCCC055) |
-| Phần việc | Toàn bộ Project (phân tích, thiết kế, mã nguồn, tài liệu); toàn bộ báo cáo, gồm 8 Test Case ở mục 3 và 4. Test Case tiêu biểu: TC-HD-05, chọn để kiểm mã không bị dùng mất khi gia nhập thất bại |
+| Phần việc | Toàn bộ Project (phân tích, thiết kế, mã nguồn, tài liệu); toàn bộ báo cáo, gồm 5 Test Case ở mục 3 và 4. Test Case tiêu biểu: TC-HD-02, chọn để kiểm mã không bị dùng mất khi gia nhập thất bại |
 | Chức năng được chọn | Gia nhập hộ gia đình bằng mã mời (`POST /api/v1/homes/invites/accept`) |
 | Kỹ thuật hộp đen | Bảng quyết định |
 | Kỹ thuật hộp trắng | Phủ nhánh và điều kiện con (phủ cấp 4, kiểm thử luồng điều khiển) |
 
 Bảng 0.1. Thông tin chung của báo cáo.
 
-Mục 1 mô tả chức năng và quy tắc nghiệp vụ. Mục 2 nêu lý do chọn hai kỹ thuật. Mục 3 thiết kế 6 Test Case hộp đen, mỗi luật của bảng quyết định một Test Case; mục 4 thiết kế 2 Test Case hộp trắng. Mục 5 nhận xét phạm vi đã kiểm và phần còn lại. Báo cáo dừng ở mức thiết kế Test Case, không ghi Actual Output.
+Mục 1 mô tả chức năng và quy tắc nghiệp vụ. Mục 2 nêu lý do chọn hai kỹ thuật. Mục 3 lập bảng quyết định 6 luật và thiết kế 3 Test Case hộp đen; mục 4 thiết kế 2 Test Case hộp trắng. Mục 5 nhận xét phạm vi đã kiểm và phần còn lại. Báo cáo dừng ở mức thiết kế Test Case, không ghi Actual Output.

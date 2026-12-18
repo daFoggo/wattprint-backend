@@ -13,15 +13,12 @@ Năm điều kiện Y/N (R1-R5) cho 2⁵ = 32 tổ hợp. Hệ thống xét lầ
 
 Bảng 3.1. Bảng quyết định của chức năng gia nhập bằng mã mời.
 
-Bảng quyết định chỉ đủ khi mỗi luật có một Test Case (bài giảng, mục 5.4), nên mục này có 6 Test Case thay vì 2-3, đánh số khớp: quy tắc Rn, luật n, TC-HD-0n. Luật 3 và 5 cùng HTTP 409 nhưng khác mã lỗi (`home_closing`, `already_has_home`). Tên mã mời đặt theo nghĩa cho dễ nhớ (mã thật 10 ký tự ngẫu nhiên): `HOPLE` còn dùng được, `HETHAN` quá 7 ngày, `DANGXOA` thuộc nhà đang bị xóa. Điều kiện chung: nhà được mời có mã `HOPLE` tạo 1 ngày trước, chưa dùng; tài khoản chưa thử mã lần nào, trừ khi ghi khác. Các bước: S1 đăng nhập bằng tài khoản ở cột Preconditions; S2 gửi `POST /api/v1/homes/invites/accept` với mã ở cột Input; S3 (chỉ TC-HD-05) một tài khoản mới gửi cùng mã.
+Đề yêu cầu 2-3 Test Case minh họa, nên chọn ba luật thể hiện rõ nhất kỹ thuật: luật 6 (mọi điều kiện N, gia nhập thành công); luật 5 (cùng mã hợp lệ, chỉ khác C5 mà kết quả đổi sang 409, tức kết quả do tổ hợp điều kiện quyết định); luật 1 (điều kiện xét đầu tiên chặn trước mọi điều kiện khác). Luật 2 và luật 4 (mã sai) được kiểm ở mục 4 bởi TC-HT-02, TC-HT-01. Tên mã đặt theo nghĩa cho dễ nhớ (mã thật 10 ký tự ngẫu nhiên): `HOPLE` là mã còn dùng được. Điều kiện chung: nhà được mời có mã `HOPLE` tạo 1 ngày trước, chưa dùng; tài khoản chưa thử mã lần nào. Các bước: S1 đăng nhập bằng tài khoản ở cột Preconditions; S2 gửi `POST /api/v1/homes/invites/accept` với mã ở cột Input; S3 một tài khoản mới gửi cùng mã.
 
 | Test Case và mục tiêu | Preconditions | Input | Steps | Expected Output |
 |---|---|---|---|---|
-| TC-HD-01: chặn khách demo | Tài khoản khách demo | `HOPLE` | S1, S2 | `403 guest_cannot_join`; `HOPLE` chưa bị dùng |
-| TC-HD-02: chặn lần thử thứ 11 | Tài khoản đã thử 10 lần trong 10 phút qua | `HOPLE` | S1, S2 | `429 invite_rate_limited` |
-| TC-HD-03: chặn nhà đang bị xóa | Chủ duy nhất của nhà xóa tài khoản khi dịch vụ Energy ngừng, nhận `202` (xóa dở) | `DANGXOA` | S1, S2 | `409 home_closing`; tài khoản vẫn chưa có nhà |
-| TC-HD-04: chặn mã quá hạn | Mã `HETHAN` tạo 8 ngày trước, chưa dùng | `HETHAN` | S1, S2 | `404 invite_invalid` |
-| TC-HD-05: chặn người đã có nhà | Tài khoản là member nhà khác | `HOPLE` | S1, S2, S3 | S2: `409 already_has_home`; S3: `200` |
-| TC-HD-06: gia nhập thành công | Tài khoản là viewer nhà demo | `HOPLE` | S1, S2 | `200`, hồ sơ nhà; tài khoản thành member `daily`, rời nhà demo |
+| TC-HD-01 (luật 6): gia nhập thành công | Tài khoản là viewer nhà demo | `HOPLE` | S1, S2 | `200`, hồ sơ nhà; tài khoản thành member `daily`, rời nhà demo; `HOPLE` đã dùng |
+| TC-HD-02 (luật 5): chặn người đã có nhà | Tài khoản là member nhà khác | `HOPLE` | S1, S2, S3 | S2: `409 already_has_home`; S3: `200` (mã chưa bị dùng mất) |
+| TC-HD-03 (luật 1): chặn khách demo | Tài khoản khách demo | `HOPLE` | S1, S2 | `403 guest_cannot_join`; `HOPLE` chưa bị dùng |
 
-Bảng 3.2. Test Case hộp đen, mỗi luật một Test Case.
+Bảng 3.2. Test Case hộp đen.
