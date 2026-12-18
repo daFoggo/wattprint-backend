@@ -322,7 +322,7 @@ pic.paragraph_format.first_line_indent = Cm(0)
 figure = os.path.join(HERE, "do-thi-dong-ve-tay.jpg")
 if not os.path.exists(figure):
     figure = os.path.join(HERE, "cfg-accept-invite.png")
-pic.add_run().add_picture(figure, height=Cm(13))
+pic.add_run().add_picture(figure, height=Cm(11.5))
 caption(pic._p, "Hình 1. Đồ thị dòng của hàm accept_invite (T: đúng, F: sai).", above=False)
 
 sub(fill("Giá trị CC", "hai cách tính cho cùng kết quả, nên cần 9 đường độc lập:"), (
@@ -397,7 +397,8 @@ DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-"})
 for run in [r for p in doc.paragraphs for r in p.runs] + [
     r for t in doc.tables for row in t.rows for c in row.cells for p in c.paragraphs for r in p.runs
 ]:
-    run.text = run.text.translate(DASHES)
+    if run.text != run.text.translate(DASHES):  # setting text on the picture's run would drop the picture
+        run.text = run.text.translate(DASHES)
 for run in (r for p in doc.paragraphs for r in p.runs):
     run.font.name = "Times New Roman"
     run._r.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), "Times New Roman")
@@ -407,6 +408,7 @@ for t in doc.tables:
 
 leftover = [p.text for p in doc.paragraphs if "...." in p.text]
 assert not leftover, leftover
+assert len(doc.inline_shapes) == 1, "Hình 1 is missing"
 
 doc.core_properties.last_modified_by = "Nguyễn Trường Giang"  # author stays the lecturer's (Pham Chung)
 out = os.path.join(HERE, "phu-luc-ca-nhan-nguyen-truong-giang.docx")
