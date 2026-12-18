@@ -69,3 +69,12 @@ Cập nhật ngày 2026-12-18. Phạm vi gồm cả ba giai đoạn trong [spec.
 ### Quyết định mở cho chủ project
 
 - Biểu đồ tụt giảm ngày 16 và 17/12 do hai ngày nghỉ trong dữ liệu REFIT khi dịch ngày với `shift_days=4368`. Chủ project cần chọn hiển thị banner vắng nhà hay đổi giá trị `shift_days`.
+
+## Đợt dọn cuối, 18/12/2026 (vắng nhà)
+
+- Đã xong: chip "Vắng nhà" ở tab Đang dùng (Expo `4d8d9df`) và ô tiền điện Overview (web `26f4ee9`); bỏ `deviceId`
+  thừa ở `/add-watch` (`e12f4da`); tài liệu (`a4cac34`, `58f050c`, `3a6eb2e`). Một vòng review: ship, 3 minor
+  (sửa 1; bác 2: `deviceLevels` còn được dùng, early return làm hai lượt đọc nối tiếp).
+- Chưa kiểm: hai chip mới trên app đang chạy (điện thoại rút khỏi adb); thẻ so sánh bốn tuần và giao diện tối trên
+  điện thoại; web 375 px và giao diện sáng; mic thật, cuộc gọi đến, TalkBack, push Phase 3.
+- Còn lại cho chủ project: deploy (backend trước); đợt thiết kế lại phần cảnh báo (hoãn 11/12).
