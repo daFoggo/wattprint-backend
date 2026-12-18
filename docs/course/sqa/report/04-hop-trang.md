@@ -19,7 +19,7 @@ Mã thật, trích nguyên văn `members.py` dòng 61-68 của dịch vụ Accou
 
 ## 4.2. Tiêu chí kiểm thử
 
-`tries` là hàng đợi thời điểm các lần thử, cũ nhất ở đầu; `TRIES = 10`, `TRY_WINDOW_S = 900`. Tiêu chí: 100 % nhánh của D1, D2 và 100 % điều kiện con của D1 (`tries` khác rỗng; lượt cũ nhất quá 900 giây).
+`tries` là hàng đợi thời điểm các lần thử, cũ nhất ở đầu; `TRIES = 10`, `TRY_WINDOW_S = 900`. Tiêu chí: phủ cấp 4 cho hai điểm quyết định, tức 100 % nhánh của D1, D2 và 100 % điều kiện con của D1 (`tries` khác rỗng; lượt cũ nhất quá 900 giây).
 
 ## 4.3. Test Case
 
@@ -34,4 +34,4 @@ Mã thật, trích nguyên văn `members.py` dòng 61-68 của dịch vụ Accou
 
 Bảng 4.1. Test Case hộp trắng.
 
-Theo dòng "Nhánh đi qua", hai ca phủ 4/4 nhánh của D1, D2 và 4/4 giá trị điều kiện con của D1.
+Theo dòng "Nhánh đi qua", hai ca phủ 4/4 nhánh của D1, D2 và 4/4 giá trị điều kiện con của D1, đạt phủ cấp 4.

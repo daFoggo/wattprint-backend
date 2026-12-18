@@ -12,7 +12,7 @@ Nhóm chỉ có một thành viên, người đã làm toàn bộ Project, nên 
 | Phần việc | Toàn bộ Project (phân tích, thiết kế, mã nguồn, tài liệu); toàn bộ báo cáo, gồm 8 Test Case ở mục 3 và 4 |
 | Chức năng được chọn | Gia nhập hộ gia đình bằng mã mời (`POST /api/v1/homes/invites/accept`) |
 | Kỹ thuật hộp đen | Bảng quyết định |
-| Kỹ thuật hộp trắng | Kiểm thử nhánh và điều kiện |
+| Kỹ thuật hộp trắng | Phủ nhánh và điều kiện con (phủ cấp 4, kiểm thử luồng điều khiển) |
 
 Bảng 0.1. Thông tin chung của báo cáo.
 

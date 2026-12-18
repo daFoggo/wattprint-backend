@@ -2,7 +2,7 @@
 
 ## 1.1. Mục đích và cách hoạt động
 
-Chủ nhà tạo một mã 10 ký tự, dùng một lần, hết hạn sau 7 ngày. Người được mời đăng nhập, nhập mã và trở thành thành viên của nhà với quyền xem theo ngày (`daily`). Hàm `accept_invite` của dịch vụ Account xử lý yêu cầu `POST /api/v1/homes/invites/accept`. Đầu vào là tài khoản đã đăng nhập và trường `code` dài 1-32 ký tự (bỏ khoảng trắng đầu cuối, viết hoa trước khi so khớp). Hệ thống xét R1 đến R5 theo thứ tự: điều kiện đầu tiên không đạt quyết định mã lỗi, đạt hết thì thực hiện R6.
+Chủ nhà tạo một mã 10 ký tự, dùng một lần, hết hạn sau 7 ngày. Người được mời đăng nhập, nhập mã và trở thành thành viên của nhà với quyền xem theo ngày (`daily`). Hàm `accept_invite` của dịch vụ Account xử lý yêu cầu `POST /api/v1/homes/invites/accept`. Đầu vào là tài khoản đã đăng nhập và trường `code` dài 1-32 ký tự (bỏ khoảng trắng đầu cuối, viết hoa trước khi so khớp).
 
 ## 1.2. Quy tắc nghiệp vụ
 

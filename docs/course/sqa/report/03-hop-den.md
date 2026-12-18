@@ -1,15 +1,15 @@
 # 3. Thiết kế kiểm thử hộp đen
 
-Năm điều kiện lấy từ R1-R5. Hệ thống xét điều kiện theo thứ tự, nên các điều kiện sau điều kiện đã quyết định kết quả nhận giá trị "–".
+Năm điều kiện Y/N lấy từ R1-R5 cho 2⁵ = 32 tổ hợp. Hệ thống xét điều kiện theo thứ tự, nên điều kiện sau điều kiện đã quyết định kết quả không ảnh hưởng ("–"); rút bớt còn 6 luật, và mỗi tổ hợp thuộc đúng một luật.
 
-| Điều kiện và kết quả | L1 | L2 | L3 | L4 | L5 | L6 |
+| Điều kiện và hành động | L1 | L2 | L3 | L4 | L5 | L6 |
 |---|---|---|---|---|---|---|
 | C1. Tài khoản là khách demo | Y | N | N | N | N | N |
 | C2. Đã thử 10 lần trong 15 phút | – | Y | N | N | N | N |
 | C3. Nhà của mã đang bị xóa | – | – | Y | N | N | N |
 | C4. Mã đúng, chưa dùng, còn hạn | – | – | – | N | Y | Y |
 | C5. Đã là chủ hoặc thành viên một nhà | – | – | – | – | Y | N |
-| Kết quả (theo quy tắc) | 403 (R1) | 429 (R2) | 409 (R3) | 404 (R4) | 409 (R5) | 200 (R6) |
+| Hành động: trả về | 403 (R1) | 429 (R2) | 409 (R3) | 404 (R4) | 409 (R5) | 200 (R6) |
 
 Bảng 3.1. Bảng quyết định của chức năng gia nhập bằng mã mời.
 
