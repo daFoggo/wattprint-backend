@@ -1,11 +1,11 @@
 # Postman theo service
 
-Bốn bộ (account, energy, copilot, notification), mỗi bộ tự tạo một khách demo ở đầu và xóa ở cuối. Đi qua gateway (`http://localhost:21093`).
+Bốn bộ (account, energy, copilot, notification), mỗi bộ tự tạo một khách demo ở đầu và đăng xuất ở cuối; khách tự bị xóa sau 24 giờ. Đi qua gateway (`http://localhost:21093`).
 
-Cần stack chạy với `CONSENT_ENFORCED=true` (nếu không, ca `consent_required` và `no_email_consent` đỏ) và đã seed nhà demo.
+Compose bật `CONSENT_ENFORCED` mặc định; chỉ cần stack đã seed nhà demo.
 
 ```sh
-CONSENT_ENFORCED=true docker compose up -d --wait api account copilot
+docker compose up -d --wait api account copilot
 for s in account energy copilot notification; do
   npx newman run $s.postman_collection.json -e local.postman_environment.json \
     --env-var demoSecret="$WATTPRINT_WEB_CLIENT_SECRET"

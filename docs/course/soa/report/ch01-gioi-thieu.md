@@ -69,7 +69,27 @@ Chặng ba là đưa kết quả tới người dùng theo ba đường:
 - Khi `insight` mở một cảnh báo, `energy` phát sự kiện `energy.alert.opened` qua RabbitMQ. Service `notification` nhận sự kiện, hỏi `account` ai được nhận, rồi gửi email cho người dùng web hoặc thông báo đẩy FCM cho điện thoại Android.
 - Người dùng hỏi Wappi qua `copilot`. Service này gọi công cụ của `energy` để lấy số liệu và gọi `text2sql` khi câu hỏi cần truy vấn dữ liệu tự do.
 
-## 1.5. Phân công
+## 1.5. Sản phẩm
+
+WattPrint có hai ứng dụng dùng chung API production: bảng điều khiển web tại `https://wattprint-dashboard.vercel.app` và ứng dụng Android. Các ảnh dưới đây chụp nhà demo REFIT House 2 ngày 18/12 và 20/12/2026.
+
+Hình 1.2 là trang Tổng quan của web. Trang gom điện năng theo thiết bị, hóa đơn kỳ này theo bậc giá và cảnh báo gần nhất, lấy số liệu từ `energy` qua Envoy.
+
+![Hình 1.2. Trang Tổng quan của bảng điều khiển web](img/web-tong-quan.png)
+
+Hình 1.3 là trang chi tiết một thiết bị. Số liệu ở đây là ước tính của mô hình tách tải, gồm công suất, điện năng mỗi ngày và nhật ký lần chạy.
+
+![Hình 1.3. Chi tiết thiết bị trên web](img/web-thiet-bi.png)
+
+Ứng dụng Android có cùng chức năng, bố cục riêng cho điện thoại. Hình 1.4 là các màn theo dõi điện năng và thiết bị.
+
+![Hình 1.4. Ứng dụng Android: hôm nay, thống kê, danh sách và chi tiết thiết bị](img/app-tong-quan.png)
+
+Hình 1.5 là các màn tiền điện, kế hoạch tiết kiệm, cài đặt thông báo đẩy và Wappi. Web gửi cảnh báo qua email, còn Android nhận thông báo đẩy FCM từ cùng service `notification`.
+
+![Hình 1.5. Ứng dụng Android: tiền điện, kế hoạch tránh bậc, thông báo đẩy và Wappi](img/app-hoa-don.png)
+
+## 1.6. Phân công
 
 Nhóm có ba thành viên. Mỗi người phụ trách một số service và trả lời sâu về thiết kế, mã và đánh đổi của phần mình.
 

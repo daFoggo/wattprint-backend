@@ -66,7 +66,7 @@ Chi tiết: [docs/system/architecture/README.md](docs/system/architecture/README
 | `insight` | `app.modules.insight.worker` | không | Hóa đơn, dự báo, cảnh báo, kế hoạch. Mỗi việc chạy theo nhịp riêng và có khóa advisory để chỉ một bản chạy |
 | `nilm` | `app.modules.nilm.worker`, PyTorch CPU | không | Tách điện từng thiết bị từ công tơ tổng |
 
-Envoy phục vụ 84 thao tác nghiệp vụ. Web dùng Next.js App Router và React. Android dùng Expo SDK 58, React Native 0.88.2, React 19.3 và Hermes. Expo Router tổ chức màn hình, `expo-auth-session` mở Keycloak PKCE, `expo-notifications` nhận FCM và `expo-audio` thu và phát giọng nói. `account` cung cấp cài đặt tài khoản cho web và Android qua Keycloak Admin API. `notification` gửi thư cho web và thông báo FCM cho Android, đồng thời lưu danh sách thông báo và trạng thái đọc trong app.
+Envoy phục vụ 85 thao tác nghiệp vụ. Web dùng Next.js App Router và React. Android dùng Expo SDK 58, React Native 0.88.2, React 19.3 và Hermes. Expo Router tổ chức màn hình, `expo-auth-session` mở Keycloak PKCE, `expo-notifications` nhận FCM và `expo-audio` thu và phát giọng nói. `account` cung cấp cài đặt tài khoản cho web và Android qua Keycloak Admin API. `notification` gửi thư cho web và thông báo FCM cho Android, đồng thời lưu danh sách thông báo và trạng thái đọc trong app.
 
 ### Đường đi của dữ liệu
 
@@ -99,7 +99,7 @@ Các màn hình và worker `insight` đọc các bảng tổng hợp liên tục
 
 Phần này nói về database `db` của energy; account, copilot, notification, text2sql có cây alembic riêng trong `services/<tên>/alembic`.
 
-- Extension: `timescaledb`, `vector`, `unaccent`, `pg_trgm`. Schema: `public` (nghiệp vụ), `ai` (dữ liệu tham chiếu; bản cũ của bảng hội thoại chưa xóa), `etl` (mốc nạp dữ liệu), `copilot_ro` (view chỉ đọc cho Wappi).
+- Extension: `timescaledb`, `vector`, `unaccent`, `pg_trgm`. Schema: `public` (nghiệp vụ), `ai` (dữ liệu tham chiếu), `etl` (mốc nạp dữ liệu), `copilot_ro` (view chỉ đọc cho Wappi).
 - Hypertable `tb_reading`, `tb_device_estimate`, `tb_device_cycle`; bảng tổng hợp liên tục nói ở trên.
 - Role: `wattprint_app`, `wattprint_ingest`, `wattprint_copilot_ro` (`statement_timeout` 5 giây), `wattprint_ai` (chỉ đọc dữ liệu tham chiếu). Thiết kế: [docs/system/database/design.md](docs/system/database/design.md).
 - Migration viết tay (hypertable, bảng tổng hợp, quyền và view cần DDL tường minh): 3 revision nền ở `services/core/alembic/versions/` và các revision còn lại ở `services/core/alembic/versions/{public,ai,updates}`, cùng một chuỗi, một head. Đếm: `find services/core/alembic/versions -name "*.py" | wc -l`.
@@ -139,7 +139,7 @@ Bước này chỉ cần khi đổi giá trị: `docker-compose.yml` đã mang s
 docker compose up --build -d
 ```
 
-Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). `account`, `copilot`, `notification`, `text2sql`, `text2sql-worker` không gắn mã nguồn: sửa mã của chúng thì `docker compose up -d --build <tên>`. Kiểm tra: http://localhost:21093/api/v1/health (qua Envoy; `/docs`, `/redoc`, `/openapi.json` bị Envoy trả 404, `envoy.yaml:152`) và http://localhost:21095 (Keycloak, người dùng `admin`).
+Image `api` chạy `alembic upgrade head` trước khi khởi động uvicorn (compose dev thêm `--reload`). `account`, `copilot`, `notification`, `text2sql`, `text2sql-worker` không gắn mã nguồn: sửa mã của chúng thì `docker compose up -d --build <tên>`. Kiểm tra: http://localhost:21093/api/v1/health (qua Envoy; `/docs`, `/redoc`, `/openapi.json` bị Envoy trả 404, `envoy.yaml:160`) và http://localhost:21095 (Keycloak, người dùng `admin`).
 
 ### Nạp nhà demo
 

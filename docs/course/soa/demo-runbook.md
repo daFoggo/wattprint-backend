@@ -11,7 +11,7 @@ bash scripts/smoke_up.sh           # 5 service healthy, khách demo đăng nhậ
 
 - Compose mang sẵn giá trị demo, nên máy sạch không cần tạo `.env` (`README.md:14-15`).
 - `smoke_up.sh` tự kiểm: `healthy` từng service, cổng gateway, đăng nhập khách demo, `GET /energy/overview` 200 (`scripts/smoke_up.sh:2-3`).
-- Mở: gateway http://localhost:21093/api/v1/health, Keycloak http://localhost:21095. `/docs` bị Envoy trả 404 (`envoy/envoy.yaml:152`), xem OpenAPI trong `docs/course/soa/api/openapi-*.json`.
+- Mở: gateway http://localhost:21093/api/v1/health, Keycloak http://localhost:21095. `/docs` bị Envoy trả 404 (`envoy/envoy.yaml:160`), xem OpenAPI trong `docs/course/soa/api/openapi-*.json`.
 - Nếu `docker compose up --build` dừng với `additional privileges requested` (bake), build từng image bằng `docker build -f services/<tên>/Dockerfile -t wattprint-<tên> .` (`api/fault-results.md:172`).
 
 ## 2. Trình tự trình bày (10 phút)
@@ -91,7 +91,7 @@ Người trả lời theo service phụ trách trong [phan-cong.md](../phan-cong
 |---|---|---|---|
 | `http.py` làm gì, breaker mở khi nào? | Giang; Trang bổ sung số đo lỗi | `ServiceClient` bọc mọi lời gọi giữa service: timeout, retry GET hoặc có `Idempotency-Key`, breaker mở sau 5 lần thử hỏng, 30 s, một lần thử half-open, bulkhead giới hạn đồng thời | `libs/wattprint_common/wattprint_common/http.py:30-133` |
 | Tại sao breaker đếm lần thử, không đếm lời gọi? | Giang | Một lời gọi retry hai lần là ba lần thử; đếm lần thử mở breaker sớm hơn khi callee chết | `http.py:73-77,110,117`, `fault-energy-after-raw.txt:9-13` |
-| `ext_authz` chết thì sao? | Hà | Fail-closed: `failure_mode_allow: false`, trả 503; đổi lại không route nào lọt không kiểm | `envoy/envoy.yaml:78-84`, `fault-results.md:136` |
+| `ext_authz` chết thì sao? | Hà | Fail-closed: `failure_mode_allow: false`, trả 503; đổi lại không route nào lọt không kiểm | `envoy/envoy.yaml:82-90`, `fault-results.md:136` |
 | Có bao nhiêu khóa và tại sao? | Hà; Giang bổ sung khóa text2sql | Bốn khóa theo vai trò: gateway, nội bộ, text2sql, xuất dữ liệu; lộ một khóa không mở hết | `docs/system/architecture/target.md` §8 |
 | Tin hỏng đi đâu? | Giang; Trang bổ sung phía consumer | Quorum queue giao tối đa 6 lần rồi vào `<queue>.dlq`; `replay_dlq` đưa về | `libs/wattprint_common/wattprint_common/events.py:29,40`, `demo_dlq.py:1-9` |
 | Mất RabbitMQ thì sự kiện có mất không? | Giang | Không: sự kiện nằm ở `tb_outbox` đến khi phát được; đo: outbox 1 dòng khi tắt, 0 sau khi bật, đúng 1 dòng notification | `fault-results.md:145` |

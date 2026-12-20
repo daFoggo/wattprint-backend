@@ -19,13 +19,14 @@ Mỗi đường gọi có timeout riêng. Route thường của Envoy chờ 15 s
 | Envoy tới service, route thường | 15 s | 1 lần cho `GET` khi lỗi kết nối hoặc bị reset | Gửi lại `GET` không đổi dữ liệu |
 | Envoy tới `/api/v1/health` | 2 s | Không | Kiểm tra sống phải trả lời nhanh |
 | Envoy tới route công khai nhẹ và route của `notification` | 5 s | 1 lần cho `GET` của `notification` | Danh mục tỉnh, danh sách nhà mẫu, preflight CORS, thông báo |
-| Envoy tới route chậm | 20 s tạo khách, 30 s `copilot`, 90 s ghi âm, 120 s xóa lịch sử | Không | Các bước này gọi Keycloak, mô hình ngôn ngữ hoặc tính lại hóa đơn |
+| Envoy tới route chậm | 20 s tạo khách, 15 s làm mới hoặc đăng xuất khách, 10 s đặt lại mật khẩu, 30 s `copilot`, 90 s ghi âm, 120 s xóa lịch sử | Không | Các bước này gọi Keycloak, mô hình ngôn ngữ hoặc tính lại hóa đơn |
 | Envoy tới `ext_authz` của `account` | 2 s | Không | Hỏi quyền nằm trên mọi yêu cầu |
-| Envoy tới `/copilot/chat` (SSE) | Không giới hạn tổng, nghỉ tối đa 150 s | Không | Một lượt chat có thể dài |
+| Envoy tới luồng SSE của `copilot` | Không giới hạn tổng, nghỉ tối đa 150 s cho chat, 60 s cho kết quả hành động và giọng nói | Không | Một lượt chat có thể dài |
 | Envoy tới `/energy/stream` (SSE) | Không giới hạn tổng, nghỉ tối đa 300 s | Không | Luồng số đo trực tiếp mở lâu |
 | `account` tới `energy`, `copilot` | 2 s | 2 lần | Mặc định của `ServiceClient` |
 | `account` tới `notification` | 2 s | 1 lần | Mỗi bước saga có `Idempotency-Key` |
-| `notification` tới `account` | 2 s | 2 lần | Hỏi địa chỉ và quyền người nhận |
+| `notification` tới `account`, `energy` | 2 s | 2 lần | Hỏi địa chỉ, quyền người nhận và số liệu tổng kết tuần |
+| `energy` tới `account` | 2 s | 2 lần | Hỏi thành viên của nhà, nhớ kết quả 30 s |
 | `copilot` tới công cụ ở `energy` | 30 s, công cụ ghi 130 s | Không | Thử lại một lệnh ghi 130 s sẽ vượt giới hạn nghỉ 150 s của Envoy |
 | `copilot` tới `text2sql` (luồng SSE) | 120 s | Không | Gọi bằng `httpx`, chưa qua `ServiceClient` (mục 7.4) |
 | `copilot` tới `notification`, `account` | 10 s | 2 lần | Đổi tùy chọn và đọc hồ sơ |

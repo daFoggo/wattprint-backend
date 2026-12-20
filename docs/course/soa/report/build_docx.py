@@ -83,6 +83,10 @@ FIG_WIDTHS = {
     "h5-3-saga.png": 16,
     "h5-4-wappi.png": 15,
     "breaker-states.png": 16,
+    "web-tong-quan.png": 16,
+    "web-thiet-bi.png": 16,
+    "app-tong-quan.png": 16,
+    "app-hoa-don.png": 16,
 }
 ROTATE = {"ch03-kien-truc-tong-the.png"}
 TABLE_WIDTHS = {
