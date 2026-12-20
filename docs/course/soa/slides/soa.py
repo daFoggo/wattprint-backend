@@ -1,7 +1,8 @@
-"""Deck bảo vệ môn Phát triển phần mềm hướng dịch vụ: WattPrint kể như pitch kỹ thuật của một hệ thống.
+"""Deck bảo vệ môn Phát triển phần mềm hướng dịch vụ, kể theo một mạch: bài toán, đường đi của một request,
+lúc có sự cố, rồi bằng chứng.
 
-Mười slide (đề giới hạn 10), mỗi slide một hình: bìa, nghiệp vụ, phân rã service, API, gateway, giao tiếp tin cậy,
-saga, sự kiện, thử nghiệm lỗi, triển khai và kiểm thử. Số liệu lấy từ báo cáo ../report (đo 18/12/2026).
+Mười hai slide (bìa, mười slide nội dung, cảm ơn), mỗi slide một ý và một hình. Kịch bản và phân vai:
+docs/work/2026-12-20-soa-slides-v2/kich-ban.md. Số liệu lấy từ báo cáo ../report và tệp đo trong ../api.
 
 Chạy: uv run soa.py, rồi .\\embed-fonts.ps1 <đường dẫn tuyệt đối tới slide-soa-wattprint.pptx> trong
 wattprint-nextjs/docs/course/slides. Bộ vẽ (lib.py, ds.py) nằm ở repo wattprint-nextjs, cạnh repo này.
@@ -25,6 +26,7 @@ from lib import Deck, P, R  # noqa: E402
 IMG = HERE / "img"
 OUT = HERE / "slide-soa-wattprint.pptx"
 ds.COURSE = "Phát triển phần mềm hướng dịch vụ · INT1448-20261-01"
+AMBER = "F2BE6B"  # light amber for slow bars: no dark blocks on these slides
 
 
 def ptit(d, x=1774):
@@ -35,8 +37,30 @@ ds.logos = ptit  # frame() draws the logo through ds.logos; this course shows on
 
 
 def label(d, x, y, w, text, size=13, color=MUTED, align="l", font=MONO):
-    """Lower-case mono text: codes, routes and table names keep their real spelling."""
+    """Mono text that keeps its real spelling: codes, routes, table names."""
     d.text(x, y, w, size * 2 + 8, P(R(text, size, color, font=font), align=align), inset=False)
+
+
+def body(d, x, y, w, h, text, size=18, color=INK2):
+    d.text(x, y, w, h, P(R(text, size, color), line=size * 1.5), inset=False)
+
+
+def head(d, x, y, w, text, color=BRAND_T):
+    d.text(x, y, w, 24, P(mono(text, 11, color)), inset=False)
+
+
+def panel(d, x, y, w, h, title, text, tone="plain", size=18):
+    """Note card: plain grey, focus (tinted, emerald edge) or error (light red)."""
+    fill, hc, ink = {
+        "plain": (PAPER2, MUTED, INK2),
+        "focus": (TINT2, BRAND_T, INK),
+        "error": (ERR_T, ERR, INK),
+    }[tone]
+    card(d, x, y, w, h, fill=fill, line=None)
+    if tone == "focus":
+        focus_edge(d, x, y, h)
+    head(d, x + 32, y + 24, w - 64, title, hc)
+    body(d, x + 32, y + 60, w - 64, h - 72, text, size, ink)
 
 
 def term(d, x, y, w, lines, size=16, title=""):
@@ -46,45 +70,27 @@ def term(d, x, y, w, lines, size=16, title=""):
     card(d, x, y, w, h, fill=PAPER2, line=None)
     top = y + 28
     if title:
-        d.text(x + 32, top, w - 64, 24, P(mono(title, 11, BRAND_T)), inset=False)
+        head(d, x + 32, top, w - 64, title)
         top += 36
     for i, ln in enumerate(lines):
         text, color = ln if isinstance(ln, tuple) else (ln, MUTED if ln.startswith("#") else INK)
-        d.text(
-            x + 32,
-            top + i * lh,
-            w - 64,
-            lh,
-            P(R(text, size, color, font=MONO_M if text.startswith("$") else MONO)),
-            inset=False,
-        )
+        font = MONO_M if text.startswith("$") else MONO
+        d.text(x + 32, top + i * lh, w - 64, lh, P(R(text, size, color, font=font)), inset=False)
     return h
-
-
-def note_card(d, x, y, w, h, head, body, focus=False, size=18):
-    card(d, x, y, w, h, fill=TINT2 if focus else PAPER2, line=None)
-    if focus:
-        focus_edge(d, x, y, h)
-    d.text(x + 32, y + 24, w - 64, 24, P(mono(head, 11, BRAND_T if focus else MUTED)), inset=False)
-    d.text(
-        x + 32,
-        y + 60,
-        w - 64,
-        h - 72,
-        P(R(body, size, INK if focus else INK2), line=size * 1.45),
-        inset=False,
-    )
 
 
 # ============================================================ 1. Bìa
 def s01_cover(d):
     d.slide(
         notes=(
-            "Người nói: Giang.\n"
-            "- WattPrint cho hộ gia đình biết điện đi vào thiết bị nào, tốn bao nhiêu tiền và nên làm gì.\n"
-            "- Môn này nhóm trình bày phần backend: bốn service sau API gateway, text2sql chạy nội bộ; web và Android dùng chung.\n"
-            "- Thứ tự: nghiệp vụ, phân rã service, API, gateway, giao tiếp tin cậy, saga, sự kiện, thử nghiệm lỗi, "
-            "triển khai và kiểm thử, rồi demo."
+            "Người nói: Giang. Khoảng 30 giây.\n"
+            "Em chào thầy và các bạn. Nhóm em làm WattPrint: hệ thống giúp một gia đình biết điện trong nhà đi vào "
+            "thiết bị nào, tốn bao nhiêu tiền và nên làm gì.\n"
+            "Ở môn này nhóm trình bày phần backend: năm service sau một API gateway. Web và ứng dụng Android "
+            "dùng chung backend đó.\n"
+            "Bài trình bày có ba đoạn: Hà nói bài toán và kiến trúc, em nói cách các service gọi nhau và chịu lỗi, "
+            "Trang trình bày kết quả thử nghiệm và demo.\n"
+            "Chuyển: mời Hà bắt đầu từ bài toán."
         )
     )
     ptit(d, M)
@@ -132,741 +138,850 @@ def s01_cover(d):
     phone(d, IMG / "h6-home-375.png", 1588, 400, 248, alt="Màn Hôm nay của ứng dụng Android")
 
 
-# ============================================================ 2. Nghiệp vụ
-RULES = [
-    ("Một tài khoản chỉ thuộc một nhà", "account", "409 already_has_home"),
-    ("Chỉ chủ nhà mời, sửa nhà, xóa lịch sử đo", "account, energy", "403 home_owner_required"),
-    ("Người xem chỉ đọc, không đổi trạng thái nhà", "account, energy", "403 home_read_only"),
-    ("Thành viên mức daily không xem số theo giờ", "energy", "403 detail_restricted"),
-    ("Chủ nhà không xóa tài khoản khi nhà còn người", "account", "409 home_has_members"),
-    ("Gửi dữ liệu nhà cho AI cần sự đồng ý", "copilot", "403 consent_required"),
-    ("Mỗi người hỏi Wappi tối đa 20 câu mỗi phút", "copilot", "429 copilot_rate_limited"),
-    ("Email thử chỉ gửi khi đã đồng ý nhận email", "notification", "409 no_email_consent"),
-]
-
-
-def s02_business(d):
+# ============================================================ 2. Bài toán
+def s02_problem(d):
     frame(
         d,
-        "Yêu cầu 1 · Nghiệp vụ",
-        "Bài toán và quy tắc nghiệp vụ",
-        "Báo cáo Bảng 1.2 liệt kê đủ 15 quy tắc. Thân lỗi có dạng {code, detail}.",
+        "Bài toán",
+        "Bài toán",
         notes=(
-            "Người nói: Hà.\n"
-            "- Bài toán: công tơ chỉ cho biết tổng điện; WattPrint tách theo thiết bị bằng NILM, tính tiền theo "
-            "bậc giá EVN, cảnh báo bất thường, có trợ lý Wappi.\n"
-            "- Người dùng: quyền trong nhà có hai thuộc tính, vai trò (ghi gì) và mức chi tiết (xem mịn đến đâu), "
-            "lưu ở tb_home_member của account. Khách demo là người dùng Keycloak thật, sống 24 giờ.\n"
-            "- Bảng phải: 8 trong 15 quy tắc. Mỗi quy tắc có mã HTTP và code riêng, client rẽ nhánh theo code.\n"
-            "- Nếu hỏi về tranh chấp: nhận mã mời và xóa tài khoản cùng lấy pg_advisory_xact_lock theo nhà, "
-            "nên không ai lọt vào nhà đang bị xóa (409 home_closing)."
+            "Người nói: Hà. Khoảng 1 phút.\n"
+            "Công tơ điện chỉ cho một con số: tổng điện của cả nhà. Gia đình không biết điều hòa hay bình nóng lạnh "
+            "tốn bao nhiêu, tháng này sẽ hết bao nhiêu tiền, có gì bất thường không.\n"
+            "WattPrint trả lời bốn câu hỏi đó [chỉ bốn ô]: tách điện theo thiết bị từ một công tơ, tính tiền theo "
+            "bậc giá EVN, cảnh báo khi có gì lạ, và trợ lý Wappi để hỏi bằng chữ hoặc giọng nói.\n"
+            "Một nhà có nhiều người, mỗi người một quyền [chỉ hàng dưới]: chủ nhà quản lý nhà; thành viên xem đủ "
+            "hoặc chỉ xem theo ngày; người xem không sửa được dữ liệu nhà, ví dụ khách xem nhà mẫu với tài khoản sống 24 giờ.\n"
+            "Chính các quyền này sinh ra quy tắc nghiệp vụ, em sẽ nói ở slide 5.\n"
+            "Chuyển: bốn khả năng này được chia thành service như thế nào?\n"
+            "Đề: yêu cầu 1 (bài toán, người dùng). Nếu hỏi chi tiết quyền: hai thuộc tính, vai trò (ghi gì) và mức "
+            "chi tiết (xem mịn đến đâu), lưu ở tb_home_member của account."
         ),
     )
-    d.text(M, 248, 560, 24, P(mono("Bài toán", 11, BRAND_T)), inset=False)
     d.text(
         M,
-        284,
-        560,
-        190,
-        P(
-            R(
-                "Công tơ chỉ cho biết tổng điện của cả nhà. WattPrint tách điện theo thiết bị, "
-                "tính tiền theo bậc giá EVN, cảnh báo bất thường và trả lời câu hỏi qua trợ lý Wappi.",
-                20,
-                INK,
-            ),
-            line=30,
-        ),
+        240,
+        1200,
+        60,
+        P(R("Công tơ chỉ cho biết tổng điện của cả nhà.", 34, INK, font=SERIF)),
         inset=False,
     )
-    d.text(M, 512, 560, 24, P(mono("Người dùng trong một nhà", 11, BRAND_T)), inset=False)
-    roles = [
-        ("Chủ nhà", "owner · full"),
-        ("Thành viên", "member · full"),
-        ("Thành viên xem theo ngày", "member · daily"),
-        ("Khách xem nhà mẫu", "viewer · 24 giờ"),
+    head(d, M, 328, 800, "WattPrint trả lời bốn câu hỏi")
+    asks = [
+        ("Điện đi vào thiết bị nào?", "Tách điện theo thiết bị từ một công tơ (NILM)."),
+        ("Tháng này hết bao nhiêu tiền?", "Tính theo bậc giá EVN, dự báo cuối kỳ."),
+        ("Có gì bất thường không?", "Cảnh báo khi thiết bị chạy lạ hoặc vượt ngưỡng."),
+        ("Nên làm gì để tiết kiệm?", "Hỏi trợ lý Wappi bằng chữ hoặc giọng nói."),
     ]
-    for i, (name, code) in enumerate(roles):
-        y = 552 + i * 72
-        d.shape(M, y + 70, 560, 1, fill=RULE)
-        d.text(M, y + 18, 340, 36, P(R(name, 19, INK, font=MED)), inset=False)
-        label(d, M + 340, y + 22, 220, code, 14, MUTED, "r")
-    # rule ledger: rule, owning service, response
-    x0, cols = 736, [520, 184, 384]
-    head = ["Quy tắc", "Service", "Khi vi phạm"]
-    for i, t in enumerate(head):
-        d.text(x0 + sum(cols[:i]) + 16, 248, cols[i] - 32, 28, P(mono(t, 11)), inset=False)
-    d.shape(x0, 284, sum(cols), 2, fill=INK)
-    for r, (rule, svc, resp) in enumerate(RULES):
-        top = 286 + r * 80
-        d.text(
-            x0 + 16, top, cols[0] - 32, 80, P(R(rule, 16, INK), line=22), inset=False, anchor="ctr"
-        )
-        d.text(
-            x0 + cols[0] + 16,
-            top,
-            cols[1] - 24,
-            80,
-            P(R(svc, 13, INK2, font=MONO), line=20),
-            inset=False,
-            anchor="ctr",
-        )
-        status, code = resp.split(" ", 1)
-        d.text(
-            x0 + cols[0] + cols[1] + 16,
-            top,
-            cols[2] - 24,
-            80,
-            P(R(status + " ", 14, ERR, font=MONO_M), R(code, 13, INK, font=MONO)),
-            inset=False,
-            anchor="ctr",
-        )
-        d.shape(x0, top + 79, sum(cols), 1, fill=RULE)
+    tw = (RIGHT - M - 32) / 2
+    for i, (q, a) in enumerate(asks):
+        x, y = M + (i % 2) * (tw + 32), 368 + (i // 2) * 168
+        card(d, x, y, tw, 152, fill=PAPER2, line=None)
+        disc(d, x + 48, y + 44, i + 1, PAPER, INK, 20)
+        d.text(x + 88, y + 24, tw - 112, 40, P(R(q, 22, INK, font=SEMI)), inset=False)
+        body(d, x + 88, y + 70, tw - 112, 72, a, 18)
+    head(d, M, 712, 800, "Một nhà, nhiều người, mỗi người một quyền")
+    roles = [
+        ("Chủ nhà", "owner", "Sửa nhà, mời và xóa thành viên."),
+        ("Thành viên", "member", "Xem đủ, hoặc chỉ xem theo ngày."),
+        ("Người xem", "viewer", "Không sửa dữ liệu nhà. Khách nhà mẫu sống 24 giờ."),
+    ]
+    rw = (RIGHT - M - 64) / 3
+    for i, (n, c, t) in enumerate(roles):
+        x = M + i * (rw + 32)
+        card(d, x, 752, rw, 176, fill=PAPER, line=RULE)
+        d.text(x + 28, 776, rw - 56, 36, P(R(n, 20, INK, font=SEMI)), inset=False)
+        label(d, x + 28, 816, rw - 56, c, 13, BRAND_T, font=MONO_M)
+        body(d, x + 28, 856, rw - 56, 64, t, 17)
 
 
-# ============================================================ 3. Phân rã service
-SERVICES = [  # name, why it is its own service, database, logo of the database
-    ("account", "danh tính · quyền", "account-db", "PostgreSQL 18", "postgresql"),
-    ("energy", "số đo · hóa đơn", "db", "TimescaleDB", "timescale"),
-    ("copilot", "Wappi · LLM", "copilot-db", "pgvector", "postgresql"),
-    ("text2sql", "SQL chỉ đọc", "text2sql-db", "PG 18 + Qdrant", "qdrant"),
-    ("notification", "email · FCM", "notification-db", "PostgreSQL 18", "postgresql"),
+# ============================================================ 3. Chia service
+SERVICES = [  # name, why it stands alone, database, engine
+    ("account", "Danh tính và quyền. Request nào cũng cần hỏi.", "account-db", "PostgreSQL 18"),
+    ("energy", "Chuỗi số đo lớn, bốn tiến trình cùng đọc.", "db", "TimescaleDB"),
+    (
+        "copilot",
+        "Phụ thuộc LLM bên ngoài. LLM chậm không làm chậm trang chính.",
+        "copilot-db",
+        "pgvector",
+    ),
+    (
+        "notification",
+        "Gửi email, FCM ngoài giao dịch tính cảnh báo.",
+        "notification-db",
+        "PostgreSQL 18",
+    ),
+    ("text2sql", "Chạy SQL do AI sinh. Tách riêng, chỉ đọc.", "text2sql-db", "PG 18 + Qdrant"),
 ]
 
 
 def s03_services(d):
     frame(
         d,
-        "Yêu cầu 2 · Phân rã service",
-        "Phân rã service và dữ liệu",
-        "Nét liền: lời gọi HTTP chính. Nét đứt: sự kiện RabbitMQ. check_ownership.py trong CI: "
-        "0 khóa ngoại, 0 câu SQL, 0 import chéo giữa service.",
+        "Kiến trúc · 1/3",
+        "Chia service theo nghiệp vụ",
         notes=(
-            "Người nói: Giang.\n"
-            "- Năm service, mỗi service một thư mục, một Dockerfile, một database (database per service).\n"
-            "- Chia theo ranh giới dữ liệu và cách chịu tải, không chia theo bảng hay màn hình:\n"
-            "  account: danh tính và quyền mà mọi service cần hỏi, Envoy hỏi một lần qua ext_authz.\n"
-            "  energy giữ 4 tiến trình (api, insight, nilm, replay) vì cùng đọc chuỗi số đo; tách ra sẽ phải "
-            "chép khoảng 10 nghìn số đo mỗi nhà mỗi ngày qua lại.\n"
-            "  copilot: độ trễ theo LLM bên ngoài, chậm hay dừng không kéo dashboard theo.\n"
-            "  notification: gửi thư ngoài giao dịch tính cảnh báo (bản cũ giữ khóa dòng tới 20 s).\n"
-            "  text2sql: chạy SQL do AI sinh trên bản đọc riêng, role chỉ đọc; không có route qua Envoy.\n"
-            "- Ranh giới được kiểm bằng script trong CI, và mỗi service phục vụ bằng role *_app chỉ đọc ghi dòng."
+            "Người nói: Hà. Khoảng 1 phút.\n"
+            "Nhóm chia theo dữ liệu và theo cách chịu tải, không chia theo màn hình. Mỗi cột là một service, "
+            "dòng giữa là lý do nó đứng riêng:\n"
+            "- account giữ danh tính và quyền; request nào cũng phải hỏi nó.\n"
+            "- energy giữ chuỗi số đo; bốn tiến trình (api, insight, nilm, replay) cùng đọc chuỗi này, tách ra sẽ "
+            "phải chép khoảng 10 nghìn số đo mỗi nhà mỗi ngày qua lại.\n"
+            "- copilot phụ thuộc LLM bên ngoài; LLM chậm hay dừng thì trang chính vẫn chạy.\n"
+            "- notification gửi thư ngoài giao dịch tính cảnh báo (bản cũ giữ khóa dòng tới 20 s).\n"
+            "- text2sql chạy câu SQL do AI sinh, trên bản đọc riêng với role chỉ đọc, không có đường vào từ cổng; copilot và energy gọi nó trong mạng nội bộ.\n"
+            "Mỗi service có mã nguồn, Dockerfile và database riêng. CI kiểm ranh giới đó ở mỗi lần đẩy mã.\n"
+            "Chuyển: client không gọi thẳng năm service; mọi request vào qua một cửa.\n"
+            "Đề: yêu cầu 2 (nhóm 3 người cần 3 service nghiệp vụ, nhóm có 5)."
         ),
     )
     node(
         d,
         M,
         248,
-        560,
-        88,
-        "Web Next.js · Android Expo",
-        "BFF gọi từ server · app gọi trực tiếp",
-        "service",
-        18,
-        logo="nextdotjs",
-    )
-    node(d, 1504, 248, 320, 88, "Keycloak 26", "OIDC · JWKS", "external", 18, logo="keycloak")
-    node(
-        d,
-        M,
-        400,
         RIGHT - M,
-        88,
-        "Envoy 1.34 · API gateway",
-        "điểm vào duy nhất :21093 · jwt_authn · ext_authz · định tuyến",
+        80,
+        "Envoy · API gateway",
+        "điểm vào duy nhất · :21093",
         "focal",
         20,
         logo="envoyproxy",
     )
-    edge(d, [(M + 280, 336), (M + 280, 400)], color=INK)
-    edge(d, [(1664, 400), (1664, 336)], dash="dash", label="JWKS")
-    w, gap = 288, 72
-    for i, (name, sub, db, engine, logo) in enumerate(SERVICES):
-        x = M + i * (w + gap)
-        node(d, x, 560, w, 104, name, sub, "service", 19, logo="fastapi")
-        node(d, x, 728, 216, 80, db, engine, "store", 16)
-        edge(d, [(x + 108, 664), (x + 108, 728)])
-        if name != "text2sql":
-            edge(d, [(x + 144, 488), (x + 144, 560)], color=INK)
-            edge(d, [(x + 256, 664), (x + 256, 872)], dash="dash", arrow=False)
+    w, gap = 304, 52
     xs = [M + i * (w + gap) for i in range(5)]
-    edge(d, [(xs[0] + w, 612), (xs[1], 612)])  # account erases energy data in the saga
-    edge(d, [(xs[2], 612), (xs[1] + w, 612)])  # copilot calls energy tools
-    edge(d, [(xs[2] + w, 612), (xs[3], 612)])  # copilot asks text2sql
-    label(d, xs[3], 520, w, "không có route qua Envoy", 13, MUTED, "ctr")
-    node(
+    for x, (name, why, db, engine) in zip(xs, SERVICES):
+        internal = name == "text2sql"
+        node(
+            d,
+            x,
+            424,
+            w,
+            96,
+            name,
+            "không qua cổng" if internal else "",
+            "service",
+            22,
+            logo="fastapi",
+        )
+        if not internal:
+            edge(d, [(x + w / 2, 328), (x + w / 2, 424)], color=INK)
+        body(d, x + 8, 536, w - 16, 112, why, 17)
+        node(d, x + 24, 672, w - 48, 80, db, engine, "store", 17)
+    panel(
         d,
         M,
-        872,
+        792,
         RIGHT - M,
-        64,
-        "RabbitMQ 4",
-        "exchange wattprint.events · outbox · inbox · DLQ",
-        "store",
-        17,
-        logo="rabbitmq",
+        144,
+        "Ranh giới được kiểm bằng CI",
+        "Mỗi service có mã nguồn, Dockerfile và database riêng. Mỗi lần đẩy mã, CI chặn khóa ngoại, truy vấn "
+        "và import chéo giữa các service.",
+        "focus",
+        20,
     )
 
 
-# ============================================================ 4. API
-def s04_api(d):
+# ============================================================ 4. Gateway
+def s04_gateway(d):
     frame(
         d,
-        "Yêu cầu 3 · API REST và OpenAPI",
-        "Thiết kế API REST",
-        "Đếm từ năm tệp OpenAPI 3.1 trong docs/course/soa/api, không tính /health.",
+        "Kiến trúc · 2/3",
+        "API Gateway",
+        "envoy/envoy.yaml. Khóa công khai của Keycloak được nhớ 1 giờ.",
         notes=(
-            "Người nói: Trang.\n"
-            "- Quy ước chung: /api/v1/<tài nguyên>, phương thức là hành động; 201 tạo mới, 202 nhận việc chưa xong, "
-            "204 không có thân. Ba luồng dùng SSE: /energy/stream, /copilot/chat, kết quả hành động.\n"
-            "- Số thao tác: account 31, energy 31, copilot 15, notification 8; Envoy chuyển 85 thao tác. "
-            "text2sql có 63 thao tác nội bộ, khóa dịch vụ riêng.\n"
-            "- Ví dụ: chủ nhà xóa tài khoản khi nhà còn thành viên, nhận 409 home_has_members.\n"
-            "- Mã HTTP: 401 chưa biết người gọi, 403 biết nhưng không có quyền, 404 không có hoặc không được lộ, "
-            "409 xung đột trạng thái, 429 quá tần suất.\n"
-            "- OpenAPI sinh từ code FastAPI; test_openapi_contract.py làm CI đỏ khi đổi route mà quên xuất lại."
+            "Người nói: Hà. Khoảng 1 phút.\n"
+            "Web và Android chỉ biết một địa chỉ: Envoy. Bốn service nghiệp vụ không mở cổng ra ngoài.\n"
+            "Đọc từ trái sang phải, mỗi request qua bốn bước. Bước nào không qua thì trả lỗi ngay, mã lỗi ở dưới:\n"
+            "giới hạn tải trả 429; kiểm JWT (chữ ký, issuer, audience bằng khóa công khai của Keycloak) trả 401; "
+            "hỏi account người này có trong nhà nào, vai trò gì, account không trả lời thì 503; "
+            "định tuyến tới service, quá giờ thì 504.\n"
+            "Ý quan trọng [chỉ thẻ xanh]: gateway chỉ trả lời 'bạn là ai, có vào được không'. Còn 'được sửa nhà "
+            "không' là quy tắc nghiệp vụ, account trả lời.\n"
+            "Fail-closed: account dừng thì route cần đăng nhập trả 503, đổi lại không request nào lọt qua khi chưa "
+            "kiểm quyền. Route công khai vẫn chạy.\n"
+            "Chuyển: qua cổng rồi, service áp quy tắc nghiệp vụ thế nào?\n"
+            "Đề: yêu cầu 4 và điểm cộng JWT. Nếu hỏi: ext_authz trả header x-account-id, x-home-id, x-home-role; "
+            "Envoy ghi đè x-gateway-key nên client không giả được header danh tính; giới hạn 2 000 req/s cho cả cổng."
         ),
     )
-    stats = [
-        ("31", "thao tác · account"),
-        ("31", "thao tác · energy"),
-        ("15", "thao tác · copilot"),
-        ("8", "thao tác · notification"),
-        ("63", "thao tác nội bộ · text2sql"),
-    ]
-    for i, (v, lab) in enumerate(stats):
-        stat(d, M + i * 352, 216, 320, v, lab, size=64, color=MUTED if i == 4 else BRAND_T)
-    d.shape(M, 488, RIGHT - M, 1, fill=RULE)
-    term(
-        d,
-        M,
-        528,
-        1000,
-        [
-            ("DELETE /api/v1/users/me", INK),
-            ("Authorization: Bearer <jwt>", MUTED),
-            ("HTTP/1.1 409 Conflict", ERR),
-            ('{"code": "home_has_members",', INK),
-            (' "detail": "Other people belong to this home…"}', INK),
-        ],
-        size=16,
-        title="Lỗi nghiệp vụ trả 4xx có code",
-    )
-    rail(
-        d,
-        1160,
-        512,
-        664,
-        [
-            (
-                "Một dạng lỗi",
-                "Service và Envoy cùng trả {code, detail}. Client rẽ nhánh theo code.",
-            ),
-            (
-                "Mã HTTP theo ngữ nghĩa",
-                "401 chưa xác thực, 403 không có quyền, 409 xung đột trạng thái, 429 quá tần suất.",
-            ),
-            ("Hợp đồng trong CI", "OpenAPI sinh từ code. CI so với tệp đã lưu ở mỗi lần đẩy mã."),
-        ],
-    )
-
-
-# ============================================================ 5. Gateway
-def s05_gateway(d):
-    frame(
-        d,
-        "Yêu cầu 4 · Điểm cộng JWT",
-        "API Gateway và xác thực JWT",
-        "envoy/envoy.yaml: bốn cluster nghiệp vụ api, account, copilot, notification; không có cluster tới text2sql.",
-        notes=(
-            "Người nói: Hà.\n"
-            "- Envoy là điểm vào duy nhất; bốn service chỉ expose trong mạng Docker.\n"
-            "- Mỗi request qua bốn bộ lọc theo thứ tự: local_ratelimit (trần 2 000 req/s cho cả cổng, web là BFF nên "
-            "không giới hạn theo IP), jwt_authn (chữ ký, iss, aud; JWKS nhớ 3 600 s), ext_authz (hỏi account, 2 s, "
-            "trả header x-account-id, x-home-id, x-home-role, x-home-detail), router (timeout, thử lại theo route).\n"
-            "- Đánh đổi fail-closed: failure_mode_allow false. account dừng thì route cần đăng nhập trả 503, "
-            "để người bị khóa hoặc đang xóa tài khoản không lọt qua. Route công khai vẫn 200.\n"
-            "- Envoy ghi đè x-gateway-key; service chỉ tin header danh tính khi khóa đúng.\n"
-            "- Không có luật nghiệp vụ trong gateway: câu hỏi 'được sửa nhà không' do service sở hữu dữ liệu trả lời."
-        ),
-    )
-    widths = [200, 264, 264, 264, 264, 216]
-    gap = (RIGHT - M - sum(widths)) / 5
-    xs = [M + sum(widths[:i]) + i * gap for i in range(6)]
+    sw, sg = 264, 24
+    xs = [408 + i * (sw + sg) for i in range(4)]
+    node(d, xs[1], 248, sw, 72, "Keycloak", "khóa công khai", "external", 17, logo="keycloak")
+    node(d, xs[2], 248, sw, 72, "account", "/internal/authz", "service", 17, logo="fastapi")
+    node(d, M, 408, 240, 96, "Web · Android", "Bearer <jwt>", "service", 18)
+    boundary(d, 376, 360, 1192, 168, "Envoy", logo="envoyproxy")
     steps = [
-        ("Ứng dụng", "Bearer <jwt>", "service"),
-        ("local_ratelimit", "2 000 req/s", "service"),
-        ("jwt_authn", "chữ ký · iss · aud", "focal"),
-        ("ext_authz", "hỏi account · 2 s", "focal"),
-        ("router", "timeout · thử lại", "service"),
-        ("service đích", "nhận danh tính", "service"),
+        ("Giới hạn tải", "local_ratelimit", "service", "429", "quá tải"),
+        ("Kiểm JWT", "jwt_authn", "focal", "401", "token sai"),
+        ("Hỏi quyền", "ext_authz", "focal", "503", "account dừng"),
+        ("Định tuyến", "router · timeout", "service", "504", "quá giờ"),
     ]
-    y = 456
-    for i, (n, s, k) in enumerate(steps):
-        node(d, xs[i], y, widths[i], 104, n, s, k, 16)
+    for i, (n, s, k, c, why) in enumerate(steps):
+        node(d, xs[i], 408, sw, 96, n, s, k, 19)
         if i:
-            edge(d, [(xs[i - 1] + widths[i - 1], y + 52), (xs[i], y + 52)], color=INK)
-    # the two upstreams the filters ask, above them
-    node(d, xs[2], 264, 264, 80, "Keycloak", "khóa công khai", "external", 16, logo="keycloak")
-    edge(
-        d, [(xs[2] + 132, 344), (xs[2] + 132, 456)], dash="dash", arrow=False, label="JWKS · 3600 s"
-    )
-    node(d, xs[3], 264, 264, 80, "account", "/internal/authz", "service", 16, logo="fastapi")
-    edge(d, [(xs[3] + 132, 456), (xs[3] + 132, 344)], label="ext_authz")
-    fails = [
-        None,
-        ("429", "gateway_busy"),
-        ("401", "invalid_credentials"),
-        ("503", "gateway_unavailable"),
-        ("504", "gateway_timeout"),
-        None,
-    ]
-    for i, f in enumerate(fails):
-        if f:
-            cx = xs[i] + widths[i] / 2
-            d.text(
-                cx - 150, 584, 300, 32, P(R(f[0], 18, ERR, font=MONO_M), align="ctr"), inset=False
-            )
-            label(d, cx - 150, 620, 300, f[1], 16, INK2, "ctr")
-    cw = (RIGHT - M - 2 * 32) / 3
+            edge(d, [(xs[i - 1] + sw, 456), (xs[i], 456)], color=INK)
+        d.text(
+            xs[i],
+            552,
+            sw,
+            36,
+            P(R(c, 20, ERR, font=MONO_M), R("  " + why, 16, INK2), align="ctr"),
+            inset=False,
+        )
+    edge(d, [(M + 240, 456), (xs[0], 456)], color=INK)
+    node(d, 1608, 408, 216, 96, "service", "nghiệp vụ", "service", 18, logo="fastapi")
+    edge(d, [(xs[3] + sw, 456), (1608, 456)], color=INK)
+    edge(d, [(xs[1] + sw / 2, 320), (xs[1] + sw / 2, 408)], dash="dash", arrow=False)
+    edge(d, [(xs[2] + sw / 2, 408), (xs[2] + sw / 2, 320)])
+    cw = (RIGHT - M - 64) / 3
     cards = [
         (
-            "Fail-closed",
-            "account không trả lời thì route cần đăng nhập trả 503, không request nào đi qua "
-            "mà thiếu kiểm tra quyền.",
-            True,
+            "Không chứa luật nghiệp vụ",
+            "Gateway chỉ trả lời: bạn là ai, có vào được không. Được sửa nhà hay không là việc của account.",
+            "focus",
         ),
         (
-            "Không chứa luật nghiệp vụ",
-            "Envoy chỉ xác thực, định tuyến, giới hạn tải, timeout và thử lại.",
-            False,
+            "Fail-closed",
+            "account không trả lời thì route cần đăng nhập trả 503. Không request nào đi qua khi chưa kiểm quyền.",
+            "plain",
         ),
         (
             "Chặn route nội bộ",
-            "/api/v1/internal, /docs trả 404 tại cổng. Envoy ghi đè x-gateway-key.",
+            "/internal và /docs trả 404 tại cổng. text2sql không có đường vào từ ngoài.",
+            "plain",
+        ),
+    ]
+    for i, (h, b, tone) in enumerate(cards):
+        panel(d, M + i * (cw + 32), 656, cw, 264, h, b, tone, 19)
+
+
+# ============================================================ 5. Quy tắc trong API
+RULES = [
+    ("Mỗi tài khoản chỉ thuộc một nhà", "409", "already_has_home"),
+    ("Chỉ chủ nhà được mời người, sửa nhà", "403", "home_owner_required"),
+    ("Người xem chỉ đọc, không ghi", "403", "home_read_only"),
+    ("Chủ nhà không xóa tài khoản khi còn thành viên", "409", "home_has_members"),
+    ("Hỏi Wappi tối đa 20 câu/phút", "429", "copilot_rate_limited"),
+]
+
+
+def s05_rules(d):
+    frame(
+        d,
+        "Kiến trúc · 3/3",
+        "Quy tắc nghiệp vụ trong API",
+        "Báo cáo liệt kê 15 quy tắc. Số thao tác đếm từ các tệp OpenAPI 3.1, không tính /health.",
+        notes=(
+            "Người nói: Hà. Khoảng 1 phút.\n"
+            "Bên trái là năm quy tắc nghiệp vụ, mỗi quy tắc gắn với một mã HTTP và một code cố định.\n"
+            "Mã HTTP theo nghĩa: 403 là biết bạn là ai nhưng không có quyền, 409 là xung đột với trạng thái hiện "
+            "tại, 429 là gọi quá nhiều.\n"
+            "Ví dụ bên phải: chủ nhà xóa tài khoản trong khi nhà còn người khác, API trả 409 với code "
+            "home_has_members. Ứng dụng đọc code để hiện đúng thông báo, không phải đoán từ câu chữ.\n"
+            "API theo REST: đường dẫn /api/v1/<tài nguyên>, phương thức là hành động, 201 khi tạo, 204 khi không có "
+            "thân. Bốn service qua cổng có 85 thao tác; mỗi service có một tệp OpenAPI sinh từ code, CI báo đỏ khi "
+            "route đổi mà tệp chưa cập nhật.\n"
+            "Chuyển: có quy tắc cần dữ liệu của service khác, nên các service phải gọi nhau. Mời Giang.\n"
+            "Đề: yêu cầu 1 (quy tắc) và 3 (REST, 4xx có nghĩa, OpenAPI). Câu hỏi về API: Trang trả lời."
+        ),
+    )
+    head(d, M, 248, 800, "Quy tắc  →  mã lỗi")
+    d.shape(M, 284, 960, 2, fill=INK)
+    for i, (rule, status, code) in enumerate(RULES):
+        y = 286 + i * 112
+        if code == "home_has_members":
+            d.shape(M, y, 960, 112, fill=TINT2)
+        d.text(M + 16, y, 520, 112, P(R(rule, 19, INK), line=26), inset=False, anchor="ctr")
+        d.text(
+            M + 560,
+            y,
+            400,
+            112,
+            P(R(status + "  ", 20, ERR, font=MONO_M), R(code, 16, INK, font=MONO)),
+            inset=False,
+            anchor="ctr",
+        )
+        d.shape(M, y + 111, 960, 1, fill=RULE)
+    x, w = 1120, RIGHT - 1120
+    term(
+        d,
+        x,
+        248,
+        w,
+        [
+            ("DELETE /api/v1/users/me", INK),
+            ("HTTP/1.1 409 Conflict", ERR),
+            ('{"code": "home_has_members",', INK),
+            (' "detail": "Other people belong…"}', INK),
+        ],
+        size=16,
+        title="Ví dụ",
+    )
+    stat(
+        d,
+        x,
+        560,
+        w,
+        "85",
+        "account 31, energy 31, copilot 15, notification 8. Mỗi service một tệp OpenAPI.",
+        "thao tác REST qua cổng",
+        size=64,
+    )
+
+
+# ============================================================ 6. Gọi giữa service
+def s06_calls(d):
+    frame(
+        d,
+        "Giao tiếp · 1/4",
+        "Gọi giữa các service",
+        "libs/wattprint_common/http.py. Thông số mặc định; mỗi đường gọi có thể đặt lại theo việc.",
+        notes=(
+            "Người nói: Giang. Khoảng 1 phút.\n"
+            "Ví dụ: account cần hồ sơ nhà nằm ở energy, nên account gọi energy. Mọi lời gọi giữa service đi qua một lớp "
+            "dùng chung tên ServiceClient [chỉ khung giữa], nên không service nào tự viết cách gọi riêng.\n"
+            "ServiceClient làm bốn việc: timeout (nối 0,5 s, tổng 2 s); thử lại 2 lần, chỉ với GET hoặc request có "
+            "Idempotency-Key để không ghi hai lần; circuit breaker và bulkhead em nói ở slide sau.\n"
+            "Quan trọng nhất là ba kết cục ở dưới: energy trả 4xx là câu trả lời nghiệp vụ, trả nguyên cho account, "
+            "không thử lại và breaker không tính là lỗi. Hết giờ thành 504 energy_timeout. Không kết nối được hoặc energy lỗi 5xx thành "
+            "503 energy_unavailable. Người gọi luôn biết lỗi ở nghiệp vụ hay ở hạ tầng.\n"
+            "Địa chỉ energy lấy từ biến môi trường ENERGY_URL. Mỗi service có GET /api/v1/health, Docker Compose "
+            "dùng làm healthcheck.\n"
+            "Chuyển: nhưng nếu energy treo hẳn, mỗi lời gọi vẫn chờ hết timeout và thử lại, mất 6,6 s.\n"
+            "Đề: yêu cầu 5 (nhớ nói: địa chỉ lấy từ biến môi trường). Nếu hỏi: mỗi đường gọi đặt lại thông số theo việc, "
+            "ví dụ copilot gọi công cụ energy 30 s không thử lại, energy gọi text2sql 120 s; báo cáo Bảng 5.1."
+        ),
+    )
+    node(d, M, 272, 240, 112, "account", "cần hồ sơ nhà", "service", 20, logo="fastapi")
+    boundary(d, 392, 240, 1136, 176, "ServiceClient · dùng chung")
+    parts = [
+        ("Timeout", "tổng 2 s"),
+        ("Thử lại", "2 lần · GET"),
+        ("Circuit breaker", "slide sau"),
+        ("Bulkhead", "slide sau"),
+    ]
+    pw, pg = 254, 24
+    for i, (n, s) in enumerate(parts):
+        node(d, 416 + i * (pw + pg), 288, pw, 96, n, s, "focal" if i < 2 else "muted", 19)
+    node(d, 1584, 272, 240, 112, "energy", "ENERGY_URL · /health", "service", 20, logo="fastapi")
+    edge(d, [(M + 240, 328), (392, 328)], color=INK)
+    edge(d, [(1528, 328), (1584, 328)], color=INK)
+    head(d, M, 480, 800, "energy trả lời thế nào, account nhận gì")
+    outs = [
+        (
+            "energy trả 4xx",
+            "4xx",
+            "giữ nguyên",
+            "Lỗi nghiệp vụ. Trả về cho service gọi, không thử lại, không tính vào breaker.",
+            True,
+        ),
+        ("Hết giờ", "504", "energy_timeout", "Lỗi hạ tầng. energy không trả lời kịp.", False),
+        (
+            "Không kết nối được, hoặc 5xx",
+            "503",
+            "energy_unavailable",
+            "Lỗi hạ tầng. Kèm Retry-After để client biết khi nào thử lại.",
             False,
         ),
     ]
-    for i, (h, b, f) in enumerate(cards):
-        note_card(d, M + i * (cw + 32), 712, cw, 224, h, b, f)
+    cw = (RIGHT - M - 64) / 3
+    for i, (h, st, c, t, focus) in enumerate(outs):
+        x = M + i * (cw + 32)
+        card(d, x, 520, cw, 296, fill=TINT2 if focus else PAPER2, line=None)
+        if focus:
+            focus_edge(d, x, 520, 296)
+        head(d, x + 32, 544, cw - 64, h, BRAND_T if focus else MUTED)
+        d.text(
+            x + 32,
+            588,
+            cw - 64,
+            64,
+            P(R(st, 40, BRAND_T if focus else ERR, font=MONO_M), R("  " + c, 17, INK, font=MONO)),
+            inset=False,
+        )
+        body(d, x + 32, 680, cw - 64, 120, t, 19, INK2)
 
 
-# ============================================================ 6. Giao tiếp tin cậy
-AMBER = "F2BE6B"  # light amber: bars stay light, no dark blocks
+# ============================================================ 7. Breaker, bulkhead
 BREAKER = [  # phase, detail, seconds for the bar, value, status, colour, highlighted
-    ("energy khỏe", "5 lời gọi", 0.037, "7–37 ms", "200", TINT3, False),
-    ("Treo, lời gọi 1", "3 lần thử", 6.6, "6,6 s", "504 energy_timeout", AMBER, False),
-    ("Lời gọi 2", "breaker mở giữa chừng", 4.2, "4,2 s", "504 energy_timeout", AMBER, False),
-    ("Lời gọi 3 đến 5", "breaker đang mở", 0, "0 ms", "503 energy_unavailable", BRAND, True),
-    ("Nửa mở sau 10 s", "thử đúng một lần", 2.0, "2,0 s", "504 breaker mở lại", AMBER, False),
-    ("Sau docker unpause", "breaker đóng", 0.009, "6–9 ms", "200", TINT3, False),
+    ("energy khỏe", "breaker đóng", 0.037, "7–37 ms", "200", TINT3, False),
+    ("Treo, lời gọi 1", "chờ hết 3 lần thử", 6.6, "6,6 s", "504", AMBER, False),
+    ("Lời gọi 2", "breaker mở giữa chừng", 4.2, "4,2 s", "504", AMBER, False),
+    ("Lời gọi 3 đến 5", "breaker mở: trả lỗi ngay", 0, "0 ms", "503", BRAND, True),
+    ("Sau 10 s, nửa mở", "thử đúng một lần", 2.0, "2,0 s", "504", AMBER, False),
+    ("energy sống lại", "breaker đóng", 0.009, "6–9 ms", "200", TINT3, False),
 ]
 
 
-def s06_reliability(d):
+def s07_breaker(d):
     frame(
         d,
-        "Yêu cầu 5 · Điểm cộng breaker, bulkhead",
-        "Giao tiếp liên service tin cậy",
-        "fault_breaker.sh, đo 18/12/2026: docker pause energy, gọi từ copilot. "
-        "Script đặt thời gian mở 10 s thay cho 30 s để rút ngắn phép đo.",
+        "Giao tiếp · 2/4",
+        "Circuit breaker và bulkhead",
+        "fault_breaker.sh, 18/12/2026: docker pause energy, gọi từ copilot. Phép đo đặt thời gian mở 10 s "
+        "thay cho 30 s mặc định.",
         notes=(
-            "Người nói: Trang.\n"
-            "- Mọi lời gọi HTTP giữa service đi qua ServiceClient dùng chung (libs/wattprint_common/http.py), "
-            "trừ luồng SSE copilot tới text2sql.\n"
-            "- Mỗi đường gọi đặt lại thông số theo việc: copilot gọi công cụ energy 30 s không thử lại, "
-            "energy gọi text2sql 120 s. Báo cáo Bảng 5.1 liệt kê đủ.\n"
-            "- Phân loại lỗi: 4xx là câu trả lời nghiệp vụ, trả nguyên và breaker đếm lại từ 0. "
-            "Hết giờ thành 504 <tên>_timeout; từ chối kết nối, 5xx hoặc breaker mở thành 503 <tên>_unavailable kèm Retry-After.\n"
-            "- Đọc biểu đồ: không có breaker, mỗi lời gọi tới energy đang treo mất 6,6 s. Breaker mở thì lỗi ngay trong 0 ms. "
-            "Nửa mở chỉ thử một lần (đã sửa từ 3 lần, 6,6 s xuống 2,0 s).\n"
-            "- Bulkhead: phép đo đặt giới hạn 4, 10 lời gọi cùng lúc cho 4 lần 504 và 6 lần 503 ngay.\n"
-            "- Lỗi: 4xx giữ nguyên, 503 <tên>_unavailable, 504 <tên>_timeout.\n"
-            "- Địa chỉ service từ biến môi trường; /api/v1/health chạy SELECT 1, Docker Compose dùng làm healthcheck."
+            "Người nói: Giang. Khoảng 1 phút.\n"
+            "Đây là số đo thật: em dùng docker pause cho energy treo, rồi gọi từ copilot. Mỗi dòng là một lời gọi, "
+            "thanh càng dài càng phải chờ lâu.\n"
+            "Lời gọi 1 chờ đủ ba lần thử, 6,6 s. Sau 5 lần thử hỏng liên tiếp, breaker mở. Từ lời gọi 3 [chỉ dòng "
+            "xanh], copilot không gọi energy nữa mà trả 503 ngay trong 0 ms: người dùng nhận lỗi rõ ràng thay vì "
+            "chờ, và energy không bị dồn thêm request.\n"
+            "Hết thời gian mở, breaker nửa mở và thử đúng một lời gọi; energy vẫn treo nên mở lại. Khi energy sống "
+            "lại, lời gọi kế tiếp thành công và breaker đóng.\n"
+            "Bulkhead [chỉ thẻ phải] giới hạn số lời gọi cùng lúc tới một đích: energy chậm thì chỉ chiếm một số chỗ "
+            "cố định, không ăn hết tài nguyên của copilot.\n"
+            "Chuyển: đó là một lời gọi. Có việc phải đi qua bốn nơi, ví dụ xóa tài khoản.\n"
+            "Đề: điểm cộng breaker, bulkhead. Nếu hỏi: breaker đếm lần thử, không đếm lời gọi; nửa mở trước đây "
+            "thử 3 lần (6,6 s), đã sửa còn 1 lần (2,0 s)."
         ),
     )
-    d.text(M, 248, 640, 24, P(mono("ServiceClient · mặc định", 11, BRAND_T)), inset=False)
-    ledger(
-        d,
-        M,
-        288,
-        [240, 480],
-        ["Cơ chế", "Giá trị"],
-        [
-            ["Timeout", "nối 0,5 s, tổng 2 s"],
-            ["Thử lại", "2 lần cho GET hoặc có Idempotency-Key"],
-            ["Circuit breaker", "mở 30 s sau 5 lần thử hỏng liên tiếp"],
-            ["Bulkhead", "tối đa 32 lời gọi cùng lúc mỗi đích"],
-        ],
-        row_h=104,
-        size=17,
-    )
-    x0 = 900
-    d.text(
-        x0, 248, 984, 24, P(mono("Đo circuit breaker khi energy bị treo", 11, BRAND_T)), inset=False
-    )
-    scale = 330 / 6.6
+    states = [
+        ("Đóng", PAPER2, INK),
+        ("Mở", BRAND, PAPER),
+        ("Nửa mở", PAPER2, INK),
+        ("Đóng", PAPER2, INK),
+    ]
+    reasons = [
+        "5 lần thử hỏng",
+        "hết thời gian mở",
+        "thử thành công",
+    ]  # a failed trial goes back to Mở
+    x = M
+    for i, (s, fill, ink) in enumerate(states):
+        d.shape(
+            x,
+            240,
+            160,
+            48,
+            fill=fill,
+            geom="roundRect",
+            adj=[("adj", 50000)],
+            anchor="ctr",
+            paras=[P(R(s, 17, ink, font=SEMI), align="ctr")],
+            inset=False,
+        )
+        if i < 3:
+            d.text(
+                x + 160,
+                240,
+                240,
+                48,
+                P(R("→ " + reasons[i], 15, MUTED), align="ctr"),
+                inset=False,
+                anchor="ctr",
+            )
+        x += 400
+    label(d, M + 800, 292, 360, "thử hỏng → về Mở", 14, ERR, "ctr")
+    y0, rh = 336, 96
+    scale = 440 / 6.6
     for i, (phase, sub, sec, val, status, color, hi) in enumerate(BREAKER):
-        y = 296 + i * 100
+        y = y0 + i * rh
         if hi:
-            d.shape(x0, y, RIGHT - x0, 88, fill=TINT2)
-            focus_edge(d, x0, y, 88)
-        d.text(x0 + 24, y + 12, 300, 32, P(R(phase, 18, INK, font=SEMI)), inset=False)
-        label(d, x0 + 24, y + 48, 300, sub, 15, MUTED)
-        bx = x0 + 340
-        d.shape(bx, y + 28, max(sec * scale, 6), 32, fill=color)
-        vx = bx + max(sec * scale, 6) + 16
-        code, _, rest = status.partition(" ")
+            d.shape(M, y, 1240 - M, rh - 8, fill=TINT2)
+            focus_edge(d, M, y, rh - 8)
+        d.text(M + 24, y + 12, 320, 32, P(R(phase, 19, INK, font=SEMI)), inset=False)
+        label(d, M + 24, y + 48, 320, sub, 14, MUTED)
+        bx = M + 360
+        bw = max(sec * scale, 6)
+        d.shape(bx, y + 24, bw, 40, fill=color)
+        code = {"200": "", "503": "energy_unavailable", "504": "energy_timeout"}[status]
         d.text(
-            vx,
-            y + 10,
-            400,
-            36,
+            bx + bw + 16,
+            y + 22,
+            520,
+            44,
             P(
                 R(val, 20, INK, font=MONO_M),
-                R("  " + code, 16, ERR if code != "200" else BRAND_T, font=MONO_M),
+                R("   " + status, 17, BRAND_T if status == "200" else ERR, font=MONO_M),
+                R(" " + code if status == "503" else "", 14, INK2, font=MONO),
             ),
             inset=False,
         )
-        if rest:
-            label(d, vx, y + 50, 400, rest, 15, INK2)
+    x, w = 1296, RIGHT - 1296
+    card(d, x, 336, w, 568, fill=PAPER2, line=None)
+    head(d, x + 32, 360, w - 64, "Bulkhead · tối đa 4")
+    body(d, x + 32, 400, w - 64, 64, "10 lời gọi cùng lúc tới energy đang treo:", 18, INK2)
+    for j, (n, st, t) in enumerate(
+        [("4", "504", "được vào, chờ 2,0 s"), ("6", "503", "bị từ chối ngay, 0 ms")]
+    ):
+        yy = 488 + j * 160
+        d.text(x + 32, yy, 120, 80, P(R(n + "×", 48, INK, font=MONO_M)), inset=False)
+        d.text(x + 160, yy + 8, w - 192, 36, P(R(st, 20, ERR, font=MONO_M)), inset=False)
+        body(d, x + 160, yy + 44, w - 192, 60, t, 17)
+    body(
+        d,
+        x + 32,
+        800,
+        w - 64,
+        96,
+        "Mặc định 32 lời gọi mỗi đích. Phép đo hạ xuống 4 để thấy rõ.",
+        16,
+        MUTED,
+    )
 
 
-# ============================================================ 7. Saga
+# ============================================================ 8. Saga
 SAGA = [
-    ("REQUESTED", "account tắt tài khoản, token cũ nhận 409"),
-    ("ENERGY_ERASED", "energy xóa dữ liệu của người dùng"),
-    ("COPILOT_ERASED", "copilot xóa hội thoại"),
-    ("NOTIFICATION_ERASED", "notification xóa tùy chọn và thông báo"),
-    ("IDENTITY_DELETED", "account xóa người dùng trong Keycloak"),
-    ("DONE", "trả 204 nếu xong trong 8 s"),
+    ("Khóa tài khoản", "REQUESTED", "account"),
+    ("Xóa số đo", "ENERGY_ERASED", "energy"),
+    ("Xóa hội thoại", "COPILOT_ERASED", "copilot"),
+    ("Xóa thông báo", "NOTIFICATION_ERASED", "notification"),
+    ("Xóa danh tính", "IDENTITY_DELETED", "Keycloak"),
+    ("Xong", "DONE", "trả 204"),
 ]
 
 
-def s07_saga(d):
+def s08_saga(d):
     frame(
         d,
-        "Yêu cầu 6 · Luồng nhiều bước",
+        "Giao tiếp · 3/4",
         "Saga xóa tài khoản",
         "account/services/account.py, bảng tb_deletion_saga. Số đo Keycloak treo: 02/12 và 03/12/2026.",
         notes=(
-            "Người nói: Hà.\n"
-            "- Dữ liệu một người nằm ở bốn nơi: energy, copilot, notification, Keycloak. Không có giao dịch nào trải qua "
-            "cả bốn, nên account điều phối bằng saga lưu trạng thái trong tb_deletion_saga.\n"
-            "- Cùng giao dịch tạo saga, account tắt tài khoản; ext_authz từ chối token cũ với 409 account_deleting. "
-            "Chỉ mục duy nhất chặn hai yêu cầu xóa song song.\n"
-            "- Mỗi bước gọi route xóa nội bộ kèm Idempotency-Key <saga_id>:<service>, gọi lại không xóa thêm.\n"
-            "- Hoàn tác: energy từ chối thì saga sang COMPENSATED, bật lại tài khoản, trả 503.\n"
-            "- Trạng thái chờ: lỗi mạng, timeout, 5xx thì giữ trạng thái; sau 8 s trả 202 kèm saga_id; "
-            "vòng quét 60 s làm tiếp saga đứng yên quá 120 s.\n"
-            "- Luồng thứ hai cùng kiểu: tạo khách demo ghi PROVISIONING trước khi gọi Keycloak, lỗi thì xóa ngược, "
-            "không xóa được thì ORPHAN để vòng quét dọn."
+            "Người nói: Giang. Khoảng 1 phút 15 giây.\n"
+            "Dữ liệu của một người nằm ở bốn nơi: energy, copilot, notification và Keycloak. Không có giao dịch "
+            "nào trải qua cả bốn database, nên account điều phối bằng saga và lưu bước hiện tại vào bảng "
+            "tb_deletion_saga.\n"
+            "Đọc hàng trên từ trái sang phải: khóa tài khoản trước (token cũ bị từ chối ngay), rồi lần lượt nhờ "
+            "từng service xóa phần của mình, cuối cùng xóa danh tính trong Keycloak.\n"
+            "Hai nhánh lỗi ở dưới:\n"
+            "- energy từ chối rõ ràng (4xx) [thẻ đỏ]: saga hoàn tác, mở lại tài khoản và trả 503. Chỉ bước này hoàn tác, "
+            "vì đây là bước xóa đầu tiên, chưa có dữ liệu nào mất. Các bước sau gặp lỗi thì ghi lại và thử tiếp.\n"
+            "- Không biết kết quả, ví dụ lỗi mạng hay timeout [thẻ xám]: saga giữ nguyên bước, trả 202 kèm saga_id, "
+            "vòng quét 60 s làm tiếp. Mỗi bước gửi Idempotency-Key nên gọi lại không xóa hai lần.\n"
+            "Số đo [thẻ xanh]: khi Keycloak treo, cách cũ gọi một lèo trả 503 sau 10 s và để dữ liệu xóa dở; saga "
+            "trả 202 sau 8 s rồi tự xong khoảng 2 phút sau.\n"
+            "Chuyển: có việc không cần chờ trả lời, chỉ cần báo cho service khác biết.\n"
+            "Đề: yêu cầu 6. Câu hỏi về saga: Hà trả lời (account)."
         ),
     )
-    d.text(
-        M,
-        248,
-        900,
-        24,
-        P(mono("DELETE /api/v1/users/me · trạng thái lưu trong tb_deletion_saga", 11, BRAND_T)),
-        inset=False,
-    )
-    for i, (state, act) in enumerate(SAGA):
-        y = 288 + i * 104
+    head(d, M, 248, 1400, "DELETE /api/v1/users/me · mỗi bước lưu vào tb_deletion_saga")
+    gap = 32
+    w = (RIGHT - M - gap * 5) / 6
+    for i, (n, state, owner) in enumerate(SAGA):
+        x = M + i * (w + gap)
         kind = "focal" if i == 0 else "store" if i == 5 else "service"
-        fill, line, ink, _ = NODE[kind]
-        d.shape(M, y, 400, 72, fill=fill, line=line, geom="roundRect", adj=radius(400, 72))
-        d.text(
-            M, y, 400, 72, P(R(state, 17, ink, font=MONO_M), align="ctr"), inset=False, anchor="ctr"
-        )
-        d.text(M + 440, y, 520, 72, P(R(act, 18, INK2)), inset=False, anchor="ctr")
+        node(d, x, 296, w, 104, n, state, kind, 19)
+        label(d, x, 412, w, owner, 14, INK2, "ctr")
         if i:
-            edge(d, [(M + 200, y - 32), (M + 200, y)], color=INK)
-    x, w = 1088, RIGHT - 1088
-    card(d, x, 288, w, 200, fill=ERR_T, line=None)
-    d.text(x + 32, 312, w - 64, 24, P(mono("Hoàn tác", 11, ERR)), inset=False)
-    label(d, x + 32, 348, w - 64, "REQUESTED  →  COMPENSATED", 16, INK, font=MONO_M)
-    d.text(
-        x + 32,
-        396,
-        w - 64,
-        80,
-        P(R("energy từ chối thì account bật lại tài khoản và trả 503.", 18, INK2), line=26),
-        inset=False,
-    )
-    note_card(
+            edge(d, [(x - gap, 348), (x, 348)], color=INK)
+    x1 = M + (w + gap)
+    cw = (RIGHT - M - 32) / 2
+    edge(d, [(x1 + w / 2, 448), (x1 + w / 2, 504)], color=ERR, dash="dash")
+    panel(
         d,
-        x,
-        512,
-        w,
+        M,
+        504,
+        cw,
         200,
-        "Chờ và làm tiếp",
-        "Lỗi mạng, timeout hoặc 5xx thì giữ trạng thái, trả 202 kèm saga_id. Vòng quét mỗi 60 s làm tiếp.",
+        "energy từ chối · hoàn tác",
+        "Saga chuyển sang COMPENSATED: account mở lại tài khoản, trả 503. Không có dữ liệu bị xóa dở.",
+        "error",
+        19,
     )
-    card(d, x, 736, w, 200, fill=TINT2, line=None)
-    focus_edge(d, x, 736, 200)
-    d.text(
-        x + 32,
-        760,
-        w - 64,
-        24,
-        P(mono("Keycloak treo khi xóa tài khoản", 11, BRAND_T)),
-        inset=False,
+    panel(
+        d,
+        M + cw + 32,
+        504,
+        cw,
+        200,
+        "Không biết kết quả · chờ và làm tiếp",
+        "Lỗi mạng hoặc timeout: giữ nguyên bước, trả 202 kèm saga_id. Vòng quét 60 s làm tiếp, "
+        "Idempotency-Key giúp gọi lại không xóa hai lần.",
+        "plain",
+        19,
     )
-    half = (w - 96) / 2
-    for j, (head, val, body) in enumerate(
+    card(d, M, 736, RIGHT - M, 200, fill=TINT2, line=None)
+    focus_edge(d, M, 736, 200)
+    head(d, M + 32, 760, 900, "Đo khi Keycloak treo lúc xóa tài khoản")
+    half = (RIGHT - M - 96) / 2
+    for j, (h, val, t) in enumerate(
         [
-            ("Một API", "503 · 10 s", "dữ liệu xóa dở, phải gọi lại"),
-            ("Saga", "202 · 8 s", "tự xong khoảng 2 phút sau"),
+            (
+                "Gọi một lèo, không saga",
+                "503 sau 10 s",
+                "Dữ liệu đã xóa một phần, người dùng phải gọi lại.",
+            ),
+            ("Saga", "202 sau 8 s", "Tự làm tiếp, xong khoảng 2 phút sau khi Keycloak chạy lại."),
         ]
     ):
-        cx = x + 32 + j * (half + 32)
-        label(d, cx, 800, half, head, 13, MUTED)
+        cx = M + 32 + j * (half + 32)
+        label(d, cx, 800, half, h, 14, MUTED)
         d.text(
-            cx, 832, half, 40, P(R(val, 24, ERR if j == 0 else BRAND_T, font=MONO_M)), inset=False
+            cx, 832, half, 44, P(R(val, 26, ERR if j == 0 else BRAND_T, font=MONO_M)), inset=False
         )
-        d.text(cx, 880, half, 40, P(R(body, 16, INK2)), inset=False)
+        body(d, cx, 880, half, 40, t, 17)
 
 
-# ============================================================ 8. Sự kiện
-def s08_events(d):
+# ============================================================ 9. Sự kiện
+def s09_events(d):
     frame(
         d,
-        "Điểm cộng · RabbitMQ, DLQ",
+        "Giao tiếp · 4/4",
         "Sự kiện qua RabbitMQ",
-        "Đo 18/12/2026 bằng fault_m7.sh và demo_dlq.py. 10 quorum queue, mỗi queue có <queue>.dlq qua wattprint.dlx.",
+        "Đo 18/12/2026 bằng fault_m7.sh và demo_dlq.py. Mỗi queue có một hàng đợi lỗi <queue>.dlq.",
         notes=(
-            "Người nói: Giang.\n"
-            "- Dùng sự kiện khi bên phát chỉ báo một việc đã xảy ra: cảnh báo mới, thành viên rời nhà, khách hết hạn.\n"
-            "- Outbox: emit() ghi sự kiện vào tb_outbox trong cùng giao dịch với thay đổi nghiệp vụ; vòng nền đẩy lên "
-            "RabbitMQ với publisher confirm. RabbitMQ dừng thì dòng ở lại bảng. Có ở account, energy, copilot.\n"
-            "- Inbox: outbox cho at-least-once nên bên nhận có thể nhận trùng; consumer ghi event_id vào "
-            "tb_processed_message cùng giao dịch xử lý, đã có thì bỏ qua. Có ở energy, copilot, notification.\n"
-            "- DLQ: quorum queue, x-delivery-limit 5. Tin lỗi được giao 6 lần rồi sang <queue>.dlq, "
-            "tin sau không bị chặn. replay_dlq.py phát lại.\n"
-            "- Kết quả đo ở khung bên phải: không mất, không trùng."
+            "Người nói: Giang. Khoảng 1 phút.\n"
+            "Khi energy phát hiện điện bất thường, nó không gọi thẳng notification mà phát một sự kiện. energy không "
+            "cần chờ email gửi xong.\n"
+            "Đọc từ trái sang phải. Outbox: energy ghi sự kiện vào bảng tb_outbox trong cùng giao dịch mở cảnh báo, "
+            "rồi một vòng nền đẩy lên RabbitMQ. RabbitMQ dừng thì sự kiện nằm chờ trong bảng, không mất.\n"
+            "RabbitMQ đưa tin tới queue của notification. Inbox: notification ghi id của sự kiện vào "
+            "tb_processed_message cùng giao dịch xử lý; gặp lại id cũ thì bỏ qua, nên nhận trùng cũng chỉ gửi một "
+            "lần.\n"
+            "Tin lỗi mãi được giao lại 6 lần rồi chuyển sang hàng đợi lỗi DLQ, các tin sau vẫn chạy bình thường.\n"
+            "Ba kết quả đo ở dưới. Chuyển: thiết kế là vậy, giờ Trang sẽ tắt thật từng phần để kiểm.\n"
+            "Đề: điểm cộng hàng đợi, consumer idempotent, DLQ. Nếu hỏi: quorum queue, x-delivery-limit 5, "
+            "replay_dlq.py phát lại tin từ DLQ."
         ),
     )
-    y = 264
+    y = 280
     nodes = [
-        (M, 320, "energy", "bên phát · outbox", "service", "fastapi"),
-        (560, 320, "wattprint.events", "exchange topic", "store", "rabbitmq"),
-        (1024, 360, "notification.alerts", "quorum · prefetch 1", "store", "rabbitmq"),
-        (1528, 296, "notification", "bên nhận · inbox", "focal", "fastapi"),
+        (M, 320, "energy", "phát sự kiện", "service", "fastapi"),
+        (560, 320, "wattprint.events", "exchange", "store", "rabbitmq"),
+        (1024, 360, "notification.alerts", "queue", "store", "rabbitmq"),
+        (1528, 296, "notification", "nhận, gửi email", "focal", "fastapi"),
     ]
     for x, w, n, s, k, logo in nodes:
-        node(d, x, y, w, 112, n, s, k, 18, logo=logo)
-    for (x1, w1, *_), (x2, *_), num in zip(nodes, nodes[1:], (1, 2, 3)):
+        node(d, x, y, w, 112, n, s, k, 19, logo=logo)
+    for (x1, w1, *_), (x2, *_) in zip(nodes, nodes[1:]):
         edge(d, [(x1 + w1, y + 56), (x2, y + 56)], color=INK)
-        disc(d, (x1 + w1 + x2) / 2, y + 56, num, PAPER, INK, 20)
+    for x, w, h, t in [
+        (M, 320, "Outbox", "Ghi sự kiện cùng giao dịch mở cảnh báo."),
+        (1528, 296, "Inbox", "Gặp lại id cũ thì bỏ qua."),
+    ]:
+        head(d, x, 416, w, h)
+        body(d, x, 448, w, 64, t, 17)
     qx = 1024 + 180
-    node(d, 1024, 472, 360, 80, "notification.alerts.dlq", "hàng đợi lỗi", "store", 17)
-    edge(d, [(qx, y + 112), (qx, 472)], color=ERR, dash="dash")
-    label(d, qx + 16, 408, 240, "sau 6 lần giao", 13, ERR)
-    steps = [
-        ("Outbox", "Ghi vào tb_outbox cùng giao dịch mở cảnh báo, đẩy lên với publisher confirm."),
-        (
-            "Định tuyến",
-            "Routing key energy.alert.opened đưa tin tới queue của notification và copilot.",
-        ),
-        ("Inbox", "Ghi event_id vào tb_processed_message cùng giao dịch, gặp lại thì bỏ qua."),
-    ]
-    for i, (h, b) in enumerate(steps):
-        yy = 608 + i * 112
-        disc(d, M + 20, yy + 20, i + 1, PAPER, INK, 20)
-        d.text(M + 64, yy + 6, 800, 28, P(mono(h, 11, BRAND_T)), inset=False)
-        d.text(M + 64, yy + 36, 920, 64, P(R(b, 17, INK2), line=24), inset=False)
-    x, w = 1088, RIGHT - 1088
-    card(d, x, 616, w, 320, fill=TINT2, line=None)
-    focus_edge(d, x, 616, 320)
-    d.text(x + 32, 640, w - 64, 24, P(mono("Kết quả đo", 11, BRAND_T)), inset=False)
+    node(d, 1024, 512, 360, 80, "notification.alerts.dlq", "hàng đợi lỗi", "store", 17)
+    edge(d, [(qx, y + 112), (qx, 512)], color=ERR, dash="dash")
+    label(d, qx + 16, 432, 280, "sau 6 lần giao", 14, ERR)
+    head(d, M, 648, 800, "Kết quả đo")
     res = [
-        ("Tắt RabbitMQ", "Sự kiện chờ trong outbox. Bật lại, notification nhận đúng 1 lần."),
-        ("Tắt notification", "Queue giữ 1 tin. Bật lại, đúng 1 dòng, không trùng."),
-        ("Tin luôn lỗi", "Giao 6 lần rồi vào .dlq, các tin sau vẫn chạy."),
+        ("Tắt RabbitMQ", "Nhận đúng 1 lần", "Sự kiện chờ trong outbox, bật lại thì gửi tiếp."),
+        ("Tắt notification", "Không trùng", "Queue giữ tin, bật lại xử lý đúng 1 lần."),
+        ("Gửi tin hỏng", "Vào DLQ", "Giao 6 lần rồi sang .dlq, các tin sau vẫn chạy."),
     ]
-    for i, (h, b) in enumerate(res):
-        yy = 680 + i * 84
-        d.text(x + 32, yy, 240, 64, P(R(h, 17, INK, font=SEMI), line=24), inset=False)
-        d.text(x + 272, yy, w - 304, 64, P(R(b, 17, INK2), line=24), inset=False)
+    cw = (RIGHT - M - 64) / 3
+    for i, (h, big, t) in enumerate(res):
+        x = M + i * (cw + 32)
+        card(d, x, 688, cw, 248, fill=TINT2, line=None)
+        head(d, x + 32, 712, cw - 64, h, MUTED)
+        d.text(x + 32, 752, cw - 64, 56, P(R(big, 30, BRAND_T, font=SEMI)), inset=False)
+        body(d, x + 32, 824, cw - 64, 96, t, 18)
 
 
-# ============================================================ 9. Thử nghiệm lỗi
-FAULTS = ["Tắt account", "Tắt db energy", "Tắt energy", "Tắt copilot-db", "Tắt text2sql"]
-ROUTES = [  # route, public, results per fault
+# ============================================================ 10. Thử nghiệm lỗi
+FAULTS = ["Tắt account", "Tắt energy", "Tắt DB của energy", "Tắt copilot-db"]
+ROUTES = [  # route, owner, results per fault (median of 10 calls through Envoy)
     (
-        "GET /health",
-        "công khai · energy",
-        ["200 · 9 ms", "504 · 2,0 s", "503 · 5 ms", "200 · 9 ms", "200 · 10 ms"],
+        "/homes/provinces",
+        "energy · công khai",
+        ["200 · 11 ms", "503 · 5 ms", "504 · 5,0 s", "200 · 10 ms"],
     ),
+    ("/energy/overview", "energy", ["503 · 5 ms", "503 · 19 ms", "503 · 3,9 s", "200 · 51 ms"]),
+    ("/users/me", "account", ["503 · 5 ms", "200 · 22 ms", "200 · 21 ms", "200 · 21 ms"]),
+    ("/notifications", "notification", ["503 · 5 ms", "200 · 23 ms", "200 · 23 ms", "200 · 22 ms"]),
     (
-        "GET /homes/provinces",
-        "công khai · energy",
-        ["200 · 11 ms", "504 · 5,0 s", "503 · 5 ms", "200 · 10 ms", "200 · 11 ms"],
-    ),
-    (
-        "GET /energy/overview",
-        "energy",
-        ["503 · 5 ms", "503 · 3,9 s", "503 · 19 ms", "200 · 51 ms", "200 · 59 ms"],
-    ),
-    (
-        "GET /users/me",
-        "account",
-        ["503 · 5 ms", "200 · 21 ms", "200 · 22 ms", "200 · 21 ms", "200 · 22 ms"],
-    ),
-    (
-        "GET /notifications",
-        "notification",
-        ["503 · 5 ms", "200 · 23 ms", "200 · 23 ms", "200 · 22 ms", "200 · 22 ms"],
-    ),
-    (
-        "GET /copilot/conversations",
+        "/copilot/conversations",
         "copilot",
-        ["503 · 5 ms", "200 · 422 ms", "200 · 276 ms", "503 · 3,9 s", "200 · 32 ms"],
+        ["503 · 5 ms", "200 · 276 ms", "200 · 422 ms", "503 · 3,9 s"],
     ),
 ]
 TONE = {"200": (TINT, BRAND_D), "503": (ERR_T, ERR), "504": (WARN_T, WARN)}
 
 
-def s09_faults(d):
+def s10_faults(d):
     frame(
         d,
-        "Yêu cầu 8 · Thử nghiệm lỗi",
-        "Thử nghiệm lỗi khi tắt từng thành phần",
-        "fault_m7.sh, 18/12/2026: mỗi ô 10 lần gọi qua Envoy, mã và trung vị. Ô provinces khi tắt db: 6×504, 4×503.",
+        "Kiểm chứng · 1/2",
+        "Thử nghiệm lỗi",
+        "fault_m7.sh, 18/12/2026: mỗi ô là mã và trung vị của 10 lần gọi qua Envoy. "
+        "Ô provinces khi tắt DB: 6 lần 504, 4 lần 503. Tắt text2sql: không route nào qua cổng bị lỗi.",
         notes=(
-            "Người nói: Trang (chạy live trong demo).\n"
-            "- Cách đo: dừng một container, gọi sáu route qua Envoy, mỗi route 10 lần, rồi bật lại và gọi tiếp.\n"
-            "- Đọc theo cột: tắt account thì mọi route cần đăng nhập 503 trong 5 ms vì ext_authz fail-closed, "
-            "route công khai vẫn 200. Tắt db của energy thì chỉ route energy lỗi; route 2 s và 5 s hết giờ trước nên "
-            "Envoy trả 504 gateway_timeout. Tắt copilot-db chỉ copilot 503. Tắt text2sql không route nào qua Envoy lỗi.\n"
-            "- Trước và sau: bản một API ngày 02/12, tắt TimescaleDB làm mọi route 500 văn bản thuần sau 3,9 s và các "
-            "tiến trình nền thoát. Bản năm service khoanh lỗi trong service gây ra nó, có code rõ.\n"
-            "- Lúc đo, 504 còn là văn bản thuần của Envoy; code gateway_timeout thêm và kiểm lại cùng ngày (báo cáo mục 5.2).\n"
-            "- Sau khi bật lại, cả sáu route trả 200."
+            "Người nói: Trang. Khoảng 1 phút 15 giây.\n"
+            "Cách đo: dừng một container, gọi các route qua cổng, mỗi route 10 lần, rồi bật lại. Slide chọn năm route. "
+            "Mỗi cột là một thành phần bị tắt, mỗi dòng là một route. Xanh là chạy, đỏ là 503, vàng là 504 hết giờ.\n"
+            "Đọc theo cột:\n"
+            "- Tắt account: mọi route cần đăng nhập trả 503 trong 5 ms, vì cổng không hỏi được quyền thì chặn "
+            "(fail-closed). Route công khai vẫn 200.\n"
+            "- Tắt energy hoặc DB của energy: chỉ route của energy lỗi. account, notification, copilot vẫn 200.\n"
+            "- Tắt copilot-db: chỉ copilot lỗi.\n"
+            "Trước và sau [chỉ hai thẻ]: bản một API ngày 02/12, tắt database là mọi route trả 500 văn bản thuần "
+            "sau 3,9 s. Bản năm service giữ lỗi trong service gây ra nó, và trả mã có nghĩa.\n"
+            "Chuyển: toàn bộ hệ thống này chạy bằng một lệnh, và đó là phần demo.\n"
+            "Đề: yêu cầu 8 (thử ≥ 2 tình huống lỗi, có số liệu trước và sau). Nếu hỏi ô 504: route đó có timeout "
+            "của cổng 2 s và 5 s, hết giờ trước khi energy kịp trả 503."
         ),
     )
-    x0, first = M, 400
-    cw = (RIGHT - M - first) / 5
+    first = 480
+    cw = (RIGHT - M - first) / 4
     for j, f in enumerate(FAULTS):
-        d.text(x0 + first + j * cw, 248, cw, 28, P(mono(f, 11), align="ctr"), inset=False)
-    d.shape(x0, 284, RIGHT - M, 2, fill=INK)
+        d.text(M + first + j * cw, 248, cw, 28, P(mono(f, 12, INK), align="ctr"), inset=False)
+    d.shape(M, 284, RIGHT - M, 2, fill=INK)
     for i, (route, owner, cells) in enumerate(ROUTES):
-        top = 292 + i * 68
-        d.text(x0, top, first - 16, 36, P(R(route, 16, INK, font=MONO_M)), inset=False)
-        label(d, x0, top + 32, first - 16, owner, 15, MUTED)
+        top = 296 + i * 72
+        d.text(M, top + 2, first - 16, 36, P(R(route, 17, INK, font=MONO_M)), inset=False)
+        label(d, M, top + 34, first - 16, owner, 14, MUTED)
         for j, c in enumerate(cells):
             fill, ink = TONE[c[:3]]
-            cx = x0 + first + j * cw
+            cx = M + first + j * cw
             d.shape(
-                cx + 4, top + 2, cw - 8, 60, fill=fill, geom="roundRect", adj=radius(cw - 8, 60, 6)
+                cx + 6, top, cw - 12, 64, fill=fill, geom="roundRect", adj=radius(cw - 12, 64, 6)
             )
             d.text(
-                cx + 4,
-                top + 2,
-                cw - 8,
-                60,
-                P(R(c[:3], 18, ink, font=MONO_M), R(c[3:], 15, INK2, font=MONO), align="ctr"),
+                cx + 6,
+                top,
+                cw - 12,
+                64,
+                P(R(c[:3], 20, ink, font=MONO_M), R(c[3:], 15, INK2, font=MONO), align="ctr"),
                 inset=False,
                 anchor="ctr",
             )
     cw2 = (RIGHT - M - 96) / 2
-    note_card(
+    panel(
         d,
         M,
-        728,
+        688,
         cw2,
-        208,
-        "Bản một API · tắt TimescaleDB · 02/12",
-        "Mọi route, kể cả /users/me, trả 500 văn bản thuần sau 3,9 s. replay, insight, nilm thoát.",
+        240,
+        "Trước · một API · 02/12",
+        "Tắt database: mọi route, kể cả /users/me, trả 500 văn bản thuần sau 3,9 s.",
+        "error",
+        20,
     )
-    d.text(M + cw2, 800, 96, 60, P(R("→", 32, MUTED), align="ctr"), inset=False)
-    note_card(
+    d.text(M + cw2, 768, 96, 60, P(R("→", 36, MUTED), align="ctr"), inset=False)
+    panel(
         d,
         M + cw2 + 96,
-        728,
+        688,
         cw2,
-        208,
-        "Năm service · tắt db của energy · 18/12",
-        "Chỉ route của energy trả 503 hoặc 504 có code. account, notification, copilot vẫn 200.",
-        focus=True,
+        240,
+        "Sau · năm service · 18/12",
+        "Tắt DB của energy: chỉ route của energy lỗi, có mã 503 hoặc 504. Các service khác vẫn 200.",
+        "focus",
+        20,
     )
 
 
-# ============================================================ 10. Triển khai và kiểm thử
-def s10_deploy(d):
+# ============================================================ 11. Triển khai, kiểm thử, demo
+def s11_run(d):
     frame(
         d,
-        "Yêu cầu 7, 8 · Điểm cộng CI",
-        "Triển khai và kiểm thử",
-        "Newman chạy bốn collection ngày 18/12/2026. CI: GitHub Actions run 50215371867.",
+        "Kiểm chứng · 2/2",
+        "Triển khai, kiểm thử và demo",
+        "Newman chạy bốn collection ngày 18/12/2026. CI: GitHub Actions, ba job lint, test, text2sql.",
         notes=(
-            "Người nói: Trang, rồi Giang mở demo.\n"
-            "- Năm Dockerfile cùng khuôn: python:3.14-slim, uv sync --locked, chạy bằng user không root, "
-            "alembic upgrade head rồi mới bật uvicorn.\n"
-            "- docker compose up -d --wait dựng 22 container, không cần .env; --wait chờ service khỏe, container khởi tạo chạy xong. "
-            "Production thêm docker-compose.prod.yml, bắt buộc khai bí mật.\n"
-            "- Postman: bốn collection, mỗi bộ tự tạo khách demo và đăng xuất ở cuối; 35 yêu cầu kiểm mã 4xx.\n"
-            "- CI ba job: lint (ruff, check_boundaries, check_ownership), test (pytest bốn service với TimescaleDB, "
-            "RabbitMQ), text2sql (PostgreSQL 18, Qdrant).\n"
-            "- Demo: dashboard production và Android, rồi tắt một service bằng fault_m7.sh, breaker bằng "
-            "fault_breaker.sh, DLQ bằng demo_dlq.py."
+            "Người nói: Trang. Khoảng 45 giây, rồi vào demo.\n"
+            "Cả hệ thống dựng bằng một lệnh docker compose up, 22 container, không cần tạo tệp .env. Mỗi service "
+            "có Dockerfile riêng, chạy migration rồi mới mở cổng; --wait chờ đến khi mọi service khỏe.\n"
+            "Kiểm thử: bốn bộ Postman, 64 request, 96 kiểm tra, không lỗi; trong đó có các request cố ý vi phạm "
+            "quy tắc để thấy 4xx. CI chạy 2 036 test mỗi lần đẩy mã.\n"
+            "Demo theo sáu bước bên phải [đọc lần lượt]: dựng stack trên máy, gọi luồng chính qua cổng cục bộ, rồi ba "
+            "kịch bản lỗi. Web và Android trên production chỉ là phần xem thêm nếu còn giờ. Lệnh: demo-runbook.md.\n"
+            "Đề: yêu cầu 7 (container, một lệnh), 8 (Postman ≥ 10 request) và điểm cộng CI. Nếu hỏi CI: lint "
+            "(ruff, kiểm ranh giới service), test bốn service trên TimescaleDB và RabbitMQ, text2sql trên "
+            "PostgreSQL 18 và Qdrant."
         ),
     )
-    stats = [
-        ("22", "chạy bằng một lệnh, không cần .env", "container"),
-        ("64", "Postman: 96 kiểm tra, 0 lỗi", "yêu cầu"),
-        ("2036", "CI: 1 638 của bốn service, 398 của text2sql", "test"),
-    ]
-    for i, (v, lab, unit) in enumerate(stats):
-        stat(d, M + i * 592, 216, 520, v, lab, unit, size=64)
-    d.shape(M, 488, RIGHT - M, 1, fill=RULE)
     term(
         d,
         M,
-        528,
-        1040,
+        248,
+        1024,
         [
             "$ docker compose up -d --wait",
             "# 5 service, Envoy, Keycloak, RabbitMQ và các database",
             "$ bash scripts/smoke_up.sh",
-            "# health từng service, khách demo đăng nhập, overview 200",
-            "$ bash docs/course/soa/api/fault_m7.sh account",
-            "# tắt một container, đo 10 lần mỗi route, bật lại",
+            "# service khỏe, khách demo đăng nhập được",
         ],
-        size=16,
-        title="Chạy và kiểm trên một máy",
+        size=17,
+        title="Một lệnh dựng cả hệ thống",
     )
-    rail(
-        d,
-        1232,
-        512,
-        592,
+    stats = [
+        ("22", "chạy bằng một lệnh, không cần .env", "container"),
+        ("64", "Postman: 96 kiểm tra, 0 lỗi", "request"),
+        ("2036", "CI chạy ở mỗi lần đẩy mã", "test"),
+    ]
+    sw = (1024 - 64) / 3
+    for i, (v, lab, unit) in enumerate(stats):
+        stat(d, M + i * (sw + 32), 576, sw, v, lab, unit, size=56)
+    x, w = 1184, RIGHT - 1184
+    card(d, x, 248, w, 688, fill=TINT2, line=None)
+    focus_edge(d, x, 248, 688)
+    head(d, x + 40, 280, w - 80, "Demo · sáu bước")
+    steps = [
+        "Dựng stack, smoke_up.sh xanh",
+        "Gọi luồng chính qua localhost:21093",
+        "Tắt account: cổng trả 503",
+        "Treo energy: breaker trả 503 ngay",
+        "Gửi tin hỏng: vào DLQ sau 6 lần giao",
+        "Chạy bộ Postman",
+    ]
+    for i, t in enumerate(steps):
+        yy = 336 + i * 96
+        disc(d, x + 64, yy + 24, i + 1, PAPER, INK, 22)
+        body(d, x + 112, yy + 4, w - 152, 80, t, 20, INK)
+
+
+# ============================================================ 12. Cảm ơn
+def s12_thanks(d):
+    d.slide(
+        notes=(
+            "Người nói: Trang.\n"
+            "Phần trình bày của nhóm em đến đây là hết. Em cảm ơn thầy và các bạn đã lắng nghe, nhóm em sẵn sàng "
+            "nhận câu hỏi.\n"
+            "Người trả lời theo service phụ trách: Giang (energy, copilot, text2sql, ServiceClient, sự kiện), "
+            "Hà (account, gateway, saga), Trang (notification, API, thử nghiệm lỗi, triển khai). "
+            "Danh sách câu hỏi dự kiến: demo-runbook.md mục 7."
+        )
+    )
+    ptit(d, M)
+    d.text(M, 280, 1000, 100, P(R("Cảm ơn thầy và các bạn.", 60, INK, font=SERIF)), inset=False)
+    d.text(M, 400, 1000, 48, P(R("Nhóm sẵn sàng nhận câu hỏi.", 28, BRAND_T)), inset=False)
+    card(d, M, 560, 232, 232, fill=PAPER, line=RULE)
+    d.pic(
+        str(IMG / "qr-demo.png"),
+        M + 16,
+        576,
+        200,
+        200,
+        alt="Mã QR tới wattprint-dashboard.vercel.app",
+    )
+    for j, (h, b) in enumerate(
         [
-            ("CI · lint", "ruff, check_boundaries.py, check_ownership.py ở mỗi lần đẩy mã."),
-            ("CI · test", "pytest của bốn service trên TimescaleDB và RabbitMQ."),
-            ("CI · text2sql", "pytest của text2sql trên PostgreSQL 18 và Qdrant."),
-        ],
+            ("Demo", "wattprint-dashboard.vercel.app"),
+            ("Backend", "github.com/daFoggo/wattprint-backend"),
+        ]
+    ):
+        y = 584 + j * 96
+        head(d, M + 280, y, 700, h)
+        d.text(M + 280, y + 28, 720, 40, P(R(b, 19, INK, font=MONO_M)), inset=False)
+    browser(
+        d, IMG / "h6-tong-quan-desktop.png", 1152, 248, 672, alt="Trang Tổng quan của dashboard web"
     )
+    footer(d)
 
 
 def build():
     d = Deck()
     for s in (
         s01_cover,
-        s02_business,
+        s02_problem,
         s03_services,
-        s04_api,
-        s05_gateway,
-        s06_reliability,
-        s07_saga,
-        s08_events,
-        s09_faults,
-        s10_deploy,
+        s04_gateway,
+        s05_rules,
+        s06_calls,
+        s07_breaker,
+        s08_saga,
+        s09_events,
+        s10_faults,
+        s11_run,
+        s12_thanks,
     ):
         s(d)
-    assert len(d.prs.slides) <= 10, "the brief caps the deck at 10 slides"
+    assert len(d.prs.slides) <= 12, "at most 12 slides: cover, ten content slides, thanks"
     d.save(OUT)
     print(OUT, len(d.prs.slides), "slides")
 

@@ -1,6 +1,6 @@
 # Slide bảo vệ SOA
 
-`slide-soa-wattprint.pptx`: 10 slide (đề giới hạn 10), mỗi slide ghi yêu cầu của đề trên dòng nhỏ đầu trang. Ghi chú người nói nằm trong phần notes. Số liệu lấy từ `../report`.
+`slide-soa-wattprint.pptx`: 12 slide (bìa, mười slide nội dung, cảm ơn), kể theo một mạch từ bài toán tới demo. Kịch bản, phân vai và bảng đối chiếu với đề: `docs/work/2026-12-20-soa-slides-v2/kich-ban.md`. Ghi chú người nói nằm trong phần notes. Số liệu lấy từ `../report` và `../api`.
 
 Dựng lại (cần repo `wattprint-nextjs` cạnh repo này, vì bộ vẽ `lib.py`, `ds.py` nằm ở đó):
 
