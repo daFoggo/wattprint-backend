@@ -20,48 +20,57 @@ Chia theo đoạn của câu chuyện để chỉ đổi người nói ba lần.
 
 | Đoạn | Slide | Người nói |
 | --- | --- | --- |
-| Mở đầu | 1 | Giang |
-| Bài toán và kiến trúc | 2–5 | Hà |
-| Giao tiếp và độ tin cậy | 6–9 | Giang |
-| Kiểm chứng và demo | 10–12 | Trang |
+| Mở đầu, bài toán, công nghệ | 1–3 | Giang |
+| Kiến trúc và phối hợp giữa service | 4–8 | Hà |
+| Sự kiện, kiểm chứng và demo | 9–12 | Trang |
 
 ## Từng slide
 
 | # | Tiêu đề | Ý chính (một câu) | Hình | Chuyển sang slide sau |
 | --- | --- | --- | --- | --- |
 | 1 | WattPrint | Hệ thống giúp gia đình biết điện đi vào đâu, xây bằng năm service sau một cổng API. | Bìa, ảnh web và app | "Bắt đầu từ bài toán." |
-| 2 | Bài toán và giải pháp | Chỉ thấy tổng, đo từng máy thì đắt; giải pháp là phần mềm trên công tơ tổng. | Ba cột bài toán như slide web, thẻ giải pháp, bốn màn sản phẩm thật | "Bốn khả năng này chia thành service thế nào?" |
-| 3 | Chia service theo nghiệp vụ | Mỗi service giữ một nhóm dữ liệu và một lý do tách riêng; không service nào đọc DB của service khác. | Cổng ở trên, năm cột service, mỗi cột: lý do tách, DB | "Client không gọi thẳng năm service; mọi request vào qua một cửa." |
-| 4 | API Gateway | Envoy chỉ trả lời "bạn là ai, có được vào không", còn "được làm gì" là việc của service. | Đường đi của request qua bốn bộ lọc, mã lỗi dưới mỗi bộ lọc | "Qua cổng rồi, service áp quy tắc nghiệp vụ thế nào?" |
-| 5 | Quy tắc nghiệp vụ trong API | Vi phạm quy tắc trả 4xx kèm code cố định, client rẽ nhánh theo code. | Năm quy tắc nối sang mã lỗi, một ví dụ request và response | "Có quy tắc cần dữ liệu của service khác, nên service phải gọi nhau." |
-| 6 | Gọi giữa các service | Mọi lời gọi có timeout và thử lại; lỗi nghiệp vụ trả nguyên, lỗi hạ tầng thành 503 hoặc 504. | account gọi energy qua ServiceClient (đường gọi dùng thông số mặc định), ba kết cục | "Nhưng nếu energy treo hẳn thì mỗi lời gọi vẫn chờ 6,6 s." |
-| 7 | Circuit breaker và bulkhead | Breaker mở thì lỗi trả ngay trong 0 ms thay vì chờ 6,6 s, và tự đóng khi energy sống lại. | Biểu đồ thời gian đo thật, kết quả bulkhead | "Đó là một lời gọi. Có việc phải đi qua bốn nơi." |
-| 8 | Saga xóa tài khoản | Xóa tài khoản đi qua bốn nơi; bước nào từ chối thì hoàn tác, không biết kết quả thì giữ trạng thái và làm tiếp. | Năm bước ngang, nhánh hoàn tác, nhánh chờ, số đo Keycloak treo | "Có việc không cần chờ trả lời: báo tin cho service khác." |
-| 9 | Sự kiện qua RabbitMQ | Cảnh báo đi qua hàng đợi không mất, không trùng; tin hỏng vào DLQ. | Luồng outbox, exchange, queue, inbox; ba kết quả đo | "Thiết kế là vậy; giờ tắt thật từng phần để kiểm." |
-| 10 | Thử nghiệm lỗi | Tắt một thành phần chỉ làm hỏng phần phụ thuộc nó, có code rõ; bản một API cũ hỏng toàn bộ. | Ma trận tắt-route, trước và sau | "Toàn bộ chạy bằng một lệnh, và đó là phần demo." |
-| 11 | Triển khai, kiểm thử và demo | Một lệnh dựng 22 container; Postman và CI kiểm mỗi lần đẩy mã; demo chạy trên stack cục bộ, sáu bước. | Lệnh, ba số, sáu bước demo | Vào demo |
-| 12 | Cảm ơn | | Lời cảm ơn, đường dẫn repo và demo | Hỏi đáp |
+| 2 | Bài toán và giải pháp | Chỉ thấy tổng, đo từng máy thì đắt; giải pháp là phần mềm trên công tơ tổng (NILM). | Ba cột bài toán như slide web, thẻ giải pháp, bốn màn sản phẩm thật | "Để làm bốn việc này, nhóm dùng công nghệ nào." |
+| 3 | Tech stack | Python/FastAPI cho service; Envoy, Keycloak, RabbitMQ cho hạ tầng; mỗi service một database. | Bốn cột công nghệ có phiên bản, dải client | "Các khối này ghép thành kiến trúc thế nào." |
+| 4 | Kiến trúc tổng thể | Client qua một cổng tới năm service, mỗi service một DB; text2sql chỉ gọi nội bộ; sự kiện qua RabbitMQ. | Sơ đồ toàn hệ thống, vì sao tách từ một API, ranh giới kiểm bằng CI | "Mọi request qua Envoy, nên vào cổng trước." |
+| 5 | API Gateway | Cổng xác định bạn là ai, thuộc nhà nào; được làm gì là việc của service. | Đường đi của request qua bốn bộ lọc, mã lỗi dưới mỗi bộ lọc | "Qua cổng rồi, service áp quy tắc nghiệp vụ thế nào?" |
+| 6 | Quy tắc nghiệp vụ trong API | Vi phạm quy tắc trả 4xx kèm code cố định, client rẽ nhánh theo code. | Năm quy tắc nối sang mã lỗi, một ví dụ request và response | "Có quy tắc cần dữ liệu của service khác, nên service phải gọi nhau." |
+| 7 | Gọi giữa các service | Mọi lời gọi qua ServiceClient: timeout, thử lại, breaker, bulkhead; breaker mở thì lỗi trả trong 0 ms thay vì 6,6 s. | Chuỗi cơ chế, ba kết cục, biểu đồ đo thật, kết quả bulkhead | "Đó là một lời gọi. Có việc phải đi qua bốn nơi." |
+| 8 | Saga xóa tài khoản | account điều phối (orchestration); chỉ bước đầu hoàn tác được, không biết kết quả thì giữ trạng thái và làm tiếp. | Sáu bước ngang, nhánh hoàn tác, nhánh chờ, số đo Keycloak treo | "Có việc không cần chờ trả lời: báo tin cho service khác." |
+| 9 | Sự kiện qua RabbitMQ | Giao ít nhất một lần, inbox bỏ bản trùng; tin hỏng vào DLQ. | Luồng outbox, exchange, queue, inbox; ba kết quả đo | "Thiết kế là vậy; giờ tắt thật từng phần để kiểm." |
+| 10 | Thử nghiệm lỗi | Kết luận trước: bản một API hỏng toàn bộ, bản năm service chỉ hỏng phần phụ thuộc, có code rõ. | Trước và sau, rồi ma trận tắt-route có chú giải màu | "Toàn bộ chạy bằng một lệnh, và đó là phần demo." |
+| 11 | Triển khai, kiểm thử và demo | Một lệnh dựng 22 container; Postman và CI (1 638 + 398 test) kiểm mỗi lần đẩy mã; demo sáu bước trên stack cục bộ. | Lệnh, ba số, sáu bước demo | Vào demo |
+| 12 | Cảm ơn | | Lời cảm ơn, đường dẫn, phân công | Hỏi đáp |
 
 ## Đối chiếu với đề
 
 | Yêu cầu của đề | Slide |
 | --- | --- |
-| 1 Nghiệp vụ, ≥ 5 quy tắc | 2, 5 |
-| 2 Phân rã service | 3 |
-| 3 API REST, OpenAPI | 5 |
-| 4 API Gateway, điểm cộng JWT | 4 |
-| 5 Giao tiếp tin cậy, điểm cộng breaker, bulkhead | 6, 7 |
+| 1 Nghiệp vụ, ≥ 5 quy tắc | 2, 6 |
+| 2 Phân rã service | 4 |
+| 3 API REST, OpenAPI | 6 |
+| 4 API Gateway, điểm cộng JWT | 5 |
+| 5 Giao tiếp tin cậy, điểm cộng breaker, bulkhead | 7 |
 | 6 Luồng nhiều bước | 8 |
-| 7 Container | 11 |
+| 7 Container | 3, 11 |
 | 8 Kiểm thử và thử nghiệm lỗi, điểm cộng CI | 10, 11 |
 | Điểm cộng RabbitMQ, DLQ | 9 |
 
 ## Sau review độc lập (Opus, 2026-12-20)
 
-- Giữ 12 slide: đề ghi tối đa 10 slide, nhưng chủ project chốt tối đa 12 slide gồm bìa và cảm ơn.
+- (Số slide trong mục này theo bản trước khi sắp lại.) Giữ 12 slide: đề ghi tối đa 10 slide, nhưng chủ project chốt tối đa 12 slide gồm bìa và cảm ơn.
 - Slide 6 đổi ví dụ sang account gọi energy: đường copilot gọi công cụ energy đặt 30 s và không thử lại, không khớp thông số mặc định.
 - Slide 8: chỉ bước energy hoàn tác. Đó là bước xóa đầu tiên; các bước sau gặp lỗi thì ghi lại và thử tiếp.
 - Slide 3: text2sql "không qua cổng", vì cả copilot và energy đều gọi nó.
 - Slide 7 thêm nhánh nửa mở thử hỏng thì về Mở, khớp với dòng đo bên dưới.
 - Slide 11: demo dựng stack cục bộ bằng một lệnh, gọi luồng chính qua localhost:21093. Web và Android trên production chỉ là phần xem thêm.
 - Slide 2 (góp ý của chủ project): trình bày bài toán rồi giải pháp như slide web. Bỏ khối vai trò, vì quyền trong nhà đã nằm ở slide 5.
+
+## Sau review đọc nguội (Opus, chỉ xem ảnh, 2026-12-20)
+
+Chủ project hỏi: giảng viên chưa biết dự án có đọc hiểu slide mà không cần người nói không. Reviewer chỉ xem 12 ảnh. Sắp lại trong 12 slide:
+
+- Thêm slide Tech stack (3), phiên bản lấy từ `uv.lock` và `docker-compose.yml`.
+- Slide chia service thành Kiến trúc tổng thể (4): đủ client, Keycloak, RabbitMQ, đường gọi nội bộ tới text2sql, lý do tách từ một API.
+- Gộp "Gọi giữa các service" và "Circuit breaker" (7): cơ chế ở trên, số đo ở dưới. Hết mâu thuẫn "2 s" với "6,6 s" vì ghi rõ 2 s mỗi lần thử, ba lần thử.
+- Định nghĩa NILM và Wappi ở slide 2; gateway có chú giải nét đứt, nét liền và X-Service-Key; saga ghi orchestration; sự kiện ghi at-least-once kèm inbox thay cho "đúng 1 lần"; slide 10 đưa kết luận lên trước, thêm chú giải màu; tách số test 1 638 + 398; slide cảm ơn có phân công.
+- Phân vai đổi lại: Giang 1–3, Hà 4–8, Trang 9–12.
