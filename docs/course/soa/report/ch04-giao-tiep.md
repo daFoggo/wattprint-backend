@@ -115,4 +115,8 @@ Hình 4.3 cho thấy các service mà một lượt chat đi qua.
 4. Công cụ ghi dữ liệu trên server không chạy ngay. `copilot` tạo một thẻ đề xuất trong bảng `ai_action`, người dùng bấm xác nhận thì mới chạy. Thẻ có thể hủy. Tạo ngưỡng theo dõi và đổi tùy chọn thông báo hoàn tác được trong 24 giờ, bắt đầu kế hoạch tiết kiệm trong 10 phút. Đổi giao diện và ngôn ngữ chạy ngay trên ứng dụng, không cần xác nhận, và hoàn tác được trên ứng dụng. Lời gọi ghi mang `Idempotency-Key`, nên bấm xác nhận hai lần không tạo hai ngưỡng theo dõi.
 5. Câu trả lời trả về dần qua SSE. Kết quả của hành động chạy lâu được gửi qua luồng `/copilot/actions/{action_id}/events`.
 
+Hình 4.4 là một lượt chat trên web. Wappi gọi một công cụ đọc của `energy`, trả lời kèm nguồn số liệu và vẽ biểu đồ điện theo thiết bị từ kết quả của công cụ.
+
+![Hình 4.4. Wappi trả lời câu hỏi về thiết bị tốn điện trên web](img/web-wappi.png)
+
 Khi `text2sql` dừng, công cụ `query_data` báo lỗi cho mô hình và Wappi trả lời bằng các công cụ còn lại. Khi `energy` dừng, Wappi vẫn mở được danh sách hội thoại (chương 5).
