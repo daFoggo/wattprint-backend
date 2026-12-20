@@ -74,3 +74,16 @@ Chủ project hỏi: giảng viên chưa biết dự án có đọc hiểu slide
 - Gộp "Gọi giữa các service" và "Circuit breaker" (7): cơ chế ở trên, số đo ở dưới. Hết mâu thuẫn "2 s" với "6,6 s" vì ghi rõ 2 s mỗi lần thử, ba lần thử.
 - Định nghĩa NILM và Wappi ở slide 2; gateway có chú giải nét đứt, nét liền và X-Service-Key; saga ghi orchestration; sự kiện ghi at-least-once kèm inbox thay cho "đúng 1 lần"; slide 10 đưa kết luận lên trước, thêm chú giải màu; tách số test 1 638 + 398; slide cảm ơn có phân công.
 - Phân vai đổi lại: Giang 1–3, Hà 4–8, Trang 9–12.
+
+## Đọc nguội lần 2 (7,5/10) và lần sửa cuối
+
+Đã sửa các điểm reviewer đánh dấu MUST, đều đối chiếu với code:
+
+- Slide 4: chú thích nét đứt là gọi đồng bộ qua ServiceClient; account còn gọi energy, copilot, notification.
+- Slide 7: số đo ghi rõ là copilot gọi thẳng, không qua cổng; bulkhead đo với 4 (thật 32), breaker mở 10 s (thật 30 s). Pha bulkhead của `fault_breaker.py` đặt `retries=0`, nên mỗi lời gọi chỉ thử một lần, hết giờ sau 2,0 s.
+- Slide 10: fail-closed khi tắt account là chủ ý. `/homes/provinces` là danh mục trong hồ sơ nhà của energy (`services/core/app/modules/home/routes/home.py`), route công khai, Envoy chờ tối đa 5 s.
+- Slide 5: chú thích mã account từ chối ở ext_authz (403 `inactive_user`, 409 `account_deleting`).
+- Slide 11: 22 container = 5 service, 4 worker, 7 kho dữ liệu, Envoy, Keycloak, RabbitMQ, Mailpit, 2 job khởi tạo (`docker compose config --services`).
+- Ghi chú người nói có sẵn câu trả lời cho các câu reviewer đoán thầy sẽ hỏi: saga trả 503 khi energy từ chối (luật người dùng đã kiểm trước, đây là lỗi phía hệ thống), 202 sau 8 s (`saga_wait_s`), 6,6 s so với timeout của cổng (route của account 10–20 s), account là điểm lỗi đơn do chọn fail-closed.
+
+Không làm: biểu tượng cho httpx và Postman (không có sẵn logo trong bộ asset), vẽ bước relay của outbox (giữ slide 9 một luồng).
