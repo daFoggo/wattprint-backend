@@ -192,7 +192,7 @@ def s02_business(d):
         d.text(M, y + 18, 340, 36, P(R(name, 19, INK, font=MED)), inset=False)
         label(d, M + 340, y + 22, 220, code, 14, MUTED, "r")
     # rule ledger: rule, owning service, response
-    x0, cols = 736, [600, 168, 320]
+    x0, cols = 736, [520, 184, 384]
     head = ["Quy tắc", "Service", "Khi vi phạm"]
     for i, t in enumerate(head):
         d.text(x0 + sum(cols[:i]) + 16, 248, cols[i] - 32, 28, P(mono(t, 11)), inset=False)
@@ -200,14 +200,14 @@ def s02_business(d):
     for r, (rule, svc, resp) in enumerate(RULES):
         top = 286 + r * 80
         d.text(
-            x0 + 16, top, cols[0] - 32, 80, P(R(rule, 17, INK), line=24), inset=False, anchor="ctr"
+            x0 + 16, top, cols[0] - 32, 80, P(R(rule, 16, INK), line=22), inset=False, anchor="ctr"
         )
         d.text(
             x0 + cols[0] + 16,
             top,
             cols[1] - 24,
             80,
-            P(R(svc, 14, INK2, font=MONO), line=20),
+            P(R(svc, 13, INK2, font=MONO), line=20),
             inset=False,
             anchor="ctr",
         )
@@ -217,7 +217,7 @@ def s02_business(d):
             top,
             cols[2] - 24,
             80,
-            P(R(status + " ", 16, ERR, font=MONO_M), R(code, 15, INK, font=MONO)),
+            P(R(status + " ", 14, ERR, font=MONO_M), R(code, 13, INK, font=MONO)),
             inset=False,
             anchor="ctr",
         )
@@ -400,7 +400,7 @@ def s05_gateway(d):
         ("jwt_authn", "chữ ký · iss · aud", "focal"),
         ("ext_authz", "hỏi account · 2 s", "focal"),
         ("router", "timeout · thử lại", "service"),
-        ("service đích", "header danh tính", "service"),
+        ("service đích", "nhận danh tính", "service"),
     ]
     y = 456
     for i, (n, s, k) in enumerate(steps):
@@ -491,7 +491,7 @@ def s06_reliability(d):
         d,
         M,
         288,
-        [200, 520],
+        [240, 480],
         ["Cơ chế", "Giá trị"],
         [
             ["Timeout", "nối 0,5 s, tổng 2 s"],
@@ -650,9 +650,9 @@ def s08_events(d):
     )
     y = 264
     nodes = [
-        (M, 320, "energy", "bên phát · tb_outbox", "service", "fastapi"),
+        (M, 320, "energy", "bên phát · outbox", "service", "fastapi"),
         (560, 320, "wattprint.events", "exchange topic", "store", "rabbitmq"),
-        (1024, 360, "notification.alerts", "quorum queue · prefetch 1", "store", "rabbitmq"),
+        (1024, 360, "notification.alerts", "quorum · prefetch 1", "store", "rabbitmq"),
         (1528, 296, "notification", "bên nhận · inbox", "focal", "fastapi"),
     ]
     for x, w, n, s, k, logo in nodes:
@@ -734,8 +734,7 @@ def s09_faults(d):
         d,
         "Yêu cầu 8 · Thử nghiệm lỗi",
         "Thử nghiệm lỗi khi tắt từng thành phần",
-        "fault_m7.sh, 18/12/2026: mỗi ô 10 lần gọi qua Envoy, mã và trung vị. /homes/provinces khi tắt db: 6×504, 4×503. "
-        "Code gateway_timeout của 504 thêm và kiểm lại cùng ngày.",
+        "fault_m7.sh, 18/12/2026: mỗi ô 10 lần gọi qua Envoy, mã và trung vị. Ô provinces khi tắt db: 6×504, 4×503.",
         notes=(
             "Người nói: Trang (chạy live trong demo).\n"
             "- Cách đo: dừng một container, gọi sáu route qua Envoy, mỗi route 10 lần, rồi bật lại và gọi tiếp.\n"
@@ -744,6 +743,7 @@ def s09_faults(d):
             "Envoy trả 504 gateway_timeout. Tắt copilot-db chỉ copilot 503. Tắt text2sql không route nào qua Envoy lỗi.\n"
             "- Trước và sau: bản một API ngày 02/12, tắt TimescaleDB làm mọi route 500 văn bản thuần sau 3,9 s và các "
             "tiến trình nền thoát. Bản năm service khoanh lỗi trong service gây ra nó, có code rõ.\n"
+            "- Lúc đo, 504 còn là văn bản thuần của Envoy; code gateway_timeout thêm và kiểm lại cùng ngày (báo cáo mục 5.2).\n"
             "- Sau khi bật lại, cả sáu route trả 200."
         ),
     )
@@ -817,7 +817,7 @@ def s10_deploy(d):
     stats = [
         ("22", "chạy bằng một lệnh, không cần .env", "container"),
         ("64", "Postman: 96 kiểm tra, 0 lỗi", "yêu cầu"),
-        ("2 036", "CI: 1 638 của bốn service, 398 của text2sql", "test"),
+        ("2036", "CI: 1 638 của bốn service, 398 của text2sql", "test"),
     ]
     for i, (v, lab, unit) in enumerate(stats):
         stat(d, M + i * 592, 216, 520, v, lab, unit, size=64)
