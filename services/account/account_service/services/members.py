@@ -79,10 +79,12 @@ async def accept_invite(db: AsyncSession, user: User, code: str) -> HomeMember:
     invited_home = await db.scalar(
         select(HomeInvite.home_id).where(HomeInvite.code_hash == _hash(code))
     )
+
     if invited_home:  # node 9: lock only when the code names a home (node 10)
         await db.execute(
             text("SELECT pg_advisory_xact_lock(hashtextextended(:h, 0))"), {"h": str(invited_home)}
         )
+
     closing = await db.scalar(  # the saga of the home's only member is open: the home is going
         select(DeletionSaga.id)
         .join(HomeInvite, HomeInvite.home_id == DeletionSaga.home_id)
