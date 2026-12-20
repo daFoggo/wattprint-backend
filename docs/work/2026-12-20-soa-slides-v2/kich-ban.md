@@ -86,4 +86,15 @@ Chủ project hỏi: giảng viên chưa biết dự án có đọc hiểu slide
 - Slide 11: 22 container = 5 service, 4 worker, 7 kho dữ liệu, Envoy, Keycloak, RabbitMQ, Mailpit, 2 job khởi tạo (`docker compose config --services`).
 - Ghi chú người nói có sẵn câu trả lời cho các câu reviewer đoán thầy sẽ hỏi: saga trả 503 khi energy từ chối (luật người dùng đã kiểm trước, đây là lỗi phía hệ thống), 202 sau 8 s (`saga_wait_s`), 6,6 s so với timeout của cổng (route của account 10–20 s), account là điểm lỗi đơn do chọn fail-closed.
 
-Không làm: biểu tượng cho httpx và Postman (không có sẵn logo trong bộ asset), vẽ bước relay của outbox (giữ slide 9 một luồng).
+
+## Đọc nguội lần 3 (7/10) và lần sửa cuối
+
+Lần 3 không còn lỗi hiển thị hay số liệu lệch; còn thuật ngữ và vài chỗ nối giữa slide. Đã sửa, đối chiếu với code:
+
+- Slide 3: thêm dấu cho httpx (mũi tên request/response, httpx không có logo trong simple-icons) và logo Postman (simple-icons 16.40.0). Hai tệp nằm trong `docs/course/soa/slides/img/tech`, không sửa bộ asset dùng chung của wattprint-nextjs.
+- Slide 9: vẽ bước relay (`drain_outbox` trong `libs/wattprint_common/wattprint_common/events.py`) giữa energy và exchange.
+- Slide 8: chỉ bước xóa đầu tiên (energy) hoàn tác; "Xong" trả 204 nếu xong trong 8 s (`saga_wait_s = 8.0`), quá 8 s trả 202 kèm saga_id; số đo saga 03/12 trên account đã tách ngày 02/12 (git log của `services/account`).
+- Slide 4: account giữ thành viên và quyền, energy giữ số đo và hồ sơ nhà; text2sql ghi "câu hỏi → SQL".
+- Slide 5: client gọi `/internal`, `/docs` nhận 404 tại cổng; service gọi nhau kèm X-Service-Key.
+- Slide 7: bên gọi đổi thành copilot cho khớp số đo; bulkhead "32 cùng lúc".
+- Slide 11: kê tên 4 worker và phần còn lại của 22 container.

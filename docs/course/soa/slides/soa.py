@@ -225,7 +225,7 @@ STACK = [
             ("fastapi", "FastAPI", "0.162"),
             ("pydantic", "Pydantic", "2.14 · OpenAPI"),
             ("sqlalchemy", "SQLAlchemy", "2.1 + Alembic 1.20"),
-            ("", "httpx", "0.28 · ServiceClient"),
+            ("@httpx", "httpx", "0.28 · ServiceClient"),
             ("uv", "uv", "workspace"),
         ],
     ),
@@ -237,7 +237,7 @@ STACK = [
             ("rabbitmq", "RabbitMQ", "4 · aio-pika 10.2"),
             ("docker", "Docker Compose", "22 container"),
             ("githubactions", "GitHub Actions", "CI ba job"),
-            ("", "Postman · Newman", "kiểm thử API"),
+            ("@postman", "Postman · Newman", "kiểm thử API"),
         ],
     ),
     (
@@ -287,7 +287,11 @@ def s03_stack(d):
         d.shape(x, 284, cw, 2, fill=INK)
         for j, (lg, n, v) in enumerate(rows):
             y = 292 + j * 80
-            if lg:
+            if lg.startswith(
+                "@"
+            ):  # marks kept in this deck's img/tech, not in the shared asset set
+                d.pic(str(IMG / "tech" / f"{lg[1:]}.png"), x, y + 20, 36, 36, alt=lg[1:])
+            elif lg:
                 tech(d, lg, x, y + 20, 36)
             d.text(x + 56, y + 8, cw - 56, 32, P(R(n, 19, INK, font=SEMI)), inset=False)
             d.text(x + 56, y + 40, cw - 56, 28, P(mono(v, 11)), inset=False)
@@ -310,11 +314,11 @@ def s03_stack(d):
 
 # ============================================================ 4. Kiến trúc tổng thể
 SERVICES = [  # name, what it owns, database engine, container
-    ("account", "danh tính, quyền", "PostgreSQL 18", "account-db"),
-    ("energy", "số đo, NILM", "TimescaleDB", "db (energy)"),
+    ("account", "thành viên, quyền", "PostgreSQL 18", "account-db"),
+    ("energy", "số đo, hồ sơ nhà", "TimescaleDB", "db (energy)"),
     ("copilot", "Wappi, LLM", "pgvector", "copilot-db"),
     ("notification", "email, push FCM", "PostgreSQL 18", "notification-db"),
-    ("text2sql", "SQL do AI sinh", "PG 18 + Qdrant", "text2sql-db"),
+    ("text2sql", "câu hỏi → SQL", "PG 18 + Qdrant", "text2sql-db"),
 ]
 
 
@@ -485,7 +489,7 @@ def s05_gateway(d):
         ),
         (
             "Chặn route nội bộ",
-            "/internal và /docs trả 404 tại cổng. Gọi nội bộ giữa các service phải kèm X-Service-Key.",
+            "Client gọi /internal hay /docs nhận 404 tại cổng. Service gọi nhau phải kèm X-Service-Key.",
             "plain",
         ),
     ]
@@ -608,13 +612,13 @@ def s07_calls(d):
             "10–20 s, nên đủ chỗ cho ba lần thử; route nào ngắn hơn thì client nhận 504 của cổng."
         ),
     )
-    node(d, M, 248, 224, 96, "Bên gọi", "vd. account", "service", 19, logo="fastapi")
+    node(d, M, 248, 224, 96, "Bên gọi", "vd. copilot", "service", 19, logo="fastapi")
     boundary(d, 368, 216, 1176, 160, "ServiceClient · dùng chung")
     parts = [
         ("Timeout", "2 s mỗi lần thử"),
         ("Thử lại", "3 lần thử · GET"),
         ("Circuit breaker", "mở sau 5 lần hỏng"),
-        ("Bulkhead", "32 lời gọi mỗi đích"),
+        ("Bulkhead", "32 cùng lúc"),
     ]
     pw, pg = 268, 16
     for i, (n, s) in enumerate(parts):
@@ -685,7 +689,7 @@ SAGA = [
     ("Xóa hội thoại", "COPILOT_ERASED", "copilot"),
     ("Xóa thông báo", "NOTIFICATION_ERASED", "notification"),
     ("Xóa danh tính", "IDENTITY_DELETED", "Keycloak"),
-    ("Xong", "DONE", "trả 204"),
+    ("Xong", "DONE", "204 · xong ≤ 8 s"),
 ]
 
 
@@ -694,7 +698,7 @@ def s08_saga(d):
         d,
         "Giao tiếp · 2/3",
         "Saga xóa tài khoản",
-        "account/services/account.py, bảng tb_deletion_saga. Keycloak treo: bản gọi một lượt đo 02/12, saga đo 03/12/2026.",
+        "account/services/account.py. Keycloak treo: bản gọi một lượt đo 02/12, saga đo 03/12 trên account đã tách (tách 02/12).",
         notes=(
             "Người nói: Hà. Khoảng 1 phút 15 giây.\n"
             "Dữ liệu của một người nằm ở bốn nơi: energy, copilot, notification và Keycloak. Không có giao dịch "
@@ -743,7 +747,7 @@ def s08_saga(d):
         cw,
         200,
         "energy từ chối · hoàn tác",
-        "Chỉ bước đầu hoàn tác được: COMPENSATED, mở lại tài khoản, trả 503 để người dùng thử lại sau. Các bước sau chỉ đi tiếp.",
+        "Chỉ bước xóa đầu tiên (energy) hoàn tác được: mở lại tài khoản, trả 503 để thử lại sau. Từ copilot trở đi chỉ đi tiếp.",
         "error",
         19,
     )
@@ -770,7 +774,11 @@ def s08_saga(d):
                 "503 sau 10 s",
                 "Dữ liệu đã xóa một phần, người dùng phải gọi lại.",
             ),
-            ("Saga", "202 sau 8 s", "Tự làm tiếp, xong khoảng 2 phút sau khi Keycloak chạy lại."),
+            (
+                "Saga",
+                "202 sau 8 s",
+                "Hết 8 s thì trả saga_id; tự xong 2 phút sau khi Keycloak chạy lại.",
+            ),
         ]
     ):
         cx = M + 32 + j * (half + 32)
@@ -808,14 +816,15 @@ def s09_events(d):
         (M, 320, "energy", "phát sự kiện", "service", "fastapi"),
         (560, 320, "wattprint.events", "exchange", "store", "rabbitmq"),
         (1024, 360, "notification.alerts", "queue", "store", "rabbitmq"),
-        (1528, 296, "notification", "gửi email, FCM", "focal", "fastapi"),
+        (1528, 296, "notification", "gửi email, push FCM", "focal", "fastapi"),
     ]
     for x, w, n, s, k, logo in nodes:
         node(d, x, y, w, 112, n, s, k, 19, logo=logo)
     for (x1, w1, *_), (x2, *_) in zip(nodes, nodes[1:]):
         edge(d, [(x1 + w1, y + 56), (x2, y + 56)], color=INK)
+    label(d, M + 328, y + 16, 128, "relay", 13, MUTED)
     for x, w, h, t in [
-        (M, 320, "Outbox", "Ghi sự kiện cùng giao dịch mở cảnh báo."),
+        (M, 320, "Outbox", "Ghi tb_outbox cùng giao dịch; vòng nền đẩy lên RabbitMQ."),
         (1528, 296, "Inbox", "Gặp lại id cũ thì bỏ qua."),
     ]:
         head(d, x, 416, w, h)
@@ -972,9 +981,9 @@ def s11_run(d):
         1024,
         [
             "$ docker compose up -d --wait",
-            "# 5 service, 4 worker, 7 kho dữ liệu, 6 thành phần hạ tầng",
+            "# 5 service, 4 worker: insight, nilm, replay, text2sql-worker",
+            "# Envoy, Keycloak, RabbitMQ, Mailpit, 7 kho dữ liệu, 2 job",
             "$ bash scripts/smoke_up.sh",
-            "# service khỏe, khách demo đăng nhập được",
         ],
         size=17,
         title="Một lệnh dựng cả hệ thống",
