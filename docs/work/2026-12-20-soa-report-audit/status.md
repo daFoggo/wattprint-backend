@@ -8,5 +8,5 @@
 | Ảnh web → `wattprint-nextjs/docs/screenshots/web/` (14 ảnh, khách demo) | xong; thiếu Wappi trả lời (cần user đồng ý consent OpenRouter) và trang thành viên (403 với khách) |
 | Video promo tiếng Việt + sửa nháy (OffthreadVideo) → `out/WattPrint-VI.mp4`, commit `edb9bd5` | xong |
 | Audit đồng bộ tính năng web/app → `wattprint-nextjs/docs/work/2026-12-20-web-app-parity/audit.md` | xong; web thiếu inbox thông báo |
-| Chèn ảnh + sửa sai lệch vào báo cáo, build lại | chờ audit |
-| Dọn tài liệu/ảnh rải rác, thư mục work cũ (subagent) | chờ audit xong (tránh xóa file đang đọc) |
+| Chèn ảnh + sửa sai lệch vào báo cáo, build lại (60 trang) | xong, commit d7dbc1e |
+| Dọn 63 thư mục work cũ; mục lớn chờ chủ project ở `cleanup.md` | xong |
