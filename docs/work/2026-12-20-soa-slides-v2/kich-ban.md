@@ -30,7 +30,7 @@ Chia theo đoạn của câu chuyện để chỉ đổi người nói ba lần.
 | # | Tiêu đề | Ý chính (một câu) | Hình | Chuyển sang slide sau |
 | --- | --- | --- | --- | --- |
 | 1 | WattPrint | Hệ thống giúp gia đình biết điện đi vào đâu, xây bằng năm service sau một cổng API. | Bìa, ảnh web và app | "Bắt đầu từ bài toán." |
-| 2 | Bài toán | Công tơ chỉ biết tổng điện; WattPrint trả lời bốn câu hỏi cho một gia đình nhiều người, mỗi người một quyền. | Bốn câu hỏi thành bốn khả năng, hàng vai trò trong nhà | "Bốn khả năng này chia thành service thế nào?" |
+| 2 | Bài toán và giải pháp | Chỉ thấy tổng, đo từng máy thì đắt; giải pháp là phần mềm trên công tơ tổng. | Ba cột bài toán như slide web, thẻ giải pháp, bốn màn sản phẩm thật | "Bốn khả năng này chia thành service thế nào?" |
 | 3 | Chia service theo nghiệp vụ | Mỗi service giữ một nhóm dữ liệu và một lý do tách riêng; không service nào đọc DB của service khác. | Cổng ở trên, năm cột service, mỗi cột: lý do tách, DB | "Client không gọi thẳng năm service; mọi request vào qua một cửa." |
 | 4 | API Gateway | Envoy chỉ trả lời "bạn là ai, có được vào không", còn "được làm gì" là việc của service. | Đường đi của request qua bốn bộ lọc, mã lỗi dưới mỗi bộ lọc | "Qua cổng rồi, service áp quy tắc nghiệp vụ thế nào?" |
 | 5 | Quy tắc nghiệp vụ trong API | Vi phạm quy tắc trả 4xx kèm code cố định, client rẽ nhánh theo code. | Năm quy tắc nối sang mã lỗi, một ví dụ request và response | "Có quy tắc cần dữ liệu của service khác, nên service phải gọi nhau." |
@@ -64,3 +64,4 @@ Chia theo đoạn của câu chuyện để chỉ đổi người nói ba lần.
 - Slide 3: text2sql "không qua cổng", vì cả copilot và energy đều gọi nó.
 - Slide 7 thêm nhánh nửa mở thử hỏng thì về Mở, khớp với dòng đo bên dưới.
 - Slide 11: demo dựng stack cục bộ bằng một lệnh, gọi luồng chính qua localhost:21093. Web và Android trên production chỉ là phần xem thêm.
+- Slide 2 (góp ý của chủ project): trình bày bài toán rồi giải pháp như slide web. Bỏ khối vai trò, vì quyền trong nhà đã nằm ở slide 5.

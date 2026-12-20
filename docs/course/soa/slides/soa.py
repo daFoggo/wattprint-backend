@@ -143,56 +143,77 @@ def s02_problem(d):
     frame(
         d,
         "Bài toán",
-        "Bài toán",
+        "Bài toán và giải pháp",
+        "[1] Ta, IGC, 2025: thí điểm hóa đơn ước tính theo ngày với 45.000 hộ. [2] Tuya.vn, ổ cắm TC1; "
+        "Home Assistant Green. Ảnh: dashboard web của WattPrint.",
         notes=(
             "Người nói: Hà. Khoảng 1 phút.\n"
-            "Công tơ điện chỉ cho một con số: tổng điện của cả nhà. Gia đình không biết điều hòa hay bình nóng lạnh "
-            "tốn bao nhiêu, tháng này sẽ hết bao nhiêu tiền, có gì bất thường không.\n"
-            "WattPrint trả lời bốn câu hỏi đó [chỉ bốn ô]: tách điện theo thiết bị từ một công tơ, tính tiền theo "
-            "bậc giá EVN, cảnh báo khi có gì lạ, và trợ lý Wappi để hỏi bằng chữ hoặc giọng nói.\n"
-            "Một nhà có nhiều người, mỗi người một quyền [chỉ hàng dưới]: chủ nhà quản lý nhà; thành viên xem đủ "
-            "hoặc chỉ xem theo ngày; người xem không sửa được dữ liệu nhà, ví dụ khách xem nhà mẫu với tài khoản sống 24 giờ.\n"
-            "Chính các quyền này sinh ra quy tắc nghiệp vụ, em sẽ nói ở slide 5.\n"
-            "Chuyển: bốn khả năng này được chia thành service như thế nào?\n"
-            "Đề: yêu cầu 1 (bài toán, người dùng). Nếu hỏi chi tiết quyền: hai thuộc tính, vai trò (ghi gì) và mức "
-            "chi tiết (xem mịn đến đâu), lưu ở tb_home_member của account."
+            "Bài toán, đọc ba cột trên: hóa đơn và app EVN chỉ cho một con số tổng của cả nhà. Trong khi chỉ cần "
+            "thấy số theo ngày, 45 nghìn hộ đã tự dùng ít điện hơn. Muốn biết từng thiết bị thì phải gắn ổ cắm đo "
+            "cho từng máy, khoảng 10 điểm đo, 4 đến 10 triệu đồng.\n"
+            "Giải pháp [chỉ thẻ xanh]: WattPrint chỉ cần công tơ tổng. Phần mềm làm bốn việc, mỗi ảnh là một màn "
+            "thật của sản phẩm: tách điện theo thiết bị bằng NILM; tính tiền theo bậc giá EVN và dự báo cuối kỳ; "
+            "cảnh báo khi có gì bất thường; và trợ lý Wappi để hỏi bằng chữ hoặc giọng nói.\n"
+            "Một nhà có nhiều người với quyền khác nhau (chủ nhà, thành viên, người xem); các quyền đó thành quy "
+            "tắc nghiệp vụ ở slide 5.\n"
+            "Chuyển: bốn khả năng này cần dữ liệu và tải rất khác nhau, nên nhóm chia thành các service.\n"
+            "Đề: yêu cầu 1 (bài toán, người dùng)."
         ),
     )
+    cw = (RIGHT - M - 2 * 64) / 3
+    cols = [
+        (
+            "1 · Hiện trạng",
+            "Chỉ thấy tổng của cả nhà",
+            "Hóa đơn và app EVN chỉ cho tổng kWh, không biết máy nào tốn.",
+        ),
+        (
+            "2 · Bằng chứng",
+            "Thấy số liệu thì dùng ít đi",
+            "45.000 hộ được xem số theo ngày đã tự giảm điện [1].",
+        ),
+        (
+            "3 · Rào cản",
+            "Đo từng thiết bị thì đắt",
+            "Khoảng 10 ổ cắm đo mỗi nhà, 4–10 triệu đồng [2].",
+        ),
+    ]
+    for i, (k, t, b) in enumerate(cols):
+        x = M + i * (cw + 64)
+        head(d, x, 248, cw, k)
+        d.text(x, 284, cw, 40, P(R(t, 26, INK, font=SEMI)), inset=False)
+        d.shape(x, 340, cw, 1, fill=RULE)
+        body(d, x, 360, cw, 64, b, 19)
+    card(d, M, 472, RIGHT - M, 96, fill=TINT2, line=None)
+    focus_edge(d, M, 472, 96)
+    head(d, M + 40, 486, 300, "Giải pháp")
     d.text(
-        M,
-        240,
-        1200,
-        60,
-        P(R("Công tơ chỉ cho biết tổng điện của cả nhà.", 34, INK, font=SERIF)),
+        M + 40,
+        512,
+        RIGHT - M - 80,
+        48,
+        P(
+            R(
+                "Chỉ cần công tơ tổng: phần mềm tách điện theo thiết bị và chỉ cách tiết kiệm.",
+                28,
+                INK,
+                font=SERIF,
+            )
+        ),
         inset=False,
     )
-    head(d, M, 328, 800, "WattPrint trả lời bốn câu hỏi")
-    asks = [
-        ("Điện đi vào thiết bị nào?", "Tách điện theo thiết bị từ một công tơ (NILM)."),
-        ("Tháng này hết bao nhiêu tiền?", "Tính theo bậc giá EVN, dự báo cuối kỳ."),
-        ("Có gì bất thường không?", "Cảnh báo khi thiết bị chạy lạ hoặc vượt ngưỡng."),
-        ("Nên làm gì để tiết kiệm?", "Hỏi trợ lý Wappi bằng chữ hoặc giọng nói."),
+    shots = [
+        ("thiet-bi", "Điện theo thiết bị", "NILM, từ một công tơ"),
+        ("hoa-don", "Tiền điện", "bậc giá EVN, dự báo cuối kỳ"),
+        ("canh-bao", "Cảnh báo", "khi thiết bị chạy lạ"),
+        ("wappi", "Trợ lý Wappi", "hỏi bằng chữ hoặc giọng nói"),
     ]
-    tw = (RIGHT - M - 32) / 2
-    for i, (q, a) in enumerate(asks):
-        x, y = M + (i % 2) * (tw + 32), 368 + (i // 2) * 168
-        card(d, x, y, tw, 152, fill=PAPER2, line=None)
-        disc(d, x + 48, y + 44, i + 1, PAPER, INK, 20)
-        d.text(x + 88, y + 24, tw - 112, 40, P(R(q, 22, INK, font=SEMI)), inset=False)
-        body(d, x + 88, y + 70, tw - 112, 72, a, 18)
-    head(d, M, 712, 800, "Một nhà, nhiều người, mỗi người một quyền")
-    roles = [
-        ("Chủ nhà", "owner", "Sửa nhà, mời và xóa thành viên."),
-        ("Thành viên", "member", "Xem đủ, hoặc chỉ xem theo ngày."),
-        ("Người xem", "viewer", "Không sửa dữ liệu nhà. Khách nhà mẫu sống 24 giờ."),
-    ]
-    rw = (RIGHT - M - 64) / 3
-    for i, (n, c, t) in enumerate(roles):
-        x = M + i * (rw + 32)
-        card(d, x, 752, rw, 176, fill=PAPER, line=RULE)
-        d.text(x + 28, 776, rw - 56, 36, P(R(n, 20, INK, font=SEMI)), inset=False)
-        label(d, x + 28, 816, rw - 56, c, 13, BRAND_T, font=MONO_M)
-        body(d, x + 28, 856, rw - 56, 64, t, 17)
+    sw = (RIGHT - M - 3 * 32) / 4
+    for i, (f, t, s) in enumerate(shots):
+        x = M + i * (sw + 32)
+        d.text(x, 596, sw, 32, P(R(t, 20, INK, font=SEMI)), inset=False)
+        body(d, x, 628, sw, 32, s, 16, MUTED)
+        browser(d, IMG / f"h6-{f}-desktop.png", x, 672, sw, alt=f"Màn {t} của dashboard web")
 
 
 # ============================================================ 3. Chia service
