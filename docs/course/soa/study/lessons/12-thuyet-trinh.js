@@ -16,7 +16,7 @@ WP.lesson({
 <tr><td>6 · Thiết kế REST API</td><td>Hà</td><td>1 phút 30</td><td>Có quy tắc cần dữ liệu của service khác, nên các service phải gọi nhau.</td><td><a href="#api/say">05</a></td></tr>
 <tr><td>7 · Gọi giữa service</td><td>Hà</td><td>1 phút 30</td><td>Có việc phải đi qua bốn nơi, ví dụ xóa tài khoản.</td><td><a href="#service-client/say">06</a></td></tr>
 <tr><td>8 · Saga</td><td>Hà</td><td>1 phút 30</td><td>Có việc không cần chờ trả lời, chỉ cần báo cho service khác. Mời Trang.</td><td><a href="#saga/say">07</a></td></tr>
-<tr><td>9 · RabbitMQ</td><td>Trang</td><td>1 phút</td><td>Thiết kế là vậy, giờ em tắt thật từng phần để kiểm.</td><td><a href="#rabbitmq/say">08</a></td></tr>
+<tr><td>9 · RabbitMQ</td><td>Trang</td><td>1 phút 15</td><td>Thiết kế là vậy, giờ em tắt thật từng phần để kiểm.</td><td><a href="#rabbitmq/say">08</a></td></tr>
 <tr><td>10 · Thử nghiệm lỗi</td><td>Trang</td><td>1 phút 15</td><td>Toàn bộ hệ thống chạy bằng một lệnh, và đó là phần demo.</td><td><a href="#thu-nghiem/say">09</a></td></tr>
 <tr><td>11 · Triển khai, demo</td><td>Trang</td><td>45 s + demo</td><td>vào demo</td><td><a href="#trien-khai/say">10</a>, <a href="#demo">11</a></td></tr>
 <tr><td>12 · Cảm ơn</td><td>Trang</td><td></td><td>nhận câu hỏi</td><td><a href="#luyen-tap">13</a></td></tr>

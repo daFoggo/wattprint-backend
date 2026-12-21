@@ -71,13 +71,16 @@ inserted = <span class="k">await</span> s.scalar(text(<span class="s">"INSERT IN
 <div class="callout info"><span class="t">kết quả đo 18/12</span><p>Tắt RabbitMQ rồi mở một cảnh báo: sự kiện nằm ở <code>tb_outbox</code>, bật lại thì notification có đúng 1 dòng. Tắt notification: queue <code>notification.alerts</code> giữ 1 tin, bật lại có đúng 1 dòng, các DLQ đều 0. Tin hỏng: giao 6 lần rồi sang <code>.dlq</code>, tin sau vẫn chạy (<code>demo_dlq.py</code>).</p></div>
 
 <h2><span class="h">▶</span>Thuyết trình slide 9</h2>
-<div class="say"><div class="h"><span>Slide 9 · RabbitMQ, outbox, inbox · khoảng 1 phút</span><span>người nói: Trang</span></div><div class="b">
-<p><span class="cue">chỉ khối energy</span> Khi energy phát hiện điện bất thường, nó không gọi thẳng notification mà phát một sự kiện, và không cần chờ email gửi xong.</p>
-<p><span class="cue">chỉ khối OUTBOX rồi exchange</span> Outbox: energy ghi sự kiện vào tb_outbox trong cùng giao dịch mở cảnh báo, rồi một vòng nền đẩy lên RabbitMQ. RabbitMQ dừng thì sự kiện nằm chờ trong bảng, không mất.</p>
-<p><span class="cue">chỉ queue và INBOX</span> RabbitMQ đưa tin tới queue của notification. Notification ghi id sự kiện vào tb_processed_message cùng giao dịch xử lý; gặp lại id cũ thì bỏ qua. RabbitMQ giao ít nhất một lần, inbox bỏ bản trùng, nên người dùng chỉ nhận một thông báo.</p>
-<p><span class="cue">chỉ DLQ</span> Tin lỗi mãi được giao 6 lần rồi sang hàng đợi lỗi. Các tin sau vẫn chạy bình thường.</p>
-<p><span class="cue">chỉ ba thẻ đo</span> Tắt RabbitMQ không mất tin. Tắt rồi bật notification không gửi trùng. Tin hỏng vào DLQ.</p>
+<div class="say"><div class="h"><span>Slide 9 · RabbitMQ, outbox, inbox · khoảng 1 phút 15</span><span>người nói: Trang</span></div><div class="b">
+<p><span class="cue">chỉ dòng đầu</span> Có việc không cần chờ trả lời, chỉ cần báo. Slide lấy ví dụ insight của energy mở một cảnh báo điện bất thường. Cả hệ thống có 3 service phát, 8 loại sự kiện, 10 queue.</p>
+<p><span class="cue">chỉ energy và OUTBOX</span> energy ghi sự kiện vào tb_outbox trong cùng giao dịch mở cảnh báo, rồi vòng relay đẩy lên RabbitMQ.</p>
+<p><span class="cue">chỉ khung RabbitMQ</span> Exchange wattprint.events chia tin theo khóa. Khóa energy.alert.opened có hai queue đăng ký: notification.alerts để gửi email và push, copilot.proactive để Wappi soạn đề xuất. energy không biết ai nghe, thêm bên nghe thì không sửa energy.</p>
+<p><span class="cue">chỉ INBOX</span> Bên nhận ghi id sự kiện vào tb_processed_message cùng giao dịch xử lý; gặp lại id cũ thì bỏ qua.</p>
+<p><span class="cue">chỉ ba thẻ</span> Tắt RabbitMQ không mất tin. Tắt rồi bật notification không gửi trùng. Tin hỏng sau 6 lần giao sang hàng lỗi, tin sau vẫn chạy.</p>
 </div></div>
+
+<h3>copilot.proactive làm gì</h3>
+<p>Người dùng đặt <b>theo dõi tiền điện</b> (tiền kỳ này hoặc dự báo vượt một mức). Khi theo dõi đó chạm ngưỡng, energy mở cảnh báo loại <code>watch_hit</code>. copilot nhận sự kiện và mở sẵn một hội thoại Wappi có <b>một thẻ đề xuất</b>: bắt đầu kế hoạch tiết kiệm từ 3 gợi ý tốt nhất, hoặc bật báo trước khi lên bậc giá nếu kế hoạch đã chạy. Chữ trong thẻ là câu cố định, không gọi LLM. Không có gì chạy cho tới khi người dùng bấm xác nhận. Cảnh báo loại khác thì copilot bỏ qua. Nguồn: <code>services/copilot/copilot_service/services/proactive.py</code>.</p>
 `,
     sims: { mq: mountMqSim },
     qa: [
