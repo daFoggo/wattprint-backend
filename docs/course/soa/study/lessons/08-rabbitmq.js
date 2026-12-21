@@ -33,15 +33,16 @@
 <h2><span class="h">#</span>RabbitMQ trong WattPrint</h2>
 <p>Exchange <code>wattprint.events</code> kiểu topic. Routing key dạng <code>&lt;service&gt;.&lt;đối tượng&gt;.&lt;việc&gt;</code>. Mỗi consumer khai queue của mình và tự gắn binding (<code>declare_queue()</code> trong <code>events.py</code>). Có <b>10 quorum queue</b> (loại queue sao lưu bền vững), mỗi queue có hàng đợi lỗi <code>&lt;queue&gt;.dlq</code> qua exchange <code>wattprint.dlx</code>.</p>
 <div class="scroll"><table class="stack">
-<thead><tr><th>Routing key</th><th>Queue nhận</th></tr></thead>
+<thead><tr><th>Routing key</th><th>Queue đăng ký khóa này</th><th>Bên nghe làm gì</th></tr></thead>
 <tbody>
-<tr><td><code>account.member.changed</code>, <code>account.member.removed</code></td><td><code>core.energy.member</code>, <code>core.copilot.member</code></td></tr>
-<tr><td><code>account.guest.expired</code></td><td><code>core.energy.guest</code>, <code>core.copilot.guest</code>, <code>notification.guest</code></td></tr>
-<tr><td><code>energy.alert.opened</code></td><td><code>copilot.proactive</code>, <code>notification.alerts</code></td></tr>
-<tr><td><code>energy.plan.checkin</code></td><td><code>notification.plans</code></td></tr>
-<tr><td><code>energy.nilm.lagging</code>, <code>copilot.feedback.negative</code></td><td><code>notification.ops</code></td></tr>
-<tr><td><code>copilot.proposal.ready</code></td><td><code>notification.wappi</code></td></tr>
+<tr><td><code>account.member.changed</code>, <code>account.member.removed</code></td><td><code>core.energy.member</code>, <code>core.copilot.member</code></td><td>energy xóa theo dõi chi tiết của người đó; copilot xóa hội thoại của họ ở nhà đó</td></tr>
+<tr><td><code>account.guest.expired</code></td><td><code>core.energy.guest</code>, <code>core.copilot.guest</code>, <code>notification.guest</code></td><td>ba service cùng xóa dữ liệu của khách demo</td></tr>
+<tr><td><code>energy.alert.opened</code></td><td><code>copilot.proactive</code>, <code>notification.alerts</code></td><td>notification gửi email cảnh báo; copilot soạn đề xuất tiết kiệm nếu là cảnh báo về tiền</td></tr>
+<tr><td><code>energy.plan.checkin</code></td><td><code>notification.plans</code></td><td>push nhắc kế hoạch tiết kiệm đã qua nửa chặng</td></tr>
+<tr><td><code>energy.nilm.lagging</code>, <code>copilot.feedback.negative</code></td><td><code>notification.ops</code></td><td>email cho admin: NILM chậm, người dùng chấm Wappi xấu</td></tr>
+<tr><td><code>copilot.proposal.ready</code></td><td><code>notification.wappi</code></td><td>push "Wappi có đề xuất cho bạn"</td></tr>
 </tbody></table></div>
+<p><b>Vì sao một tin vào được hai queue?</b> Queue không tự nhận tin. Khi khởi động, mỗi bên nghe khai báo queue của mình và <b>đăng ký</b> (binding) những khóa nó quan tâm. Exchange nhận tin rồi chép vào <b>mọi</b> queue đã đăng ký đúng khóa đó. Tên queue bắt đầu bằng tên service sở hữu nó: <code>notification.alerts</code> của notification, <code>copilot.proactive</code> của copilot. Riêng <code>core.energy.*</code> là của energy (mã nguồn energy nằm ở <code>services/core</code>), còn <code>core.copilot.*</code> là của copilot: tên cũ được giữ, vì đổi tên sẽ bỏ lại queue cũ cùng các tin đang nằm trong đó.</p>
 <p class="src">báo cáo Bảng 4.3 · consumers.py của core, copilot, notification</p>
 
 <h2><span class="h">#</span>Một tin đi từ đầu tới cuối</h2>
