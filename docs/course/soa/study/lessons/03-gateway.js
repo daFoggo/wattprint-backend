@@ -35,7 +35,7 @@
 <tbody>
 <tr><td>Envoy</td><td>2 000 request/s cho cả cổng → 429 <code>gateway_busy</code></td><td>Quá tải toàn hệ thống</td></tr>
 <tr><td>copilot</td><td>20 câu hỏi/phút mỗi người → 429 <code>copilot_rate_limited</code>; giọng nói 60 lời gọi/phút mỗi người</td><td>Tốn tiền LLM</td></tr>
-<tr><td>account</td><td>Khách demo: 20/phút toàn hệ thống, 5/phút mỗi người truy cập; mã mời, đặt lại mật khẩu cũng có giới hạn</td><td>Tạo tài khoản, gửi email hàng loạt</td></tr>
+<tr><td>account</td><td>Tạo tài khoản khách demo: 20/phút toàn hệ thống, 5/phút mỗi người truy cập; mã mời, đặt lại mật khẩu cũng có giới hạn</td><td>Tạo tài khoản, gửi email hàng loạt</td></tr>
 </tbody></table></div>
 <p>Nếu thầy hỏi "một người spam GET thì sao": người đó có thể dùng hết phần chung của mọi người, trong khi các route rẻ không có giới hạn riêng. Nâng cấp khi có nhiều người dùng: Envoy đếm theo <code>sub</code> trong JWT, hoặc dùng rate limit service dùng chung (Redis) khi chạy nhiều bản Envoy.</p>
 

@@ -47,7 +47,7 @@
 <ul>
 <li><b>Khóa ngay.</b> Cùng giao dịch ghi saga, <code>account</code> đặt <code>is_active=false</code>. Từ đó <code>ext_authz</code> trả <span class="tag c4">409</span> <code>account_deleting</code> cho mọi token cũ của người này.</li>
 <li><b>Chặn xóa hai lần.</b> Chỉ mục duy nhất <code>ux_tb_deletion_saga_open</code> trên <code>user_id</code> (chỉ với saga chưa kết thúc) làm yêu cầu thứ hai bị từ chối.</li>
-<li><b>Gọi lại an toàn.</b> Mỗi bước gửi <code>Idempotency-Key: &lt;saga_id&gt;:&lt;service&gt;</code>. Bên nhận đã xóa rồi thì trả kết quả cũ, không xóa thêm.</li>
+<li><b>Gọi lại an toàn.</b> Ba bước xóa dữ liệu gửi <code>Idempotency-Key: &lt;saga_id&gt;:&lt;service&gt;</code>. Bên nhận đã xóa rồi thì trả kết quả cũ, không xóa thêm. Bước Keycloak không cần khóa: gặp tài khoản đã xóa thì Keycloak trả 404, saga coi là xong.</li>
 <li><b>Chờ tối đa 8 s</b> (<code>saga_wait_s</code>). Xong thì <span class="tag ok">204</span>. Chưa xong thì <span class="tag">202</span> kèm <code>saga_id</code>.</li>
 <li><b>Vòng quét</b> (sweeper) chạy mỗi 60 s, nối lại saga đứng yên quá 120 s (<code>saga_stale_s</code>).</li>
 <li><b>Lỗi mạng, timeout, 5xx</b> thì giữ nguyên trạng thái, hỏi lại sau. Chỉ <b>4xx rõ ràng ở bước energy</b> (bước đầu, chưa mất dữ liệu nào) mới thành <code>COMPENSATED</code>: bật lại tài khoản, trả <span class="tag c503">503</span> <code>account_delete_unavailable</code>.</li>
@@ -84,7 +84,7 @@
 <p><span class="cue">chỉ hàng trên</span> Dữ liệu của một người nằm ở bốn nơi: energy, copilot, notification và Keycloak. Không giao dịch nào trải qua cả bốn database, nên account điều phối bằng saga kiểu orchestration và lưu bước hiện tại vào bảng tb_deletion_saga.</p>
 <p>Đọc từ trái sang phải: khóa tài khoản trước, token cũ bị từ chối ngay. Rồi lần lượt nhờ từng service xóa phần của mình, cuối cùng xóa danh tính ở Keycloak.</p>
 <p><span class="cue">chỉ thẻ đỏ</span> energy từ chối rõ ràng bằng 4xx: saga hoàn tác, mở lại tài khoản, trả 503. Chỉ bước này hoàn tác vì chưa có dữ liệu nào mất.</p>
-<p><span class="cue">chỉ thẻ xám</span> Không biết kết quả, ví dụ lỗi mạng hay timeout: giữ nguyên bước, trả 202 kèm saga_id, vòng quét 60 s làm tiếp. Idempotency-Key giúp gọi lại không xóa hai lần.</p>
+<p><span class="cue">chỉ thẻ xám</span> Không biết kết quả, ví dụ lỗi mạng hay timeout: giữ nguyên bước, trả 202 kèm saga_id, vòng quét mỗi 60 s nhận saga đứng yên quá 120 s và làm tiếp. Idempotency-Key giúp gọi lại không xóa hai lần.</p>
 <p><span class="cue">chỉ thẻ xanh</span> Keycloak treo: cách cũ trả 503 sau 10 s và để dữ liệu xóa dở. Saga trả 202 sau 8 s rồi tự xong khoảng 2 phút sau.</p>
 </div></div>
 `,

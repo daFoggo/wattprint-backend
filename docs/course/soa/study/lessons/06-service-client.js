@@ -67,7 +67,7 @@
 <ol class="steps">
 <li><div><b>Đóng</b><p>Lời gọi đi bình thường. Mỗi lần thử hỏng (timeout, từ chối kết nối, 5xx) cộng 1 vào bộ đếm. Một lần thành công hoặc một 4xx đưa bộ đếm về 0. Breaker đếm <b>lần thử</b>, không đếm request: một request thử 3 lần mà hỏng cả 3 thì cộng 3.</p></div></li>
 <li><div><b>Mở</b><p>Bộ đếm chạm 5 thì breaker mở trong 30 s. Mọi lời gọi trả <code>503 energy_unavailable</code> ngay, trong 0 ms, không gửi gì tới <code>energy</code>. Nếu breaker mở giữa một request đang thử lại, request đó dừng luôn, không thử nốt.</p></div></li>
-<li><div><b>Nửa mở</b><p>Hết 30 s, đúng một request được đi thử. Thành công thì breaker đóng. Hỏng thì mở thêm 30 s. Trong lúc lời gọi thử đang chạy, các lời gọi khác nhận 503 với <code>Retry-After: 1</code>.</p></div></li>
+<li><div><b>Nửa mở</b><p>Breaker <b>không tự đóng</b> khi hết giờ, vì chưa biết đích đã khỏe chưa. Hết 30 s, nó chuyển sang nửa mở: như hé cửa, cho đúng một request đi thử để dò. Thành công thì breaker đóng. Hỏng thì mở thêm 30 s. Trong lúc lời gọi thử đang chạy, các lời gọi khác nhận 503 với <code>Retry-After: 1</code>.</p></div></li>
 </ol>
 
 <h2><span class="h">▶</span>Mô phỏng: tự tay làm energy hỏng</h2>
@@ -76,13 +76,14 @@
 
 <h2><span class="h">#</span>Đọc số đo trên slide 7</h2>
 <p>Phép đo dùng <code>fault_breaker.sh</code>: <code>docker pause</code> làm <code>energy</code> treo (container còn đó, giữ kết nối nhưng không trả lời), rồi gửi request từ trong container <code>copilot</code>, gọi thẳng chứ không qua cổng Envoy. Để đo cho nhanh, script đặt thời gian mở breaker là 10 s thay vì 30 s. Script tự dựng một <code>ServiceClient</code> mặc định (2 s, thử lại 2 lần) trong container <code>copilot</code> để đo. Đường thật từ copilot tới energy dùng timeout 30 s và không thử lại (xem bảng ở mục mã nguồn).</p>
+<div class="callout info"><span class="t">"hỏng" là gì</span><p>Một <b>lần thử hỏng</b> là một lần gửi mà energy không trả lời được: hết 2 s không có phản hồi (timeout), từ chối kết nối, hoặc trả mã 5xx. Còn 4xx là energy đã trả lời, chỉ là "không cho phép", nên không tính là hỏng và đưa bộ đếm về 0. Trong phép đo, energy bị pause nên mọi lần thử đều hỏng vì timeout. Bộ đếm là chung cho mọi request từ copilot tới energy, không đếm lại từ 0 khi sang request mới.</p></div>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Dòng trên slide</th><th>Chuyện gì xảy ra</th><th>Bộ đếm</th><th>Kết quả</th></tr></thead>
 <tbody>
 <tr><td>Request 1</td><td>Thử 2 s, chờ 0,2 s, thử 2 s, chờ 0,4 s, thử 2 s. Cộng lại 6,6 s</td><td>3</td><td><span class="tag c504">504</span> 6,6 s</td></tr>
 <tr><td>Request 2</td><td>Thử 2 s (đếm 4), chờ 0,2 s, thử 2 s (đếm 5): breaker mở, dừng luôn. 4,2 s</td><td>5</td><td><span class="tag c504">504</span> 4,2 s</td></tr>
 <tr><td>Request 3 đến 5</td><td>Breaker mở, không gửi gì tới energy</td><td>5</td><td><span class="tag c503">503</span> 0 ms</td></tr>
-<tr><td>Sau 10 s, nửa mở</td><td>Cho đúng một lần thử. energy vẫn treo nên hỏng, breaker mở lại</td><td>5</td><td><span class="tag c504">504</span> 2,0 s</td></tr>
+<tr><td>Hết 10 s mở: thử 1 lần</td><td>Hết thời gian mở, breaker sang nửa mở, cho đúng một request đi dò (lúc đo đặt 10 s, thật 30 s). energy vẫn treo nên hỏng, breaker mở lại</td><td>5</td><td><span class="tag c504">504</span> 2,0 s</td></tr>
 <tr><td>energy chạy lại</td><td>Lần thử thành công, breaker đóng</td><td>0</td><td><span class="tag ok">200</span> 6–9 ms</td></tr>
 </tbody></table></div>
 <p class="src">báo cáo Bảng 5.5 · docs/course/soa/api/fault-results.md · fault_breaker.py</p>

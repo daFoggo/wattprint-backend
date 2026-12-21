@@ -41,10 +41,10 @@
 <thead><tr><th>Nhãn</th><th>Là gì</th><th>Ai gọi, khi nào</th><th>Ví dụ trên slide</th></tr></thead>
 <tbody>
 <tr><td><b>API</b></td><td>Cửa nhận request HTTP (REST, SSE)</td><td>Client gọi qua Envoy và chờ trả lời: <b>đồng bộ</b></td><td>REST API của account, copilot, notification; <code>api</code> của energy</td></tr>
-<tr><td><b>PUB</b></td><td>Phát sự kiện (publish): ghi vào bảng outbox cùng giao dịch, một vòng nền đẩy lên RabbitMQ</td><td>Tự chạy sau khi dữ liệu đổi, không ai chờ: <b>bất đồng bộ</b></td><td>account phát <code>account.member.*</code>, copilot phát <code>copilot.*</code></td></tr>
-<tr><td><b>SUB</b></td><td>Nhận sự kiện (subscribe): đọc queue riêng của mình, ghi inbox để bỏ bản trùng</td><td>RabbitMQ giao tin tới: <b>bất đồng bộ</b></td><td>notification nghe 5 queue; copilot nghe member và alert</td></tr>
+<tr><td><b>PUB</b></td><td>Phát sự kiện (publish): ghi vào bảng outbox cùng giao dịch, một vòng nền đẩy lên RabbitMQ</td><td>Tự chạy sau khi dữ liệu đổi, không ai chờ: <b>bất đồng bộ</b></td><td>account phát <code>account.member.*</code> và <code>account.guest.expired</code>; energy (<code>api</code> và <code>insight</code>, mỗi tiến trình tự đẩy outbox của mình) phát cảnh báo; copilot phát <code>copilot.*</code></td></tr>
+<tr><td><b>SUB</b></td><td>Nhận sự kiện (subscribe): đọc queue riêng của mình, ghi inbox để bỏ bản trùng</td><td>RabbitMQ giao tin tới: <b>bất đồng bộ</b></td><td>notification nghe 5 queue; copilot nghe member, guest và alert</td></tr>
 <tr><td><b>JOB</b></td><td>Việc chạy nền theo vòng lặp hoặc lịch, không do request nào gọi</td><td>Tự chạy theo giờ hoặc chu kỳ</td><td><code>insight</code>, <code>nilm</code>, <code>replay</code>; Saga sweeper; Sender; Weekly</td></tr>
-<tr><td><b>CALL</b></td><td>Phần gọi sang service khác qua HTTP (ServiceClient hoặc admin API)</td><td>Service này là <b>bên gọi</b>, chờ trả lời</td><td>copilot gọi energy, text2sql; account gọi Keycloak admin để tạo, xóa user</td></tr>
+<tr><td><b>CALL</b></td><td>Phần gọi sang service khác qua HTTP (ServiceClient hoặc admin API)</td><td>Service này là <b>bên gọi</b>, chờ trả lời</td><td>copilot gọi energy, text2sql; account gọi Keycloak admin và ba service trong saga xóa; energy hỏi account về thành viên; Sender và Weekly của notification hỏi account, energy; worker của text2sql kéo dữ liệu từ energy</td></tr>
 </tbody></table></div>
 <p>Đọc slide theo ba đường: <b>đồng bộ</b> (client → Envoy → API, hoặc CALL sang service khác), <b>bất đồng bộ</b> (PUB → RabbitMQ → SUB), <b>chạy nền</b> (JOB). Nhãn PUB, SUB tô xanh giống thanh RabbitMQ để thấy chúng nối với nhau.</p>
 

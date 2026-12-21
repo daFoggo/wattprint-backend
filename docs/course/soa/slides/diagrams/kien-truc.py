@@ -20,23 +20,23 @@ DBY, DBH, BUSY = 388, 52, 460
 
 SERVICES = [  # name, role, container tag, runtime parts (tag, name, detail), database, db container
     ("account", "thành viên, quyền", "1 container", [
-        ("API", "REST API", "+ /internal/authz"), ("PUB", "Outbox", "account.member.*"),
-        ("JOB", "Saga sweeper", "xóa dở → làm tiếp"), ("CALL", "Keycloak admin", "tạo, xóa user")],
+        ("API", "REST API", "+ /internal/authz"), ("PUB", "Outbox", "member.*, guest.*"),
+        ("JOB", "Saga sweeper", "xóa dở → làm tiếp"), ("CALL", "Clients", "Keycloak, 3 service")],
      "PostgreSQL 18", "account-db", "postgresql"),
     ("energy", "số đo, tiền điện", "4 container", [
-        ("API PUB SUB", "api", "REST, SSE, tool"), ("JOB", "insight", "tiền, cảnh báo"),
+        ("API PUB SUB CALL", "api", "REST, SSE, tool"), ("JOB PUB", "insight", "tiền, cảnh báo"),
         ("JOB", "nilm", "tách tải 60 s"), ("JOB", "replay", "số đo 5 s")],
      "TimescaleDB", "db", "timescale"),
     ("copilot", "Wappi, LLM", "1 container", [
         ("API", "REST API", "chat SSE"), ("CALL", "Clients", "energy, text2sql"),
-        ("PUB", "Outbox", "copilot.*"), ("SUB", "Consumer", "member, alert")],
+        ("PUB", "Outbox", "copilot.*"), ("SUB", "Consumer", "member, guest, alert")],
      "pgvector", "copilot-db", "postgresql"),
     ("notification", "email, push", "1 container", [
         ("API", "REST API", "thông báo"), ("SUB", "Consumer", "5 queue, inbox"),
-        ("JOB", "Sender", "SMTP, FCM"), ("JOB", "Weekly", "thứ 2, 08:00")],
+        ("JOB CALL", "Sender", "SMTP, FCM"), ("JOB CALL", "Weekly", "thứ 2, 08:00")],
      "PostgreSQL 18", "notification-db", "postgresql"),
     ("text2sql", "câu hỏi → SQL", "2 container · nội bộ", [
-        ("API", "api", "SQL, SSE"), ("JOB", "worker", "kéo bản đọc")],
+        ("API", "api", "SQL, SSE"), ("JOB CALL", "worker", "kéo bản đọc")],
      "PG 18 + Qdrant", "text2sql-db", "qdrant"),
 ]
 

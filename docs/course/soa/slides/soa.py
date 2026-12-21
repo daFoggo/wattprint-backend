@@ -86,7 +86,7 @@ def s01_cover(d):
             "Người nói: Giang. Khoảng 30 giây.\n"
             "Em chào thầy và các bạn. Nhóm em làm WattPrint: hệ thống giúp một gia đình biết điện trong nhà đi vào "
             "thiết bị nào, tốn bao nhiêu tiền và nên làm gì.\n"
-            "Ở môn này nhóm trình bày phần backend: năm service sau một API gateway. Web và ứng dụng Android "
+            "Ở môn này nhóm trình bày phần backend: năm service, bốn trong đó sau một API gateway. Web và ứng dụng Android "
             "dùng chung backend đó.\n"
             "Bài trình bày có ba đoạn: em nói bài toán và công nghệ; Hà nói kiến trúc và cách các service phối hợp; "
             "Trang trình bày sự kiện, kết quả thử nghiệm và demo.\n"
@@ -155,7 +155,7 @@ def s02_problem(d):
             "thật của sản phẩm: tách điện theo thiết bị bằng NILM (non-intrusive load monitoring, tách tải không cần gắn thiết bị đo riêng); tính tiền theo bậc giá EVN và dự báo cuối kỳ; "
             "cảnh báo khi có gì bất thường; và trợ lý Wappi để hỏi bằng chữ hoặc giọng nói.\n"
             "Một nhà có nhiều người với quyền khác nhau (chủ nhà, thành viên, người xem); các quyền đó thành quy "
-            "tắc nghiệp vụ ở slide 5.\n"
+            "tắc nghiệp vụ ở slide 6.\n"
             "Chuyển: để làm bốn việc này, nhóm dùng những công nghệ nào.\n"
             "Đề: yêu cầu 1 (bài toán, người dùng)."
         ),
@@ -226,7 +226,7 @@ STACK = [
             ("pydantic", "Pydantic", "2.14 · OpenAPI"),
             ("sqlalchemy", "SQLAlchemy", "2.1 + Alembic 1.20"),
             ("@httpx", "httpx", "0.28 · ServiceClient"),
-            ("uv", "uv", "workspace"),
+            ("uv", "uv", "một lockfile"),
         ],
     ),
     (
@@ -324,7 +324,7 @@ def s04_architecture(d):
         notes=(
             "Người nói: Hà. Khoảng 1 phút 15 giây.\n"
             "Đọc từ trên xuống. Web và Android chỉ gọi một cửa là Envoy; Keycloak lo đăng nhập và phát JWT.\n"
-            "Sau cổng là năm service, mỗi service một việc và một database riêng [chỉ hàng giữa]. text2sql không có "
+            "Năm service, mỗi service một việc và một database riêng [chỉ hàng giữa]; bốn service đi qua cổng. text2sql không có "
             "đường vào từ cổng: chỉ copilot và energy gọi nó trong mạng nội bộ [chỉ đường nét đứt].\n"
             "Các service báo tin cho nhau qua RabbitMQ thay vì gọi thẳng [chỉ thanh dưới].\n"
             "Vì sao tách [thẻ trái]: bản đầu là một API với một database. Nhóm tách theo dữ liệu và cách chịu tải:\n"
@@ -390,9 +390,9 @@ def s05_gateway(d):
             "Chuyển: qua cổng rồi, service áp quy tắc nghiệp vụ thế nào?\n"
             "Đề: yêu cầu 4 và điểm cộng JWT. Nếu hỏi: ext_authz trả header x-account-id, x-home-id, x-home-role; "
             "Envoy ghi đè x-gateway-key nên client không giả được header danh tính; giới hạn 2 000 req/s là trần chung cho cả cổng, không theo người (web là BFF nên Envoy chỉ thấy IP máy chủ web); "
-            "giới hạn theo người nằm ở service: copilot 20 câu/phút, khách demo 5/phút. "
+            "giới hạn theo người nằm ở service: copilot 20 câu/phút mỗi người, tạo tài khoản khách 5/phút mỗi người truy cập. "
             "X-Service-Key: khóa bí mật chung trong .env (INTERNAL_SERVICE_KEY), service gọi /internal của nhau phải gửi kèm, "
-            "service so khớp, sai thì 403. Đây là khóa thứ hai: khóa thứ nhất là Envoy trả 404 cho /internal từ bên ngoài. "
+            "service so khớp, sai thì 403 service_key_invalid; text2sql dùng khóa riêng TEXT2SQL_SERVICE_KEY và trả 401. Đây là khóa thứ hai: khóa thứ nhất là Envoy trả 404 cho /internal từ bên ngoài. "
             "account từ chối: 403 inactive_user, 409 account_deleting. "
             "Nếu hỏi account có phải điểm lỗi đơn không: đúng, nhóm chọn fail-closed. account dừng thì route cần "
             "đăng nhập trả 503, route công khai vẫn chạy; đổi lại không request nào lọt qua khi chưa kiểm quyền."
@@ -454,11 +454,11 @@ def s05_gateway(d):
 # ============================================================ 5. Quy tắc trong API
 RULES = [  # number, rule, how WattPrint applies it
     ("Đường dẫn là danh từ, có phiên bản", "/api/v1/homes/current/members"),
-    ("Phương thức là hành động", "GET đọc · POST tạo · PATCH sửa · DELETE xóa"),
+    ("Phương thức là hành động", "GET đọc · POST tạo · PUT/PATCH sửa · DELETE xóa"),
     ("Mã thành công theo kết quả", "200 · 201 đã tạo · 202 chạy nền · 204 không thân"),
     ("Lỗi một dạng ở mọi nơi", '{"code": máy đọc, "detail": người đọc}'),
     ("Mã lỗi nói đúng nguyên nhân", "401 token · 403 quyền · 409 trạng thái · 422 dữ liệu"),
-    ("OpenAPI sinh từ code là hợp đồng", "4 tệp, 85 thao tác; CI đỏ khi route đổi"),
+    ("OpenAPI sinh từ code là hợp đồng", "mỗi service một tệp; CI đỏ khi route đổi"),
 ]
 RESPONSES = [  # caller, request, status line, body lines (empty: no body)
     ("thành viên", "GET /api/v1/homes/current/members", "200 OK",
@@ -491,7 +491,7 @@ def s06_rules(d):
             "vừa tạo. Cùng request đó do thành viên thường gửi thì bị 403: thân chỉ có code và detail; "
             "home_owner_required là quy tắc nghiệp vụ nằm trong service. DELETE xong trả 204, không có thân.\n"
             "Mỗi service sinh một tệp OpenAPI 3.1 từ code; test hợp đồng so tệp với route đang chạy nên CI đỏ "
-            "khi ai đổi route mà quên xuất lại. Tổng 85 thao tác qua cổng.\n"
+            "khi ai đổi route mà quên xuất lại. Tổng 85 thao tác qua cổng, không tính /health; text2sql có tệp riêng nhưng không qua cổng. Vài hành động không phải CRUD dùng động từ con, ví dụ invites/accept, voice/speak.\n"
             "Chuyển: có quy tắc cần dữ liệu của service khác, nên các service phải gọi nhau.\n"
             "Đề: yêu cầu 1 (quy tắc) và 3 (REST, 4xx có nghĩa, OpenAPI). Câu hỏi về API: Trang trả lời."
         ),
@@ -526,11 +526,11 @@ def s06_rules(d):
 
 # ============================================================ 7. Gọi giữa service, breaker, bulkhead
 BREAKER = [  # call, what happened, seconds for the bar, value, status, colour, highlighted
-    ("Request 1", "thử 3 lần × 2 s, chờ 0,2 + 0,4 s", 6.6, "6,6 s", "504", AMBER, False),
-    ("Request 2", "thử 2 lần, đủ 5 hỏng: breaker mở", 4.2, "4,2 s", "504", AMBER, False),
+    ("Request 1", "3 lần thử × 2 s · hỏng 0→3", 6.6, "6,6 s", "504", AMBER, False),
+    ("Request 2", "2 lần thử · hỏng 3→5: breaker mở", 4.2, "4,2 s", "504", AMBER, False),
     ("Request 3 đến 5", "breaker mở: không gọi energy", 0, "0 ms", "503", BRAND, True),
-    ("Sau 10 s, nửa mở", "đo mở 10 s (thật 30 s); hỏng: mở lại", 2.0, "2,0 s", "504", AMBER, False),
-    ("energy chạy lại", "thử thành công: breaker đóng", 0.009, "6–9 ms", "200", TINT3, False),
+    ("Hết 10 s mở: thử 1 lần", "thử hỏng → mở lại · thật 30 s", 2.0, "2,0 s", "504", AMBER, False),
+    ("energy chạy lại, thử 1 lần", "thử thành công → breaker đóng", 0.009, "6–9 ms", "200", TINT3, False),
 ]
 
 
@@ -563,8 +563,8 @@ def s07_calls(d):
             "Chuyển: đó là một lời gọi. Có việc phải đi qua bốn nơi, ví dụ xóa tài khoản.\n"
             "Đề: yêu cầu 5 và điểm cộng breaker, bulkhead. Nếu hỏi: copilot gọi công cụ energy đặt 30 s không thử "
             "lại, energy gọi text2sql 120 s (báo cáo Bảng 5.1); phép đo gọi từ copilot bằng ServiceClient mặc định. "
-            "Nếu hỏi 6,6 s có vượt timeout của cổng không: mỗi route ở Envoy có timeout riêng, route của account "
-            "10–20 s, nên đủ chỗ cho ba lần thử; route nào ngắn hơn thì client nhận 504 của cổng."
+            "Nếu hỏi 6,6 s có vượt timeout của cổng không: mỗi route ở Envoy có timeout riêng, route xóa tài khoản "
+            "/users/... 15 s, nên đủ chỗ cho ba lần thử; route nào ngắn hơn thì client nhận 504 của cổng."
         ),
     )
     node(d, M, 248, 224, 96, "Bên gọi", "vd. copilot", "service", 19, logo="fastapi")
@@ -626,8 +626,8 @@ def s07_calls(d):
         )
     x, w = 1296, RIGHT - 1296
     card(d, x, 512, w, 424, fill=PAPER2, line=None)
-    head(d, x + 32, 536, w - 64, "Bulkhead · đo với 4 (thật 32)")
-    body(d, x + 32, 572, w - 64, 40, "10 request cùng lúc tới energy treo:", 17, INK2)
+    head(d, x + 32, 536, w - 64, "Bulkhead · trần 4 khi đo (thật 32)")
+    body(d, x + 32, 572, w - 64, 40, "10 request cùng lúc, tắt breaker và thử lại:", 17, INK2)
     for j, (n, st, t) in enumerate(
         [("4", "504", "được vào, chờ 2,0 s"), ("6", "503", "bị từ chối ngay")]
     ):
@@ -653,7 +653,7 @@ def s08_saga(d):
         d,
         "Giao tiếp · 2/3",
         "Saga xóa tài khoản",
-        "account/services/account.py. Keycloak treo: bản gọi một lượt đo 02/12, saga đo 03/12 trên account đã tách (tách 02/12).",
+        "services/account/account_service/services/account.py. Keycloak treo: bản gọi một lượt đo 02/12, saga đo 03/12 trên account đã tách (tách 02/12).",
         notes=(
             "Người nói: Hà. Khoảng 1 phút 15 giây.\n"
             "Dữ liệu của một người nằm ở bốn nơi: energy, copilot, notification và Keycloak. Không có giao dịch "
@@ -665,7 +665,7 @@ def s08_saga(d):
             "- energy từ chối rõ ràng (4xx) [thẻ đỏ]: saga hoàn tác, mở lại tài khoản và trả 503. Chỉ bước này hoàn tác, "
             "vì đây là bước xóa đầu tiên, chưa có dữ liệu nào mất. Các bước sau gặp lỗi thì ghi lại và thử tiếp.\n"
             "- Không biết kết quả, ví dụ lỗi mạng hay timeout [thẻ xám]: saga giữ nguyên bước, trả 202 kèm saga_id, "
-            "vòng quét 60 s làm tiếp. Mỗi bước gửi Idempotency-Key nên gọi lại không xóa hai lần.\n"
+            "vòng quét mỗi 60 s nhận saga đứng yên quá 120 s và làm tiếp. Ba bước xóa dữ liệu gửi Idempotency-Key nên gọi lại không xóa hai lần; Keycloak gặp tài khoản đã xóa thì trả 404, saga coi là xong.\n"
             "Số đo [thẻ xanh]: khi Keycloak treo, cách cũ gọi đồng bộ một lượt trả 503 sau 10 s và để dữ liệu xóa dở; saga "
             "trả 202 sau 8 s rồi tự xong khoảng 2 phút sau.\n"
             "Chuyển: có việc không cần chờ trả lời, chỉ cần báo cho service khác biết.\n"
@@ -713,8 +713,8 @@ def s08_saga(d):
         cw,
         200,
         "Không biết kết quả · chờ và làm tiếp",
-        "Lỗi mạng hoặc timeout: giữ nguyên bước, trả 202 kèm saga_id. Vòng quét 60 s làm tiếp, "
-        "Idempotency-Key giúp gọi lại không xóa hai lần.",
+        "Lỗi mạng hoặc timeout: giữ nguyên bước, trả 202 kèm saga_id. Quét mỗi 60 s, nhận saga đứng yên "
+        "quá 120 s; Idempotency-Key giúp gọi lại không xóa hai lần.",
         "plain",
         19,
     )
@@ -750,7 +750,7 @@ def s09_events(d):
         d,
         "Giao tiếp · 3/3",
         "Sự kiện qua RabbitMQ",
-        "Đo 18/12/2026 bằng fault_m7.sh và demo_dlq.py. Mỗi queue có một hàng đợi lỗi <queue>.dlq.",
+        "Đo 18/12/2026 bằng fault_m7.sh; DLQ đo 22/12 bằng demo_dlq.py trên core.energy.member. Mỗi queue có một <queue>.dlq.",
         notes=(
             "Người nói: Trang. Khoảng 1 phút.\n"
             "Khi energy phát hiện điện bất thường, nó không gọi thẳng notification mà phát một sự kiện. energy không "
@@ -839,7 +839,7 @@ def s10_faults(d):
             "Cách đo: dừng một container, gọi các route qua cổng, mỗi route 10 lần, rồi bật lại. Slide chọn năm route. "
             "Mỗi cột là một thành phần bị tắt, mỗi dòng là một route. Xanh là chạy, đỏ là 503, vàng là 504 hết giờ.\n"
             "Đọc theo cột:\n"
-            "- Tắt account: mọi route cần đăng nhập trả 503 trong 5 ms, vì cổng không hỏi được quyền thì chặn "
+            "- Tắt account: mọi route cần đăng nhập trả 503 (khoảng 5 ms khi account đã tắt hẳn; ngay lúc vừa tắt khoảng 1 s vì Envoy chờ connect_timeout 1 s), vì cổng không hỏi được quyền thì chặn "
             "(fail-closed). Route công khai vẫn 200.\n"
             "- Tắt energy hoặc DB của energy: chỉ route của energy lỗi. account, notification, copilot vẫn 200.\n"
             "- Tắt copilot-db: chỉ copilot lỗi.\n"
@@ -879,7 +879,7 @@ def s10_faults(d):
         M,
         872,
         RIGHT - M,
-        "Xanh 200: chạy  ·  Đỏ 503: từ chối ngay  ·  Vàng 504: hết giờ  ·  /homes/provinces: danh mục tỉnh trong hồ sơ nhà của energy, công khai, cổng chờ tối đa 5 s",
+        "Xanh 200: chạy  ·  Đỏ 503: không dùng được  ·  Vàng 504: hết giờ  ·  /homes/provinces: danh mục tỉnh trong hồ sơ nhà của energy, công khai, cổng chờ tối đa 5 s",
         13,
         MUTED,
     )
@@ -921,7 +921,7 @@ def s11_run(d):
             "Cả hệ thống dựng bằng một lệnh docker compose up, 22 container: 5 service, 4 worker, 7 kho dữ liệu, Envoy, Keycloak, RabbitMQ, Mailpit và 2 job khởi tạo; không cần tạo tệp .env. Mỗi service "
             "có Dockerfile riêng, chạy migration rồi mới mở cổng; --wait chờ đến khi mọi service khỏe.\n"
             "Kiểm thử: bốn bộ Postman, 64 request, 96 kiểm tra, không lỗi; trong đó có các request cố ý vi phạm "
-            "quy tắc để thấy 4xx. CI chạy 2 036 test mỗi lần đẩy mã.\n"
+            "quy tắc để thấy 4xx. CI chạy khi đẩy lên main và mỗi PR: 2 036 test pass, 28 bỏ qua.\n"
             "Demo theo sáu bước bên phải [đọc lần lượt]: dựng stack trên máy, gọi luồng chính qua cổng cục bộ, rồi ba "
             "kịch bản lỗi. Web và Android trên production chỉ là phần xem thêm nếu còn giờ. Lệnh: demo-runbook.md.\n"
             "Đề: yêu cầu 7 (container, một lệnh), 8 (Postman ≥ 10 request) và điểm cộng CI. Nếu hỏi CI: lint "

@@ -177,7 +177,7 @@ async def outbox_running(
 
 
 async def declare_queue(channel, name: str, binding_keys: Iterable[str]):
-    """The consumer's quorum queue (5 deliveries, then dead-lettered) and its '<name>.dlq'."""
+    """The consumer's quorum queue (6 deliveries, then dead-lettered) and its '<name>.dlq'."""
     dlx = await channel.declare_exchange(DLX, ExchangeType.DIRECT, durable=True)
     exchange = await channel.declare_exchange(EXCHANGE, ExchangeType.TOPIC, durable=True)
     queue = await channel.declare_queue(
