@@ -2,6 +2,7 @@
 # M8: breaker, half-open, bulkhead and recovery of ServiceClient against a really paused container.
 # Usage: bash fault_breaker.sh <energy|text2sql>   (stack btl-wattprint running; always unpauses)
 set -u
+export MSYS_NO_PATHCONV=1 # Git Bash on Windows would rewrite the container path /tmp/fault_breaker.py
 case $1 in
   energy) C=btl-wattprint-api; URL=http://api:11093/api/v1; P=/health ;;
   text2sql) C=btl-wattprint-text2sql; URL=http://text2sql:11093; P=/openapi.json ;;

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo WattPrint: phát lại</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/*TOKENS*/
+*{box-sizing:border-box;min-width:0;border-radius:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:56px 1fr auto;overflow:hidden}
+button{font:inherit;color:inherit}
+code{font-family:var(--mono);font-size:.875em;background:var(--sunk);padding:.05em .4em;color:var(--ink)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;flex:none}
+
+.top{display:flex;align-items:center;gap:20px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 .9375rem/1 var(--sans);white-space:nowrap}
+.brand .mark{width:24px;height:24px;background:var(--brand-fill);color:var(--brand-ink);display:grid;place-items:center}
+.brand .mark svg{width:14px;height:14px;stroke-width:2.4}
+.tabs{display:flex;height:100%}
+.tabs button{display:flex;align-items:center;gap:8px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;color:var(--muted);font:400 .8125rem/1 var(--sans);white-space:nowrap}
+.tabs button b{font:500 .75rem/1 var(--mono);color:inherit;font-weight:500}
+.tabs button[aria-current]{color:var(--ink);border-bottom-color:var(--brand-fill);font-weight:600}
+.tabs button[aria-current] b{color:var(--brand)}
+@media(hover:hover){.tabs button:hover{color:var(--ink)}}
+.rec{margin-left:auto;font:400 .75rem/1.4 var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+.rec b{color:var(--ink);font-weight:500}
+
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding:32px 40px 24px;overflow:hidden}
+.left{display:flex;flex-direction:column;gap:28px;overflow:auto}
+.label{font:var(--t-label);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.label.k{color:var(--brand)}
+h1{font:600 2.25rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:balance}
+.setup{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.setup li{position:relative;padding-left:18px;font:var(--t-small);color:var(--ink2)}
+.setup li::before{content:"";position:absolute;left:0;top:.7em;width:8px;height:2px;background:var(--line2)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line2);padding:14px 16px;opacity:0;transform:translateY(6px);transition:opacity .35s var(--enter),transform .35s var(--enter)}
+.chip.in{opacity:1;transform:none}
+.chip .v{font:600 1.75rem/1.1 var(--mono);letter-spacing:-.02em}
+.chip .c{font:var(--t-caption);color:var(--ink2);margin-top:6px}
+.chip.ok{border-left-color:var(--brand-fill)}.chip.ok .v{color:var(--brand)}
+.chip.warn{border-left-color:var(--warn-fill)}.chip.warn .v{color:var(--warn)}
+.chip.err{border-left-color:var(--err-fill)}.chip.err .v{color:var(--err)}
+
+.term{display:flex;flex-direction:column;background:#0E2019;color:#DCE3DF;border:1px solid var(--line);overflow:hidden;min-height:0}
+.term .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #22332C;font:400 .75rem/1 var(--mono);color:#8E9893}
+.term .bar .t{letter-spacing:.08em;text-transform:uppercase;color:#C0C7C3}
+.term .bar .real{margin-left:auto}
+.term .bar .real b{color:#F2F5F3;font-weight:500}
+.term .bar button{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid #3A4641;color:#C0C7C3;padding:5px 9px;cursor:pointer;font:400 .75rem/1 var(--mono)}
+@media(hover:hover){.term .bar button:hover{border-color:#8E9893;color:#fff}}
+.term .bar button svg{width:13px;height:13px}
+.term pre{margin:0;padding:16px 18px 24px;overflow:auto;flex:1;font:400 .8125rem/1.65 var(--mono);white-space:pre-wrap}
+.term pre .ln{display:block;min-height:1.65em}
+.c-ok{color:#2BD47D}.c-warn{color:#FB923C}.c-err{color:#FF7A70}.c-info{color:#8BAAE0}.c-dim{color:#8E9893}.c-b{font-weight:600;color:#F2F5F3}
+.c-b.c-info{color:#8BAAE0}
+
+footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:16px 40px 20px;border-top:1px solid var(--line);background:var(--panel)}
+.say{display:flex;gap:14px;align-items:baseline}
+.say .label{margin:0;flex:none;color:var(--info)}
+.say p{margin:0;font:var(--t-body);color:var(--ink);max-width:95ch;text-wrap:pretty}
+.nav{display:flex;align-items:center;gap:8px;font:400 .75rem/1 var(--mono);color:var(--muted)}
+.nav kbd{font:400 .75rem/1 var(--mono);border:1px solid var(--line2);border-bottom-width:2px;padding:3px 6px;background:var(--panel);color:var(--ink2)}
+.nav button{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink2)}
+@media(hover:hover){.nav button:hover{border-color:var(--ink2);color:var(--ink)}}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .hint{margin-right:12px}
+@media(prefers-reduced-motion:reduce){.chip{transition:none}}
+@media(max-width:1100px){.tabs button span{display:none}main{grid-template-columns:1fr;overflow:auto}body{overflow:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Demo WattPrint</div>
+  <nav class="tabs" aria-label="Các bước"></nav>
+  <div class="rec">ghi thật trên Docker local, <b>__RECORDED__</b><br>cả 6 bước chạy <b class="total"></b></div>
+</header>
+<main>
+  <section class="left">
+    <div><p class="label k"></p><h1></h1></div>
+    <div><p class="label">Thiết lập</p><ul class="setup"></ul></div>
+    <div><p class="label">Kết quả</p><div class="res"></div></div>
+  </section>
+  <section class="term" aria-label="Diễn biến">
+    <div class="bar"><span class="t">Diễn biến · demo.sh</span><span class="real">thực tế <b></b></span>
+      <button type="button" class="replay"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></svg>phát lại</button></div>
+    <pre></pre>
+  </section>
+</main>
+<footer>
+  <div class="say"><p class="label">Nói</p><p></p></div>
+  <div class="nav"><span class="hint"><kbd>←</kbd> <kbd>→</kbd> bước · <kbd>R</kbd> phát lại</span>
+    <button type="button" class="prev" aria-label="Bước trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="next" aria-label="Bước sau"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+</footer>
+<script>
+const STEPS = __DATA__;
+const $ = s => document.querySelector(s);
+const fmt = s => s >= 60 ? `${Math.floor(s / 60)} phút ${Math.round(s % 60)} s` : `${String(s).replace('.', ',')} s`;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = 0, timer = 0;
+
+$('.total').textContent = fmt(STEPS.reduce((a, s) => a + s.seconds, 0));
+$('.tabs').innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}"><b>${s.n}</b><span>${s.title}</span></button>`).join('');
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+
+function play() {
+  clearTimeout(timer);
+  const s = STEPS[cur], pre = $('pre'), chips = [...document.querySelectorAll('.chip')];
+  chips.forEach(c => c.classList.remove('in'));
+  pre.innerHTML = '';
+  const reveal = () => chips.forEach((c, i) => setTimeout(() => c.classList.add('in'), reduce ? 0 : i * 120));
+  if (reduce) { pre.innerHTML = s.lines.map(l => `<span class="ln">${l}</span>`).join(''); reveal(); return; }
+  const gap = Math.max(25, Math.min(90, 2200 / s.lines.length)); // whole output in about 2 s
+  let i = 0;
+  const tick = () => {
+    if (i >= s.lines.length) { reveal(); return; }
+    pre.insertAdjacentHTML('beforeend', `<span class="ln">${s.lines[i++]}</span>`);
+    pre.scrollTop = pre.scrollHeight;
+    timer = setTimeout(tick, gap);
+  };
+  tick();
+}
+
+function show(i) {
+  cur = Math.max(0, Math.min(STEPS.length - 1, i));
+  const s = STEPS[cur];
+  history.replaceState(null, '', '#' + s.n);
+  document.querySelectorAll('.tabs button').forEach((b, j) => j === cur ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('.left .label.k').textContent = `Bước ${s.n}/${STEPS.length}`;
+  $('h1').textContent = s.title;
+  $('.setup').innerHTML = s.setup.map(x => `<li>${x}</li>`).join('');
+  $('.res').style.gridTemplateColumns = `repeat(${s.result.length === 3 ? 3 : 2},minmax(0,1fr))`;
+  $('.res').innerHTML = s.result.map(([v, tone, c]) => `<div class="chip ${tone}"><div class="v">${v}</div><div class="c">${c}</div></div>`).join('');
+  $('.real b').textContent = fmt(s.seconds);
+  $('.say p:last-child').textContent = s.say;
+  $('.prev').disabled = cur === 0;
+  $('.next').disabled = cur === STEPS.length - 1;
+  play();
+}
+
+$('.prev').onclick = () => show(cur - 1);
+$('.next').onclick = () => show(cur + 1);
+$('.replay').onclick = play;
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') show(cur + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(cur - 1);
+  else if (e.key === 'r' || e.key === 'R') play();
+  else if (/^[1-6]$/.test(e.key)) show(+e.key - 1);
+  else return;
+  e.preventDefault();
+});
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

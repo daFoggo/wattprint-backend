@@ -1,0 +1,18 @@
+
+[1m[36m━━━ BƯỚC 5/6 · Tin hỏng vào hàng đợi lỗi (DLQ) ━━━[0m
+[2mThấy gì: tin không đọc được bị giao 6 lần rồi sang <queue>.dlq; replay_dlq đưa về; các tin khác không bị kẹt[0m
+
+[36m1.[0m before: core.energy.member=0 core.energy.member.dlq=0
+[36m2.[0m published demo-dlq-455d588c to the events exchange, key demo.dlq
+[36m3.[0m delivery 6 of 6: the consumer failed it
+[36m4.[0m dead-lettered after 6 delivery(ies): core.energy.member.dlq=1
+[36m5.[0m replay_dlq moved 1 message(s) back to the events exchange, key demo.dlq
+   core.energy.member delivered it 6 more time(s): the consumer fails it again, so it returns to core.energy.member.dlq after 6 deliveries
+   run --cleanup to remove it and the demo binding
+
+  [2m-- dọn: gỡ binding demo, xóa tin demo[0m
+  {"removed": 1}
+
+[1m» Nói: Quorum queue giao tối đa 6 lần (x-delivery-limit 5) rồi chuyển tin sang hàng đợi lỗi, các tin sau vẫn chạy. Sửa xong thì replay_dlq đưa tin về.[0m
+
+[1m[32mXong demo.[0m

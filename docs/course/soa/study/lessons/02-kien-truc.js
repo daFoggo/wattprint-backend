@@ -35,6 +35,40 @@
 <p class="src">báo cáo Bảng 2.1</p>
 <div class="callout"><span class="t">nhớ</span><p>Có 5 service nhưng Envoy chỉ chuyển 85 thao tác tới bốn service đầu (31 + 31 + 15 + 8). <code>text2sql</code> có 63 thao tác nhưng không có route nào ở cổng.</p></div>
 
+<h2><span class="h">#</span>Bên trong một service: API, PUB, SUB, JOB, CALL</h2>
+<p>Mỗi ô nhỏ trong khung service ở slide 4 là một <b>phần đang chạy</b> của service đó. Nhãn trước tên ô cho biết phần ấy làm việc với bên ngoài theo cách nào:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Nhãn</th><th>Là gì</th><th>Ai gọi, khi nào</th><th>Ví dụ trên slide</th></tr></thead>
+<tbody>
+<tr><td><b>API</b></td><td>Cửa nhận request HTTP (REST, SSE)</td><td>Client gọi qua Envoy và chờ trả lời: <b>đồng bộ</b></td><td>REST API của account, copilot, notification; <code>api</code> của energy</td></tr>
+<tr><td><b>PUB</b></td><td>Phát sự kiện (publish): ghi vào bảng outbox cùng giao dịch, một vòng nền đẩy lên RabbitMQ</td><td>Tự chạy sau khi dữ liệu đổi, không ai chờ: <b>bất đồng bộ</b></td><td>account phát <code>account.member.*</code>, copilot phát <code>copilot.*</code></td></tr>
+<tr><td><b>SUB</b></td><td>Nhận sự kiện (subscribe): đọc queue riêng của mình, ghi inbox để bỏ bản trùng</td><td>RabbitMQ giao tin tới: <b>bất đồng bộ</b></td><td>notification nghe 5 queue; copilot nghe member và alert</td></tr>
+<tr><td><b>JOB</b></td><td>Việc chạy nền theo vòng lặp hoặc lịch, không do request nào gọi</td><td>Tự chạy theo giờ hoặc chu kỳ</td><td><code>insight</code>, <code>nilm</code>, <code>replay</code>; Saga sweeper; Sender; Weekly</td></tr>
+<tr><td><b>CALL</b></td><td>Phần gọi sang service khác qua HTTP (ServiceClient hoặc admin API)</td><td>Service này là <b>bên gọi</b>, chờ trả lời</td><td>copilot gọi energy, text2sql; account gọi Keycloak admin để tạo, xóa user</td></tr>
+</tbody></table></div>
+<p>Đọc slide theo ba đường: <b>đồng bộ</b> (client → Envoy → API, hoặc CALL sang service khác), <b>bất đồng bộ</b> (PUB → RabbitMQ → SUB), <b>chạy nền</b> (JOB). Nhãn PUB, SUB tô xanh giống thanh RabbitMQ để thấy chúng nối với nhau.</p>
+
+<h3>Mỗi ô có phải một container không?</h3>
+<p><b>Không.</b> Phần lớn các ô chạy <b>chung một tiến trình</b> với API. Khi service khởi động, hàm <code>lifespan</code> trong <code>main.py</code> bật chúng thành tác vụ nền (asyncio) cạnh web server. Chỉ có hai service tách thành nhiều container:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Service</th><th>Container</th><th>Các ô chạy ở đâu</th></tr></thead>
+<tbody>
+<tr><td>account, copilot, notification</td><td>1</td><td>Một tiến trình uvicorn. Outbox, Consumer, Sweeper, Sender, Weekly là tác vụ nền trong <code>lifespan</code></td></tr>
+<tr><td>energy</td><td>4: <code>api</code>, <code>insight</code>, <code>nilm</code>, <code>replay</code></td><td>Cùng mã <code>services/core</code>, mỗi container chạy một lệnh khác nhau. <code>nilm</code> dùng image riêng có torch</td></tr>
+<tr><td>text2sql</td><td>2: <code>text2sql</code>, <code>text2sql-worker</code></td><td>Cùng image; worker kéo dữ liệu vào bản đọc, api trả lời câu hỏi</td></tr>
+</tbody></table></div>
+
+<h3>Vì sao energy và text2sql tách container, còn các service khác thì không</h3>
+<p>Một việc được tách ra container riêng khi nó <b>nặng</b> hoặc <b>sống theo nhịp khác</b> với API:</p>
+<ul>
+<li><code>nilm</code> chạy mô hình torch trên CPU để tách tải. Để chung, một lượt tính sẽ làm API chậm. Nó cũng cần image nặng có torch mà API không cần.</li>
+<li><code>insight</code> tính tiền điện, dự báo, cảnh báo theo chu kỳ cho mọi nhà. <code>replay</code> phát số đo giả lập mỗi 5 s. Đây là việc nền, không phải trả lời request.</li>
+<li><code>text2sql-worker</code> chép dữ liệu sang bản đọc. Việc chép không được làm chậm câu trả lời.</li>
+<li>Tách ra thì container đó chết hoặc khởi động lại mà <code>api</code> vẫn trả lời. Container nào cũng xem được log riêng và tăng số bản riêng.</li>
+</ul>
+<p>Các vòng nền của account, copilot, notification thì <b>nhẹ</b>: chủ yếu chờ I/O như đọc bảng outbox, chờ tin RabbitMQ, gửi email. Chạy chung tiến trình thì gọn hơn mà không tốn gì.</p>
+<div class="callout"><span class="t">nhớ</span><p>Service là ranh giới <b>dữ liệu và nghiệp vụ</b>: một database, một nhóm API. Container là đơn vị <b>chạy</b>. Một service có thể chạy trong một hay nhiều container, nhưng các container ấy vẫn chung một database của service đó.</p></div>
+
 <h2><span class="h">#</span>Mỗi service một database</h2>
 <p>Tách tiến trình mà vẫn chung một database thì chưa tách gì: sửa bảng ở service này vẫn làm vỡ service kia. Vì vậy mẫu <b>database per service</b>: mỗi service sở hữu dữ liệu của mình, người khác muốn dữ liệu thì <b>hỏi qua API</b>, không đọc thẳng bảng. Mỗi vùng dữ liệu và nghiệp vụ như vậy gọi là một <b>bounded context</b> (ngữ cảnh có ranh giới): <code>account</code> hiểu "thành viên" là gì, <code>energy</code> hiểu "số đo" là gì, và hai bên không dùng chung mô hình.</p>
 <p>Ranh giới được giữ bằng ba cơ chế, không chỉ bằng thỏa thuận:</p>
@@ -98,6 +132,24 @@
 </div>
 <p class="src">báo cáo ch04 mục 4.6, ch02 mục 2.3</p>
 
+<h2><span class="h">#</span>Bản đọc của text2sql là gì</h2>
+<p><b>Bản đọc</b> là bản sao dữ liệu của <b>energy</b> (không phải của copilot). Nó nằm trong database riêng của text2sql (<code>text2sql-db</code>, schema <code>analytics</code>). SQL do AI sinh chỉ chạy trên bản sao này, không bao giờ chạm vào TimescaleDB của energy.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Lúc nào</th><th>Ai làm</th><th>Làm gì</th></tr></thead>
+<tbody>
+<tr><td>Mỗi 5 phút (nền)</td><td><code>text2sql-worker</code></td><td>Gọi <code>energy /internal/export</code> qua ServiceClient, có khóa <code>X-Service-Key</code>. Kéo các bảng nhà, thiết bị, hóa đơn, cảnh báo và số đo đã gộp theo giờ, ngày, rồi ghi vào schema <code>analytics</code></td></tr>
+<tr><td>Khi người dùng hỏi</td><td>copilot</td><td>Gửi câu hỏi cùng một claim có chữ ký (nhà nào, mức chi tiết, hạn 5 phút) sang text2sql</td></tr>
+<tr><td></td><td>text2sql</td><td>LLM sinh SQL, sqlglot kiểm câu lệnh, rồi chạy bằng role <code>analytics_ro</code> (chỉ đọc) trên bản đọc, lọc theo nhà trong claim</td></tr>
+<tr><td></td><td>copilot</td><td>Nhận các dòng kết quả và để LLM viết câu trả lời qua SSE</td></tr>
+</tbody></table></div>
+<p>Vì sao cần bản sao, không cho text2sql đọc thẳng database của energy:</p>
+<ul>
+<li><b>Database per service</b>: text2sql không được truy vấn database của service khác. Nó lấy dữ liệu qua API của energy, như mọi service khác.</li>
+<li><b>An toàn</b>: câu SQL do AI viết có thể sai hoặc nặng. Nó chỉ chạy được trên bản sao, bằng role không có quyền ghi.</li>
+<li><b>Không làm chậm energy</b>: truy vấn phân tích nặng chạy trên database khác, nên energy vẫn nhận số đo và tính tiền bình thường.</li>
+</ul>
+<p>Cái giá: bản đọc có thể <b>trễ tối đa khoảng 5 phút</b> so với dữ liệu thật. Với câu hỏi phân tích kiểu "tháng này dùng bao nhiêu", độ trễ này chấp nhận được.</p>
+
 <h2><span class="h">#</span>SOA và microservices</h2>
 <p>Microservices là một cách làm SOA: service nhỏ, mỗi service một database, nói chuyện bằng HTTP và sự kiện nhẹ. SOA kiểu cũ thường dùng ESB (bus trung tâm chứa cả luật chuyển đổi) và SOAP.</p>
 <div class="callout"><span class="t">nếu hỏi</span><p>WattPrint theo kiểu microservices: Envoy chỉ là cổng (xác thực, định tuyến, giới hạn tải), không phải ESB, không chứa luật nghiệp vụ. Luật nằm trong service sở hữu dữ liệu.</p></div>
@@ -120,6 +172,7 @@
       { q: 'Một câu hỏi Wappi đi qua những service nào?', who: 'Giang', a: '<p>Envoy → copilot (kiểm đồng ý, mở SSE) → mô hình ngôn ngữ chọn công cụ → copilot gọi energy <code>/internal/tools</code> qua ServiceClient, hoặc text2sql với claim có chữ ký hạn 5 phút. Tối đa 4 vòng công cụ, trả lời dần qua SSE.</p>' },
       { q: 'Wappi có tự sửa dữ liệu được không?', who: 'Giang', a: '<p>Không trực tiếp. Công cụ ghi tạo thẻ đề xuất trong <code>ai_action</code>, người dùng bấm xác nhận mới chạy, có thể hủy, một số hoàn tác được. Lời gọi mang <code>Idempotency-Key</code>.</p>' },
       { q: 'SQL do AI sinh có thể xóa dữ liệu hay đọc nhà khác không?', who: 'Giang', a: '<p>Không. Chạy trên bản đọc riêng của text2sql, role <code>analytics_ro</code> chỉ đọc, dữ liệu lọc theo nhà và mức chi tiết trong claim do copilot ký. sqlglot kiểm câu SQL trước khi chạy. text2sql không có route ở Envoy.</p>' },
+      { q: 'Trong slide 4, mỗi ô nhỏ là một container à?', who: 'Giang', a: '<p>Không. Ô là phần đang chạy của service, nhãn cho biết vai trò: API nhận request, PUB phát sự kiện, SUB nhận sự kiện, JOB chạy nền, CALL gọi service khác. Chỉ energy (4 container) và text2sql (2) tách container, vì <code>nilm</code>, <code>insight</code>, worker là việc nặng hoặc chạy nền không được làm chậm API. Các ô khác là tác vụ nền trong cùng tiến trình.</p>' },
       { q: 'Đây là SOA hay microservices? Khác nhau chỗ nào?', who: 'Giang', a: '<p>Microservices là một cách làm SOA. Nhóm theo microservices: service nhỏ, database riêng, HTTP và RabbitMQ; Envoy chỉ là cổng, không phải ESB, không chứa luật nghiệp vụ.</p>' },
       { q: 'Nhóm dùng AI khi làm bài thế nào?', who: 'cả nhóm (thống nhất trước)', a: '<p>Gợi ý: AI hỗ trợ viết mã và tài liệu; mọi thay đổi qua review, test và CI; mỗi người giải thích được phần mình. Cả nhóm nên chốt một câu trả lời giống nhau trước buổi bảo vệ.</p>' },
       { q: 'Vì sao tách thành năm service mà không phải ba hay mười?', who: 'Hà', a: '<p>Nhóm tách theo ranh giới dữ liệu và cách chịu tải, không theo bảng hay màn hình. Mỗi service có lý do riêng: account (mọi request hỏi quyền), energy (chuỗi số đo lớn), copilot (phụ thuộc mô hình ngôn ngữ chậm), notification (gửi thư ngoài giao dịch), text2sql (chạy SQL do AI sinh). Nhóm cố ý không tách energy nhỏ hơn: tiền điện, dự báo, cảnh báo cùng đọc một chuỗi số đo, tách ra chỉ phải chép dữ liệu qua lại.</p>' },

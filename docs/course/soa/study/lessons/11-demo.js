@@ -4,6 +4,15 @@ WP.lesson({
   title: 'Sáu bước demo: lệnh, kết quả, câu nói',
   lead: 'Demo chiếm 5 trên 10 điểm bảo vệ. Mỗi bước dưới đây có lệnh, kết quả phải thấy và một câu giải thích. Chạy thử cả sáu bước trên máy trước buổi bảo vệ.',
   html: `
+<h2>Hai cách trình bày</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Cách</th><th>Lệnh hoặc trang</th><th>Mất bao lâu</th><th>Khi nào dùng</th></tr></thead>
+<tbody>
+<tr><td><b>Phát lại bản ghi</b></td><td><a href="demo.html" target="_blank" rel="noopener">demo.html</a>: mỗi bước một màn hình gồm thiết lập, diễn biến thật, kết quả. Bấm <kbd>→</kbd> để sang bước</td><td>khoảng 3 phút cho cả 6 bước</td><td>Mặc định trên lớp: không phải chờ, không sợ máy chậm</td></tr>
+<tr><td><b>Chạy thật</b></td><td><code>bash docs/course/soa/demo.sh</code> (Enter giữa các bước), hoặc chỉ vài bước, ví dụ <code>demo.sh 3 4</code></td><td>khoảng 2,5 phút chạy, chưa kể lúc nói</td><td>Khi thầy muốn thấy chạy thật: thường bước 3 (tắt account), khoảng 18 s</td></tr>
+</tbody></table></div>
+<p>Bản ghi lấy từ một lần chạy thật <code>demo.sh</code> trên Docker của máy nhóm. Muốn ghi lại thì chạy <code>bash docs/course/soa/demo-replay/record.sh</code>, sau đó <code>python docs/course/soa/demo-replay/build.py</code>.</p>
+
 <h2>Trước khi vào phòng</h2>
 <ul>
 <li>Stack đã chạy, <code>smoke_up.sh</code> in <code>PASS</code>. Máy cần khoảng 8 GB RAM.</li>

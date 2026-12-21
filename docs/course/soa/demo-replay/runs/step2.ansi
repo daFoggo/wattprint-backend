@@ -1,0 +1,20 @@
+
+[1m[36m━━━ BƯỚC 2/6 · Luồng chính qua cổng Envoy :21093 ━━━[0m
+[2mThấy gì: route công khai 200, thiếu token 401, có token 200 ở cả 4 service, vi phạm quy tắc thì 403 đúng code[0m
+
+  [2m       đường dẫn              mã thời gian  code lỗi            [0m
+  GET    /health                      [32m200[0m      9 ms                         [32m✓[0m [2mcông khai, không cần token[0m
+  GET    /energy/overview             [33m401[0m      5 ms  invalid_credentials    [32m✓[0m [2mthiếu token: Envoy chặn ở bộ lọc JWT[0m
+
+  [2mĐăng nhập khách demo, JWT do Keycloak ký:[0m iss=wattprint aud=['wattprint-api', 'account'] hết hạn sau 899 s
+
+  GET    /users/me                    [32m200[0m     19 ms                         [32m✓[0m [2maccount[0m
+  GET    /energy/overview             [32m200[0m    191 ms                         [32m✓[0m [2menergy[0m
+  GET    /notifications               [32m200[0m     27 ms                         [32m✓[0m [2mnotification[0m
+  GET    /copilot/conversations       [32m200[0m     28 ms                         [32m✓[0m [2mcopilot[0m
+  PATCH  /homes/current               [33m403[0m     17 ms  home_read_only         [32m✓[0m [2mquy tắc: người xem chỉ đọc[0m
+  DELETE /users/me                    [33m403[0m     19 ms  guest_account          [32m✓[0m [2mquy tắc: tài khoản khách không tự xóa[0m
+
+[1m» Nói: Envoy kiểm token, hỏi account về quyền, rồi chuyển tới đúng service. Quy tắc nghiệp vụ nằm trong service, trả 4xx kèm code cố định.[0m
+
+[1m[32mXong demo.[0m

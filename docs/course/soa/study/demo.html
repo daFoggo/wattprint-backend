@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo WattPrint: phát lại</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* Ôn SOA WattPrint. Tokens taken from wattprint-expo/docs/design-system/tokens.css (palette 100-900, roles, motion),
+   with two deliberate changes for this page: one monospace family instead of Allo, and square corners everywhere. */
+
+/* ─── palette (RGB triples, as in the Expo tokens) ─── */
+:root{
+  --neutral-100:255 255 255;--neutral-200:244 244 244;--neutral-300:236 238 237;--neutral-400:224 227 225;
+  --neutral-500:134 141 137;--neutral-700:101 108 104;--neutral-800:58 70 65;--neutral-900:14 32 25;
+  --primary-300:226 247 232;--primary-400:184 228 196;--primary-500:10 155 84;--primary-700:6 122 70;--on-primary:255 255 255;
+  --blue-300:235 243 255;--blue-400:202 220 250;--blue-700:78 107 152;
+  --orange-200:255 237 213;--orange-400:253 186 116;--orange-600:234 88 12;--orange-700:185 58 5;
+  --red-300:255 232 228;--red-400:255 190 180;--red-500:200 40 30;
+  --page:var(--neutral-200);--card:var(--neutral-100);--err-text:var(--red-500);
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --neutral-100:15 20 18;--neutral-200:24 31 28;--neutral-300:34 43 39;--neutral-400:44 54 49;
+  --neutral-500:110 117 113;--neutral-700:142 152 147;--neutral-800:192 199 195;--neutral-900:242 245 243;
+  --primary-300:18 39 25;--primary-400:28 71 45;--primary-500:22 160 90;--primary-700:43 212 125;--on-primary:4 33 15;
+  --blue-300:26 30 38;--blue-400:48 56 70;--blue-700:139 170 224;
+  --orange-200:43 23 11;--orange-400:107 52 17;--orange-600:251 146 60;--orange-700:251 146 60;
+  --red-300:43 24 23;--red-400:79 45 41;--red-500:182 93 86;
+  --page:var(--neutral-100);--card:var(--neutral-200);--err-text:255 122 112;
+  color-scheme:dark;
+}
+
+/* ─── roles ─── */
+:root{
+  --bg:rgb(var(--page));
+  --panel:rgb(var(--card));
+  --sunk:rgb(var(--neutral-300));
+  --line:rgb(var(--neutral-400));
+  --line2:rgb(var(--neutral-500)/.6);
+  --ink:rgb(var(--neutral-900));
+  --ink2:rgb(var(--neutral-800));
+  --muted:rgb(var(--neutral-700));
+  --brand:rgb(var(--primary-700));
+  --brand-fill:rgb(var(--primary-500));
+  --brand-ink:rgb(var(--on-primary));
+  --brand-bg:rgb(var(--primary-300));
+  --brand-line:rgb(var(--primary-400));
+  --ok:var(--brand);
+  --info:rgb(var(--blue-700));--info-bg:rgb(var(--blue-300));--info-line:rgb(var(--blue-400));
+  --warn:rgb(var(--orange-700));--warn-fill:rgb(var(--orange-600));--warn-bg:rgb(var(--orange-200));--warn-line:rgb(var(--orange-400));
+  --err:rgb(var(--err-text));--err-fill:rgb(var(--red-500));--err-bg:rgb(var(--red-300));--err-line:rgb(var(--red-400));
+  --sans:"Geist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  /* type scale: one role per level */
+  --t-display:600 2rem/1.2 var(--sans);      /* h1 bài */
+  --t-h2:600 1.375rem/1.3 var(--sans);       /* mục trong bài */
+  --t-h3:600 1.0625rem/1.4 var(--sans);      /* tiêu đề thẻ, bước */
+  --t-lead:400 1.125rem/1.6 var(--sans);     /* đoạn mở bài */
+  --t-body:400 1rem/1.7 var(--sans);         /* chữ đọc */
+  --t-small:400 .9375rem/1.6 var(--sans);    /* thẻ, bảng, đáp án */
+  --t-caption:400 .8125rem/1.5 var(--sans);  /* nguồn, gợi ý */
+  --t-label:500 .71875rem/1.4 var(--mono);   /* nhãn in hoa */
+  --t-code:400 .8125rem/1.7 var(--mono);     /* khối code, log */
+  --t-num:600 1.5rem/1.2 var(--mono);        /* số lớn */
+  --ease:cubic-bezier(.2,0,0,1);
+  --enter:cubic-bezier(.05,.7,.1,1);
+  --shadow-1:0 8px 24px rgb(0 0 0/.12);
+}
+
+
+*{box-sizing:border-box;min-width:0;border-radius:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:56px 1fr auto;overflow:hidden}
+button{font:inherit;color:inherit}
+code{font-family:var(--mono);font-size:.875em;background:var(--sunk);padding:.05em .4em;color:var(--ink)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;flex:none}
+
+.top{display:flex;align-items:center;gap:20px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 .9375rem/1 var(--sans);white-space:nowrap}
+.brand .mark{width:24px;height:24px;background:var(--brand-fill);color:var(--brand-ink);display:grid;place-items:center}
+.brand .mark svg{width:14px;height:14px;stroke-width:2.4}
+.tabs{display:flex;height:100%}
+.tabs button{display:flex;align-items:center;gap:8px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;color:var(--muted);font:400 .8125rem/1 var(--sans);white-space:nowrap}
+.tabs button b{font:500 .75rem/1 var(--mono);color:inherit;font-weight:500}
+.tabs button[aria-current]{color:var(--ink);border-bottom-color:var(--brand-fill);font-weight:600}
+.tabs button[aria-current] b{color:var(--brand)}
+@media(hover:hover){.tabs button:hover{color:var(--ink)}}
+.rec{margin-left:auto;font:400 .75rem/1.4 var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+.rec b{color:var(--ink);font-weight:500}
+
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding:32px 40px 24px;overflow:hidden}
+.left{display:flex;flex-direction:column;gap:28px;overflow:auto}
+.label{font:var(--t-label);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.label.k{color:var(--brand)}
+h1{font:600 2.25rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:balance}
+.setup{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.setup li{position:relative;padding-left:18px;font:var(--t-small);color:var(--ink2)}
+.setup li::before{content:"";position:absolute;left:0;top:.7em;width:8px;height:2px;background:var(--line2)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line2);padding:14px 16px;opacity:0;transform:translateY(6px);transition:opacity .35s var(--enter),transform .35s var(--enter)}
+.chip.in{opacity:1;transform:none}
+.chip .v{font:600 1.75rem/1.1 var(--mono);letter-spacing:-.02em}
+.chip .c{font:var(--t-caption);color:var(--ink2);margin-top:6px}
+.chip.ok{border-left-color:var(--brand-fill)}.chip.ok .v{color:var(--brand)}
+.chip.warn{border-left-color:var(--warn-fill)}.chip.warn .v{color:var(--warn)}
+.chip.err{border-left-color:var(--err-fill)}.chip.err .v{color:var(--err)}
+
+.term{display:flex;flex-direction:column;background:#0E2019;color:#DCE3DF;border:1px solid var(--line);overflow:hidden;min-height:0}
+.term .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #22332C;font:400 .75rem/1 var(--mono);color:#8E9893}
+.term .bar .t{letter-spacing:.08em;text-transform:uppercase;color:#C0C7C3}
+.term .bar .real{margin-left:auto}
+.term .bar .real b{color:#F2F5F3;font-weight:500}
+.term .bar button{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid #3A4641;color:#C0C7C3;padding:5px 9px;cursor:pointer;font:400 .75rem/1 var(--mono)}
+@media(hover:hover){.term .bar button:hover{border-color:#8E9893;color:#fff}}
+.term .bar button svg{width:13px;height:13px}
+.term pre{margin:0;padding:16px 18px 24px;overflow:auto;flex:1;font:400 .8125rem/1.65 var(--mono);white-space:pre-wrap}
+.term pre .ln{display:block;min-height:1.65em}
+.c-ok{color:#2BD47D}.c-warn{color:#FB923C}.c-err{color:#FF7A70}.c-info{color:#8BAAE0}.c-dim{color:#8E9893}.c-b{font-weight:600;color:#F2F5F3}
+.c-b.c-info{color:#8BAAE0}
+
+footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:16px 40px 20px;border-top:1px solid var(--line);background:var(--panel)}
+.say{display:flex;gap:14px;align-items:baseline}
+.say .label{margin:0;flex:none;color:var(--info)}
+.say p{margin:0;font:var(--t-body);color:var(--ink);max-width:95ch;text-wrap:pretty}
+.nav{display:flex;align-items:center;gap:8px;font:400 .75rem/1 var(--mono);color:var(--muted)}
+.nav kbd{font:400 .75rem/1 var(--mono);border:1px solid var(--line2);border-bottom-width:2px;padding:3px 6px;background:var(--panel);color:var(--ink2)}
+.nav button{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink2)}
+@media(hover:hover){.nav button:hover{border-color:var(--ink2);color:var(--ink)}}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .hint{margin-right:12px}
+@media(prefers-reduced-motion:reduce){.chip{transition:none}}
+@media(max-width:1100px){.tabs button span{display:none}main{grid-template-columns:1fr;overflow:auto}body{overflow:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Demo WattPrint</div>
+  <nav class="tabs" aria-label="Các bước"></nav>
+  <div class="rec">ghi thật trên Docker local, <b>2026-12-22 03:04</b><br>cả 6 bước chạy <b class="total"></b></div>
+</header>
+<main>
+  <section class="left">
+    <div><p class="label k"></p><h1></h1></div>
+    <div><p class="label">Thiết lập</p><ul class="setup"></ul></div>
+    <div><p class="label">Kết quả</p><div class="res"></div></div>
+  </section>
+  <section class="term" aria-label="Diễn biến">
+    <div class="bar"><span class="t">Diễn biến · demo.sh</span><span class="real">thực tế <b></b></span>
+      <button type="button" class="replay"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></svg>phát lại</button></div>
+    <pre></pre>
+  </section>
+</main>
+<footer>
+  <div class="say"><p class="label">Nói</p><p></p></div>
+  <div class="nav"><span class="hint"><kbd>←</kbd> <kbd>→</kbd> bước · <kbd>R</kbd> phát lại</span>
+    <button type="button" class="prev" aria-label="Bước trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="next" aria-label="Bước sau"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+</footer>
+<script>
+const STEPS = [{"title": "Dựng cả hệ thống", "setup": ["Dựng sẵn trước buổi học: <code>docker compose up -d --wait<\/code>, 22 service (lần đầu mất khoảng 10 phút vì seed nạp một năm số đo)", "<code>scripts/smoke_up.sh<\/code>: kiểm health 5 service, cổng, token khách, một route thật"], "result": [["PASS", "ok", "smoke test"], ["5/5", "ok", "service healthy"], ["200", "ok", "qua Envoy"]], "must": ["smoke: PASS"], "say": "Một lệnh docker compose dựng cả hệ thống. --wait chờ mọi service healthy rồi mới trả lệnh.", "n": 1, "lines": ["  <span class=\"c-dim\">stack đã chạy: bỏ qua docker compose up -d --wait (lần đầu mất vài phút vì seed nạp dữ liệu)<\/span>", "  20 container đang chạy (seed, analytics-setup chạy một lần rồi thoát)", "", "<span class=\"c-ok\">ok<\/span>    health api", "<span class=\"c-ok\">ok<\/span>    health account", "<span class=\"c-ok\">ok<\/span>    health copilot", "<span class=\"c-ok\">ok<\/span>    health notification", "<span class=\"c-ok\">ok<\/span>    health text2sql", "<span class=\"c-ok\">ok<\/span>    gateway http://localhost:21093/api/v1/health", "<span class=\"c-ok\">ok<\/span>    text2sql http://127.0.0.1:21101/api/v1/health", "<span class=\"c-ok\">ok<\/span>    demo home 2", "<span class=\"c-ok\">ok<\/span>    guest token (viewer of home 2)", "<span class=\"c-ok\">ok<\/span>    GET /energy/overview 200 0.038695s", "smoke: PASS in 8 s"], "seconds": 10.3}, {"title": "Luồng chính qua Envoy", "setup": ["Gọi qua cổng <code>:21093<\/code> như client thật", "Không token, rồi token khách demo (vai trò viewer, Keycloak ký)"], "result": [["401", "warn", "thiếu token: lọc JWT"], ["200 ×4", "ok", "account, energy, notification, copilot"], ["403", "warn", "home_read_only: viewer sửa nhà"], ["403", "warn", "guest_account: khách tự xóa"]], "must": ["home_read_only", "guest_account", "invalid_credentials"], "say": "Envoy kiểm token, hỏi account về quyền, rồi chuyển tới đúng service. Quy tắc nghiệp vụ nằm trong service, trả 4xx kèm code cố định.", "n": 2, "lines": ["  <span class=\"c-dim\">       đường dẫn              mã thời gian  code lỗi            <\/span>", "  GET    /health                      <span class=\"c-ok\">200<\/span>      9 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">công khai, không cần token<\/span>", "  GET    /energy/overview             <span class=\"c-warn\">401<\/span>      5 ms  invalid_credentials    <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">thiếu token: Envoy chặn ở bộ lọc JWT<\/span>", "", "  <span class=\"c-dim\">Đăng nhập khách demo, JWT do Keycloak ký:<\/span> iss=wattprint aud=[&#x27;wattprint-api&#x27;, &#x27;account&#x27;] hết hạn sau 899 s", "", "  GET    /users/me                    <span class=\"c-ok\">200<\/span>     19 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">account<\/span>", "  GET    /energy/overview             <span class=\"c-ok\">200<\/span>    191 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">energy<\/span>", "  GET    /notifications               <span class=\"c-ok\">200<\/span>     27 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">notification<\/span>", "  GET    /copilot/conversations       <span class=\"c-ok\">200<\/span>     28 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">copilot<\/span>", "  PATCH  /homes/current               <span class=\"c-warn\">403<\/span>     17 ms  home_read_only         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">quy tắc: người xem chỉ đọc<\/span>", "  DELETE /users/me                    <span class=\"c-warn\">403<\/span>     19 ms  guest_account          <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">quy tắc: tài khoản khách không tự xóa<\/span>"], "seconds": 5.9}, {"title": "Tắt account: cổng fail-closed", "setup": ["<code>docker stop btl-wattprint-account<\/code>", "Gọi 5 route trước, trong và sau khi tắt"], "result": [["503", "err", "route cần đăng nhập, ≤ 1 s"], ["200", "ok", "route công khai vẫn chạy"], ["200", "ok", "bật lại là hồi phục"]], "must": ["503", "/homes/provinces"], "say": "Envoy không hỏi được account về quyền thì chặn luôn (fail-closed), không request nào lọt qua mà chưa kiểm. Route công khai không bị ảnh hưởng.", "n": 3, "lines": ["  <span class=\"c-warn\">-- docker stop btl-wattprint-account<\/span>", "  <span class=\"c-ok\">-- docker start btl-wattprint-account, chờ healthy<\/span>", "", "  <span class=\"c-b\">route                  trước         account tắt    bật lại     <\/span>", "  /health                <span class=\"c-ok\">200<\/span>     9 ms   <span class=\"c-ok\">200<\/span>    11 ms   <span class=\"c-ok\">200<\/span>    12 ms", "  /homes/provinces       <span class=\"c-ok\">200<\/span>    14 ms   <span class=\"c-ok\">200<\/span>    13 ms   <span class=\"c-ok\">200<\/span>    11 ms", "  /users/me              <span class=\"c-ok\">200<\/span>    20 ms   <span class=\"c-err\">503<\/span>  1007 ms   <span class=\"c-ok\">200<\/span>   134 ms", "  /energy/overview       <span class=\"c-ok\">200<\/span>    63 ms   <span class=\"c-err\">503<\/span>  1005 ms   <span class=\"c-ok\">200<\/span>    69 ms", "  /notifications         <span class=\"c-ok\">200<\/span>    32 ms   <span class=\"c-err\">503<\/span>  1006 ms   <span class=\"c-ok\">200<\/span>    25 ms", "  <span class=\"c-dim\">/health và /homes/provinces là route công khai, không qua ext_authz<\/span>"], "seconds": 17.9}, {"title": "Treo energy: breaker, bulkhead", "setup": ["<code>docker pause<\/code> energy giữa chừng", "copilot gọi energy qua ServiceClient: 2 s mỗi lần thử, GET thử lại 2 lần, breaker mở sau 5 lần hỏng"], "result": [["504", "warn", "request 1: 6,6 s · request 2: 4,2 s"], ["503", "err", "request 3–5: 0 ms, breaker mở"], ["4 + 6", "warn", "bulkhead: 4 × 504, 6 × 503 ngay"], ["200", "ok", "unpause là breaker đóng"]], "must": ["6612 ms", "4207 ms", "energy_unavailable"], "say": "Mỗi lần thử chờ tối đa 2 s, GET được thử lại 2 lần. 5 lần thử hỏng liên tiếp thì breaker mở và trả 503 ngay. Bulkhead giới hạn số lời gọi cùng lúc tới một đích (32; ở đây đặt 4 để thấy rõ).", "n": 4, "lines": ["  <span class=\"c-dim\">ServiceClient chạy trong container copilot gọi energy; script docker pause energy giữa chừng (mất khoảng 1 phút)<\/span>", "", "  <span class=\"c-dim\">-- pause btl-wattprint-api<\/span>", "  <span class=\"c-dim\">-- unpause btl-wattprint-api<\/span>", "", "  <span class=\"c-b\">trước khi treo<\/span>", "    request  1  <span class=\"c-ok\">200                       <\/span>     41 ms", "    request  2  <span class=\"c-ok\">200                       <\/span>      6 ms", "    request  3  <span class=\"c-ok\">200                       <\/span>      7 ms", "    request  4  <span class=\"c-ok\">200                       <\/span>      8 ms", "    request  5  <span class=\"c-ok\">200                       <\/span>      7 ms", "", "  <span class=\"c-b\">energy treo<\/span>", "    request  1  <span class=\"c-warn\">504 energy_timeout        <\/span>   6612 ms", "    request  2  <span class=\"c-warn\">504 energy_timeout        <\/span>   4207 ms", "    request  3  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  4  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  5  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "  <span class=\"c-dim\">-- wait 10 s: the breaker lets one trial call through (half-open)<\/span>", "", "  <span class=\"c-b\">nửa mở: 1 request thử<\/span>", "    request  6  <span class=\"c-warn\">504 energy_timeout        <\/span>   2003 ms", "", "  <span class=\"c-b\">mở lại<\/span>", "    request  7  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "", "  <span class=\"c-b\">tắt breaker (so sánh)<\/span>", "    request  1  <span class=\"c-warn\">504 energy_timeout        <\/span>   6610 ms", "    request  2  <span class=\"c-warn\">504 energy_timeout        <\/span>   6610 ms", "    request  3  <span class=\"c-warn\">504 energy_timeout        <\/span>   6610 ms", "  <span class=\"c-dim\">-- bulkhead: 10 concurrent calls, max_concurrent=4, retries=0, breaker off<\/span>", "", "  <span class=\"c-b\">bulkhead: 10 request cùng lúc, giới hạn 4<\/span>", "    request  5  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  6  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  7  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  8  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  9  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request 10  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  1  <span class=\"c-warn\">504 energy_timeout        <\/span>   2004 ms", "    request  2  <span class=\"c-warn\">504 energy_timeout        <\/span>   2003 ms", "    request  3  <span class=\"c-warn\">504 energy_timeout        <\/span>   2002 ms", "    request  4  <span class=\"c-warn\">504 energy_timeout        <\/span>   2003 ms", "", "  <span class=\"c-b\">sau unpause<\/span>", "    request  1  <span class=\"c-ok\">200                       <\/span>     10 ms", "  <span class=\"c-dim\">-- breaker closed 0.0 s after unpause<\/span>", "", "  <span class=\"c-b\">breaker đóng<\/span>", "    request  1  <span class=\"c-ok\">200                       <\/span>      6 ms", "    request  2  <span class=\"c-ok\">200                       <\/span>      5 ms", "    request  3  <span class=\"c-ok\">200                       <\/span>      6 ms"], "seconds": 52.9}, {"title": "Tin hỏng vào DLQ", "setup": ["Phát một tin consumer không đọc được vào <code>wattprint.events<\/code>", "Quorum queue <code>x-delivery-limit 5<\/code>"], "result": [["6", "warn", "lần giao rồi bỏ cuộc"], [".dlq = 1", "err", "tin sang hàng đợi lỗi"], ["replay", "ok", "replay_dlq đưa tin về lại"]], "must": ["dead-lettered after 6", "replay_dlq moved 1"], "say": "Quorum queue giao tối đa 6 lần rồi chuyển tin sang hàng đợi lỗi, các tin sau vẫn chạy. Sửa xong thì replay_dlq đưa tin về.", "n": 5, "lines": ["<span class=\"c-info\">1.<\/span> before: core.energy.member=0 core.energy.member.dlq=0", "<span class=\"c-info\">2.<\/span> published demo-dlq-455d588c to the events exchange, key demo.dlq", "<span class=\"c-info\">3.<\/span> delivery 6 of 6: the consumer failed it", "<span class=\"c-info\">4.<\/span> dead-lettered after 6 delivery(ies): core.energy.member.dlq=1", "<span class=\"c-info\">5.<\/span> replay_dlq moved 1 message(s) back to the events exchange, key demo.dlq", "   core.energy.member delivered it 6 more time(s): the consumer fails it again, so it returns to core.energy.member.dlq after 6 deliveries", "   run --cleanup to remove it and the demo binding", "", "  <span class=\"c-dim\">-- dọn: gỡ binding demo, xóa tin demo<\/span>", "  {&quot;removed&quot;: 1}"], "seconds": 14.9}, {"title": "Bộ Postman qua cổng", "setup": ["<code>newman run<\/code> 4 bộ collection qua Envoy", "Có request cố ý sai quy tắc để thấy 4xx"], "result": [["64", "ok", "request"], ["96", "ok", "assertion"], ["0", "ok", "lỗi"]], "must": ["account", "notification"], "say": "Postman gọi qua Envoy như client thật, nên kiểm cả JWT, ext_authz, định tuyến và mã lỗi.", "n": 6, "lines": ["  <span class=\"c-b\">bộ             request   assertion  lỗi<\/span>", "  account               16          25 <span class=\"c-ok\">     0<\/span>", "  energy                17          26 <span class=\"c-ok\">     0<\/span>", "  copilot               17          27 <span class=\"c-ok\">     0<\/span>", "  notification          14          18 <span class=\"c-ok\">     0<\/span>"], "seconds": 44.9}];
+const $ = s => document.querySelector(s);
+const fmt = s => s >= 60 ? `${Math.floor(s / 60)} phút ${Math.round(s % 60)} s` : `${String(s).replace('.', ',')} s`;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = 0, timer = 0;
+
+$('.total').textContent = fmt(STEPS.reduce((a, s) => a + s.seconds, 0));
+$('.tabs').innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}"><b>${s.n}</b><span>${s.title}</span></button>`).join('');
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+
+function play() {
+  clearTimeout(timer);
+  const s = STEPS[cur], pre = $('pre'), chips = [...document.querySelectorAll('.chip')];
+  chips.forEach(c => c.classList.remove('in'));
+  pre.innerHTML = '';
+  const reveal = () => chips.forEach((c, i) => setTimeout(() => c.classList.add('in'), reduce ? 0 : i * 120));
+  if (reduce) { pre.innerHTML = s.lines.map(l => `<span class="ln">${l}</span>`).join(''); reveal(); return; }
+  const gap = Math.max(25, Math.min(90, 2200 / s.lines.length)); // whole output in about 2 s
+  let i = 0;
+  const tick = () => {
+    if (i >= s.lines.length) { reveal(); return; }
+    pre.insertAdjacentHTML('beforeend', `<span class="ln">${s.lines[i++]}</span>`);
+    pre.scrollTop = pre.scrollHeight;
+    timer = setTimeout(tick, gap);
+  };
+  tick();
+}
+
+function show(i) {
+  cur = Math.max(0, Math.min(STEPS.length - 1, i));
+  const s = STEPS[cur];
+  history.replaceState(null, '', '#' + s.n);
+  document.querySelectorAll('.tabs button').forEach((b, j) => j === cur ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('.left .label.k').textContent = `Bước ${s.n}/${STEPS.length}`;
+  $('h1').textContent = s.title;
+  $('.setup').innerHTML = s.setup.map(x => `<li>${x}</li>`).join('');
+  $('.res').style.gridTemplateColumns = `repeat(${s.result.length === 3 ? 3 : 2},minmax(0,1fr))`;
+  $('.res').innerHTML = s.result.map(([v, tone, c]) => `<div class="chip ${tone}"><div class="v">${v}</div><div class="c">${c}</div></div>`).join('');
+  $('.real b').textContent = fmt(s.seconds);
+  $('.say p:last-child').textContent = s.say;
+  $('.prev').disabled = cur === 0;
+  $('.next').disabled = cur === STEPS.length - 1;
+  play();
+}
+
+$('.prev').onclick = () => show(cur - 1);
+$('.next').onclick = () => show(cur + 1);
+$('.replay').onclick = play;
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') show(cur + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(cur - 1);
+  else if (e.key === 'r' || e.key === 'R') play();
+  else if (/^[1-6]$/.test(e.key)) show(+e.key - 1);
+  else return;
+  e.preventDefault();
+});
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

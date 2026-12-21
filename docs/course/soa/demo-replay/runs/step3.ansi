@@ -1,0 +1,18 @@
+
+[1m[36m━━━ BƯỚC 3/6 · Tắt account: cổng fail-closed ━━━[0m
+[2mThấy gì: khi account tắt, route cần đăng nhập 503 (chậm nhất 1 s, connect_timeout của Envoy), route công khai vẫn 200; bật lại thì về 200[0m
+
+  [33m-- docker stop btl-wattprint-account[0m
+  [32m-- docker start btl-wattprint-account, chờ healthy[0m
+
+  [1mroute                  trước         account tắt    bật lại     [0m
+  /health                [32m200[0m     9 ms   [32m200[0m    11 ms   [32m200[0m    12 ms
+  /homes/provinces       [32m200[0m    14 ms   [32m200[0m    13 ms   [32m200[0m    11 ms
+  /users/me              [32m200[0m    20 ms   [31m503[0m  1007 ms   [32m200[0m   134 ms
+  /energy/overview       [32m200[0m    63 ms   [31m503[0m  1005 ms   [32m200[0m    69 ms
+  /notifications         [32m200[0m    32 ms   [31m503[0m  1006 ms   [32m200[0m    25 ms
+  [2m/health và /homes/provinces là route công khai, không qua ext_authz[0m
+
+[1m» Nói: Envoy không hỏi được account về quyền thì chặn luôn (fail-closed), không request nào lọt qua mà chưa kiểm. Route công khai không bị ảnh hưởng.[0m
+
+[1m[32mXong demo.[0m

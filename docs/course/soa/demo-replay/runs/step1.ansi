@@ -1,0 +1,22 @@
+
+[1m[36m━━━ BƯỚC 1/6 · Dựng cả hệ thống bằng một lệnh ━━━[0m
+[2mThấy gì: 22 service trong compose, smoke test 'smoke: PASS'[0m
+
+  [2mstack đã chạy: bỏ qua docker compose up -d --wait (lần đầu mất vài phút vì seed nạp dữ liệu)[0m
+  20 container đang chạy (seed, analytics-setup chạy một lần rồi thoát)
+
+[32mok[0m    health api
+[32mok[0m    health account
+[32mok[0m    health copilot
+[32mok[0m    health notification
+[32mok[0m    health text2sql
+[32mok[0m    gateway http://localhost:21093/api/v1/health
+[32mok[0m    text2sql http://127.0.0.1:21101/api/v1/health
+[32mok[0m    demo home 2
+[32mok[0m    guest token (viewer of home 2)
+[32mok[0m    GET /energy/overview 200 0.038695s
+smoke: PASS in 8 s
+
+[1m» Nói: Một lệnh docker compose up dựng 22 container. --wait chờ mọi service healthy rồi mới trả lệnh.[0m
+
+[1m[32mXong demo.[0m

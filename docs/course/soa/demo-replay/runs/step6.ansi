@@ -1,0 +1,13 @@
+
+[1m[36m━━━ BƯỚC 6/6 · Bộ Postman qua cổng ━━━[0m
+[2mThấy gì: 4 bộ, 64 request, 96 assertion, 0 lỗi; có request cố ý sai quy tắc để thấy 4xx[0m
+
+  [1mbộ             request   assertion  lỗi[0m
+  account               16          25 [32m     0[0m
+  energy                17          26 [32m     0[0m
+  copilot               17          27 [32m     0[0m
+  notification          14          18 [32m     0[0m
+
+[1m» Nói: Postman gọi qua Envoy như client thật, nên kiểm cả JWT, ext_authz, định tuyến và mã lỗi. Ví dụ viewer sửa nhà nhận 403 home_read_only.[0m
+
+[1m[32mXong demo.[0m
