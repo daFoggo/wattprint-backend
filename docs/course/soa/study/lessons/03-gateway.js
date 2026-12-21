@@ -39,6 +39,17 @@
 </tbody></table></div>
 <p>Nếu thầy hỏi "một người spam GET thì sao": người đó có thể dùng hết phần chung của mọi người, trong khi các route rẻ không có giới hạn riêng. Nâng cấp khi có nhiều người dùng: Envoy đếm theo <code>sub</code> trong JWT, hoặc dùng rate limit service dùng chung (Redis) khi chạy nhiều bản Envoy.</p>
 
+<h3>X-Service-Key là gì</h3>
+<p>Đây là một <b>mật khẩu chung giữa các service</b>, đặt trong <code>.env</code> dưới tên <code>INTERNAL_SERVICE_KEY</code>. Service gọi route <code>/internal/*</code> của service khác thì gửi kèm header <code>X-Service-Key</code>. Bên nhận so khớp với khóa của mình, sai hoặc thiếu thì trả <span class="tag c4">403</span> <code>service_key_invalid</code> (<code>wattprint_common/identity.py</code>).</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Lớp khóa</th><th>Chặn ai</th></tr></thead>
+<tbody>
+<tr><td>1. Envoy trả 404 cho <code>/api/v1/internal</code></td><td>Client bên ngoài: không đi vào được</td></tr>
+<tr><td>2. <code>X-Service-Key</code> trong service</td><td>Ai đã vào được mạng Docker nội bộ nhưng không có khóa</td></tr>
+</tbody></table></div>
+<p>Lúc hỏi quyền, Envoy cũng gửi khóa này khi gọi <code>account /internal/authz</code>. text2sql dùng khóa riêng (<code>TEXT2SQL_SERVICE_KEY</code>, <code>TEXT2SQL_EXPORT_KEY</code>), nên lộ một khóa không mở được mọi cửa.</p>
+<div class="callout"><span class="t">phân biệt</span><p><code>X-Gateway-Key</code> do Envoy gắn vào mọi request nó chuyển đi. Nó chứng minh "header danh tính này do cổng đặt". <code>X-Service-Key</code> chứng minh "bên gọi là một service trong hệ thống".</p></div>
+
 <h2><span class="h">#</span>Fail-closed và các lối đặc biệt</h2>
 <p><code>ext_authz</code> đặt <code>failure_mode_allow: false</code>. Nghĩa là khi <code>account</code> không trả lời, Envoy <b>không cho request đi tiếp</b> mà trả 503. Cách này gọi là <b>fail-closed</b> (hỏng thì đóng). Ngược lại là fail-open: không hỏi được thì cứ cho qua, tiện nhưng người bị khóa vẫn gọi được API. Nhóm chọn đóng. Đổi lại account trở thành điểm chung: nó dừng thì mọi route cần đăng nhập trả 503, còn route công khai vẫn chạy.</p>
 <div class="scroll"><table class="stack">

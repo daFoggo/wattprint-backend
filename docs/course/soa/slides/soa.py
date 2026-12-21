@@ -374,7 +374,8 @@ def s05_gateway(d):
         d,
         "Kiến trúc · 2/2",
         "API Gateway",
-        "envoy/envoy.yaml. Khóa công khai của Keycloak được nhớ 1 giờ. account từ chối: 403 inactive_user, 409 account_deleting.",
+        "envoy/envoy.yaml. 2 000 req/s là trần chung của cả cổng; giới hạn theo người nằm trong service (slide 6). "
+        "Khóa công khai của Keycloak được nhớ 1 giờ.",
         notes=(
             "Người nói: Hà. Khoảng 1 phút.\n"
             "Web và Android chỉ biết một địa chỉ: Envoy. Bốn service nghiệp vụ không mở cổng ra ngoài.\n"
@@ -388,7 +389,11 @@ def s05_gateway(d):
             "kiểm quyền. Route công khai vẫn chạy.\n"
             "Chuyển: qua cổng rồi, service áp quy tắc nghiệp vụ thế nào?\n"
             "Đề: yêu cầu 4 và điểm cộng JWT. Nếu hỏi: ext_authz trả header x-account-id, x-home-id, x-home-role; "
-            "Envoy ghi đè x-gateway-key nên client không giả được header danh tính; giới hạn 2 000 req/s cho cả cổng. "
+            "Envoy ghi đè x-gateway-key nên client không giả được header danh tính; giới hạn 2 000 req/s là trần chung cho cả cổng, không theo người (web là BFF nên Envoy chỉ thấy IP máy chủ web); "
+            "giới hạn theo người nằm ở service: copilot 20 câu/phút, khách demo 5/phút. "
+            "X-Service-Key: khóa bí mật chung trong .env (INTERNAL_SERVICE_KEY), service gọi /internal của nhau phải gửi kèm, "
+            "service so khớp, sai thì 403. Đây là khóa thứ hai: khóa thứ nhất là Envoy trả 404 cho /internal từ bên ngoài. "
+            "account từ chối: 403 inactive_user, 409 account_deleting. "
             "Nếu hỏi account có phải điểm lỗi đơn không: đúng, nhóm chọn fail-closed. account dừng thì route cần "
             "đăng nhập trả 503, route công khai vẫn chạy; đổi lại không request nào lọt qua khi chưa kiểm quyền."
         ),
@@ -400,7 +405,7 @@ def s05_gateway(d):
     node(d, M, 408, 240, 96, "Web · Android", "Bearer <jwt>", "service", 18)
     boundary(d, 376, 360, 1192, 168, "Envoy", logo="envoyproxy")
     steps = [
-        ("Giới hạn tải", "local_ratelimit", "service", "429", "quá tải"),
+        ("Giới hạn tải", "local_ratelimit", "service", "429", "> 2 000/s"),
         ("Kiểm JWT", "jwt_authn", "focal", "401", "token sai"),
         ("Hỏi quyền", "ext_authz", "focal", "503", "account dừng"),
         ("Định tuyến", "router · timeout", "service", "504", "quá giờ"),
@@ -438,7 +443,7 @@ def s05_gateway(d):
         ),
         (
             "Chặn route nội bộ",
-            "Client gọi /internal hay /docs nhận 404 tại cổng. Service gọi nhau phải kèm X-Service-Key.",
+            "Client gọi /internal hay /docs nhận 404 tại cổng. Service gọi /internal của nhau phải kèm X-Service-Key, khóa bí mật chỉ các service biết.",
             "plain",
         ),
     ]
