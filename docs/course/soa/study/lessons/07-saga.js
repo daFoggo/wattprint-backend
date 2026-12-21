@@ -39,6 +39,24 @@
 </tbody></table></div>
 <p class="src">services/account/account_service/models/model_deletion_saga.py, services/account.py</p>
 
+<h2><span class="h">#</span>Thiết kế: ba pha và thứ tự các bước</h2>
+<p>Chris Richardson chia bước của một saga thành ba loại. Cách chia này giải thích vì sao các bước xếp theo đúng thứ tự trên slide 8.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Pha</th><th>Bước trong WattPrint</th><th>Gặp lỗi thì</th></tr></thead>
+<tbody>
+<tr><td><b>Hoàn tác được</b> (compensatable)</td><td>Khóa tài khoản: <code>is_active=false</code>, ghi <code>REQUESTED</code></td><td>Bật lại tài khoản. Chưa có gì mất.</td></tr>
+<tr><td><b>Điểm quyết định</b> (pivot)</td><td>energy xóa số đo</td><td>energy trả 4xx rõ ràng: hoàn tác bước khóa, <code>COMPENSATED</code>, trả 503. Qua được bước này thì saga chắc chắn đi tới cuối.</td></tr>
+<tr><td><b>Chỉ đi tiếp</b> (retriable)</td><td>copilot, notification, Keycloak, xóa dòng ở account</td><td>Không hoàn tác, vì dữ liệu đã mất. Thử lại đến khi xong.</td></tr>
+</tbody></table></div>
+<p>Từ ba pha đó ra thứ tự:</p>
+<ul>
+<li><b>Khóa trước tiên:</b> token cũ bị từ chối ngay (403), người dùng không ghi thêm dữ liệu trong lúc đang xóa.</li>
+<li><b>energy là bước xóa đầu tiên:</b> nó giữ phần dữ liệu lớn nhất và là bên duy nhất có thể từ chối có lý do. Từ chối ở đây thì chưa mất gì, nên còn lùi được.</li>
+<li><b>Keycloak gần cuối:</b> danh tính còn cho tới khi dữ liệu ở ba service đã xóa xong. Xóa danh tính sớm thì một saga hỏng giữa chừng sẽ để lại dữ liệu không còn chủ.</li>
+<li><b>Xóa dòng ở account sau cùng:</b> bảng saga còn tham chiếu tới người dùng cho tới khi mọi bước đã xong.</li>
+</ul>
+<div class="callout info"><span class="t">vì sao orchestration</span><p>Người dùng đang chờ câu trả lời 204 hoặc 202, nên cần <b>một nơi</b> biết saga đang ở bước nào. Với choreography, mỗi service nghe sự kiện rồi tự làm, và không ai biết toàn cảnh. Ở đây <code>account</code> giữ thứ tự và trạng thái.</p></div>
+
 <h2><span class="h">▶</span>Mô phỏng: chạy saga từng bước</h2>
 <p>Chọn một kịch bản, bấm <b>Bước tiếp</b> để đi từng nhịp. Nhìn bảng <code>tb_deletion_saga</code> bên dưới hình: dòng dữ liệu đổi sau mỗi bước.</p>
 <div class="sim" data-sim="saga" data-title="account điều phối saga xóa tài khoản"></div>
@@ -80,11 +98,13 @@
 <span class="k">async with</span> asyncio.timeout(wait_s):    <span class="c"># saga_wait_s = 8.0: cắt giữa chừng vẫn an toàn</span></pre></div>
 
 <h2><span class="h">▶</span>Thuyết trình slide 8</h2>
-<div class="say"><div class="h"><span>Slide 8 · Saga xóa tài khoản · khoảng 1 phút 15</span><span>người nói: Hà</span></div><div class="b">
+<div class="say"><div class="h"><span>Slide 8 · Saga xóa tài khoản · khoảng 1 phút 30</span><span>người nói: Hà</span></div><div class="b">
 <p><span class="cue">chỉ hàng trên</span> Dữ liệu của một người nằm ở bốn nơi: energy, copilot, notification và Keycloak. Không giao dịch nào trải qua cả bốn database, nên account điều phối bằng saga kiểu orchestration và lưu bước hiện tại vào bảng tb_deletion_saga.</p>
 <p>Đọc từ trái sang phải: khóa tài khoản trước, token cũ bị từ chối ngay. Rồi lần lượt nhờ từng service xóa phần của mình, cuối cùng xóa danh tính ở Keycloak.</p>
+<p><span class="cue">chỉ dải dưới chuỗi bước</span> Dải này chia ba pha. Bước khóa hoàn tác được. Bước energy là điểm quyết định: từ chối ở đây thì lùi lại, qua rồi thì chắc chắn đi tới cuối. Từ copilot trở đi chỉ đi tiếp, thử lại đến khi xong. Vì vậy energy xếp đầu, Keycloak xếp gần cuối.</p>
+<p><span class="cue">chỉ thẻ trái và giữa</span> Chọn orchestration vì người dùng đang chờ, cần một nơi biết saga đang ở bước nào. Mỗi kết quả được commit trước bước sau, nên account chết giữa chừng vẫn làm tiếp được. Idempotency-Key giúp gọi lại mà không xóa hai lần.</p>
 <p><span class="cue">chỉ thẻ đỏ</span> energy từ chối rõ ràng bằng 4xx: saga hoàn tác, mở lại tài khoản, trả 503. Chỉ bước này hoàn tác vì chưa có dữ liệu nào mất.</p>
-<p><span class="cue">chỉ thẻ xám</span> Không biết kết quả, ví dụ lỗi mạng hay timeout: giữ nguyên bước, trả 202 kèm saga_id, vòng quét mỗi 60 s nhận saga đứng yên quá 120 s và làm tiếp. Idempotency-Key giúp gọi lại không xóa hai lần.</p>
+<p>Không biết kết quả, ví dụ lỗi mạng hay timeout: giữ nguyên bước, trả 202 kèm saga_id, vòng quét mỗi 60 s nhận saga đứng yên quá 120 s và làm tiếp. Idempotency-Key giúp gọi lại không xóa hai lần.</p>
 <p><span class="cue">chỉ thẻ xanh</span> Keycloak treo: cách cũ trả 503 sau 10 s và để dữ liệu xóa dở. Saga trả 202 sau 8 s rồi tự xong khoảng 2 phút sau.</p>
 </div></div>
 `,

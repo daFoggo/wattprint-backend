@@ -655,16 +655,17 @@ def s08_saga(d):
         "Saga xóa tài khoản",
         "services/account/account_service/services/account.py. Keycloak treo: bản gọi một lượt đo 02/12, saga đo 03/12 trên account đã tách (tách 02/12).",
         notes=(
-            "Người nói: Hà. Khoảng 1 phút 15 giây.\n"
+            "Người nói: Hà. Khoảng 1 phút 30 giây.\n"
             "Dữ liệu của một người nằm ở bốn nơi: energy, copilot, notification và Keycloak. Không có giao dịch "
             "nào trải qua cả bốn database, nên account điều phối bằng saga kiểu orchestration và lưu bước hiện tại vào bảng "
             "tb_deletion_saga.\n"
             "Đọc hàng trên từ trái sang phải: khóa tài khoản trước (token cũ bị từ chối ngay), rồi lần lượt nhờ "
             "từng service xóa phần của mình, cuối cùng xóa danh tính trong Keycloak.\n"
-            "Hai nhánh lỗi ở dưới:\n"
-            "- energy từ chối rõ ràng (4xx) [thẻ đỏ]: saga hoàn tác, mở lại tài khoản và trả 503. Chỉ bước này hoàn tác, "
+            "Dải dưới chuỗi bước chia ba pha (cách gọi của Chris Richardson): bước khóa hoàn tác được; bước energy là điểm quyết định (pivot); từ copilot trở đi chỉ đi tiếp, thử lại đến khi xong. Vì vậy energy xếp đầu: nó là bước xóa đầu tiên, từ chối ở đây thì chưa mất gì. Keycloak xếp gần cuối để danh tính còn cho tới khi dữ liệu đã xóa.\n"
+            "Ba thẻ thiết kế: chọn orchestration vì người dùng đang chờ và cần một nơi biết saga tới đâu; mỗi kết quả commit trước bước sau nên account chết giữa chừng vẫn làm tiếp được; hai nhánh lỗi:\n"
+            "- energy từ chối rõ ràng (4xx) [thẻ thứ ba]: saga hoàn tác, mở lại tài khoản và trả 503. Chỉ bước này hoàn tác, "
             "vì đây là bước xóa đầu tiên, chưa có dữ liệu nào mất. Các bước sau gặp lỗi thì ghi lại và thử tiếp.\n"
-            "- Không biết kết quả, ví dụ lỗi mạng hay timeout [thẻ xám]: saga giữ nguyên bước, trả 202 kèm saga_id, "
+            "- Không biết kết quả, ví dụ lỗi mạng hay timeout [cũng thẻ thứ ba]: saga giữ nguyên bước, trả 202 kèm saga_id, "
             "vòng quét mỗi 60 s nhận saga đứng yên quá 120 s và làm tiếp. Ba bước xóa dữ liệu gửi Idempotency-Key nên gọi lại không xóa hai lần; Keycloak gặp tài khoản đã xóa thì trả 404, saga coi là xong.\n"
             "Số đo [thẻ xanh]: khi Keycloak treo, cách cũ gọi đồng bộ một lượt trả 503 sau 10 s và để dữ liệu xóa dở; saga "
             "trả 202 sau 8 s rồi tự xong khoảng 2 phút sau.\n"
@@ -681,7 +682,7 @@ def s08_saga(d):
         M,
         248,
         1600,
-        "DELETE /api/v1/users/me · orchestration: account điều phối, mỗi bước lưu vào tb_deletion_saga",
+        "DELETE /api/v1/users/me · 6 bước, trạng thái lưu trong tb_deletion_saga của account",
     )
     gap = 32
     w = (RIGHT - M - gap * 5) / 6
@@ -692,32 +693,40 @@ def s08_saga(d):
         label(d, x, 412, w, owner, 14, INK2, "ctr")
         if i:
             edge(d, [(x - gap, 348), (x, 348)], color=INK)
-    x1 = M + (w + gap)
-    cw = (RIGHT - M - 32) / 2
-    edge(d, [(x1 + w / 2, 448), (x1 + w / 2, 504)], color=ERR, dash="dash")
-    panel(
-        d,
-        M,
-        504,
-        cw,
-        200,
-        "energy từ chối · hoàn tác",
-        "Chỉ bước xóa đầu tiên (energy) hoàn tác được: mở lại tài khoản, trả 503 để thử lại sau. Từ copilot trở đi chỉ đi tiếp.",
-        "error",
-        19,
-    )
-    panel(
-        d,
-        M + cw + 32,
-        504,
-        cw,
-        200,
-        "Không biết kết quả · chờ và làm tiếp",
-        "Lỗi mạng hoặc timeout: giữ nguyên bước, trả 202 kèm saga_id. Quét mỗi 60 s, nhận saga đứng yên "
-        "quá 120 s; Idempotency-Key giúp gọi lại không xóa hai lần.",
-        "plain",
-        19,
-    )
+    # Three phases of the saga (Richardson: compensatable, pivot, retriable).
+    for i0, i1, txt, col in [
+        (0, 0, "hoàn tác được", BRAND_T),
+        (1, 1, "pivot · quyết định", ERR),
+        (2, 5, "chỉ đi tiếp, thử lại đến khi xong", INK2),
+    ]:
+        x = M + i0 * (w + gap)
+        ww = (i1 - i0) * (w + gap) + w
+        card(d, x, 452, ww, 4, fill=col, line=None, r=0)
+        label(d, x, 462, ww, txt, 14, col, "ctr")
+    cw = (RIGHT - M - 64) / 3
+    for k, (t, txt, tone) in enumerate(
+        [
+            (
+                "Orchestration · account điều phối",
+                "Người dùng đang chờ, cần một nơi biết saga tới đâu. "
+                "Thứ tự nằm trong account, không rải qua sự kiện.",
+                "plain",
+            ),
+            (
+                "Lưu từng bước · gọi lại an toàn",
+                "Mỗi kết quả commit vào tb_deletion_saga trước bước sau. "
+                "Idempotency-Key <saga_id>:<service>; Keycloak 404 là xong.",
+                "plain",
+            ),
+            (
+                "Lỗi · hoàn tác hay chờ",
+                "energy 4xx: mở lại tài khoản, trả 503. Timeout, 5xx: giữ bước, "
+                "trả 202 kèm saga_id; quét mỗi 60 s làm tiếp.",
+                "error",
+            ),
+        ]
+    ):
+        panel(d, M + k * (cw + 32), 520, cw, 190, t, txt, tone, 17)
     card(d, M, 736, RIGHT - M, 200, fill=TINT2, line=None)
     focus_edge(d, M, 736, 200)
     head(d, M + 32, 760, 900, "Đo khi Keycloak treo lúc xóa tài khoản")
