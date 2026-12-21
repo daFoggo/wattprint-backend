@@ -25,14 +25,14 @@
 <tr><td><b>Lần thử</b></td><td>Một lần gửi request thật trên mạng. Một lời gọi có thể gồm nhiều lần thử.</td></tr>
 <tr><td><b>Treo</b></td><td>energy nhận kết nối nhưng không trả lời. Khác <b>chết hẳn</b>: từ chối kết nối ngay, nên bên gọi biết liền.</td></tr>
 </tbody></table></div>
-<p>Khi copilot gọi energy, <code>ServiceClient</code> phải trả lời bốn câu hỏi. Mỗi cơ chế là câu trả lời cho một câu:</p>
+<p>Khi một service A gọi service B, <code>ServiceClient</code> phải trả lời bốn câu hỏi. Mỗi cơ chế là câu trả lời cho một câu. Các con số dưới đây là <b>mặc định</b> của <code>ServiceClient</code>, cũng là thông số của phép đo slide 7; đường gọi nào làm việc nặng thì đặt lại (mục "Mỗi đường gọi có thông số riêng").</p>
 <ol class="steps">
-<li><div><b>Timeout · chờ một lần thử bao lâu thì bỏ?</b><p>Gửi đi xong là bấm đồng hồ. Quá <b>2 s</b> chưa có trả lời thì cắt lần thử đó và tính là hỏng. "Mỗi lần thử tối đa 2 s" nghĩa là vậy: mỗi lần gửi chỉ chờ 2 s, không phải cả lời gọi chỉ được 2 s. Riêng bước mở kết nối chỉ chờ 0,5 s.</p><p class="meta">không có timeout: energy treo thì copilot chờ mãi, người dùng nhìn vòng quay mãi</p></div></li>
-<li><div><b>Thử lại · một lần thử hỏng thì làm gì?</b><p>Có khi chỉ là mạng chập một chút, nên gửi lại. Tối đa <b>3 lần thử</b>, nghỉ 0,2 s rồi 0,4 s giữa các lần để đích kịp hồi. Chỉ làm với <code>GET</code> hoặc request có <code>Idempotency-Key</code> (xem mục dưới). Khi energy treo, một lời gọi tốn lâu nhất:</p>
+<li><div><b>Timeout · chờ một lần thử bao lâu thì bỏ?</b><p>Gửi đi xong là bấm đồng hồ. Quá <b>2 s</b> chưa có trả lời thì cắt lần thử đó và tính là hỏng. "Mỗi lần thử tối đa 2 s" nghĩa là vậy: mỗi lần gửi chỉ chờ 2 s, không phải cả lời gọi chỉ được 2 s. Riêng bước mở kết nối chỉ chờ 0,5 s.</p><p class="meta">không có timeout: B treo thì A chờ mãi, người dùng nhìn vòng quay mãi</p></div></li>
+<li><div><b>Thử lại · một lần thử hỏng thì làm gì?</b><p>Có khi chỉ là mạng chập một chút, nên gửi lại. Tối đa <b>3 lần thử</b>, nghỉ 0,2 s rồi 0,4 s giữa các lần để đích kịp hồi. Chỉ làm với <code>GET</code> hoặc request có <code>Idempotency-Key</code> (xem mục dưới). Khi B treo, một lời gọi tốn lâu nhất:</p>
 <div class="tl"><span class="t" style="flex:2">thử 1 · 2 s</span><span class="w" style="flex:.2"></span><span class="t" style="flex:2">thử 2 · 2 s</span><span class="w" style="flex:.4"></span><span class="t" style="flex:2">thử 3 · 2 s</span></div>
 <p class="meta">2 + 0,2 + 2 + 0,4 + 2 = 6,6 s, rồi trả 504</p></div></li>
-<li><div><b>Circuit breaker · đích hỏng mãi thì sao?</b><p>Timeout và thử lại chỉ lo cho <b>một</b> lời gọi. Nếu energy treo 5 phút, mỗi lời gọi mới vẫn mất 6,6 s để rồi nhận 504. 100 người hỏi Wappi là 100 lần chờ vô ích, và energy đang hỏng còn bị dồn thêm request.</p><p>Breaker là <b>bộ nhớ chung</b> cho mọi lời gọi từ copilot tới energy. Nó đếm số lần thử hỏng liên tiếp. Đủ <b>5</b> thì ngắt: trong 30 s sau đó copilot không gửi gì tới energy nữa, trả <span class="tag c503">503</span> ngay, trong 0 ms. Wappi báo ngay "chưa lấy được số liệu" thay vì bắt người dùng chờ. Hết 30 s, breaker cho một lời gọi đi thử.</p></div></li>
-<li><div><b>Bulkhead · bao nhiêu lời gọi được chờ cùng lúc?</b><p>copilot phục vụ nhiều người một lúc, và mỗi lời gọi đang chờ energy giữ một kết nối và bộ nhớ của copilot. Breaker không cứu được hai lúc: vài giây đầu trước khi đủ 5 lần hỏng, và khi energy chỉ chậm (1,5 s, vẫn kịp trong 2 s nên không tính là hỏng). Lúc đó hàng trăm lời gọi có thể cùng chờ, copilot cạn tài nguyên, và cả việc không cần energy cũng chậm theo.</p><p>Bulkhead đặt trần: tối đa <b>32</b> lời gọi tới energy đang chờ cùng lúc; lời gọi thứ 33 nhận <span class="tag c503">503</span> ngay. Mỗi đích có trần riêng, nên energy chậm không chiếm phần của text2sql hay account.</p></div></li>
+<li><div><b>Circuit breaker · đích hỏng mãi thì sao?</b><p>Timeout và thử lại chỉ lo cho <b>một</b> lời gọi. Nếu B treo 5 phút, mỗi lời gọi mới vẫn mất 6,6 s để rồi nhận 504. 100 người dùng là 100 lần chờ vô ích, và B đang hỏng còn bị dồn thêm request.</p><p>Breaker là <b>bộ nhớ chung</b> cho mọi lời gọi từ A tới B. Nó đếm số lần thử hỏng liên tiếp. Đủ <b>5</b> thì ngắt: trong 30 s sau đó A không gửi gì tới B nữa, trả <span class="tag c503">503</span> ngay, trong 0 ms. Người dùng nhận thông báo lỗi ngay thay vì phải chờ. Hết 30 s, breaker cho một lời gọi đi thử.</p></div></li>
+<li><div><b>Bulkhead · bao nhiêu lời gọi được chờ cùng lúc?</b><p>A phục vụ nhiều người một lúc, và mỗi lời gọi đang chờ B giữ một kết nối và bộ nhớ của A. Breaker không cứu được hai lúc: vài giây đầu trước khi đủ 5 lần hỏng, và khi B chỉ chậm (1,5 s, vẫn kịp trong 2 s nên không tính là hỏng). Lúc đó hàng trăm lời gọi có thể cùng chờ, A cạn tài nguyên, và cả việc không cần B cũng chậm theo.</p><p>Bulkhead đặt trần: tối đa <b>32</b> lời gọi tới B đang chờ cùng lúc; lời gọi thứ 33 nhận <span class="tag c503">503</span> ngay. Mỗi đích có trần riêng, nên B chậm không chiếm phần dành cho các đích khác.</p></div></li>
 </ol>
 <div class="callout info"><span class="t">nhớ một câu</span><p>Timeout và thử lại lo cho <b>một</b> lời gọi. Breaker lo cho <b>chuỗi</b> lời gọi theo thời gian. Bulkhead lo cho <b>số</b> lời gọi cùng lúc.</p></div>
 
@@ -127,6 +127,19 @@ self._failed()                     <span class="c"># 5xx, timeout, từ chối k
 <tr><td><code>copilot</code> → <code>text2sql</code> (luồng SSE)</td><td>120 s</td><td>Không</td><td>Gọi bằng <code>httpx</code> trực tiếp, chưa qua ServiceClient: một hạn chế đã ghi trong báo cáo</td></tr>
 </tbody></table></div>
 <p class="src">báo cáo Bảng 4.2, Bảng 5.1</p>
+
+<h3>Vì sao 2 s không ngắn</h3>
+<p>2 s chỉ dùng cho các lời gọi <b>tra cứu nhỏ</b> giữa service: hỏi hồ sơ nhà, danh sách người nhận thông báo, trạng thái cảnh báo. Các lời gọi này chạy trong cùng mạng Docker, đọc vài dòng trong database.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Lúc</th><th>Thời gian</th></tr></thead>
+<tbody>
+<tr><td>energy khỏe, một lời gọi tra cứu (đo ở slide 7)</td><td><b>6–9 ms</b></td></tr>
+<tr><td>Timeout mặc định</td><td><b>2 000 ms</b>, gấp khoảng 200 lần bình thường</td></tr>
+</tbody></table></div>
+<p>Một lời gọi chậm hơn 2 s thì gần như chắc chắn đích đang có vấn đề, chờ thêm cũng không giúp gì. Ngoài ra, mỗi lời gọi nội bộ nằm <b>bên trong</b> một request của người dùng, và request đó đã có hạn ở Envoy. Hạn bên trong phải ngắn hơn hạn bên ngoài, để bên gọi còn kịp trả lỗi rõ ràng thay vì để Envoy cắt ngang.</p>
+<div class="analogy"><b>Ví dụ thật: hỏi quyền cho route copilot</b> Envoy cho <code>ext_authz</code> tối đa <b>2 s</b>. Trong 2 s đó, account cần hỏi energy cài đặt AI của nhà: account tự giới hạn việc này <b>1 s</b>, và lời gọi tới energy chỉ <b>0,8 s</b>. energy chậm thì account dùng giá trị an toàn <code>daily</code> và vẫn trả lời Envoy kịp.</div>
+<p>Việc nặng thì không dùng 2 s. Ví dụ copilot gọi công cụ ở energy đặt 30 s (công cụ ghi 130 s), energy gọi text2sql 120 s, và đều không thử lại.</p>
+
 
 
 <h2><span class="h">▶</span>Thuyết trình slide 7</h2>
