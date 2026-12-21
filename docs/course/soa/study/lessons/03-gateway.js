@@ -27,6 +27,18 @@
 <p class="src">envoy/envoy.yaml · report 2.5 · slide 5</p>
 <div class="callout warn"><span class="t">dễ nhầm</span><p>429 chỉ do bộ lọc <b>1</b> sinh ra và đếm cả cổng. Còn <code>copilot_rate_limited</code> (20 câu mỗi phút mỗi người) cũng là 429 nhưng do service copilot sinh. Hai lỗi khác nguồn, khác thân JSON.</p></div>
 
+<h3>Giới hạn ở hai tầng</h3>
+<p>Đúng: <b>2 000 request mỗi giây là ngân sách chung</b> của cả cổng, mọi người dùng web và app dùng chung. Nó không chia công bằng giữa người dùng. Nó chỉ <b>chặn quá tải</b>: một đợt request dồn dập không đè chết các service phía sau.</p>
+<p>Cổng không đếm theo người vì với web, Envoy chỉ thấy IP của máy chủ Next.js. Việc chống lạm dụng của từng người nằm ở <b>service</b>, và chỉ đặt ở những route tốn kém:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tầng</th><th>Giới hạn</th><th>Chống gì</th></tr></thead>
+<tbody>
+<tr><td>Envoy</td><td>2 000 request/s cho cả cổng → 429 <code>gateway_busy</code></td><td>Quá tải toàn hệ thống</td></tr>
+<tr><td>copilot</td><td>20 câu hỏi/phút mỗi người → 429 <code>copilot_rate_limited</code>; giọng nói 60 lời gọi/phút mỗi người</td><td>Tốn tiền LLM</td></tr>
+<tr><td>account</td><td>Khách demo: 20/phút toàn hệ thống, 5/phút mỗi người truy cập; mã mời, đặt lại mật khẩu cũng có giới hạn</td><td>Tạo tài khoản, gửi email hàng loạt</td></tr>
+</tbody></table></div>
+<p>Nếu thầy hỏi "một người spam GET thì sao": người đó có thể dùng hết phần chung của mọi người, trong khi các route rẻ không có giới hạn riêng. Nâng cấp khi có nhiều người dùng: Envoy đếm theo <code>sub</code> trong JWT, hoặc dùng rate limit service dùng chung (Redis) khi chạy nhiều bản Envoy.</p>
+
 <h2><span class="h">#</span>Fail-closed và các lối đặc biệt</h2>
 <p><code>ext_authz</code> đặt <code>failure_mode_allow: false</code>. Nghĩa là khi <code>account</code> không trả lời, Envoy <b>không cho request đi tiếp</b> mà trả 503. Cách này gọi là <b>fail-closed</b> (hỏng thì đóng). Ngược lại là fail-open: không hỏi được thì cứ cho qua, tiện nhưng người bị khóa vẫn gọi được API. Nhóm chọn đóng. Đổi lại account trở thành điểm chung: nó dừng thì mọi route cần đăng nhập trả 503, còn route công khai vẫn chạy.</p>
 <div class="scroll"><table class="stack">
