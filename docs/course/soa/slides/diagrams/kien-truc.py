@@ -1,5 +1,16 @@
 """Slide 4 architecture diagram: every service with the blocks inside it. Writes kien-truc.html."""
+import base64
 from html import escape as e
+from pathlib import Path
+
+TECH = Path(__file__).resolve().parents[6] / "wattprint-nextjs" / "docs" / "course" / "slides" / "assets" / "tech"
+
+
+def logo(slug, x, y, size):
+    """Tech mark from the shared slide assets, inlined so the file stays self-contained."""
+    data = base64.b64encode((TECH / f"{slug}.png").read_bytes()).decode()
+    return f'<image href="data:image/png;base64,{data}" x="{x}" y="{y}" width="{size}" height="{size}"/>'
+
 
 INK, INK2, MUTED, RULE = "#0E2019", "#3A4641", "#656C68", "#E0E3E1"
 PAPER, PAPER2, BRAND, TINT, BRAND_D = "#FFFFFF", "#F4F4F4", "#0A9B54", "#E2F7E8", "#0A502F"
@@ -11,22 +22,22 @@ SERVICES = [  # name, role, container tag, runtime parts (tag, name, detail), da
     ("account", "thành viên, quyền", "1 container", [
         ("API", "REST API", "+ /internal/authz"), ("PUB", "Outbox", "account.member.*"),
         ("JOB", "Saga sweeper", "xóa dở → làm tiếp"), ("CALL", "Keycloak admin", "tạo, xóa user")],
-     "PostgreSQL 18", "account-db"),
+     "PostgreSQL 18", "account-db", "postgresql"),
     ("energy", "số đo, tiền điện", "4 container", [
         ("API PUB SUB", "api", "REST, SSE, tool"), ("JOB", "insight", "tiền, cảnh báo"),
         ("JOB", "nilm", "tách tải 60 s"), ("JOB", "replay", "số đo 5 s")],
-     "TimescaleDB", "db"),
+     "TimescaleDB", "db", "timescale"),
     ("copilot", "Wappi, LLM", "1 container", [
         ("API", "REST API", "chat SSE"), ("CALL", "Clients", "energy, text2sql"),
         ("PUB", "Outbox", "copilot.*"), ("SUB", "Consumer", "member, alert")],
-     "pgvector", "copilot-db"),
+     "pgvector", "copilot-db", "postgresql"),
     ("notification", "email, push", "1 container", [
         ("API", "REST API", "thông báo"), ("SUB", "Consumer", "5 queue, inbox"),
         ("JOB", "Sender", "SMTP, FCM"), ("JOB", "Weekly", "thứ 2, 08:00")],
-     "PostgreSQL 18", "notification-db"),
+     "PostgreSQL 18", "notification-db", "postgresql"),
     ("text2sql", "câu hỏi → SQL", "2 container · nội bộ", [
         ("API", "api", "SQL, SSE"), ("JOB", "worker", "kéo bản đọc")],
-     "PG 18 + Qdrant", "text2sql-db"),
+     "PG 18 + Qdrant", "text2sql-db", "qdrant"),
 ]
 
 
@@ -62,18 +73,21 @@ boxes.append(f'<rect x="0" y="0" width="220" height="64" rx="6" fill="{PAPER}" s
 boxes.append(t(110, 30, "Web · Android", 20, INK, 600, anchor="middle"))
 boxes.append(t(110, 50, "CLIENT", 12, MUTED, 500, True, "middle"))
 boxes.append(f'<rect x="252" y="0" width="1224" height="64" rx="6" fill="{BRAND}"/>')
-boxes.append(t(276, 30, "Envoy · API gateway", 20, PAPER, 600))
-boxes.append(t(276, 50, "MỘT CỔNG VÀO · JWT · EXT_AUTHZ · GIỚI HẠN TẢI · ĐỊNH TUYẾN", 12, TINT, 500, True))
+boxes.append(logo("envoyproxy-w", 272, 14, 36))
+boxes.append(t(320, 30, "Envoy · API gateway", 20, PAPER, 600))
+boxes.append(t(320, 50, "MỘT CỔNG VÀO · JWT · EXT_AUTHZ · GIỚI HẠN TẢI · ĐỊNH TUYẾN", 12, TINT, 500, True))
 boxes.append(f'<rect x="1508" y="0" width="220" height="64" rx="6" fill="{PAPER}" stroke="{MUTED}" stroke-width="1.5" stroke-dasharray="5,4"/>')
-boxes.append(t(1618, 30, "Keycloak", 20, INK, 600, anchor="middle"))
-boxes.append(t(1618, 50, "PHÁT JWT", 12, MUTED, 500, True, "middle"))
+boxes.append(logo("keycloak", 1528, 14, 36))
+boxes.append(t(1576, 30, "Keycloak", 20, INK, 600))
+boxes.append(t(1576, 50, "PHÁT JWT", 12, MUTED, 500, True))
 
-for i, (name, owns, tag, blocks, db, dbc) in enumerate(SERVICES):
+for i, (name, owns, tag, blocks, db, dbc, dblogo) in enumerate(SERVICES):
     x = i * PITCH
     boxes.append(f'<rect x="{x}" y="{TOP}" width="{SW}" height="{SH}" rx="6" fill="{PAPER}" stroke="{INK}" stroke-width="1.5"/>')
-    boxes.append(t(x + 16, TOP + 30, name, 20, INK, 600))
+    boxes.append(logo("fastapi", x + 16, TOP + 14, 32))
+    boxes.append(t(x + 56, TOP + 30, name, 20, INK, 600))
     boxes.append(t(x + SW - 16, TOP + 28, tag.upper(), 11, MUTED, 500, True, "end"))
-    boxes.append(t(x + 16, TOP + 50, owns.upper(), 12, MUTED, 500, True))
+    boxes.append(t(x + 56, TOP + 50, owns.upper(), 12, MUTED, 500, True))
     for j, (tag_, bn, bd) in enumerate(blocks):
         by = TOP + 64 + j * 44
         ev = "PUB" in tag_ or "SUB" in tag_  # event parts share the RabbitMQ bar's tint
@@ -86,12 +100,14 @@ for i, (name, owns, tag, blocks, db, dbc) in enumerate(SERVICES):
         boxes.append(t(x + SW - 24, by + 23, bd, 12, MUTED, 400, True, "end"))
     dx = x + 24
     boxes.append(f'<rect x="{dx}" y="{DBY}" width="{SW - 48}" height="{DBH}" rx="6" fill="{PAPER2}" stroke="{MUTED}" stroke-width="1.5"/>')
-    boxes.append(t(cx(i), DBY + 23, db, 16, INK, 600, anchor="middle"))
-    boxes.append(t(cx(i), DBY + 42, dbc.upper(), 11, MUTED, 500, True, "middle"))
+    boxes.append(logo(dblogo, dx + 16, DBY + 12, 28))
+    boxes.append(t(dx + 56, DBY + 23, db, 16, INK, 600))
+    boxes.append(t(dx + 56, DBY + 42, dbc.upper(), 11, MUTED, 500, True))
 
 boxes.append(f'<rect x="0" y="{BUSY}" width="{W}" height="52" rx="6" fill="{PAPER2}" stroke="{MUTED}" stroke-width="1.5"/>')
-boxes.append(t(24, BUSY + 32, "RabbitMQ", 18, INK, 600))
-boxes.append(t(140, BUSY + 32, "EXCHANGE WATTPRINT.EVENTS · PUB GHI OUTBOX RỒI ĐẨY LÊN · MỖI SUB CÓ QUEUE RIÊNG, DLQ SAU 6 LẦN GIAO",
+boxes.append(logo("rabbitmq", 20, BUSY + 12, 28))
+boxes.append(t(60, BUSY + 32, "RabbitMQ", 18, INK, 600))
+boxes.append(t(176, BUSY + 32, "EXCHANGE WATTPRINT.EVENTS · PUB GHI OUTBOX RỒI ĐẨY LÊN · MỖI SUB CÓ QUEUE RIÊNG, DLQ SAU 6 LẦN GIAO",
                12, MUTED, 500, True))
 
 svg = f'''<svg viewBox="-4 -4 {W + 8} {H + 8}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kien-truc-title kien-truc-desc">
