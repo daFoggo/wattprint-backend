@@ -829,11 +829,11 @@ def s09_events(d):
 
 
 # ============================================================ 10. Thử nghiệm lỗi
-FAULTS = ["Tắt account", "Tắt energy", "Tắt DB của energy", "Tắt copilot-db"]
+FAULTS = ["Tắt account", "Tắt energy", "Tắt DB của energy", "Tắt DB của copilot"]
 ROUTES = [  # route, owner, results per fault (median of 10 calls through Envoy)
     (
         "/homes/provinces",
-        "energy · công khai",
+        "energy · không cần đăng nhập",
         ["200 · 11 ms", "503 · 5 ms", "504 · 5,0 s", "200 · 10 ms"],
     ),
     ("/energy/overview", "energy", ["503 · 5 ms", "503 · 19 ms", "503 · 3,9 s", "200 · 51 ms"]),
@@ -853,81 +853,55 @@ def s10_faults(d):
         d,
         "Kiểm chứng · 1/2",
         "Thử nghiệm lỗi",
-        "fault_m7.sh, 18/12/2026: mỗi ô là mã và trung vị của 10 lần gọi qua Envoy. "
-        "Ô provinces khi tắt DB: 6 lần 504, 4 lần 503. Tắt text2sql: không route nào qua cổng bị lỗi.",
+        "fault_m7.sh, 18/12/2026: mỗi ô là mã và trung vị của 10 lần gọi qua Envoy. Tắt text2sql: không route nào lỗi.",
         notes=(
             "Người nói: Trang. Khoảng 1 phút 15 giây.\n"
-            "Cách đo: dừng một container, gọi các route qua cổng, mỗi route 10 lần, rồi bật lại. Slide chọn năm route. "
-            "Mỗi cột là một thành phần bị tắt, mỗi dòng là một route. Xanh là chạy, đỏ là 503, vàng là 504 hết giờ.\n"
-            "Đọc theo cột:\n"
-            "- Tắt account: mọi route cần đăng nhập trả 503 (khoảng 5 ms khi account đã tắt hẳn; ngay lúc vừa tắt khoảng 1 s vì Envoy chờ connect_timeout 1 s), vì cổng không hỏi được quyền thì chặn "
-            "(fail-closed). Route công khai vẫn 200.\n"
-            "- Tắt energy hoặc DB của energy: chỉ route của energy lỗi. account, notification, copilot vẫn 200.\n"
-            "- Tắt copilot-db: chỉ copilot lỗi.\n"
-            "Kết luận trước [chỉ hai thẻ trên]: bản monolith ngày 02/12, tắt database là mọi route trả 500 văn bản thuần "
-            "sau 3,9 s. Bản năm service giữ lỗi trong service gây ra nó, và trả mã có nghĩa.\n"
+            "[dòng chữ xanh] Cách thử: tắt một thành phần, gọi 5 route qua cổng, mỗi route 10 lần, rồi bật lại. "
+            "Mỗi cột là một lần tắt; xanh là chạy, đỏ là 503, vàng là 504 hết giờ.\n"
+            "[đọc theo cột, chỉ dòng kết luận dưới bảng]\n"
+            "- Tắt account: mọi route cần đăng nhập trả 503, vì cổng không hỏi được quyền thì chặn (fail-closed). "
+            "Danh mục tỉnh công khai, không cần đăng nhập, vẫn 200.\n"
+            "- Tắt energy hoặc chỉ DB của energy: chỉ route của energy lỗi; account, notification, copilot vẫn 200.\n"
+            "- Tắt DB của copilot: chỉ copilot lỗi.\n"
+            "[hai thẻ trên] Bản monolith ngày 02/12: tắt database là mọi route trả 500 sau 3,9 s. Bản năm service "
+            "giữ lỗi trong service gây ra nó và trả mã có nghĩa.\n"
             "Chuyển: toàn bộ hệ thống này chạy bằng một lệnh, và đó là phần demo.\n"
-            "Đề: yêu cầu 8 (thử ≥ 2 tình huống lỗi, có số liệu trước và sau). Nếu hỏi ô 504: route đó có timeout "
-            "của cổng 2 s và 5 s, hết giờ trước khi energy kịp trả 503."
+            "Bản monolith đo khác cách: không có cổng, mỗi route 2 lần khi tắt database; so sánh với cột Tắt DB của energy.\n"
+            "Nếu hỏi copilot 276 ms, 422 ms: chậm hơn lúc thường (khoảng 30 ms) nhưng vẫn 200, không lỗi.\n"
+            "Đề: yêu cầu 8 (thử ≥ 2 tình huống lỗi, có số liệu trước và sau). Nếu hỏi 503 mất bao lâu khi tắt account: "
+            "khoảng 5 ms khi account đã tắt hẳn; ngay lúc vừa tắt khoảng 1 s vì Envoy chờ connect_timeout 1 s."
         ),
     )
-    first = 480
+    cw2 = (RIGHT - M - 32) / 2
+    panel(d, M, 240, cw2, 112, "Trước · monolith · 02/12",
+          "Tắt database: mọi route đã đo trả 500 sau 3,9 s.", "error", 19)
+    panel(d, M + cw2 + 32, 240, cw2, 112, "Sau · năm service · 18/12",
+          "Lỗi nằm lại trong service gây ra nó: đọc từng cột bên dưới.", "focus", 19)
+    head(d, M, 384, 1700, "Cách thử bản sau: tắt một thành phần, gọi 5 route qua cổng, mỗi route 10 lần")
+    first = 440
     cw = (RIGHT - M - first) / 4
+    subs = ["dịch vụ kiểm quyền", "service số liệu điện", "chỉ database", "database của copilot (Wappi)"]
     for j, f in enumerate(FAULTS):
-        d.text(M + first + j * cw, 464, cw, 28, P(mono(f, 12, INK), align="ctr"), inset=False)
-    d.shape(M, 500, RIGHT - M, 2, fill=INK)
+        d.text(M + first + j * cw, 424, cw, 26, P(mono(f, 12, INK), align="ctr"), inset=False)
+        label(d, M + first + j * cw, 450, cw, subs[j], 13, MUTED, "ctr")
+    d.shape(M, 480, RIGHT - M, 2, fill=INK)
     for i, (route, owner, cells) in enumerate(ROUTES):
-        top = 508 + i * 72
-        d.text(M, top + 2, first - 16, 36, P(R(route, 17, INK, font=MONO_M)), inset=False)
-        label(d, M, top + 34, first - 16, owner, 14, MUTED)
+        top = 488 + i * 66
+        d.text(M, top + 2, first - 16, 32, P(R(route, 16, INK, font=MONO_M)), inset=False)
+        label(d, M, top + 30, first - 16, owner, 13, MUTED)
         for j, c in enumerate(cells):
             fill, ink = TONE[c[:3]]
             cx = M + first + j * cw
-            d.shape(
-                cx + 6, top, cw - 12, 64, fill=fill, geom="roundRect", adj=radius(cw - 12, 64, 6)
-            )
-            d.text(
-                cx + 6,
-                top,
-                cw - 12,
-                64,
-                P(R(c[:3], 20, ink, font=MONO_M), R(c[3:], 15, INK2, font=MONO), align="ctr"),
-                inset=False,
-                anchor="ctr",
-            )
-    label(
-        d,
-        M,
-        872,
-        RIGHT - M,
-        "Xanh 200: chạy  ·  Đỏ 503: không dùng được  ·  Vàng 504: hết giờ  ·  /homes/provinces: danh mục tỉnh trong hồ sơ nhà của energy, công khai, cổng chờ tối đa 5 s",
-        13,
-        MUTED,
-    )
-    cw2 = (RIGHT - M - 96) / 2
-    panel(
-        d,
-        M,
-        248,
-        cw2,
-        176,
-        "Trước · monolith · 02/12",
-        "Tắt database: mọi route, kể cả /users/me, trả 500 văn bản thuần sau 3,9 s.",
-        "error",
-        20,
-    )
-    d.text(M + cw2, 304, 96, 60, P(R("→", 36, MUTED), align="ctr"), inset=False)
-    panel(
-        d,
-        M + cw2 + 96,
-        248,
-        cw2,
-        176,
-        "Sau · năm service · 18/12",
-        "Tắt DB của energy: chỉ route của energy lỗi, service khác vẫn 200. Tắt account: 503 có chủ ý (fail-closed).",
-        "focus",
-        20,
-    )
+            d.shape(cx + 6, top, cw - 12, 58, fill=fill)
+            d.text(cx + 6, top, cw - 12, 58,
+                   P(R(c[:3], 19, ink, font=MONO_M), R(c[3:], 14, INK2, font=MONO), align="ctr"),
+                   inset=False, anchor="ctr")
+    d.shape(M, 820, RIGHT - M, 1, fill=INK)
+    label(d, M, 834, first - 16, "Kết luận", 14, BRAND_T)
+    verdicts = ["chặn route cần đăng nhập", "chỉ route energy lỗi", "chỉ route energy lỗi", "chỉ copilot lỗi"]
+    for j, v in enumerate(verdicts):
+        label(d, M + first + j * cw, 834, cw, v, 15, BRAND_T, "ctr")
+    label(d, M, 888, RIGHT - M, "200 chạy  ·  503 từ chối, không dùng được  ·  504 hết giờ: cổng chờ route này tối đa 5 s, 6/10 lần 504", 13, MUTED)
 
 
 # ============================================================ 11. Triển khai, kiểm thử, demo
@@ -936,15 +910,17 @@ def s11_run(d):
         d,
         "Kiểm chứng · 2/2",
         "Triển khai, kiểm thử và demo",
-        "Newman chạy bốn collection ngày 18/12/2026. CI: GitHub Actions, ba job lint, test, text2sql.",
+        "Newman chạy bốn collection ngày 18/12/2026. CI: GitHub Actions, ba job lint, test, text2sql; chạy khi đẩy lên main và mỗi PR.",
         notes=(
             "Người nói: Trang. Khoảng 45 giây, rồi vào demo.\n"
-            "Cả hệ thống dựng bằng một lệnh docker compose up, 22 container: 5 service, 4 worker, 7 kho dữ liệu, Envoy, Keycloak, RabbitMQ, Mailpit và 2 job khởi tạo; không cần tạo tệp .env. Mỗi service "
-            "có Dockerfile riêng, chạy migration rồi mới mở cổng; --wait chờ đến khi mọi service khỏe.\n"
-            "Kiểm thử: bốn bộ Postman, 64 request, 96 kiểm tra, không lỗi; trong đó có các request cố ý vi phạm "
-            "quy tắc để thấy 4xx. CI chạy khi đẩy lên main và mỗi PR: 2 036 test pass, 28 bỏ qua.\n"
-            "Demo theo sáu bước bên phải [đọc lần lượt]: dựng stack trên máy, gọi luồng chính qua cổng cục bộ, rồi ba "
-            "kịch bản lỗi. Web và Android trên production chỉ là phần xem thêm nếu còn giờ. Lệnh: demo-runbook.md.\n"
+            "[khối lệnh] Cả hệ thống dựng bằng một lệnh docker compose up, 22 container: 5 service, 4 worker, 7 kho "
+            "dữ liệu, Envoy, Keycloak, RabbitMQ, Mailpit và 2 job khởi tạo; không cần tạo tệp .env. Mỗi service có "
+            "Dockerfile riêng, chạy migration rồi mới mở cổng; --wait chờ đến khi mọi service khỏe. smoke_up.sh kiểm 5 "
+            "service khỏe, cổng, đăng nhập khách và một route qua cổng.\n"
+            "[ba con số] 4 bộ Postman, 64 request, 96 kiểm tra, không lỗi, có cả request cố ý sai để thấy 4xx. "
+            "2 036 test tự động pass, 28 bỏ qua; CI chạy khi đẩy lên main và mỗi PR.\n"
+            "[cột phải, đọc lần lượt] Demo sáu bước, mỗi bước chứng minh một điều ghi ngay dưới nó. "
+            "Trên lớp chiếu trang phát lại đã ghi sẵn; lệnh chạy thật: demo.sh.\n"
             "Đề: yêu cầu 7 (container, một lệnh), 8 (Postman ≥ 10 request) và điểm cộng CI. Nếu hỏi CI: lint "
             "(ruff, kiểm ranh giới service), test bốn service trên TimescaleDB và RabbitMQ, text2sql trên "
             "PostgreSQL 18 và Qdrant."
@@ -957,37 +933,39 @@ def s11_run(d):
         1024,
         [
             "$ docker compose up -d --wait",
-            "# 5 service, 4 worker: insight, nilm, replay, text2sql-worker",
-            "# Envoy, Keycloak, RabbitMQ, Mailpit, 7 kho dữ liệu, 2 job",
+            "# 5 service, 4 worker, 7 kho dữ liệu",
+            "# Envoy, Keycloak, RabbitMQ, Mailpit, 2 job khởi tạo",
             "$ bash scripts/smoke_up.sh",
+            "# kiểm 5 service khỏe, cổng, đăng nhập khách, 1 route qua cổng",
         ],
-        size=17,
+        size=16,
         title="Một lệnh dựng cả hệ thống",
     )
     stats = [
-        ("22", "chạy bằng một lệnh, không cần .env", "container"),
-        ("64", "Postman: 96 assertion, 0 lỗi", "request"),
-        ("2036", "1 638 của bốn service, 398 của text2sql; CI chạy mỗi lần đẩy mã", "test"),
+        ("22", "dựng bằng một lệnh, không cần tạo .env", "container"),
+        ("64", "Postman qua cổng, 4 bộ, có cả request cố ý sai", "request"),
+        ("2036", "test tự động pass, 28 bỏ qua (CI: lint, test, text2sql)", "test"),
     ]
     sw = (1024 - 64) / 3
     for i, (v, lab, unit) in enumerate(stats):
-        stat(d, M + i * (sw + 32), 576, sw, v, lab, unit, size=56)
+        stat(d, M + i * (sw + 32), 640, sw, v, lab, unit, size=56)
     x, w = 1184, RIGHT - 1184
     card(d, x, 248, w, 688, fill=TINT2, line=None)
     focus_edge(d, x, 248, 688)
-    head(d, x + 40, 280, w - 80, "Demo · sáu bước")
+    head(d, x + 40, 280, w - 80, "Demo · sáu bước · mỗi bước chứng minh")
     steps = [
-        "Dựng stack, smoke_up.sh xanh",
-        "Gọi luồng chính qua Envoy :21093",
-        "Tắt account: cổng trả 503",
-        "Treo energy: breaker trả 503 ngay",
-        "Gửi tin hỏng: vào DLQ sau 6 lần giao",
-        "Chạy bộ Postman",
+        ("Dựng hệ thống", "một lệnh, mọi service chạy"),
+        ("Gọi qua cổng", "401 không token, 403 sai quy tắc"),
+        ("Tắt account", "cổng chặn 503, không request nào lọt"),
+        ("Treo energy", "504 hai lần, rồi breaker mở: 503 ngay"),
+        ("Gửi tin hỏng", "vào DLQ sau 6 lần, queue vẫn chạy"),
+        ("Chạy bộ Postman", "96 kiểm tra đúng, 0 lỗi"),
     ]
-    for i, t in enumerate(steps):
-        yy = 336 + i * 96
-        disc(d, x + 64, yy + 24, i + 1, PAPER, INK, 22)
-        body(d, x + 112, yy + 4, w - 152, 80, t, 20, INK)
+    for i, (t, sub) in enumerate(steps):
+        yy = 332 + i * 98
+        disc(d, x + 64, yy + 26, i + 1, PAPER, INK, 22)
+        body(d, x + 112, yy, w - 152, 36, t, 20, INK)
+        label(d, x + 112, yy + 40, w - 152, sub, 15, BRAND_T)
 
 
 # ============================================================ 12. Cảm ơn
@@ -1023,16 +1001,6 @@ def s12_thanks(d):
         y = 584 + j * 96
         head(d, M + 280, y, 700, h)
         d.text(M + 280, y + 28, 720, 40, P(R(b, 19, INK, font=MONO_M)), inset=False)
-    head(d, M, 832, 400, "Phân công")
-    for j, (n, t) in enumerate(
-        [
-            ("Giang", "energy, copilot, text2sql"),
-            ("Hà", "account, gateway, saga"),
-            ("Trang", "notification, API, kiểm thử"),
-        ]
-    ):
-        d.text(M + j * 336, 864, 320, 64, P(R(n, 18, INK, font=SEMI)), inset=False)
-        body(d, M + j * 336, 896, 320, 40, t, 16)
     browser(
         d, IMG / "h6-tong-quan-desktop.png", 1152, 248, 672, alt="Trang Tổng quan của dashboard web"
     )
