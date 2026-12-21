@@ -68,7 +68,7 @@ bash scripts/smoke_up.sh</pre></div>
 <div class="say"><div class="h"><span>Slide 11 · Triển khai, kiểm thử, demo · khoảng 45 giây</span><span>người nói: Trang</span></div><div class="b">
 <p>Cả hệ thống dựng bằng một lệnh <code>docker compose up</code>, 22 container: 5 service, 4 worker, 7 kho dữ liệu, Envoy, Keycloak, RabbitMQ, Mailpit và 2 job khởi tạo. Không cần tạo tệp <code>.env</code>. Mỗi service có Dockerfile riêng, chạy migration rồi mới mở cổng; <code>--wait</code> chờ mọi service khỏe.</p>
 <p>Kiểm thử: bốn bộ Postman, 64 request, 96 kiểm tra, không lỗi, có các request cố ý vi phạm quy tắc để thấy 4xx. CI chạy khi đẩy lên main và mỗi PR: 2 036 test pass, 28 bỏ qua.</p>
-<p><span class="cue">chỉ cột phải</span>Demo sáu bước: dựng stack, gọi luồng chính qua cổng, rồi ba kịch bản lỗi, cuối cùng chạy Postman.</p>
+<p><span class="cue">cột phải, đọc lần lượt</span> Demo sáu bước, mỗi bước chứng minh một điều ghi ngay dưới nó: dựng hệ thống, gọi qua cổng, tắt account, treo energy (2 lần đầu 504, sau đó breaker trả 503 ngay), gửi tin hỏng, chạy Postman. Trên lớp chiếu trang phát lại đã ghi sẵn.</p>
 </div></div>
 `,
   qa: [

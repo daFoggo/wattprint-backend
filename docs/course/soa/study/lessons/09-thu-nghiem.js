@@ -95,11 +95,11 @@
 
 <h2><span class="h">▶</span>Thuyết trình slide 10</h2>
 <div class="say"><div class="h"><span>Slide 10 · Thử nghiệm lỗi · khoảng 1 phút 15</span><span>người nói: Trang</span></div><div class="b">
-<p><span class="cue">chỉ lưới</span> Cách đo: dừng một container, gọi các route qua cổng, mỗi route 10 lần, rồi bật lại. Mỗi cột là một thành phần bị tắt, mỗi dòng là một route. Xanh là chạy, đỏ là 503, vàng là 504 hết giờ.</p>
-<p><span class="cue">chỉ cột Tắt account</span> Tắt account: mọi route cần đăng nhập trả 503 trong 5 ms, vì cổng không hỏi được quyền thì chặn. Route công khai vẫn 200.</p>
+<p><span class="cue">dòng chữ xanh trên bảng</span> Cách thử: tắt một thành phần, gọi 5 route qua cổng, mỗi route 10 lần, rồi bật lại. Mỗi cột là một lần tắt, đọc từ trên xuống; xanh là chạy, đỏ là 503, vàng là 504 hết giờ. Dòng kết luận dưới bảng tóm tắt mỗi cột.</p>
+<p><span class="cue">cột Tắt account</span> Tắt account: mọi route cần đăng nhập trả 503, vì cổng không hỏi được quyền thì chặn. Danh mục tỉnh công khai, không cần đăng nhập, vẫn 200.</p>
 <p><span class="cue">chỉ hai cột energy</span> Tắt energy hoặc DB của energy: chỉ route của energy lỗi. account, notification, copilot vẫn 200. Ô vàng là route có timeout cổng 5 s, hết giờ trước khi energy kịp trả 503.</p>
-<p><span class="cue">chỉ cột copilot-db</span> Tắt copilot-db: chỉ copilot lỗi.</p>
-<p><span class="cue">chỉ hai thẻ dưới</span> Bản monolith ngày 02/12, tắt database là mọi route trả 500 văn bản thuần sau 3,9 s. Bản năm service giữ lỗi trong service gây ra nó, và trả mã có nghĩa.</p>
+<p><span class="cue">cột Tắt DB của copilot</span> Tắt DB của copilot: chỉ copilot lỗi.</p>
+<p><span class="cue">hai thẻ trên</span> Bản monolith ngày 02/12, tắt database là mọi route đã đo trả 500 sau 3,9 s; so với cột Tắt DB của energy. Bản năm service giữ lỗi trong service gây ra nó, và trả mã có nghĩa.</p>
 </div></div>
 `,
     sims: { fm: mountFaultSim },
