@@ -35,11 +35,10 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .tabs button[aria-current]{color:var(--ink);border-bottom-color:var(--brand-fill);font-weight:600}
 .tabs button[aria-current] b{color:var(--brand)}
 @media(hover:hover){.tabs button:hover{color:var(--ink)}}
-.rec{margin-left:auto;font:400 .75rem/1.4 var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
-.rec b{color:var(--ink);font-weight:500}
 
 .intro{margin:0;padding:9px 40px;border-bottom:1px solid var(--line);font:var(--t-caption);color:var(--ink2);background:var(--panel)}
 .intro b{color:var(--ink);font-weight:600}
+.intro kbd{font:400 .75rem/1 var(--mono);border:1px solid var(--line2);border-bottom-width:2px;padding:1px 5px;background:var(--panel);color:var(--ink2)}
 main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;padding:28px 40px 24px;overflow:hidden}
 .left{display:flex;flex-direction:column;gap:22px;overflow:auto;padding-right:4px}
 .label{font:var(--t-label);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
@@ -64,9 +63,7 @@ h1{font:600 1.875rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:
 .term{flex:1;display:flex;flex-direction:column;background:#0E2019;color:#DCE3DF;border:1px solid var(--line);overflow:hidden;min-height:0}
 .term .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #22332C;font:400 .75rem/1 var(--mono);color:#8E9893}
 .term .bar .t{letter-spacing:.08em;text-transform:uppercase;color:#C0C7C3}
-.term .bar .real{margin-left:auto}
-.term .bar .real b{color:#F2F5F3;font-weight:500}
-.term .bar button{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid #3A4641;color:#C0C7C3;padding:5px 9px;cursor:pointer;font:400 .75rem/1 var(--mono)}
+.term .bar button{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid #3A4641;color:#C0C7C3;padding:5px 9px;cursor:pointer;font:400 .75rem/1 var(--mono)}
 @media(hover:hover){.term .bar button:hover{border-color:#8E9893;color:#fff}}
 .term .bar button svg{width:13px;height:13px}
 .term pre{margin:0;padding:16px 18px 24px;overflow:auto;flex:1;font:400 .75rem/1.6 var(--mono);white-space:pre-wrap}
@@ -75,15 +72,12 @@ h1{font:600 1.875rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:
 .c-b.c-info{color:#8BAAE0}
 
 footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:16px 40px 20px;border-top:1px solid var(--line);background:var(--panel)}
-.say{display:flex;gap:14px;align-items:baseline}
-.say .label{margin:0;flex:none;color:var(--info)}
-.say p{margin:0;font:var(--t-body);color:var(--ink);max-width:95ch;text-wrap:pretty}
+footer .nav{margin-left:auto}
 .nav{display:flex;align-items:center;gap:8px;font:400 .75rem/1 var(--mono);color:var(--muted)}
 .nav kbd{font:400 .75rem/1 var(--mono);border:1px solid var(--line2);border-bottom-width:2px;padding:3px 6px;background:var(--panel);color:var(--ink2)}
 .nav button{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink2)}
 @media(hover:hover){.nav button:hover{border-color:var(--ink2);color:var(--ink)}}
 .nav button:disabled{opacity:.35;cursor:default}
-.nav .hint{margin-right:12px}
 @media(prefers-reduced-motion:reduce){.chip,.verdict{transition:none}}
 @media(max-width:1100px){.tabs button span{display:none}main{grid-template-columns:1fr;overflow:auto}body{overflow:auto}}
 </style>
@@ -92,9 +86,8 @@ footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;p
 <header class="top">
   <div class="brand"><span class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Demo WattPrint</div>
   <nav class="tabs" aria-label="Các bước"></nav>
-  <div class="rec">ghi thật trên Docker local, <b>__RECORDED__</b><br>cả 6 bước chạy <b class="total"></b></div>
 </header>
-<p class="intro"><b>WattPrint</b> theo dõi điện năng trong nhà; backend gồm 5 service sau một cổng chung (Envoy). 6 bước dưới đây là bản ghi thật: thử hệ thống khi chạy bình thường và khi một phần hỏng. Mỗi bước: câu hỏi, cách thử, sơ đồ diễn biến, kết quả. Phím <b>←</b> <b>→</b> đổi bước, <b>R</b> phát lại.</p>
+<p class="intro"><b>WattPrint</b> · 6 bước kiểm thử trên Docker local, ghi ngày __RECORDED__. <kbd>←</kbd> <kbd>→</kbd> đổi bước, <kbd>R</kbd> phát lại.</p>
 <main>
   <section class="left">
     <div><p class="label k"></p><h1></h1></div>
@@ -106,16 +99,14 @@ footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;p
   <section class="right">
   <div class="sim" aria-label="Sơ đồ diễn biến"></div>
   <section class="term" aria-label="Diễn biến">
-    <div class="bar"><span class="t">Diễn biến · demo.sh</span><span class="real">thực tế <b></b></span>
+    <div class="bar"><span class="t">Terminal · demo.sh</span>
       <button type="button" class="replay"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></svg>phát lại</button></div>
     <pre></pre>
   </section>
   </section>
 </main>
 <footer>
-  <div class="say"><p class="label">Nói</p><p></p></div>
-  <div class="nav"><span class="hint"><kbd>←</kbd> <kbd>→</kbd> bước · <kbd>R</kbd> phát lại</span>
-    <button type="button" class="prev" aria-label="Bước trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="nav"><button type="button" class="prev" aria-label="Bước trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button type="button" class="next" aria-label="Bước sau"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
 </footer>
 <script>
@@ -125,11 +116,9 @@ footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;p
 <script>
 const STEPS = __DATA__;
 const $ = s => document.querySelector(s);
-const fmt = s => s >= 60 ? `${Math.floor(s / 60)} phút ${Math.round(s % 60)} s` : `${String(s).replace('.', ',')} s`;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur = 0, timer = 0;
 
-$('.total').textContent = fmt(STEPS.reduce((a, s) => a + s.seconds, 0));
 $('.tabs').innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}"><b>${s.n}</b><span>${s.title}</span></button>`).join('');
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
 
@@ -175,8 +164,6 @@ function show(i) {
   $('.verdict span').textContent = s.verdict;
   $('.res').style.gridTemplateColumns = `repeat(${s.result.length === 3 ? 3 : 2},minmax(0,1fr))`;
   $('.res').innerHTML = s.result.map(([v, tone, c]) => `<div class="chip ${tone}"><div class="v">${v}</div><div class="c">${c}</div></div>`).join('');
-  $('.real b').textContent = fmt(s.seconds);
-  $('.say p:last-child').textContent = s.say;
   $('.prev').disabled = cur === 0;
   $('.next').disabled = cur === STEPS.length - 1;
   if (S) S.reset();

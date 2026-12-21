@@ -25,7 +25,7 @@ STEPS = [
         "title": "Dựng cả hệ thống",
         "q": "Một lệnh có dựng được cả hệ thống, và mọi phần đều chạy không?",
         "why": "Nếu phải dựng tay từng phần, chỉ cần thiếu một service là demo và chấm bài hỏng.",
-        "do": ["<code>docker compose up -d --wait</code> dựng 22 service và chờ tất cả healthy (báo đang chạy tốt). Đã dựng trước buổi học; lần đầu mất khoảng 10 phút vì phải nạp dữ liệu mẫu.",
+        "do": ["<code>docker compose up -d --wait</code> dựng 22 container và chờ tất cả healthy (báo đang chạy tốt).",
                "<code>scripts/smoke_up.sh</code> (kiểm nhanh sau khi dựng) xem health của 5 service, gọi cổng Envoy và text2sql.",
                "Lấy token khách cho nhà demo 2, rồi gọi một route thật: <code>/energy/overview</code>."],
         "result": [("PASS", "ok", "mọi mục kiểm đều qua, trong 8 s"), ("5/5", "ok", "5 service báo healthy"), ("200", "ok", "route thật trả dữ liệu qua cổng")],
@@ -37,7 +37,7 @@ STEPS = [
         "title": "Luồng chính qua Envoy",
         "q": "Request có đi đúng đường không: qua cổng, được kiểm token và quyền, rồi tới đúng service?",
         "why": "Nếu cổng không kiểm, ai cũng gọi được API. Nếu service không giữ quy tắc, người chỉ được xem vẫn sửa được dữ liệu.",
-        "do": ["Gọi qua Envoy (cổng chung đứng trước mọi service, <code>:21093</code>): <code>/health</code> công khai, rồi một route cần đăng nhập nhưng không kèm token (JWT: thẻ đăng nhập có chữ ký).",
+        "do": ["Gọi qua Envoy (cổng chung, <code>:21093</code>): <code>/health</code> công khai, rồi một route cần đăng nhập nhưng không kèm token (JWT: thẻ đăng nhập).",
                "Đăng nhập khách demo, vai trò viewer (chỉ được xem); Keycloak (máy chủ đăng nhập) ký token. Gọi 4 service; mỗi lần Envoy hỏi account về quyền qua ext_authz (kiểm quyền ngay tại cổng).",
                "Cố ý phạm quy tắc: viewer sửa thông tin nhà, khách tự xóa tài khoản."],
         "result": [("401", "warn", "không token: cổng chặn, không tới service"), ("200 ×4", "ok", "có token: tới đúng account, energy, notification, copilot"),
@@ -53,21 +53,21 @@ STEPS = [
         "do": ["Gọi 5 route khi mọi thứ chạy: 2 route công khai, 3 route cần đăng nhập.",
                "Tắt container account (<code>docker stop</code>) rồi gọi lại 5 route.",
                "Bật lại account, chờ healthy, gọi lần nữa."],
-        "result": [("503", "err", "route cần đăng nhập bị chặn sau khoảng 1 s, không lọt"), ("200", "ok", "/health, /homes/provinces: phần công khai vẫn chạy"), ("200", "ok", "bật lại là tự hồi phục, không cần làm gì thêm")],
-        "verdict": "cổng fail-closed (không kiểm được quyền thì chặn hết): mất account thì không request nào lọt, phần công khai không bị kéo theo.",
+        "result": [("503", "err", "route cần đăng nhập bị chặn sau 1\u00a0s, không lọt"), ("200", "ok", "/health, /homes/provinces: phần công khai vẫn chạy"), ("200", "ok", "bật lại là tự hồi phục, không cần làm gì thêm")],
+        "verdict": "cổng fail-closed (không kiểm được thì chặn): mất account thì không request nào lọt, phần công khai không bị kéo theo.",
         "must": ["503", "/homes/provinces", "1007 ms"],
-        "say": "Câu hỏi: account chết thì cổng có cho lọt không? Chúng tôi tắt account giữa chừng và gọi 5 route. Route cần đăng nhập nhận 503 sau khoảng 1 s, route công khai vẫn 200, bật lại là về 200. Cổng chặn chứ không cho qua.",
+        "say": "Câu hỏi: account chết thì cổng có cho lọt không? Chúng tôi tắt account giữa chừng và gọi 5 route. Route cần đăng nhập nhận 503 sau 1 s, route công khai vẫn 200, bật lại là về 200. Cổng chặn chứ không cho qua.",
     },
     {
         "title": "Treo energy: breaker, bulkhead",
         "q": "Khi một service treo, service đang gọi nó có bị kéo chậm theo không?",
         "why": "Nếu request nào cũng phải chờ service treo, mọi luồng xử lý bị giữ lại và cả hệ thống chậm theo.",
-        "do": ["copilot gọi energy qua ServiceClient (bộ gọi dùng chung: mỗi lần thử chờ tối đa 2 s, GET được thử lại 2 lần). Giữa chừng, tạm dừng energy (<code>docker pause</code>).",
-               "Gọi tiếp. Circuit breaker (ngắt mạch: hỏng 5 lần liên tiếp thì thôi gọi một lúc) mở; sau 10 s cho 1 request thử. Rồi so với khi tắt breaker.",
-               "Gửi 10 request cùng lúc qua bulkhead (vách ngăn: giới hạn số lời gọi cùng lúc tới một service, mặc định 32, ở đây 4). Cuối cùng bỏ dừng energy."],
+        "do": ["copilot gọi energy qua ServiceClient (bộ gọi dùng chung): mỗi lần thử chờ tối đa 2 s, GET được thử lại 2 lần. Giữa chừng, tạm dừng energy (<code>docker pause</code>).",
+               "Gọi tiếp. Sau 5 lần hỏng liên tiếp, circuit breaker (ngắt mạch) mở; 10 s sau cho 1 request thử. So sánh với khi tắt breaker.",
+               "Gửi 10 request cùng lúc qua bulkhead (giới hạn lời gọi đồng thời), đặt 4 thay vì 32. Cuối cùng bỏ dừng energy."],
         "result": [("504", "warn", "request 1 và 2 chờ rồi báo hết giờ: 6,6 s và 4,2 s"), ("503", "err", "request 3–5 bị từ chối ngay, 0 ms: breaker đã mở"),
                    ("4 + 6", "warn", "bulkhead: 4 lời gọi chờ rồi 504, 6 lời gọi bị từ chối ngay"), ("200", "ok", "energy chạy lại thì breaker đóng, gọi bình thường")],
-        "verdict": "service treo chỉ làm chậm vài request đầu, sau đó lỗi trả về ngay. Tắt breaker thì request nào cũng chờ 6,6 s.",
+        "verdict": "service treo chỉ làm chậm 2 request đầu, sau đó lỗi trả về ngay. Tắt breaker thì request nào cũng chờ 6,6 s.",
         "must": ["6612 ms", "4207 ms", "energy_unavailable", "6610 ms"],
         "say": "Câu hỏi: energy treo thì copilot có bị kéo chậm không? Chúng tôi tạm dừng energy và gọi liên tục. Hai request đầu chờ rồi 504; sau 5 lần hỏng breaker mở, các request sau nhận 503 ngay. Bulkhead chỉ cho 4 lời gọi cùng lúc. Lỗi không lan ra.",
     },
@@ -76,8 +76,8 @@ STEPS = [
         "q": "Một tin nhắn hỏng có làm kẹt hàng đợi sự kiện không?",
         "why": "Nếu tin hỏng bị giao lại mãi, các tin xếp sau nó không bao giờ được xử lý.",
         "do": ["Phát vào RabbitMQ (exchange <code>wattprint.events</code>) một tin mà consumer (bên nhận) không đọc được.",
-               "Hàng đợi <code>core.energy.member</code> là quorum queue (loại hàng đợi đếm số lần giao), đặt <code>x-delivery-limit 5</code>: giao tối đa 6 lần.",
-               "Chạy <code>replay_dlq</code> đưa tin từ DLQ (hàng đợi lỗi: nơi giữ tin hỏng để xem sau) về lại."],
+               "Hàng đợi <code>core.energy.member</code> là quorum queue (hàng đợi đếm số lần giao), đặt <code>x-delivery-limit 5</code>: giao tối đa 6 lần.",
+               "Chạy <code>replay_dlq</code> đưa tin từ DLQ (hàng đợi lỗi) về lại."],
         "result": [("6", "warn", "lần giao, rồi hàng đợi thôi giao tin này"), (".dlq = 1", "err", "tin hỏng nằm riêng ở hàng đợi lỗi, không chặn tin khác"), ("replay", "ok", "đưa về được; tin vẫn hỏng nên lại vào DLQ sau 6 lần")],
         "verdict": "tin hỏng bị tách ra sau 6 lần giao, hàng đợi chính chạy tiếp, và gửi lại được khi đã sửa.",
         "must": ["dead-lettered after 6", "replay_dlq moved 1"],
@@ -137,11 +137,12 @@ def build() -> None:
     css = STUDY_CSS.read_text(encoding="utf-8")
     tokens = css[: css.index("*{box-sizing")]  # palette, roles and type scale only
     at = (RUNS / "recorded-at").read_text().strip()[:16].replace("T", " ")
+    y, m, d = at[:10].split("-")
     page = (HERE / "template.html").read_text(encoding="utf-8")
     sim_css = css[css.index("/* ─── simulator ─── */") : css.index("/* ─── quiz")]
     page = page.replace("/*TOKENS*/", tokens).replace("/*SIMCSS*/", sim_css)
     page = page.replace("/*STAGE*/", STAGE_JS.read_text(encoding="utf-8")).replace("/*SIMS*/", (HERE / "sims.js").read_text(encoding="utf-8"))
-    page = page.replace("__RECORDED__", at)
+    page = page.replace("__RECORDED__", f"{d}/{m}/{y}")
     page = page.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     (HERE / "index.html").write_text(page, encoding="utf-8")
     (STUDY_CSS.parent / "demo.html").write_text(page, encoding="utf-8")  # served beside the study site, linked from lesson 11

@@ -46,7 +46,7 @@
       s.say('Stack đã chạy sẵn. <code>smoke_up.sh</code> kiểm từng phần.');
       T('container đang chạy');
       await s.wait(500);
-      s.say('Docker báo 5 service <b>healthy</b> (ô xanh).');
+      s.say('Docker báo 5 service <b>healthy</b>.');
       for (const [id, name] of [['e', 'api'], ['a', 'account'], ['c', 'copilot'], ['n', 'notification'], ['t', 'text2sql']]) {
         s.state(id, 'ok'); T('health ' + name); // green = healthy; a badge would collide with the box above
         await s.wait(260);
@@ -148,7 +148,7 @@
       T('docker stop');
       await s.wait(500);
       s.say('Route cần đăng nhập: Envoy không hỏi được account, chờ tối đa 1 s rồi trả <b>503</b>. Route công khai không qua ext_authz nên vẫn 200.');
-      s.state('gw', 'err'); s.badge('gw', 'fail-closed', 'err'); s.clock('≈ 1 s mỗi route 503');
+      s.state('gw', 'err'); s.badge('gw', 'fail-closed', 'err'); s.clock('503 sau 1005–1007 ms');
       await phase(true, false);
       await s.wait(600);
       s.say('<code>docker start</code> account, chờ healthy.');
@@ -189,7 +189,7 @@
         if (fails >= 5) brState('err', 'MỞ', 'err'); else s.badge('br', `hỏng ${fails}/5`, 'warn');
       };
       s.badge('bh', '32 chỗ', 'mute'); brState('ok', 'ĐÓNG', 'ok');
-      s.say('Trước khi treo: energy trả 200 trong vài ms.');
+      s.say('Trước khi treo: energy trả 200 trong 6–41 ms.');
       for (let n = 1; n <= 5; n++) await ok(n);
       s.say('<code>docker pause</code> energy. Mỗi lần thử chờ tối đa 2 s, GET được thử lại 2 lần.');
       s.state('e', 'off'); s.badge('e', 'PAUSE', 'warn');

@@ -1,6 +1,6 @@
 
 [1m[36m━━━ BƯỚC 1/6 · Dựng cả hệ thống bằng một lệnh ━━━[0m
-[2mThấy gì: 22 service trong compose, smoke test 'smoke: PASS'[0m
+[2mThấy gì: 22 container trong compose, smoke test 'smoke: PASS'[0m
 
   [2mstack đã chạy: bỏ qua docker compose up -d --wait (lần đầu mất vài phút vì seed nạp dữ liệu)[0m
   20 container đang chạy (seed, analytics-setup chạy một lần rồi thoát)

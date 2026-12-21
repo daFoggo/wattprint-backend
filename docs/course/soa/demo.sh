@@ -53,7 +53,7 @@ probe() { curl -s -m 40 -o /dev/null -w '%{http_code} %{time_total}' -H "Authori
 cell() { local c=${1%% *} t=${1##* }; printf '%s %5s ms' "$(colorcode "$c")" "$("$PY" -c "print(round($t*1000))")"; }
 
 s1() {
-  step 1 "Dựng cả hệ thống bằng một lệnh" "22 service trong compose, smoke test 'smoke: PASS'"
+  step 1 "Dựng cả hệ thống bằng một lệnh" "22 container trong compose, smoke test 'smoke: PASS'"
   # up also reruns the one-shot seed (a year of readings, about 10 min), so skip it when the gateway already answers
   if [ "$(curl -s -m 5 -o /dev/null -w '%{http_code}' "$B/health")" = 200 ]; then
     printf '  %sstack đã chạy: bỏ qua docker compose up -d --wait (lần đầu mất vài phút vì seed nạp dữ liệu)%s\n' "$D" "$N"
