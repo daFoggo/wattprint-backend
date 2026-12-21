@@ -16,12 +16,32 @@
 <p>Wappi (service <code>copilot</code>) trả lời câu "hôm nay nhà tôi dùng bao nhiêu điện" bằng cách hỏi service <code>energy</code>. Nếu <code>energy</code> treo, không trả lời mà cũng không báo lỗi, thì <code>copilot</code> sẽ chờ mãi. Người dùng nhìn màn hình quay vòng. Tệ hơn, mỗi người hỏi thêm lại tạo thêm một lời gọi đang chờ, cho tới khi chính <code>copilot</code> cạn tài nguyên. Một service hỏng kéo sập service khác: hiện tượng này gọi là <b>lỗi dây chuyền</b> (cascading failure).</p>
 <div class="analogy"><b>Ví dụ đời thường</b> Bạn gọi điện cho tổng đài. Không ai nhấc máy thì bạn không cầm máy cả ngày: chờ một lúc thì cúp (<b>timeout</b>), gọi lại một hai lần (<b>thử lại</b>). Gọi mãi không được thì thôi, lát nữa mới gọi (<b>circuit breaker</b>). Công ty có 32 đường dây; hết đường thì người thứ 33 nghe báo bận ngay chứ không phải xếp hàng (<b>bulkhead</b>).</div>
 
+<h2><span class="h">#</span>Từ đầu: bốn câu hỏi của một lời gọi</h2>
+<p>Ba từ dùng suốt bài:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Từ</th><th>Nghĩa</th></tr></thead>
+<tbody>
+<tr><td><b>Lời gọi</b></td><td>Một lần copilot cần dữ liệu của energy. Nhìn từ người dùng, đó là một việc.</td></tr>
+<tr><td><b>Lần thử</b></td><td>Một lần gửi request thật trên mạng. Một lời gọi có thể gồm nhiều lần thử.</td></tr>
+<tr><td><b>Treo</b></td><td>energy nhận kết nối nhưng không trả lời. Khác <b>chết hẳn</b>: từ chối kết nối ngay, nên bên gọi biết liền.</td></tr>
+</tbody></table></div>
+<p>Khi copilot gọi energy, <code>ServiceClient</code> phải trả lời bốn câu hỏi. Mỗi cơ chế là câu trả lời cho một câu:</p>
+<ol class="steps">
+<li><div><b>Timeout · chờ một lần thử bao lâu thì bỏ?</b><p>Gửi đi xong là bấm đồng hồ. Quá <b>2 s</b> chưa có trả lời thì cắt lần thử đó và tính là hỏng. "Mỗi lần thử tối đa 2 s" nghĩa là vậy: mỗi lần gửi chỉ chờ 2 s, không phải cả lời gọi chỉ được 2 s. Riêng bước mở kết nối chỉ chờ 0,5 s.</p><p class="meta">không có timeout: energy treo thì copilot chờ mãi, người dùng nhìn vòng quay mãi</p></div></li>
+<li><div><b>Thử lại · một lần thử hỏng thì làm gì?</b><p>Có khi chỉ là mạng chập một chút, nên gửi lại. Tối đa <b>3 lần thử</b>, nghỉ 0,2 s rồi 0,4 s giữa các lần để đích kịp hồi. Chỉ làm với <code>GET</code> hoặc request có <code>Idempotency-Key</code> (xem mục dưới). Khi energy treo, một lời gọi tốn lâu nhất:</p>
+<div class="tl"><span class="t" style="flex:2">thử 1 · 2 s</span><span class="w" style="flex:.2"></span><span class="t" style="flex:2">thử 2 · 2 s</span><span class="w" style="flex:.4"></span><span class="t" style="flex:2">thử 3 · 2 s</span></div>
+<p class="meta">2 + 0,2 + 2 + 0,4 + 2 = 6,6 s, rồi trả 504</p></div></li>
+<li><div><b>Circuit breaker · đích hỏng mãi thì sao?</b><p>Timeout và thử lại chỉ lo cho <b>một</b> lời gọi. Nếu energy treo 5 phút, mỗi lời gọi mới vẫn mất 6,6 s để rồi nhận 504. 100 người hỏi Wappi là 100 lần chờ vô ích, và energy đang hỏng còn bị dồn thêm request.</p><p>Breaker là <b>bộ nhớ chung</b> cho mọi lời gọi từ copilot tới energy. Nó đếm số lần thử hỏng liên tiếp. Đủ <b>5</b> thì ngắt: trong 30 s sau đó copilot không gửi gì tới energy nữa, trả <span class="tag c503">503</span> ngay, trong 0 ms. Wappi báo ngay "chưa lấy được số liệu" thay vì bắt người dùng chờ. Hết 30 s, breaker cho một lời gọi đi thử.</p></div></li>
+<li><div><b>Bulkhead · bao nhiêu lời gọi được chờ cùng lúc?</b><p>copilot phục vụ nhiều người một lúc, và mỗi lời gọi đang chờ energy giữ một kết nối và bộ nhớ của copilot. Breaker không cứu được hai lúc: vài giây đầu trước khi đủ 5 lần hỏng, và khi energy chỉ chậm (1,5 s, vẫn kịp trong 2 s nên không tính là hỏng). Lúc đó hàng trăm lời gọi có thể cùng chờ, copilot cạn tài nguyên, và cả việc không cần energy cũng chậm theo.</p><p>Bulkhead đặt trần: tối đa <b>32</b> lời gọi tới energy đang chờ cùng lúc; lời gọi thứ 33 nhận <span class="tag c503">503</span> ngay. Mỗi đích có trần riêng, nên energy chậm không chiếm phần của text2sql hay account.</p></div></li>
+</ol>
+<div class="callout info"><span class="t">nhớ một câu</span><p>Timeout và thử lại lo cho <b>một</b> lời gọi. Breaker lo cho <b>chuỗi</b> lời gọi theo thời gian. Bulkhead lo cho <b>số</b> lời gọi cùng lúc.</p></div>
+
 <h2><span class="h">#</span>Bốn lớp bảo vệ trong một lớp dùng chung</h2>
 <p>Mọi lời gọi HTTP giữa service đi qua <code>ServiceClient</code> trong <code>libs/wattprint_common/wattprint_common/http.py</code>. Không service nào tự viết cách gọi riêng, nên cách xử lý lỗi giống nhau ở mọi nơi. Địa chỉ đích lấy từ biến môi trường như <code>ENERGY_URL</code>, không viết cứng trong mã. Thứ tự trong mã: kiểm breaker trước, rồi bulkhead, rồi mới vào vòng thử, trong đó mỗi lần thử có timeout và hỏng thì chờ rồi thử lại.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Cơ chế</th><th>Mặc định</th><th>Chống chuyện gì</th></tr></thead>
 <tbody>
-<tr><td><b>Timeout</b></td><td>2 s mỗi lần thử, riêng bước kết nối 0,5 s</td><td>Chờ vô hạn. Hết giờ thì trả <span class="tag c504">504</span> <code>energy_timeout</code></td></tr>
+<tr><td><b>Timeout</b></td><td>Chờ tối đa 2 s cho mỗi lần thử, riêng bước kết nối 0,5 s</td><td>Chờ vô hạn. Hết giờ thì trả <span class="tag c504">504</span> <code>energy_timeout</code></td></tr>
 <tr><td><b>Thử lại</b></td><td>2 lần, tức tối đa 3 lần thử; chờ 0,2 s rồi 0,4 s giữa các lần</td><td>Lỗi thoáng qua (mạng chập chờn một giây). Chỉ áp cho <code>GET</code> hoặc request có <code>Idempotency-Key</code></td></tr>
 <tr><td><b>Circuit breaker</b></td><td>Mở sau 5 lần thử hỏng liên tiếp, giữ 30 s</td><td>Tiếp tục dồn request vào một service đang hỏng. Lúc mở trả <span class="tag c503">503</span> ngay</td></tr>
 <tr><td><b>Bulkhead</b></td><td>32 lời gọi cùng lúc tới một đích</td><td>Một đích treo giữ hết tài nguyên của bên gọi. Lời gọi thứ 33 nhận <span class="tag c503">503</span> ngay</td></tr>
@@ -113,7 +133,7 @@ self._failed()                     <span class="c"># 5xx, timeout, từ chối k
 <p>Đọc to theo kịch bản. Chữ xanh là chỗ trỏ vào slide.</p>
 <div class="say"><div class="h"><span>Slide 7 · ServiceClient · khoảng 1 phút 30</span><span>người nói: Hà</span></div><div class="b">
 <p><span class="cue">chỉ hàng trên</span> Khi một service cần dữ liệu của service khác, ví dụ copilot cần số liệu ở energy, nó gọi qua ServiceClient, một lớp dùng chung. Địa chỉ đích lấy từ biến môi trường, ví dụ <code>ENERGY_URL</code>.</p>
-<p>Bốn cơ chế: mỗi lần thử tối đa 2 s; thử lại tối đa 3 lần thử, chỉ với GET hoặc request có Idempotency-Key; breaker mở sau 5 lần thử hỏng liên tiếp; bulkhead giới hạn 32 lời gọi cùng lúc tới một đích.</p>
+<p>Bốn cơ chế: mỗi lần gửi chỉ chờ tối đa 2 s, quá thì bỏ; thử lại tối đa 3 lần thử, chỉ với GET hoặc request có Idempotency-Key; breaker nhớ lỗi chung cho mọi lời gọi, sau 5 lần thử hỏng liên tiếp thì thôi gọi đích đó và trả 503 ngay; bulkhead giới hạn 32 lời gọi cùng lúc tới một đích.</p>
 <p><span class="cue">chỉ hàng thứ hai</span> Ba kết cục: 4xx là câu trả lời nghiệp vụ, trả nguyên, không thử lại. Hết giờ là 504. Không kết nối được, 5xx hoặc breaker mở là 503. Người gọi luôn biết lỗi ở nghiệp vụ hay ở hạ tầng.</p>
 <p><span class="cue">chỉ các thanh</span> Nhóm cho energy treo bằng docker pause, rồi copilot gửi lần lượt từng request. Request 1 thử đủ 3 lần, 6,6 s. Request 2 thử thêm 2 lần là đủ 5 lần hỏng, breaker mở và dừng luôn, 4,2 s. Từ request 3, không gọi energy nữa, trả 503 trong 0 ms. Sau thời gian mở, breaker cho đúng một lần thử; energy chạy lại thì breaker đóng.</p>
 <p><span class="cue">thẻ phải</span> Bulkhead: 10 request cùng lúc, giới hạn 4, thì 4 được vào và chờ, 6 bị từ chối ngay.</p>
