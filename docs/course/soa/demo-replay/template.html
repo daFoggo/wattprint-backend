@@ -19,9 +19,9 @@
 .right{display:flex;flex-direction:column;gap:16px;min-height:0}
 *{box-sizing:border-box;min-width:0;border-radius:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:56px 1fr auto;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:56px auto 1fr auto;overflow:hidden}
 button{font:inherit;color:inherit}
-code{font-family:var(--mono);font-size:.875em;background:var(--sunk);padding:.05em .4em;color:var(--ink)}
+code{white-space:nowrap;font-family:var(--mono);font-size:.875em;background:var(--sunk);padding:.05em .4em;color:var(--ink)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;flex:none}
 
@@ -38,22 +38,28 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .rec{margin-left:auto;font:400 .75rem/1.4 var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
 .rec b{color:var(--ink);font-weight:500}
 
-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding:32px 40px 24px;overflow:hidden}
-.left{display:flex;flex-direction:column;gap:28px;overflow:auto}
-.label{font:var(--t-label);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
-.label.k{color:var(--brand)}
-h1{font:600 2.25rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:balance}
-.setup{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.setup li{position:relative;padding-left:18px;font:var(--t-small);color:var(--ink2)}
-.setup li::before{content:"";position:absolute;left:0;top:.7em;width:8px;height:2px;background:var(--line2)}
-.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.chip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line2);padding:14px 16px;opacity:0;transform:translateY(6px);transition:opacity .35s var(--enter),transform .35s var(--enter)}
-.chip.in{opacity:1;transform:none}
-.chip .v{font:600 1.75rem/1.1 var(--mono);letter-spacing:-.02em}
-.chip .c{font:var(--t-caption);color:var(--ink2);margin-top:6px}
+.intro{margin:0;padding:9px 40px;border-bottom:1px solid var(--line);font:var(--t-caption);color:var(--ink2);background:var(--panel)}
+.intro b{color:var(--ink);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;padding:28px 40px 24px;overflow:hidden}
+.left{display:flex;flex-direction:column;gap:22px;overflow:auto;padding-right:4px}
+.label{font:var(--t-label);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.label.k{color:var(--brand);margin-bottom:6px}
+h1{font:600 1.875rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:balance}
+.q{margin:0;font:500 1.125rem/1.5 var(--sans);color:var(--ink);text-wrap:pretty}
+.why{margin:0;font:var(--t-small);color:var(--ink2);text-wrap:pretty}
+.do{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:d}
+.do li{display:grid;grid-template-columns:22px 1fr;gap:8px;font:var(--t-small);color:var(--ink2);text-wrap:pretty}
+.do li::before{counter-increment:d;content:counter(d);font:500 .75rem/1.9 var(--mono);color:var(--brand)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line2);padding:10px 14px;opacity:0;transform:translateY(6px);transition:opacity .35s var(--enter),transform .35s var(--enter)}
+.chip.in,.verdict.in{opacity:1;transform:none}
+.chip .v{font:600 1.375rem/1.15 var(--mono);letter-spacing:-.02em}
+.chip .c{font:var(--t-caption);color:var(--ink2);margin-top:4px;text-wrap:pretty}
 .chip.ok{border-left-color:var(--brand-fill)}.chip.ok .v{color:var(--brand)}
 .chip.warn{border-left-color:var(--warn-fill)}.chip.warn .v{color:var(--warn)}
 .chip.err{border-left-color:var(--err-fill)}.chip.err .v{color:var(--err)}
+.verdict{margin:10px 0 0;padding:10px 14px;background:var(--brand-bg);border-left:3px solid var(--brand-fill);font:var(--t-small);color:var(--ink);text-wrap:pretty;opacity:0;transition:opacity .35s var(--enter)}
+.verdict b{font-weight:600}
 
 .term{flex:1;display:flex;flex-direction:column;background:#0E2019;color:#DCE3DF;border:1px solid var(--line);overflow:hidden;min-height:0}
 .term .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #22332C;font:400 .75rem/1 var(--mono);color:#8E9893}
@@ -78,7 +84,7 @@ footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;p
 @media(hover:hover){.nav button:hover{border-color:var(--ink2);color:var(--ink)}}
 .nav button:disabled{opacity:.35;cursor:default}
 .nav .hint{margin-right:12px}
-@media(prefers-reduced-motion:reduce){.chip{transition:none}}
+@media(prefers-reduced-motion:reduce){.chip,.verdict{transition:none}}
 @media(max-width:1100px){.tabs button span{display:none}main{grid-template-columns:1fr;overflow:auto}body{overflow:auto}}
 </style>
 </head>
@@ -88,11 +94,14 @@ footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;p
   <nav class="tabs" aria-label="Các bước"></nav>
   <div class="rec">ghi thật trên Docker local, <b>__RECORDED__</b><br>cả 6 bước chạy <b class="total"></b></div>
 </header>
+<p class="intro"><b>WattPrint</b> theo dõi điện năng trong nhà; backend gồm 5 service sau một cổng chung (Envoy). 6 bước dưới đây là bản ghi thật: thử hệ thống khi chạy bình thường và khi một phần hỏng. Mỗi bước: câu hỏi, cách thử, sơ đồ diễn biến, kết quả. Phím <b>←</b> <b>→</b> đổi bước, <b>R</b> phát lại.</p>
 <main>
   <section class="left">
     <div><p class="label k"></p><h1></h1></div>
-    <div><p class="label">Thiết lập</p><ul class="setup"></ul></div>
-    <div><p class="label">Kết quả</p><div class="res"></div></div>
+    <div><p class="label">Câu hỏi</p><p class="q"></p></div>
+    <div><p class="label">Vì sao quan trọng</p><p class="why"></p></div>
+    <div><p class="label">Làm gì</p><ol class="do"></ol></div>
+    <div><p class="label">Kết quả xác nhận được gì</p><div class="res"></div><p class="verdict"><b>Kết luận:</b> <span></span></p></div>
   </section>
   <section class="right">
   <div class="sim" aria-label="Sơ đồ diễn biến"></div>
@@ -143,13 +152,14 @@ async function play() {
     if (i < 0) return console.warn(`demo step ${s.n}: no recorded line with "${text}"`);
     upTo(i + 1);
   };
-  chips.forEach(c => c.classList.remove('in'));
+  chips.forEach(c => c.classList.remove('in')); $('.verdict').classList.remove('in');
   pre.innerHTML = '';
   S.reset();
   try { await DEMO_SIMS[cur].run(S, T); } catch (e) { if (e !== WP.CANCEL) console.error(e); }
   if (g !== gen) return;
   upTo(s.lines.length);
   chips.forEach((c, i) => setTimeout(() => c.classList.add('in'), reduce ? 0 : i * 120));
+  setTimeout(() => $('.verdict').classList.add('in'), reduce ? 0 : chips.length * 120 + 150);
 }
 
 function show(i) {
@@ -159,7 +169,10 @@ function show(i) {
   document.querySelectorAll('.tabs button').forEach((b, j) => j === cur ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
   $('.left .label.k').textContent = `Bước ${s.n}/${STEPS.length}`;
   $('h1').textContent = s.title;
-  $('.setup').innerHTML = s.setup.map(x => `<li>${x}</li>`).join('');
+  $('.q').textContent = s.q;
+  $('.why').textContent = s.why;
+  $('.do').innerHTML = s.do.map(x => `<li><span>${x}</span></li>`).join('');
+  $('.verdict span').textContent = s.verdict;
   $('.res').style.gridTemplateColumns = `repeat(${s.result.length === 3 ? 3 : 2},minmax(0,1fr))`;
   $('.res').innerHTML = s.result.map(([v, tone, c]) => `<div class="chip ${tone}"><div class="v">${v}</div><div class="c">${c}</div></div>`).join('');
   $('.real b').textContent = fmt(s.seconds);

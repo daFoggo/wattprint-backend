@@ -98,8 +98,23 @@ inserted = <span class="k">await</span> s.scalar(text(<span class="s">"INSERT IN
 <p><span class="cue">thẻ xanh</span> Cùng cách này còn dùng để dọn dữ liệu khi xóa thành viên hay khách hết hạn, nhắc kế hoạch tiết kiệm, báo đề xuất Wappi và báo admin.</p>
 </div></div>
 
-<h3>copilot.proactive làm gì</h3>
-<p>Người dùng đặt <b>theo dõi tiền điện</b> (tiền kỳ này hoặc dự báo vượt một mức). Khi theo dõi đó chạm ngưỡng, energy mở cảnh báo loại <code>watch_hit</code>. copilot nhận sự kiện và mở sẵn một hội thoại Wappi có <b>một thẻ đề xuất</b>: bắt đầu kế hoạch tiết kiệm từ 3 gợi ý tốt nhất, hoặc bật báo trước khi lên bậc giá nếu kế hoạch đã chạy. Chữ trong thẻ là câu cố định, không gọi LLM. Không có gì chạy cho tới khi người dùng bấm xác nhận. Cảnh báo loại khác thì copilot bỏ qua. Nguồn: <code>services/copilot/copilot_service/services/proactive.py</code>.</p>
+<h3>copilot.proactive làm gì: từ cảnh báo tới thông báo trên điện thoại</h3>
+<p>Người dùng đặt <b>theo dõi tiền điện</b>, ví dụ "báo khi tiền kỳ này vượt 500 nghìn". Khi chạm ngưỡng, chuyện xảy ra theo thứ tự:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>#</th><th>Ở đâu</th><th>Việc</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>energy</td><td>Mở cảnh báo loại <code>watch_hit</code>, phát <code>energy.alert.opened</code> qua outbox.</td></tr>
+<tr><td>2</td><td>RabbitMQ</td><td>Chép tin vào <code>notification.alerts</code> và <code>copilot.proactive</code>. Nhánh notification gửi email cảnh báo như mọi cảnh báo khác.</td></tr>
+<tr><td>3</td><td>copilot (consumer chạy nền)</td><td>Lấy tin khỏi <code>copilot.proactive</code>. Chỉ làm tiếp khi là theo dõi <b>về tiền</b> (<code>bill_vnd</code>, <code>forecast_vnd</code>); cảnh báo khác thì ack và bỏ qua.</td></tr>
+<tr><td>4</td><td>copilot → account</td><td>Hỏi vai trò và sự đồng ý dùng Wappi. Người chỉ xem, hoặc chưa đồng ý: dừng. Đang có một thẻ chờ xác nhận rồi: dừng, không tạo thẻ thứ hai.</td></tr>
+<tr><td>5</td><td>copilot → energy</td><td>Hỏi có kế hoạch tiết kiệm đang chạy không. <b>Chưa có</b>: lấy 3 gợi ý tiết kiệm nhiều tiền nhất, soạn đề xuất "bắt đầu kế hoạch". <b>Đã có</b>: soạn đề xuất "bật báo trước khi lên bậc giá".</td></tr>
+<tr><td>6</td><td>copilot (DB của nó)</td><td>Tạo một hội thoại mới tên Wappi, một tin nhắn câu cố định và <b>một thẻ đề xuất</b> có hạn dùng. Không gọi LLM, nên không có chữ nào do AI viết.</td></tr>
+<tr><td>7</td><td>copilot → RabbitMQ</td><td>Cùng giao dịch đó, ghi outbox <code>copilot.proposal.ready</code>. Commit, rồi ack tin cũ.</td></tr>
+<tr><td>8</td><td>notification</td><td>Nhận qua <code>notification.wappi</code>, gửi push "Wappi có đề xuất cho bạn".</td></tr>
+<tr><td>9</td><td>người dùng</td><td>Mở app, thấy thẻ. Bấm xác nhận thì mới chạy, và lúc đó hệ thống kiểm lại quyền và sự đồng ý.</td></tr>
+</tbody></table></div>
+<p>Nếu energy không trả lời ở bước 5, copilot ném lỗi, giao dịch rollback và tin được giao lại sau. Lỗi mãi thì sau 6 lần, tin vào <code>copilot.proactive.dlq</code>. Một cảnh báo vì thế dẫn tới <b>hai sự kiện</b>: energy báo "có cảnh báo", copilot báo "đã soạn xong đề xuất", và notification là bên gửi cả hai.</p>
+<p class="src">services/copilot/copilot_service/services/proactive.py: on_alert, _draft · consumers.py</p>
 `,
     sims: { mq: mountMqSim },
     qa: [
