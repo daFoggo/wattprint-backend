@@ -2,9 +2,9 @@
 <html lang="vi"><head><meta charset="UTF-8"><title>Kiến trúc WattPrint</title>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>:root{--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
-*{margin:0;padding:0}body{background:#fff}.diagram-container{overflow-x:auto}svg{display:block;width:1728px;min-width:1728px}</style>
+*{margin:0;padding:0}body{background:#fff}.diagram-container{overflow-x:auto}svg{display:block;width:1736px;min-width:1736px}</style>
 </head><body><div class="diagram-container">
-<svg viewBox="0 0 1728 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kien-truc-title kien-truc-desc">
+<svg viewBox="-4 -4 1736 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kien-truc-title kien-truc-desc">
 <title id="kien-truc-title">Kiến trúc WattPrint</title>
 <desc id="kien-truc-desc">Client gọi Envoy; Envoy chuyển tới bốn service, text2sql chỉ được gọi nội bộ; mỗi service có các khối bên trong và database riêng; RabbitMQ chở sự kiện.</desc>
 <defs>
@@ -40,17 +40,25 @@
 <text x="312" y="132" font-family="var(--mono)" font-size="11" font-weight="500" fill="#656C68" text-anchor="end">1 CONTAINER</text>
 <text x="16" y="154" font-family="var(--mono)" font-size="12" font-weight="500" fill="#656C68" text-anchor="start">THÀNH VIÊN, QUYỀN</text>
 <rect x="12" y="168" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="24" y="191" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">ext_authz</text>
-<text x="304" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">/internal/authz</text>
+<rect x="20" y="176" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="36.5" y="190" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">API</text>
+<text x="61" y="191" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">REST API</text>
+<text x="304" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">+ /internal/authz</text>
 <rect x="12" y="212" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="24" y="235" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Nhà, thành viên</text>
-<text x="304" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">mời, vai trò</text>
+<rect x="20" y="220" width="33" height="20" rx="2" fill="#E2F7E8" stroke="#0A9B54"/>
+<text x="36.5" y="234" font-family="var(--mono)" font-size="11" font-weight="600" fill="#0A502F" text-anchor="middle">PUB</text>
+<text x="61" y="235" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Outbox</text>
+<text x="304" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">account.member.*</text>
 <rect x="12" y="256" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="24" y="279" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Đồng ý</text>
-<text x="304" y="279" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">wappi, email</text>
+<rect x="20" y="264" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="36.5" y="278" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">JOB</text>
+<text x="61" y="279" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Saga sweeper</text>
+<text x="304" y="279" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">xóa dở → làm tiếp</text>
 <rect x="12" y="300" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="24" y="323" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Saga xóa tài khoản</text>
-<text x="304" y="323" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">điều phối</text>
+<rect x="20" y="308" width="40" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="40.0" y="322" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">CALL</text>
+<text x="68" y="323" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Keycloak admin</text>
+<text x="304" y="323" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">tạo, xóa user</text>
 <rect x="24" y="388" width="280" height="52" rx="6" fill="#F4F4F4" stroke="#656C68" stroke-width="1.5"/>
 <text x="164" y="411" font-family="var(--sans)" font-size="16" font-weight="600" fill="#0E2019" text-anchor="middle">PostgreSQL 18</text>
 <text x="164" y="430" font-family="var(--mono)" font-size="11" font-weight="500" fill="#656C68" text-anchor="middle">ACCOUNT-DB</text>
@@ -59,17 +67,25 @@
 <text x="662" y="132" font-family="var(--mono)" font-size="11" font-weight="500" fill="#656C68" text-anchor="end">4 CONTAINER</text>
 <text x="366" y="154" font-family="var(--mono)" font-size="12" font-weight="500" fill="#656C68" text-anchor="start">SỐ ĐO, TIỀN ĐIỆN</text>
 <rect x="362" y="168" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="374" y="191" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">api</text>
-<text x="654" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">REST, SSE, 19 tool</text>
+<rect x="370" y="176" width="89" height="20" rx="2" fill="#E2F7E8" stroke="#0A9B54"/>
+<text x="414.5" y="190" font-family="var(--mono)" font-size="11" font-weight="600" fill="#0A502F" text-anchor="middle">API PUB SUB</text>
+<text x="467" y="191" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">api</text>
+<text x="654" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">REST, SSE, tool</text>
 <rect x="362" y="212" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="374" y="235" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">insight</text>
-<text x="654" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">tiền điện, cảnh báo</text>
+<rect x="370" y="220" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="386.5" y="234" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">JOB</text>
+<text x="411" y="235" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">insight</text>
+<text x="654" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">tiền, cảnh báo</text>
 <rect x="362" y="256" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="374" y="279" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">nilm</text>
-<text x="654" y="279" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">tách tải, 60 s</text>
+<rect x="370" y="264" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="386.5" y="278" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">JOB</text>
+<text x="411" y="279" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">nilm</text>
+<text x="654" y="279" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">tách tải 60 s</text>
 <rect x="362" y="300" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="374" y="323" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">replay</text>
-<text x="654" y="323" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">phát số đo, 5 s</text>
+<rect x="370" y="308" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="386.5" y="322" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">JOB</text>
+<text x="411" y="323" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">replay</text>
+<text x="654" y="323" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">số đo 5 s</text>
 <rect x="374" y="388" width="280" height="52" rx="6" fill="#F4F4F4" stroke="#656C68" stroke-width="1.5"/>
 <text x="514" y="411" font-family="var(--sans)" font-size="16" font-weight="600" fill="#0E2019" text-anchor="middle">TimescaleDB</text>
 <text x="514" y="430" font-family="var(--mono)" font-size="11" font-weight="500" fill="#656C68" text-anchor="middle">DB</text>
@@ -78,35 +94,51 @@
 <text x="1012" y="132" font-family="var(--mono)" font-size="11" font-weight="500" fill="#656C68" text-anchor="end">1 CONTAINER</text>
 <text x="716" y="154" font-family="var(--mono)" font-size="12" font-weight="500" fill="#656C68" text-anchor="start">WAPPI, LLM</text>
 <rect x="712" y="168" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="724" y="191" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Vòng chat LLM</text>
-<text x="1004" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">≤ 4 vòng tool</text>
+<rect x="720" y="176" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="736.5" y="190" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">API</text>
+<text x="761" y="191" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">REST API</text>
+<text x="1004" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">chat SSE</text>
 <rect x="712" y="212" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="724" y="235" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Gọi công cụ</text>
-<text x="1004" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">→ energy</text>
+<rect x="720" y="220" width="40" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="740.0" y="234" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">CALL</text>
+<text x="768" y="235" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Clients</text>
+<text x="1004" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">energy, text2sql</text>
 <rect x="712" y="256" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="724" y="279" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Thẻ xác nhận</text>
-<text x="1004" y="279" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">ghi phải duyệt</text>
+<rect x="720" y="264" width="33" height="20" rx="2" fill="#E2F7E8" stroke="#0A9B54"/>
+<text x="736.5" y="278" font-family="var(--mono)" font-size="11" font-weight="600" fill="#0A502F" text-anchor="middle">PUB</text>
+<text x="761" y="279" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Outbox</text>
+<text x="1004" y="279" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">copilot.*</text>
 <rect x="712" y="300" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="724" y="323" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Giọng nói</text>
-<text x="1004" y="323" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">STT, TTS</text>
+<rect x="720" y="308" width="33" height="20" rx="2" fill="#E2F7E8" stroke="#0A9B54"/>
+<text x="736.5" y="322" font-family="var(--mono)" font-size="11" font-weight="600" fill="#0A502F" text-anchor="middle">SUB</text>
+<text x="761" y="323" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Consumer</text>
+<text x="1004" y="323" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">member, alert</text>
 <rect x="724" y="388" width="280" height="52" rx="6" fill="#F4F4F4" stroke="#656C68" stroke-width="1.5"/>
 <text x="864" y="411" font-family="var(--sans)" font-size="16" font-weight="600" fill="#0E2019" text-anchor="middle">pgvector</text>
 <text x="864" y="430" font-family="var(--mono)" font-size="11" font-weight="500" fill="#656C68" text-anchor="middle">COPILOT-DB</text>
 <rect x="1050" y="104" width="328" height="244" rx="6" fill="#FFFFFF" stroke="#0E2019" stroke-width="1.5"/>
 <text x="1066" y="134" font-family="var(--sans)" font-size="20" font-weight="600" fill="#0E2019" text-anchor="start">notification</text>
 <text x="1362" y="132" font-family="var(--mono)" font-size="11" font-weight="500" fill="#656C68" text-anchor="end">1 CONTAINER</text>
-<text x="1066" y="154" font-family="var(--mono)" font-size="12" font-weight="500" fill="#656C68" text-anchor="start">THÔNG BÁO</text>
+<text x="1066" y="154" font-family="var(--mono)" font-size="12" font-weight="500" fill="#656C68" text-anchor="start">EMAIL, PUSH</text>
 <rect x="1062" y="168" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="1074" y="191" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Nhận sự kiện</text>
-<text x="1354" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">inbox, bỏ trùng</text>
+<rect x="1070" y="176" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="1086.5" y="190" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">API</text>
+<text x="1111" y="191" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">REST API</text>
+<text x="1354" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">thông báo</text>
 <rect x="1062" y="212" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="1074" y="235" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Gửi</text>
-<text x="1354" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">SMTP, FCM</text>
+<rect x="1070" y="220" width="33" height="20" rx="2" fill="#E2F7E8" stroke="#0A9B54"/>
+<text x="1086.5" y="234" font-family="var(--mono)" font-size="11" font-weight="600" fill="#0A502F" text-anchor="middle">SUB</text>
+<text x="1111" y="235" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Consumer</text>
+<text x="1354" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">5 queue, inbox</text>
 <rect x="1062" y="256" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="1074" y="279" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Tùy chọn</text>
-<text x="1354" y="279" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">kênh nhận</text>
+<rect x="1070" y="264" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="1086.5" y="278" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">JOB</text>
+<text x="1111" y="279" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Sender</text>
+<text x="1354" y="279" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">SMTP, FCM</text>
 <rect x="1062" y="300" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="1074" y="323" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Tổng kết tuần</text>
+<rect x="1070" y="308" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="1086.5" y="322" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">JOB</text>
+<text x="1111" y="323" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Weekly</text>
 <text x="1354" y="323" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">thứ 2, 08:00</text>
 <rect x="1074" y="388" width="280" height="52" rx="6" fill="#F4F4F4" stroke="#656C68" stroke-width="1.5"/>
 <text x="1214" y="411" font-family="var(--sans)" font-size="16" font-weight="600" fill="#0E2019" text-anchor="middle">PostgreSQL 18</text>
@@ -116,22 +148,20 @@
 <text x="1712" y="132" font-family="var(--mono)" font-size="11" font-weight="500" fill="#656C68" text-anchor="end">2 CONTAINER · NỘI BỘ</text>
 <text x="1416" y="154" font-family="var(--mono)" font-size="12" font-weight="500" fill="#656C68" text-anchor="start">CÂU HỎI → SQL</text>
 <rect x="1412" y="168" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="1424" y="191" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">api</text>
-<text x="1704" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">sinh SQL, SSE</text>
+<rect x="1420" y="176" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="1436.5" y="190" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">API</text>
+<text x="1461" y="191" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">api</text>
+<text x="1704" y="191" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">SQL, SSE</text>
 <rect x="1412" y="212" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="1424" y="235" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Kiểm SQL</text>
-<text x="1704" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">sqlglot, Presidio</text>
-<rect x="1412" y="256" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="1424" y="279" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">worker</text>
-<text x="1704" y="279" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">kéo bản đọc, 5 phút</text>
-<rect x="1412" y="300" width="304" height="36" rx="4" fill="#F4F4F4" stroke="#E0E3E1"/>
-<text x="1424" y="323" font-family="var(--sans)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">Role chỉ đọc</text>
-<text x="1704" y="323" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">analytics_ro</text>
+<rect x="1420" y="220" width="33" height="20" rx="2" fill="#FFFFFF" stroke="#656C68"/>
+<text x="1436.5" y="234" font-family="var(--mono)" font-size="11" font-weight="600" fill="#3A4641" text-anchor="middle">JOB</text>
+<text x="1461" y="235" font-family="var(--mono)" font-size="15" font-weight="600" fill="#3A4641" text-anchor="start">worker</text>
+<text x="1704" y="235" font-family="var(--mono)" font-size="12" font-weight="400" fill="#656C68" text-anchor="end">kéo bản đọc</text>
 <rect x="1424" y="388" width="280" height="52" rx="6" fill="#F4F4F4" stroke="#656C68" stroke-width="1.5"/>
 <text x="1564" y="411" font-family="var(--sans)" font-size="16" font-weight="600" fill="#0E2019" text-anchor="middle">PG 18 + Qdrant</text>
 <text x="1564" y="430" font-family="var(--mono)" font-size="11" font-weight="500" fill="#656C68" text-anchor="middle">TEXT2SQL-DB</text>
 <rect x="0" y="460" width="1728" height="52" rx="6" fill="#F4F4F4" stroke="#656C68" stroke-width="1.5"/>
 <text x="24" y="492" font-family="var(--sans)" font-size="18" font-weight="600" fill="#0E2019" text-anchor="start">RabbitMQ</text>
-<text x="140" y="492" font-family="var(--mono)" font-size="12" font-weight="500" fill="#656C68" text-anchor="start">SỰ KIỆN GIỮA CÁC SERVICE · ACCOUNT, ENERGY, COPILOT PHÁT · NOTIFICATION, ENERGY, COPILOT NHẬN</text>
+<text x="140" y="492" font-family="var(--mono)" font-size="12" font-weight="500" fill="#656C68" text-anchor="start">EXCHANGE WATTPRINT.EVENTS · PUB GHI OUTBOX RỒI ĐẨY LÊN · MỖI SUB CÓ QUEUE RIÊNG, DLQ SAU 6 LẦN GIAO</text>
 </svg>
 </div></body></html>

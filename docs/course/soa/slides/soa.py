@@ -320,7 +320,7 @@ def s04_architecture(d):
         d,
         "Kiến trúc · 1/2",
         "Kiến trúc tổng thể",
-        "Ô trong service: khối chức năng; ô chữ mono ở energy, text2sql là container. Nét đứt: gọi nội bộ; account còn gọi energy, copilot, notification (slide 7, 8).",
+        "API nhận request · PUB phát sự kiện · SUB nhận sự kiện · JOB chạy nền · CALL gọi service khác. Nét đứt: gọi nội bộ tới text2sql.",
         notes=(
             "Người nói: Hà. Khoảng 1 phút 15 giây.\n"
             "Đọc từ trên xuống. Web và Android chỉ gọi một cửa là Envoy; Keycloak lo đăng nhập và phát JWT.\n"

@@ -2,31 +2,30 @@
 from html import escape as e
 
 INK, INK2, MUTED, RULE = "#0E2019", "#3A4641", "#656C68", "#E0E3E1"
-PAPER, PAPER2, BRAND, TINT = "#FFFFFF", "#F4F4F4", "#0A9B54", "#E2F7E8"
+PAPER, PAPER2, BRAND, TINT, BRAND_D = "#FFFFFF", "#F4F4F4", "#0A9B54", "#E2F7E8", "#0A502F"
 W, H = 1728, 512
 PITCH, SW, TOP, SH = 350, 328, 104, 244  # service column pitch, width, top, height
 DBY, DBH, BUSY = 388, 52, 460
 
-SERVICES = [  # name, what it owns, container tag, blocks (name, detail), database, db container
+SERVICES = [  # name, role, container tag, runtime parts (tag, name, detail), database, db container
     ("account", "thành viên, quyền", "1 container", [
-        ("ext_authz", "/internal/authz"), ("Nhà, thành viên", "mời, vai trò"),
-        ("Đồng ý", "wappi, email"), ("Saga xóa tài khoản", "điều phối")],
+        ("API", "REST API", "+ /internal/authz"), ("PUB", "Outbox", "account.member.*"),
+        ("JOB", "Saga sweeper", "xóa dở → làm tiếp"), ("CALL", "Keycloak admin", "tạo, xóa user")],
      "PostgreSQL 18", "account-db"),
     ("energy", "số đo, tiền điện", "4 container", [
-        ("api", "REST, SSE, 19 tool"), ("insight", "tiền điện, cảnh báo"),
-        ("nilm", "tách tải, 60 s"), ("replay", "phát số đo, 5 s")],
+        ("API PUB SUB", "api", "REST, SSE, tool"), ("JOB", "insight", "tiền, cảnh báo"),
+        ("JOB", "nilm", "tách tải 60 s"), ("JOB", "replay", "số đo 5 s")],
      "TimescaleDB", "db"),
     ("copilot", "Wappi, LLM", "1 container", [
-        ("Vòng chat LLM", "≤ 4 vòng tool"), ("Gọi công cụ", "→ energy"),
-        ("Thẻ xác nhận", "ghi phải duyệt"), ("Giọng nói", "STT, TTS")],
+        ("API", "REST API", "chat SSE"), ("CALL", "Clients", "energy, text2sql"),
+        ("PUB", "Outbox", "copilot.*"), ("SUB", "Consumer", "member, alert")],
      "pgvector", "copilot-db"),
-    ("notification", "thông báo", "1 container", [
-        ("Nhận sự kiện", "inbox, bỏ trùng"), ("Gửi", "SMTP, FCM"),
-        ("Tùy chọn", "kênh nhận"), ("Tổng kết tuần", "thứ 2, 08:00")],
+    ("notification", "email, push", "1 container", [
+        ("API", "REST API", "thông báo"), ("SUB", "Consumer", "5 queue, inbox"),
+        ("JOB", "Sender", "SMTP, FCM"), ("JOB", "Weekly", "thứ 2, 08:00")],
      "PostgreSQL 18", "notification-db"),
     ("text2sql", "câu hỏi → SQL", "2 container · nội bộ", [
-        ("api", "sinh SQL, SSE"), ("Kiểm SQL", "sqlglot, Presidio"),
-        ("worker", "kéo bản đọc, 5 phút"), ("Role chỉ đọc", "analytics_ro")],
+        ("API", "api", "SQL, SSE"), ("JOB", "worker", "kéo bản đọc")],
      "PG 18 + Qdrant", "text2sql-db"),
 ]
 
@@ -75,10 +74,15 @@ for i, (name, owns, tag, blocks, db, dbc) in enumerate(SERVICES):
     boxes.append(t(x + 16, TOP + 30, name, 20, INK, 600))
     boxes.append(t(x + SW - 16, TOP + 28, tag.upper(), 11, MUTED, 500, True, "end"))
     boxes.append(t(x + 16, TOP + 50, owns.upper(), 12, MUTED, 500, True))
-    for j, (bn, bd) in enumerate(blocks):
+    for j, (tag_, bn, bd) in enumerate(blocks):
         by = TOP + 64 + j * 44
+        ev = "PUB" in tag_ or "SUB" in tag_  # event parts share the RabbitMQ bar's tint
         boxes.append(f'<rect x="{x + 12}" y="{by}" width="{SW - 24}" height="36" rx="4" fill="{PAPER2}" stroke="{RULE}"/>')
-        boxes.append(t(x + 24, by + 23, bn, 15, INK2, 600, mono=bn in ("api", "insight", "nilm", "replay", "worker", "ext_authz")))
+        tw = len(tag_) * 7 + 12
+        boxes.append(f'<rect x="{x + 20}" y="{by + 8}" width="{tw}" height="20" rx="2" fill="{TINT if ev else PAPER}" '
+                     f'stroke="{BRAND if ev else MUTED}"/>')
+        boxes.append(t(x + 20 + tw / 2, by + 22, tag_, 11, BRAND_D if ev else INK2, 600, True, "middle"))
+        boxes.append(t(x + 28 + tw, by + 23, bn, 15, INK2, 600, mono=x // PITCH in (1, 4)))
         boxes.append(t(x + SW - 24, by + 23, bd, 12, MUTED, 400, True, "end"))
     dx = x + 24
     boxes.append(f'<rect x="{dx}" y="{DBY}" width="{SW - 48}" height="{DBH}" rx="6" fill="{PAPER2}" stroke="{MUTED}" stroke-width="1.5"/>')
@@ -87,7 +91,7 @@ for i, (name, owns, tag, blocks, db, dbc) in enumerate(SERVICES):
 
 boxes.append(f'<rect x="0" y="{BUSY}" width="{W}" height="52" rx="6" fill="{PAPER2}" stroke="{MUTED}" stroke-width="1.5"/>')
 boxes.append(t(24, BUSY + 32, "RabbitMQ", 18, INK, 600))
-boxes.append(t(140, BUSY + 32, "SỰ KIỆN GIỮA CÁC SERVICE · ACCOUNT, ENERGY, COPILOT PHÁT · NOTIFICATION, ENERGY, COPILOT NHẬN",
+boxes.append(t(140, BUSY + 32, "EXCHANGE WATTPRINT.EVENTS · PUB GHI OUTBOX RỒI ĐẨY LÊN · MỖI SUB CÓ QUEUE RIÊNG, DLQ SAU 6 LẦN GIAO",
                12, MUTED, 500, True))
 
 svg = f'''<svg viewBox="-4 -4 {W + 8} {H + 8}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kien-truc-title kien-truc-desc">
@@ -108,5 +112,5 @@ html = f'''<!DOCTYPE html>
 </head><body><div class="diagram-container">
 {svg}
 </div></body></html>'''
-open("kien-truc.html", "w", encoding="utf-8").write(html)
+open(__file__.replace(".py", ".html"), "w", encoding="utf-8").write(html)
 print("ok")
