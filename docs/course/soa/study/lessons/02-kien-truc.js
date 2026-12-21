@@ -15,7 +15,7 @@
 <thead><tr><th>Service</th><th>Lý do tách</th></tr></thead>
 <tbody>
 <tr><td><code>account</code></td><td>Mọi request đều cần hỏi "người này là ai, thuộc nhà nào". Envoy hỏi một lần, các service khác không tự đọc bảng thành viên</td></tr>
-<tr><td><code>energy</code></td><td>Chuỗi số đo rất lớn (khoảng 10 nghìn số đo mỗi nhà mỗi ngày), bốn tiến trình cùng đọc. Tách nhỏ hơn thì phải chép dữ liệu qua lại mà không được lợi gì</td></tr>
+<tr><td><code>energy</code></td><td>Giữ chung vì tiền điện, tách tải (NILM), dự báo và cảnh báo đều dùng <b>cùng một dữ liệu</b>: số đo công tơ, khoảng 10 nghìn số đo mỗi nhà mỗi ngày. Tách bốn việc này thành bốn service thì mỗi service phải có bản sao số đo trong database riêng. Nên energy là một service, một database, chạy bốn tiến trình (<code>api</code>, <code>insight</code>, <code>nilm</code>, <code>replay</code>)</td></tr>
 <tr><td><code>copilot</code></td><td>Độ trễ phụ thuộc mô hình ngôn ngữ bên ngoài, có lượt chat dài hàng chục giây. Wappi chậm thì bảng điều khiển vẫn chạy</td></tr>
 <tr><td><code>notification</code></td><td>Bản cũ gửi thư SMTP ngay trong giao dịch, giữ khóa dòng tới 20 giây. Nay chỉ ghi hàng gửi, gửi ở ngoài giao dịch</td></tr>
 <tr><td><code>text2sql</code></td><td>Chạy câu SQL do AI sinh ra, nên chạy trên bản đọc riêng với role chỉ đọc, không làm nặng TimescaleDB của energy</td></tr>
