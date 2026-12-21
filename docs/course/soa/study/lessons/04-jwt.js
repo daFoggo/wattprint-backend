@@ -59,6 +59,18 @@
 <div class="callout"><span class="t">ý chính</span><p>Mỗi request chỉ tốn một phép kiểm chữ ký tại chỗ, <b>không gọi mạng tới Keycloak</b>. Keycloak chậm hay bận cũng không làm chậm API. Kẻ giả mạo không có khóa bí mật nên không tạo được chữ ký khớp.</p></div>
 <div class="callout warn"><span class="t">đối lập với đối xứng</span><p>Nếu ký đối xứng (HS256, một khóa chung), mọi nơi kiểm token cũng giữ khóa đủ để <i>ký</i> token, tức một service bị lộ là giả được mọi người dùng. Bất đối xứng tránh điều đó.</p></div>
 
+<h3>Khóa công khai kiểm được gì, và không làm gì</h3>
+<p>Khóa công khai <b>không giải mã ra thông tin</b>, vì thông tin trong payload vốn không bị giấu: ai cũng đọc được bằng base64. Khóa công khai chỉ trả lời một câu: <b>chữ ký này có đúng do người giữ khóa bí mật tạo ra, trên đúng nội dung này không?</b></p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Bước</th><th>Keycloak (có khóa bí mật)</th><th>Envoy (chỉ có khóa công khai)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Băm <code>header.payload</code> ra một con số, ví dụ <b>65</b></td><td>Cũng băm <code>header.payload</code> nhận được: ra <b>65</b></td></tr>
+<tr><td>2</td><td>Ký: 65<sup>2753</sup> mod 3233 = <b>588</b>, gắn 588 vào cuối token</td><td>Mở chữ ký bằng khóa công khai: 588<sup>17</sup> mod 3233 = <b>65</b></td></tr>
+<tr><td>3</td><td></td><td>So hai số: 65 = 65, vậy token <b>đúng do Keycloak ký</b> và <b>không bị sửa</b></td></tr>
+</tbody></table></div>
+<p>Đây là RSA đồ chơi với số nhỏ: khóa bí mật là 2753, khóa công khai là (17, 3233). Keycloak dùng RSA 2048 bit, nên từ khóa công khai không tính ngược ra được khóa bí mật. Sửa payload thì bước 1 của Envoy ra số khác 65, còn chữ ký 588 vẫn mở ra 65, nên không khớp và Envoy trả <b>401</b>. Kẻ sửa không có 2753 nên không tạo được chữ ký mới.</p>
+<p>Khi chữ ký đã khớp, Envoy chỉ việc <b>đọc</b> các claim trong payload và so với cấu hình của mình: <code>iss</code> có bằng địa chỉ realm không, <code>aud</code> có chứa <code>wattprint-api</code> không, <code>exp</code> còn lớn hơn giờ hiện tại không. Đó là so sánh chuỗi và so sánh giờ, không cần hỏi ai.</p>
+
 <h2><span class="h">#</span>JWT không thu hồi được, nên còn ext_authz</h2>
 <p>Vé đã in thì còn hạn tới khi hết hạn: Keycloak không "gọi lại" được các JWT đã phát. Nếu chỉ có <code>jwt_authn</code>, người bị khóa tài khoản vẫn gọi được API tới 15 phút. Vì vậy sau khi token hợp lệ, <code>ext_authz</code> hỏi <b>account</b> trạng thái hiện tại mỗi request. Account từ chối thì Envoy trả lỗi của account, ví dụ <b>409 <code>account_deleting</code></b> (đang xóa tài khoản) hoặc <b>403 <code>inactive_user</code></b>.</p>
 <p>Account cũng kiểm hai claim mà Envoy không kiểm: <code>typ</code> phải là <code>Bearer</code> và <code>azp</code> phải thuộc các client của dự án.</p>
