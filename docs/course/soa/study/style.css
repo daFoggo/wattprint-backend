@@ -352,3 +352,5 @@ h2 .h{display:none}
 .carry .k{color:var(--muted)}
 .carry .v{color:var(--brand);word-break:break-all}
 .carry .n{grid-column:2;color:var(--ink2);font-family:var(--sans);font-size:.75rem;margin-bottom:4px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.duo .code{margin:0}
+.code>.h b.ok{color:var(--ok);font-weight:500}.code>.h b.bad{color:var(--err);font-weight:500}

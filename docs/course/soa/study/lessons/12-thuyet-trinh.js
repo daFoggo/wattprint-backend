@@ -13,7 +13,7 @@ WP.lesson({
 <tr><td>3 · Tech stack</td><td>Giang</td><td>45 s</td><td>Các khối này ghép thành kiến trúc thế nào? Mời Hà.</td><td><a href="#kien-truc/say">02</a></td></tr>
 <tr><td>4 · Kiến trúc</td><td>Hà</td><td>1 phút 15</td><td>Mọi request đều qua Envoy, nên em đi vào cổng trước.</td><td><a href="#kien-truc/say">02</a></td></tr>
 <tr><td>5 · API Gateway</td><td>Hà</td><td>1 phút</td><td>Qua cổng rồi, service áp quy tắc nghiệp vụ thế nào?</td><td><a href="#gateway/say">03</a>, <a href="#jwt">04</a></td></tr>
-<tr><td>6 · Quy tắc trong API</td><td>Hà</td><td>1 phút</td><td>Có quy tắc cần dữ liệu của service khác, nên các service phải gọi nhau.</td><td><a href="#api/say">05</a></td></tr>
+<tr><td>6 · Thiết kế REST API</td><td>Hà</td><td>1 phút 30</td><td>Có quy tắc cần dữ liệu của service khác, nên các service phải gọi nhau.</td><td><a href="#api/say">05</a></td></tr>
 <tr><td>7 · Gọi giữa service</td><td>Hà</td><td>1 phút 30</td><td>Có việc phải đi qua bốn nơi, ví dụ xóa tài khoản.</td><td><a href="#service-client/say">06</a></td></tr>
 <tr><td>8 · Saga</td><td>Hà</td><td>1 phút 15</td><td>Có việc không cần chờ trả lời, chỉ cần báo cho service khác. Mời Trang.</td><td><a href="#saga/say">07</a></td></tr>
 <tr><td>9 · RabbitMQ</td><td>Trang</td><td>1 phút</td><td>Thiết kế là vậy, giờ em tắt thật từng phần để kiểm.</td><td><a href="#rabbitmq/say">08</a></td></tr>

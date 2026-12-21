@@ -452,12 +452,22 @@ def s05_gateway(d):
 
 
 # ============================================================ 5. Quy tắc trong API
-RULES = [
-    ("Mỗi tài khoản chỉ thuộc một nhà", "409", "already_has_home"),
-    ("Chỉ chủ nhà được mời người, sửa nhà", "403", "home_owner_required"),
-    ("Người xem chỉ đọc, không ghi", "403", "home_read_only"),
-    ("Chủ nhà không xóa tài khoản khi còn thành viên", "409", "home_has_members"),
-    ("Hỏi Wappi tối đa 20 câu/phút", "429", "copilot_rate_limited"),
+RULES = [  # number, rule, how WattPrint applies it
+    ("Đường dẫn là danh từ, có phiên bản", "/api/v1/homes/current/members"),
+    ("Phương thức là hành động", "GET đọc · POST tạo · PATCH sửa · DELETE xóa"),
+    ("Mã thành công theo kết quả", "200 · 201 đã tạo · 202 chạy nền · 204 không thân"),
+    ("Lỗi một dạng ở mọi nơi", '{"code": máy đọc, "detail": người đọc}'),
+    ("Mã lỗi nói đúng nguyên nhân", "401 token · 403 quyền · 409 trạng thái · 422 dữ liệu"),
+    ("OpenAPI sinh từ code là hợp đồng", "4 tệp, 85 thao tác; CI đỏ khi route đổi"),
+]
+RESPONSES = [  # caller, request, status line, body lines (empty: no body)
+    ("thành viên", "GET /api/v1/homes/current/members", "200 OK",
+     ['[{"user_id": "3f2c…", "name": "Hà", "email": null,', '  "role": "owner", "detail": "full"}, …]']),
+    ("chủ nhà", "POST /api/v1/homes/current/invites", "201 Created",
+     ['{"code": "K7M2PQ9XAB", "expires_at": "2026-12-29T09:00:00Z"}']),
+    ("thành viên thường", "POST /api/v1/homes/current/invites", "403 Forbidden",
+     ['{"code": "home_owner_required",', ' "detail": "Only the home\'s owner can change it"}']),
+    ("chủ nhà", "DELETE /api/v1/homes/current/members/3f2c…", "204 No Content", []),
 ]
 
 
@@ -465,66 +475,53 @@ def s06_rules(d):
     frame(
         d,
         "Thiết kế API",
-        "Quy tắc nghiệp vụ trong API",
-        "Năm trong 15 quy tắc của báo cáo. 429 ở đây do copilot đếm theo người dùng, khác 429 của Envoy. "
-        "Số thao tác đếm từ OpenAPI 3.1, không tính /health và text2sql.",
+        "Thiết kế REST API",
+        "Phải: response thật của tài nguyên thành viên trong account (schema MemberRead, Invite, AppError). "
+        "85 = account 31, energy 31, copilot 15, notification 8.",
         notes=(
-            "Người nói: Hà. Khoảng 1 phút.\n"
-            "Bên trái là năm quy tắc nghiệp vụ, mỗi quy tắc gắn với một mã HTTP và một code cố định.\n"
-            "Mã HTTP theo nghĩa: 403 là biết bạn là ai nhưng không có quyền, 409 là xung đột với trạng thái hiện "
-            "tại, 429 là gọi quá nhiều.\n"
-            "Ví dụ bên phải: chủ nhà xóa tài khoản trong khi nhà còn người khác, API trả 409 với code "
-            "home_has_members. Ứng dụng đọc code để hiện đúng thông báo, không phải đoán từ câu chữ.\n"
-            "API theo REST: đường dẫn /api/v1/<tài nguyên>, phương thức là hành động, 201 khi tạo, 204 khi không có "
-            "thân. Bốn service qua cổng có 85 thao tác; mỗi service có một tệp OpenAPI sinh từ code, CI báo đỏ khi "
-            "route đổi mà tệp chưa cập nhật.\n"
+            "Người nói: Hà. Khoảng 1 phút 30.\n"
+            "Bên trái là sáu quy ước cả năm service cùng theo. Đường dẫn là danh từ và có v1; phương thức là "
+            "hành động; mã thành công nói kết quả: 201 là đã tạo, 202 là đã nhận nhưng còn chạy nền, 204 là xong "
+            "và không có thân.\n"
+            "Lỗi ở đâu cũng một dạng: code là chuỗi cố định để ứng dụng rẽ nhánh, detail là câu cho lập trình "
+            "viên. Mã lỗi nói đúng nguyên nhân: 401 token sai, 403 không có quyền, 404 không có, 409 xung đột "
+            "trạng thái, 422 dữ liệu sai dạng, 429 gọi quá nhiều; 503 và 504 khi phụ thuộc không trả lời.\n"
+            "Bên phải là response thật của một tài nguyên: thành viên của nhà. GET trả 200 và thân là chính dữ "
+            "liệu, ở đây là danh sách thành viên, không bọc thêm lớp data. POST tạo mã mời trả 201 và thân là cái "
+            "vừa tạo. Cùng request đó do thành viên thường gửi thì bị 403: thân chỉ có code và detail; "
+            "home_owner_required là quy tắc nghiệp vụ nằm trong service. DELETE xong trả 204, không có thân.\n"
+            "Mỗi service sinh một tệp OpenAPI 3.1 từ code; test hợp đồng so tệp với route đang chạy nên CI đỏ "
+            "khi ai đổi route mà quên xuất lại. Tổng 85 thao tác qua cổng.\n"
             "Chuyển: có quy tắc cần dữ liệu của service khác, nên các service phải gọi nhau.\n"
             "Đề: yêu cầu 1 (quy tắc) và 3 (REST, 4xx có nghĩa, OpenAPI). Câu hỏi về API: Trang trả lời."
         ),
     )
-    head(d, M, 248, 800, "Quy tắc  →  mã lỗi")
-    d.shape(M, 284, 960, 2, fill=INK)
-    for i, (rule, status, code) in enumerate(RULES):
-        y = 286 + i * 112
-        if code == "home_has_members":
-            d.shape(M, y, 960, 112, fill=TINT2)
-        d.text(M + 16, y, 520, 112, P(R(rule, 19, INK), line=26), inset=False, anchor="ctr")
-        d.text(
-            M + 560,
-            y,
-            400,
-            112,
-            P(R(status + "  ", 20, ERR, font=MONO_M), R(code, 16, INK, font=MONO)),
-            inset=False,
-            anchor="ctr",
-        )
-        d.shape(M, y + 111, 960, 1, fill=RULE)
-    x, w = 1120, RIGHT - 1120
-    term(
-        d,
-        x,
-        248,
-        w,
-        [
-            ("DELETE /api/v1/users/me", INK),
-            ("HTTP/1.1 409 Conflict", ERR),
-            ('{"code": "home_has_members",', INK),
-            (' "detail": "Other people belong…"}', INK),
-        ],
-        size=16,
-        title="Ví dụ",
-    )
-    label(d, x, 548, w, "Luồng xóa tài khoản đầy đủ: slide 8", 13, BRAND_T)
-    stat(
-        d,
-        x,
-        616,
-        w,
-        "85",
-        "account 31, energy 31, copilot 15, notification 8. Mỗi service một tệp OpenAPI.",
-        "thao tác REST qua cổng",
-        size=64,
-    )
+    lw = 760
+    head(d, M, 248, lw, "Quy ước chung · năm service")
+    d.shape(M, 280, lw, 2, fill=INK)
+    for i, (rule, how) in enumerate(RULES):
+        y = 282 + i * 104
+        d.text(M, y + 18, 48, 30, P(R(f"{i + 1:02}", 16, BRAND_T, font=MONO_M)), inset=False)
+        d.text(M + 56, y + 14, lw - 56, 34, P(R(rule, 20, INK)), inset=False)
+        d.text(M + 56, y + 54, lw - 56, 30, P(R(how, 15, INK2, font=MONO)), inset=False)
+        d.shape(M, y + 103, lw, 1, fill=RULE)
+    x = M + lw + 80
+    w = RIGHT - x
+    head(d, x, 248, w, "Response thật: thành công và lỗi")
+    y = 284
+    for who, req, st, body in RESPONSES:
+        bad = st[0] == "4"
+        h = 32 + 30 + 34 + len(body) * 28
+        d.shape(x, y, w, h, fill=PAPER2)
+        d.shape(x, y, 4, h, fill=ERR if bad else BRAND)
+        d.text(x + 28, y + 14, w - 56, 28, P(R(req, 14, INK, font=MONO), R("   # " + who, 14, MUTED, font=MONO)), inset=False)
+        d.text(x + 28, y + 46, w - 56, 30, P(R("HTTP/1.1 " + st, 17, ERR if bad else BRAND_T, font=MONO_M)), inset=False)
+        for j, ln in enumerate(body):
+            d.text(x + 28, y + 80 + j * 28, w - 56, 28, P(R(ln, 14, INK, font=MONO)), inset=False)
+        y += h + 16
+    label(d, x, y, w, "Quy tắc nghiệp vụ khác, cùng dạng lỗi:", 13, MUTED)
+    for j, ln in enumerate(("409 already_has_home   403 home_read_only", "409 home_has_members   429 copilot_rate_limited")):
+        d.text(x, y + 30 + j * 26, w, 26, P(R(ln, 14, INK2, font=MONO)), inset=False)
 
 
 # ============================================================ 7. Gọi giữa service, breaker, bulkhead

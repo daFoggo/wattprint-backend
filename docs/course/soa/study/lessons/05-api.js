@@ -23,10 +23,29 @@
 </tbody></table></div>
 <p>Số thao tác qua cổng Envoy, đếm từ OpenAPI và không tính <code>/health</code>: <b>account 31, energy 31, copilot 15, notification 8</b>, tổng <b>85</b>. <code>text2sql</code> có <b>63</b> thao tác nhưng chỉ gọi nội bộ, không qua cổng.</p>
 
-<h2><span class="h">#</span>Lỗi có hình dạng cố định</h2>
-<p>Mọi lỗi, dù sinh ở service hay ở cổng Envoy, có cùng dạng:</p>
-<div class="code" data-copy><div class="h"><span>HTTP/1.1 409 Conflict</span></div><pre>{<span class="s">"code"</span>: <span class="s">"home_has_members"</span>,
- <span class="s">"detail"</span>: <span class="s">"Other people belong to this home; their data is not yours to erase"</span>}</pre></div>
+<h2><span class="h">#</span>Hình dạng response: thành công và lỗi</h2>
+<p>Response thật của tài nguyên <b>thành viên của nhà</b> (account). Dòng xám là người gửi.</p>
+<div class="duo">
+<div class="code"><div class="h"><span>thành viên · <b class="ok">200 OK</b></span></div><pre>GET /api/v1/homes/current/members
+
+[{<span class="s">"user_id"</span>: <span class="s">"3f2c…"</span>, <span class="s">"name"</span>: <span class="s">"Hà"</span>, <span class="s">"email"</span>: null,
+  <span class="s">"role"</span>: <span class="s">"owner"</span>, <span class="s">"detail"</span>: <span class="s">"full"</span>}, …]</pre></div>
+<div class="code"><div class="h"><span>chủ nhà · <b class="ok">201 Created</b></span></div><pre>POST /api/v1/homes/current/invites
+
+{<span class="s">"code"</span>: <span class="s">"K7M2PQ9XAB"</span>,
+ <span class="s">"expires_at"</span>: <span class="s">"2026-12-29T09:00:00Z"</span>}</pre></div>
+<div class="code"><div class="h"><span>thành viên thường · <b class="bad">403 Forbidden</b></span></div><pre>POST /api/v1/homes/current/invites
+
+{<span class="s">"code"</span>: <span class="s">"home_owner_required"</span>,
+ <span class="s">"detail"</span>: <span class="s">"Only the home's owner can change it"</span>}</pre></div>
+<div class="code"><div class="h"><span>chủ nhà · <b class="ok">204 No Content</b></span></div><pre>DELETE /api/v1/homes/current/members/3f2c…
+
+(không có thân)</pre></div>
+</div>
+<ul>
+<li><b>Thành công:</b> mã 2xx theo hành động, thân là <b>chính tài nguyên</b> (danh sách thành viên, mã mời vừa tạo), không bọc thêm lớp <code>{"data": …}</code>. <code>DELETE</code> trả 204 không có thân.</li>
+<li><b>Lỗi:</b> mã 4xx/5xx, thân <b>luôn</b> có hai trường. Lỗi do cổng Envoy trả (429, 401, 503, 504) cũng cùng dạng này.</li>
+</ul>
 <p><code>code</code> ổn định để ứng dụng rẽ nhánh và hiện đúng thông báo. <code>detail</code> chỉ là câu giải thích cho lập trình viên. Trong code, lớp <code>AppError</code> mang mã HTTP, <code>code</code> và câu giải thích; mỗi quy tắc nghiệp vụ là một lớp con (<code>HomeHasMembersError</code>). Ý nghĩa mã HTTP thống nhất ở cả năm service:</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Mã</th><th>Nghĩa</th><th>Ví dụ</th></tr></thead>
@@ -85,10 +104,11 @@
 <div class="sim" data-sim="api" data-title="Request → Envoy → service: mã HTTP và {code, detail}"></div>
 
 <h2><span class="h">▶</span>Thuyết trình slide 6</h2>
-<div class="say"><div class="h"><span>Slide 6 · Quy tắc nghiệp vụ trong API · khoảng 1 phút</span><span>người nói: Hà (câu hỏi API: Trang)</span></div><div class="b">
-<p><span class="cue">chỉ cột trái</span> Bên trái là năm quy tắc nghiệp vụ trong 15 quy tắc của báo cáo, mỗi quy tắc gắn một mã HTTP và một <code>code</code> cố định. 403 là biết bạn là ai nhưng không có quyền, 409 là xung đột với trạng thái hiện tại, 429 là gọi quá nhiều. Lưu ý 429 của copilot do service đếm theo người dùng, khác 429 của Envoy.</p>
-<p><span class="cue">chỉ khung ví dụ bên phải</span> Chủ nhà xóa tài khoản khi nhà còn người khác: API trả 409 với code <code>home_has_members</code>. Ứng dụng đọc code để hiện đúng thông báo, không phải đoán từ câu chữ.</p>
-<p><span class="cue">chỉ thẻ dưới</span> API theo REST: đường dẫn <code>/api/v1/&lt;tài nguyên&gt;</code>, phương thức là hành động, 201 khi tạo, 204 khi không có thân. Bốn service qua cổng có 85 thao tác. Mỗi service có một tệp OpenAPI sinh từ code, CI báo đỏ khi route đổi mà tệp chưa cập nhật.</p>
+<div class="say"><div class="h"><span>Slide 6 · Thiết kế REST API · khoảng 1 phút 30</span><span>người nói: Hà (câu hỏi API: Trang)</span></div><div class="b">
+<p><span class="cue">chỉ cột trái, 01 đến 03</span> Cả năm service theo cùng sáu quy ước. Đường dẫn là danh từ và có <code>v1</code>; phương thức là hành động; mã thành công nói kết quả: 201 là đã tạo, 202 là đã nhận nhưng còn chạy nền, 204 là xong và không có thân.</p>
+<p><span class="cue">chỉ 04, 05</span> Lỗi ở đâu cũng một dạng: <code>code</code> để ứng dụng rẽ nhánh, <code>detail</code> cho lập trình viên, kể cả lỗi do cổng Envoy trả. Mã lỗi nói đúng nguyên nhân: 401 token sai, 403 không có quyền, 409 xung đột trạng thái, 422 dữ liệu sai dạng.</p>
+<p><span class="cue">chỉ các khối bên phải, từ trên xuống</span> Đây là response thật của tài nguyên thành viên. GET trả 200, thân là chính danh sách, không bọc lớp <code>data</code>. Chủ nhà tạo mã mời: 201, thân là cái vừa tạo. Cùng request đó do thành viên thường gửi: 403 <code>home_owner_required</code>, quy tắc nghiệp vụ nằm trong service. DELETE xong trả 204, không có thân. Các quy tắc khác bên dưới cũng trả đúng dạng lỗi này.</p>
+<p><span class="cue">chỉ 06</span> Mỗi service sinh một tệp OpenAPI 3.1 từ code; test hợp đồng so tệp với route đang chạy nên CI đỏ khi ai đổi route mà quên xuất lại. Tổng 85 thao tác qua cổng.</p>
 </div></div>
 `,
     sims: { api: mountApi },
@@ -117,6 +137,9 @@
     // sit: who, svc, method, path, req (body or header text), status, res (body text), hdr, why
     const SIT = {
       read: { label: 'Chủ nhà xem tổng quan', who: 'owner full', svc: 'e', method: 'GET', path: '/api/v1/energy/overview', status: 200, res: '{ …Overview… }', why: 'Chủ nhà có quyền xem. Energy đọc database của nó và trả 200.' },
+      patch_ok: { label: 'Chủ nhà đổi tên nhà', who: 'owner', svc: 'e', method: 'PATCH', path: '/api/v1/homes/current', req: '{"name":"Nhà mới"}', status: 200, res: '{"id":"…","name":"Nhà mới",…}', why: 'Chủ nhà được sửa nhà. PATCH chỉ gửi trường cần đổi; energy lưu rồi trả <b>200</b> kèm hồ sơ nhà mới.' },
+      chat_ok: { label: 'Hỏi Wappi khi đã đồng ý', who: 'member đã đồng ý wappi', svc: 'c', method: 'POST', path: '/api/v1/copilot/chat', req: '{"message":"Tháng này tốn bao nhiêu?"}', status: 200, res: 'text/event-stream: từng đoạn câu trả lời', why: 'Đủ đồng ý, chưa quá 20 câu/phút. Copilot trả <b>200</b> rồi giữ kết nối, đẩy câu trả lời theo từng đoạn (SSE).' },
+      del_ok: { label: 'Chủ nhà ở một mình xóa tài khoản', who: 'owner (đã xác minh lại)', svc: 'a', method: 'DELETE', path: '/api/v1/users/me', req: 'X-Step-Up: …', status: 204, res: '(không có thân)', why: 'Không còn thành viên khác, saga xóa chạy xong ngay nên trả <b>204</b>. Nếu còn bước chạy nền thì trả <b>202</b> kèm <code>saga_id</code> (bài 07).' },
       inv_owner: { label: 'Chủ nhà mời thành viên', who: 'owner', svc: 'a', method: 'POST', path: '/api/v1/homes/current/invites', status: 201, res: '{"code":"K7M2PQ9XAB","expires_at":"…sau 7 ngày"}', why: 'Chủ nhà qua kiểm <code>role == owner</code>. Tạo mới mã mời (10 ký tự, 7 ngày, dùng một lần) nên trả <b>201</b>.' },
       inv_member: { label: 'Thành viên thường cố mời', who: 'member', svc: 'a', method: 'POST', path: '/api/v1/homes/current/invites', status: 403, code: 'home_owner_required', detail: "Only the home's owner can change it", why: 'Account biết người này là member nhưng chỉ chủ nhà được mời: <b>403</b> (có danh tính, không có quyền).' },
       acc_ok: { label: 'Người mới nhận mã đúng', who: 'chưa có nhà', svc: 'a', method: 'POST', path: '/api/v1/homes/invites/accept', req: '{"code":"K7M2PQ9XAB"}', status: 200, res: '{ "role":"member", "detail":"daily", … }  (HomeRead)', why: 'Mã còn hạn và chưa dùng, người này chưa có nhà: vào nhà với vai trò <code>member</code>, mức <code>daily</code>.' },
@@ -151,6 +174,7 @@
       edges: [{ a: 'cl', b: 'env' }, ...['a', 'e', 'c', 'n'].map(x => ({ a: 'env', b: x }))],
       toggles: [{ id: 'sit', label: 'tình huống', value: 'read', options: OPTS }],
       controls: [
+        { label: 'Luồng bình thường', desc: 'Đúng quy tắc thì nhận mã 2xx: đọc 200, đổi tên nhà 200, mời 201, nhận mã 200, hỏi Wappi 200 (SSE), xóa tài khoản 204.', run: () => seq(['read', 'patch_ok', 'inv_owner', 'acc_ok', 'chat_ok', 'del_ok']) },
         { label: 'Mời và nhận mã', desc: 'Thành viên mời (403), chủ nhà mời (201), người đã có nhà nhận (409), mã sai (404).', run: () => seq(['inv_member', 'inv_owner', 'acc_has', 'acc_bad']) },
         { label: 'Viewer, khách, daily', desc: 'Ba kiểu 403 khác nhau và vì sao mỗi cái có code riêng.', run: () => seq(['viewer', 'acc_guest', 'daily']) },
         { label: 'Gửi lặp Idempotency-Key', desc: 'Thiếu khóa (422), có khóa (202), gửi lại cùng khóa (202, không thư thứ hai).', run: () => seq(['idem_none', 'idem_1', 'idem_2']) },
