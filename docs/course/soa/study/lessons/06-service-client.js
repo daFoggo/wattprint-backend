@@ -67,7 +67,7 @@
 <ol class="steps">
 <li><div><b>Đóng</b><p>Lời gọi đi bình thường. Mỗi lần thử hỏng (timeout, từ chối kết nối, 5xx) cộng 1 vào bộ đếm. Một lần thành công hoặc một 4xx đưa bộ đếm về 0. Breaker đếm <b>lần thử</b>, không đếm request: một request thử 3 lần mà hỏng cả 3 thì cộng 3.</p></div></li>
 <li><div><b>Mở</b><p>Bộ đếm chạm 5 thì breaker mở trong 30 s. Mọi lời gọi trả <code>503 energy_unavailable</code> ngay, trong 0 ms, không gửi gì tới <code>energy</code>. Nếu breaker mở giữa một request đang thử lại, request đó dừng luôn, không thử nốt.</p></div></li>
-<li><div><b>Nửa mở</b><p>Breaker <b>không tự đóng</b> khi hết giờ, vì chưa biết đích đã khỏe chưa. Hết 30 s, nó chuyển sang nửa mở: như hé cửa, cho đúng một request đi thử để dò. Thành công thì breaker đóng. Hỏng thì mở thêm 30 s. Trong lúc lời gọi thử đang chạy, các lời gọi khác nhận 503 với <code>Retry-After: 1</code>.</p></div></li>
+<li><div><b>Nửa mở</b><p>Breaker <b>không tự đóng</b> khi hết giờ, vì chưa biết đích đã khỏe chưa. Hết 30 s, nó chuyển sang nửa mở: như hé cửa, cho đúng một request đi thử để dò. Request thử không phải do breaker tự gửi: đó là <b>request thật đầu tiên</b> tới sau khi hết giờ, ví dụ câu hỏi tiếp theo của một người dùng Wappi. Nếu không ai gọi energy thì breaker cứ nằm chờ. Thành công thì breaker đóng. Hỏng thì mở thêm 30 s. Trong lúc lời gọi thử đang chạy, các lời gọi khác nhận 503 với <code>Retry-After: 1</code>.</p></div></li>
 </ol>
 
 <h2><span class="h">▶</span>Mô phỏng: tự tay làm energy hỏng</h2>
