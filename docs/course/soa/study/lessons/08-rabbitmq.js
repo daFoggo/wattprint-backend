@@ -45,6 +45,30 @@
 <p><b>Vì sao một tin vào được hai queue?</b> Queue không tự nhận tin. Khi khởi động, mỗi bên nghe khai báo queue của mình và <b>đăng ký</b> (binding) những khóa nó quan tâm. Exchange nhận tin rồi chép vào <b>mọi</b> queue đã đăng ký đúng khóa đó. Tên queue bắt đầu bằng tên service sở hữu nó: <code>notification.alerts</code> của notification, <code>copilot.proactive</code> của copilot. Riêng <code>core.energy.*</code> là của energy (mã nguồn energy nằm ở <code>services/core</code>), còn <code>core.copilot.*</code> là của copilot: tên cũ được giữ, vì đổi tên sẽ bỏ lại queue cũ cùng các tin đang nằm trong đó.</p>
 <p class="src">báo cáo Bảng 4.3 · consumers.py của core, copilot, notification</p>
 
+<h2><span class="h">#</span>Vòng relay là gì</h2>
+<p><b>Relay</b> (người chuyển tin) là một vòng lặp chạy nền, nằm ngay trong tiến trình của service phát (energy api, insight, account, copilot). Việc duy nhất của nó: đọc bảng <code>tb_outbox</code> và đẩy các dòng chưa gửi lên RabbitMQ.</p>
+<pre><code>lặp mãi:
+  mở giao dịch
+  lấy ≤ 100 dòng có published_at IS NULL
+    (ORDER BY created_at, FOR UPDATE SKIP LOCKED)
+  với từng dòng:
+    publish lên wattprint.events, chờ broker xác nhận (confirm)
+    đặt published_at = now()
+  commit
+  lượt này không gửi gì → ngủ 1 s; có gửi → chạy lượt tiếp ngay
+  mỗi giờ: xóa dòng đã gửi quá 7 ngày</code></pre>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Chi tiết</th><th>Để làm gì</th></tr></thead>
+<tbody>
+<tr><td>Code nghiệp vụ chỉ <b>ghi bảng</b>, không gọi RabbitMQ</td><td>Ghi sự kiện cùng giao dịch với dữ liệu: cả hai cùng thành công hoặc cùng mất. RabbitMQ chết lúc đó cũng không làm hỏng request của người dùng.</td></tr>
+<tr><td><b>Publisher confirm</b></td><td>Chỉ đánh dấu đã gửi khi broker nói "đã nhận và ghi đĩa". Broker lỗi thì dừng lượt, dòng còn nguyên, lượt sau thử lại.</td></tr>
+<tr><td><code>FOR UPDATE SKIP LOCKED</code></td><td>Chạy nhiều bản service cùng lúc thì mỗi bản lấy các dòng khác nhau, không gửi đôi.</td></tr>
+<tr><td>Đánh dấu sau khi gửi</td><td>Gửi xong mà chết trước khi commit thì dòng bị gửi lại lần nữa. Vì vậy cam kết là <b>ít nhất một lần</b>, và bên nhận cần inbox để bỏ bản trùng.</td></tr>
+<tr><td><code>message_id</code> = id dòng = <code>event_id</code></td><td>Bản gửi lại mang cùng id, nên inbox nhận ra là trùng.</td></tr>
+</tbody></table></div>
+<p>Đổi lại: tin đến chậm tối đa khoảng 1 s so với lúc commit. Với email cảnh báo hay dọn dữ liệu, chậm 1 s không sao.</p>
+<p class="src">libs/wattprint_common/wattprint_common/events.py: emit, drain_outbox, run_outbox, outbox_running</p>
+
 <h2><span class="h">#</span>Một tin đi từ đầu tới cuối</h2>
 <p>Theo một cảnh báo điện bất thường, từ lúc energy phát hiện tới lúc người dùng nhận thông báo. Mỗi bước ghi rõ ai làm, làm gì, và hỏng ở đó thì sao.</p>
 <div class="scroll"><table class="stack">
