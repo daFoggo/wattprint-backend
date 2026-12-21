@@ -14,6 +14,23 @@
 <div class="analogy"><b>Ví dụ đời thường</b> Vé vào cổng khu vui chơi có dấu in của ban tổ chức. Bảo vệ ở mỗi trò chơi không cần gọi về quầy bán vé: chỉ nhìn dấu in để biết vé thật, và đọc hạn dùng ghi trên vé. Vé có dấu in nhưng bị sửa ngày thì dấu không còn khớp.</div>
 <p><b>JWT</b> (JSON Web Token) là loại vé như vậy: một chuỗi chứa thông tin (tôi là ai, hết hạn lúc nào) kèm <b>chữ ký</b> của bên phát. <b>Keycloak</b> là phần mềm quản lý danh tính mà dự án dùng để đăng nhập và phát JWT.</p>
 
+<h2><span class="h">#</span>Toàn cảnh: từ đăng nhập tới service</h2>
+<p>Đọc từ trên xuống. Mỗi bước ghi rõ ai cầm gì, gửi gì và nhận lại gì.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>#</th><th>Ai → ai</th><th>Gửi gì</th><th>Nhận lại gì</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Người dùng → <b>Keycloak</b></td><td>Email và mật khẩu, nhập ở trang đăng nhập của Keycloak (theo luồng Authorization Code + PKCE)</td><td>Ba token: <b>access token</b> (JWT, 15 phút), <b>refresh token</b> (để lấy access token mới), <b>id token</b> (thông tin hiển thị)</td></tr>
+<tr><td>2</td><td>Nơi giữ token</td><td colspan="2">Web: máy chủ Next.js cất token trong cookie <code>httpOnly</code>, nên JavaScript trên trình duyệt không đọc được. Android: app giữ token trong bộ nhớ an toàn của máy</td></tr>
+<tr><td>3</td><td>Web/app → <b>Envoy</b></td><td>Chỉ <b>access token</b>, trong header <code>Authorization: Bearer &lt;JWT&gt;</code></td><td>(chưa trả, Envoy đang kiểm)</td></tr>
+<tr><td>4</td><td>Envoy (<code>jwt_authn</code>)</td><td><b>Không gửi gì cho Keycloak theo từng request.</b> Envoy chỉ tải <b>khóa công khai</b> (JWKS) một lần rồi nhớ 1 giờ</td><td>Tự kiểm chữ ký, <code>iss</code>, <code>aud</code>, <code>exp</code>. Sai thì <b>401</b>. Đúng thì đọc được payload: <code>sub</code> (mã người dùng), <code>email</code>, <code>azp</code>, vai trò</td></tr>
+<tr><td>5</td><td>Envoy → <b>account</b> (<code>ext_authz</code>)</td><td>Payload đã kiểm (header <code>x-jwt-payload</code>), method, đường dẫn và <code>X-Service-Key</code></td><td>Account kiểm <code>typ</code>, <code>azp</code>, tìm người dùng theo <code>sub</code> (lần đầu thì tạo hồ sơ), xem tài khoản còn hoạt động không và thuộc nhà nào. Trả 200 kèm <b>header danh tính</b>: <code>x-account-id</code>, <code>x-home-id</code>, <code>x-home-role</code>, <code>x-home-detail</code>, <code>x-consents</code>…</td></tr>
+<tr><td>6</td><td>Envoy → <b>service</b></td><td>Request gốc + các header danh tính + <code>X-Gateway-Key</code></td><td>Service <b>không kiểm JWT lại</b>. Nó tin header danh tính vì có <code>X-Gateway-Key</code>, rồi áp quy tắc nghiệp vụ, ví dụ <code>x-home-role = viewer</code> mà sửa nhà thì <b>403 home_read_only</b></td></tr>
+<tr><td>7</td><td>Sau 15 phút</td><td>Web/app gửi <b>refresh token</b> cho Keycloak (không qua Envoy)</td><td>Access token mới và refresh token mới, refresh token cũ hết hiệu lực</td></tr>
+</tbody></table></div>
+<div class="callout"><span class="t">nhớ một câu</span><p>Keycloak <b>phát vé</b> (JWT). Envoy <b>kiểm vé</b> bằng khóa công khai, không gọi Keycloak. account <b>tra hồ sơ</b> (người này là ai trong WattPrint, thuộc nhà nào, vai trò gì). Service chỉ đọc kết quả tra hồ sơ trong header.</p></div>
+<div class="callout warn"><span class="t">dễ nhầm</span><p>Envoy <b>không đổi</b> token lấy thứ gì từ Keycloak. Thứ Envoy "nhận được" để chuyển đi là các header <code>x-account-id</code>, <code>x-home-*</code>, và chúng đến từ <b>account</b>, không đến từ Keycloak. JWT chỉ nói "người này là <code>sub</code> X". Chuyện X thuộc nhà nào là dữ liệu của WattPrint, nằm trong database của account.</p></div>
+<p class="src">packages/auth (web) · envoy/envoy.yaml · services/account/account_service/routes/internal.py</p>
+
 <h2><span class="h">#</span>Đăng nhập qua Keycloak</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Khái niệm</th><th>Trong WattPrint</th></tr></thead>
@@ -93,7 +110,14 @@
     const payload = { iss: 'http://localhost:21095/realms/wattprint', aud: 'wattprint-api', sub: 'a1b2c3d4-0000-0000-0000-demo00000001', exp: NOW + 900, azp: 'wattprint-web', typ: 'Bearer' };
     const tk = { h: b64u(header), p: b64u(payload), mark: -1 };
     tk.sig = toySig(`${tk.h}.${tk.p}`);
-    let panel, sel = 'p', sim, jwksCached = false;
+    let panel, carry, sel = 'p', sim, jwksCached = false;
+    // "Gói tin đang đi": what the current hop actually carries, so each arrow has visible contents.
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function show(step, rows) {
+      if (!carry) return;
+      carry.innerHTML = `<div class="carry-h">gói tin đang đi · <b>${step}</b></div>` +
+        `<div class="carry-b">${rows.map(([k, v, note]) => `<div><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>${note ? `<span class="n">${esc(note)}</span>` : ''}</div>`).join('')}</div>`;
+    }
 
     const EXPL = {
       h: ['header', 'Cho Envoy biết cách kiểm: <code>alg: RS256</code> (ký bất đối xứng) và <code>kid</code>, mã của khóa công khai cần dùng.', header],
@@ -123,7 +147,7 @@
       panel.querySelectorAll('button[data-k]').forEach(b => b.addEventListener('click', () => { sel = b.dataset.k; paint(); }));
     }
 
-    const clear = () => ['cl', 'kc', 'env', 'ac', 'sv'].forEach(i => sim.state(i, ''));
+    const clear = () => { ['cl', 'kc', 'env', 'ac', 'sv'].forEach(i => sim.state(i, '')); show('chưa chạy', [['', 'Bấm Bắt đầu: ô này hiện đúng nội dung của mũi tên đang chạy.']]); };
     const s = sim = WP.sim(host, {
       w: 760, h: 270,
       nodes: [
@@ -151,27 +175,36 @@
       foot: 'Token và chữ ký là đồ chơi để minh họa. Thật: RS256, Envoy lấy khóa từ JWKS, cache_duration 3600 s.',
     });
     panel = document.createElement('div');
-    host.querySelector('.stage').after(panel);
+    carry = document.createElement('div'); carry.className = 'carry';
+    host.querySelector('.view').after(carry); host.querySelector('.stage').after(panel); clear();
 
     async function login() {
       clear(); sim.state('cl', 'active'); sim.state('kc', 'active');
       sim.say('Người dùng <b>đăng nhập ở Keycloak</b>. Mật khẩu chỉ đi tới Keycloak, không tới service nào của WattPrint.');
+      show('1 · người dùng → Keycloak', [['email', 'giang@…'], ['mật khẩu', '••••••••', 'nhập ở trang của Keycloak, WattPrint không bao giờ thấy']]);
       sim.log('→ Keycloak: đăng nhập (PKCE), realm wattprint', 't');
-      await sim.send('cl', 'kc', { label: 'đăng nhập', ms: 700 });
-      sim.say('Keycloak <b>ký</b> access token bằng <b>khóa bí mật</b> và trả về cùng một refresh token. Access token sống 900 s.');
-      sim.log('← access_token (RS256, 900 s) + refresh_token', 'ok');
-      await sim.send('kc', 'cl', { color: 'ok', label: 'JWT', ms: 700 });
+      await sim.send('cl', 'kc', { label: 'mật khẩu', ms: 700 });
+      show('2 · Keycloak → ứng dụng: 3 token', [
+        ['access_token', 'eyJhbGciOiJSUzI1NiIs…', 'JWT, sống 900 s. Thứ duy nhất dùng để gọi API'],
+        ['refresh_token', 'eyJhbGciOiJIUzUxMiIs…', 'hết 15 phút thì đổi lấy access token mới'],
+        ['id_token', 'eyJhbGciOiJSUzI1NiIs…', 'tên, email để hiển thị trên giao diện'],
+      ]);
+      sim.say('Keycloak <b>ký</b> access token bằng <b>khóa bí mật</b> và trả <b>3 token</b> (ô dưới hình). Web cất chúng trong cookie <code>httpOnly</code> ở máy chủ Next.js; Android cất trong SecureStore.');
+      sim.log('← access_token (RS256, 900 s) + refresh_token + id_token', 'ok');
+      await sim.send('kc', 'cl', { color: 'ok', label: '3 token', ms: 700 });
       sim.state('kc', '');
     }
     async function call(who) {
       sim.state('cl', 'active'); sim.state('env', 'active');
       sim.say(`Ứng dụng gọi API với <code>Authorization: Bearer &lt;JWT&gt;</code>${who || ''}. Request tới <b>Envoy</b>.`);
+      show('3 · ứng dụng → Envoy', [['GET', '/api/v1/energy/overview'], ['Authorization', 'Bearer eyJhbGciOiJSUzI1NiIs…', 'chỉ access token, không gửi mật khẩu']]);
       sim.log('→ GET /api/v1/energy/overview  Authorization: Bearer <jwt>', 't');
-      await sim.send('cl', 'env', { label: 'Bearer', ms: 650 });
+      await sim.send('cl', 'env', { label: 'Bearer JWT', ms: 650 });
     }
     async function jwks() {
       if (!jwksCached) {
-        sim.say('Lần đầu Envoy chưa có khóa công khai, nên lấy từ <b>JWKS</b> của Keycloak, rồi <b>nhớ 3 600 s</b>.');
+        show('4 · Envoy ↔ Keycloak (chỉ lần đầu)', [['GET', '…/realms/wattprint/protocol/openid-connect/certs'], ['←', '{ keys: [{ kid: "k1", kty: "RSA", n: "…", e: "AQAB" }] }', 'khóa công khai, nhớ 3 600 s']]);
+        sim.say('Envoy <b>không gửi token cho Keycloak</b>. Lần đầu nó chỉ xin <b>khóa công khai</b> (JWKS), rồi <b>nhớ 3 600 s</b>.');
         sim.state('kc', 'active');
         await sim.send('env', 'kc', { color: 'info', label: 'JWKS?', ms: 600 }); await sim.send('kc', 'env', { color: 'ok', label: 'khóa công khai', ms: 600 });
         sim.log('jwt_authn: tải JWKS, cache 3600 s', 'info'); sim.state('kc', ''); jwksCached = true;
@@ -181,13 +214,34 @@
       clear(); jwksCached = false;
       await login(); await call();
       await jwks();
-      sim.say('Envoy kiểm <b>chữ ký</b> bằng khóa công khai, rồi <code>iss</code>, <code>aud</code>, <code>exp</code>. Cả bốn đúng: token hợp lệ.');
+      show('5 · Envoy tự kiểm, không gọi ai', [
+        ['chữ ký', 'khớp khóa công khai kid=k1  ✓'], ['iss', '…/realms/wattprint  ✓'], ['aud', 'wattprint-api  ✓'], ['exp', 'còn 900 s  ✓'],
+        ['→ đọc được', 'sub, email, azp, typ, vai trò realm', 'payload đã được chứng thực'],
+      ]);
+      sim.say('Envoy kiểm <b>chữ ký</b> bằng khóa công khai, rồi <code>iss</code>, <code>aud</code>, <code>exp</code>. Đúng hết thì Envoy <b>tin được payload</b>. Nhưng payload chỉ nói "đây là <code>sub</code> a1b2…", chưa nói người này thuộc nhà nào.');
       sim.log('jwt_authn: chữ ký, iss, aud, exp đúng', 'ok'); sim.state('env', 'ok');
-      sim.say('Tiếp theo <code>ext_authz</code> hỏi <b>account</b> vai trò trong nhà (bài 03). Account trả 200 kèm header danh tính.');
-      sim.state('ac', 'active'); await sim.send('env', 'ac', { color: 'info', label: 'ai đây?', ms: 600 }); await sim.send('ac', 'env', { color: 'ok', label: '200', ms: 600 }); sim.state('ac', '');
-      await sim.send('env', 'sv', { label: '+ headers', ms: 650 }); sim.state('sv', 'ok'); sim.log('← 200', 'ok');
+      show('6 · Envoy → account /internal/authz', [
+        ['x-jwt-payload', '{"sub":"a1b2…","azp":"wattprint-web","typ":"Bearer",…}', 'payload Envoy vừa kiểm'],
+        ['x-service-key', '***', 'chứng minh bên gọi là Envoy'],
+        ['method + path', 'GET /api/v1/energy/overview'],
+      ]);
+      sim.say('<code>ext_authz</code> gửi <b>payload đã kiểm</b> sang <b>account</b>, vì chỉ account có dữ liệu "người này trong WattPrint là ai".');
+      sim.state('ac', 'active'); await sim.send('env', 'ac', { color: 'info', label: 'payload', ms: 600 });
+      show('7 · account → Envoy: 200 + header danh tính', [
+        ['x-account-id', '9f1c…', 'tìm theo sub trong DB của account'], ['x-home-id', '3e7a…', 'nhà người này thuộc về'],
+        ['x-home-role', 'owner', 'owner / member / viewer'], ['x-home-detail', 'full'], ['x-consents', 'wappi,email', 'đã đồng ý những gì'],
+      ]);
+      sim.say('Account kiểm <code>typ</code>, <code>azp</code>, tìm người dùng theo <code>sub</code>, xem tài khoản còn hoạt động không, rồi trả <b>200 kèm header danh tính</b>. Đây là thứ Envoy dùng cho phần sau.');
+      await sim.send('ac', 'env', { color: 'ok', label: 'x-account-id, x-home-*', ms: 700 }); sim.state('ac', '');
+      show('8 · Envoy → energy', [
+        ['GET', '/api/v1/energy/overview'], ['x-account-id, x-home-*', '9f1c…, 3e7a…, owner …', 'từ account'],
+        ['x-gateway-key', '***', 'chứng minh các header trên do cổng đặt'],
+      ]);
+      sim.say('Envoy gắn header danh tính và <code>X-Gateway-Key</code> rồi chuyển tới <b>energy</b>. Energy <b>không kiểm JWT lại</b>: nó đọc <code>x-home-id</code> để lấy đúng dữ liệu nhà, đọc <code>x-home-role</code> để áp quy tắc.');
+      await sim.send('env', 'sv', { label: 'x-home-* + key', ms: 700 }); sim.state('sv', 'ok'); sim.log('← 200', 'ok');
       await sim.send('sv', 'cl', { color: 'ok', label: '200', ms: 800, via: [[560, 190], [60, 190]] });
-      sim.say('Request thứ hai: Envoy <b>không gọi Keycloak nữa</b>, chỉ kiểm chữ ký bằng khóa đã nhớ. Đây là lợi thế của chữ ký bất đối xứng.');
+      show('9 · request thứ hai', [['Keycloak', 'không được gọi', 'khóa công khai đã nhớ'], ['account', 'vẫn được hỏi', 'mỗi request, để có trạng thái mới nhất']]);
+      sim.say('Request thứ hai: Envoy <b>không gọi Keycloak nữa</b>, chỉ kiểm chữ ký bằng khóa đã nhớ. account thì vẫn được hỏi mỗi request.');
       clear(); await call(' (lần thứ hai)'); sim.log('jwt_authn: dùng khóa đã nhớ, không gọi Keycloak', 'ok'); sim.state('kc', 'off'); await sim.wait(900); sim.state('kc', '');
     }
     async function tamper() {
