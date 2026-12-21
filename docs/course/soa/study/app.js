@@ -81,7 +81,7 @@
     const paint = q => {
       const l = L.find(x => x.id === q.dataset.l), qi = +q.dataset.i, item = l.quiz[qi];
       const pick = (saved.quiz[l.id] || {})[qi];
-      q.querySelector('.qredo').hidden = pick == null;
+      q.querySelector('.qredo').hidden = pick == null || pick === item.a; // only a wrong answer is worth redoing
       q.classList.toggle('done', pick != null);
       if (pick == null) { q.querySelectorAll('button.o').forEach(b => { b.disabled = false; b.classList.remove('right', 'wrong'); }); return; }
       q.querySelectorAll('button.o').forEach(b => {
@@ -91,6 +91,7 @@
         b.classList.toggle('wrong', j === pick && j !== item.a);
       });
     };
+    root._repaint = () => root.querySelectorAll('.q').forEach(paint);
     root.querySelectorAll('.q').forEach(q => {
       paint(q);
       q.addEventListener('click', e => {
@@ -107,7 +108,7 @@
 
   function scoreLine(root, items) {
     const el = root.querySelector('.score'); if (!el) return () => {};
-    return () => {
+    const render = () => {
       const done = items.filter(x => (saved.quiz[x._l] || {})[x._i] != null);
       const right = done.filter(x => saved.quiz[x._l][x._i] === x.a);
       const all = done.length === items.length, perfect = all && right.length === items.length;
@@ -115,12 +116,13 @@
       el.innerHTML = !done.length ? '' : perfect ? `Xong bài · đúng ${right.length}/${items.length} câu` :
         `Đúng ${right.length}/${done.length} câu đã làm · tổng ${items.length} câu` +
         (done.length > right.length ? ' <button type="button" class="btn redo" data-m="wrong">Làm lại câu sai</button>' : '');
-      if (done.length) el.insertAdjacentHTML('beforeend', ' <button type="button" class="btn redo" data-m="all">Làm lại cả bài</button>');
+      if (done.length > right.length) el.insertAdjacentHTML('beforeend', ' <button type="button" class="btn redo" data-m="all">Làm lại cả bài</button>');
       el.querySelectorAll('.redo').forEach(b => b.addEventListener('click', () => {
         for (const x of items) if (b.dataset.m === 'all' || saved.quiz[x._l]?.[x._i] !== x.a) delete saved.quiz[x._l]?.[x._i];
-        store(); shown = null; show();
+        store(); root._repaint?.(); render(); nav(); // in place: keep the scroll position
       }));
     };
+    return render;
   }
 
   function lessonPage(l) {
