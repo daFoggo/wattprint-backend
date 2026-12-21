@@ -575,9 +575,9 @@ def s06_rules(d):
 
 # ============================================================ 7. Gọi giữa service, breaker, bulkhead
 BREAKER = [  # call, what happened, seconds for the bar, value, status, colour, highlighted
-    ("Lời gọi 1", "3 lần thử × 2 s, có chờ giữa các lần", 6.6, "6,6 s", "504", AMBER, False),
-    ("Lời gọi 2", "đủ 5 lần thử hỏng: breaker mở", 4.2, "4,2 s", "504", AMBER, False),
-    ("Lời gọi 3 đến 5", "breaker mở: không gọi energy", 0, "0 ms", "503", BRAND, True),
+    ("Request 1", "thử 3 lần × 2 s, chờ 0,2 + 0,4 s", 6.6, "6,6 s", "504", AMBER, False),
+    ("Request 2", "thử 2 lần, đủ 5 hỏng: breaker mở", 4.2, "4,2 s", "504", AMBER, False),
+    ("Request 3 đến 5", "breaker mở: không gọi energy", 0, "0 ms", "503", BRAND, True),
     ("Sau 10 s, nửa mở", "đo mở 10 s (thật 30 s); hỏng: mở lại", 2.0, "2,0 s", "504", AMBER, False),
     ("energy chạy lại", "thử thành công: breaker đóng", 0.009, "6–9 ms", "200", TINT3, False),
 ]
@@ -600,11 +600,12 @@ def s07_calls(d):
             "Ba kết cục [chỉ hàng thứ hai]: đích trả 4xx là câu trả lời nghiệp vụ, trả nguyên và không thử lại. "
             "Hết giờ thành 504. Không kết nối được, đích lỗi 5xx, hoặc breaker đang mở thành 503. Người gọi luôn "
             "biết lỗi ở nghiệp vụ hay hạ tầng.\n"
-            "Số đo [chỉ các thanh]: em cho energy treo bằng docker pause. Lời gọi 1 chờ đủ ba lần thử, 6,6 s. Đến "
-            "lời gọi 2 đã đủ 5 lần thử hỏng nên breaker mở giữa chừng. Từ lời gọi 3 [dòng xanh], không gọi energy "
+            "Số đo [chỉ các thanh]: em cho energy treo bằng docker pause, rồi copilot gửi lần lượt từng request; mỗi request "
+            "ServiceClient thử tối đa 3 lần. Request 1 thử đủ 3 lần, mỗi lần 2 s, chờ 0,2 s và 0,4 s giữa các lần: 6,6 s, "
+            "đã có 3 lần hỏng. Request 2 thử thêm 2 lần là đủ 5 lần hỏng, breaker mở và dừng luôn: 4,2 s. Từ request 3 [dòng xanh], không gọi energy "
             "nữa mà trả 503 ngay, 0 ms: người dùng không phải chờ, energy không bị dồn thêm request. Sau thời gian "
             "mở, breaker thử đúng một lần; khi energy chạy lại thì đóng.\n"
-            "Bulkhead [thẻ phải]: 10 lời gọi cùng lúc, chỉ 4 được vào chờ, 6 bị từ chối ngay.\n"
+            "Bulkhead [thẻ phải]: 10 request cùng lúc, chỉ 4 được vào chờ, 6 bị từ chối ngay.\n"
             "Chuyển: đó là một lời gọi. Có việc phải đi qua bốn nơi, ví dụ xóa tài khoản.\n"
             "Đề: yêu cầu 5 và điểm cộng breaker, bulkhead. Nếu hỏi: copilot gọi công cụ energy đặt 30 s không thử "
             "lại, energy gọi text2sql 120 s (báo cáo Bảng 5.1); phép đo gọi từ copilot bằng ServiceClient mặc định. "
@@ -645,7 +646,7 @@ def s07_calls(d):
             anchor="ctr",
         )
         x += wdt + 32
-    head(d, M, 512, 1100, "Đo: energy treo, copilot gọi thẳng, không qua cổng")
+    head(d, M, 512, 1100, "Đo: energy treo; copilot gửi lần lượt từng request, không qua cổng")
     y0, rh = 552, 76
     scale = 380 / 6.6
     for i, (phase, sub, sec, val, status, color, hi) in enumerate(BREAKER):
@@ -672,7 +673,7 @@ def s07_calls(d):
     x, w = 1296, RIGHT - 1296
     card(d, x, 512, w, 424, fill=PAPER2, line=None)
     head(d, x + 32, 536, w - 64, "Bulkhead · đo với 4 (thật 32)")
-    body(d, x + 32, 572, w - 64, 40, "10 lời gọi cùng lúc tới energy treo:", 17, INK2)
+    body(d, x + 32, 572, w - 64, 40, "10 request cùng lúc tới energy treo:", 17, INK2)
     for j, (n, st, t) in enumerate(
         [("4", "504", "được vào, chờ 2,0 s"), ("6", "503", "bị từ chối ngay")]
     ):
