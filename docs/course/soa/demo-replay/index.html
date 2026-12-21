@@ -71,6 +71,82 @@
 }
 
 
+/* ─── simulator ─── */
+.sim{background:var(--panel);border:1px solid var(--line2);margin:24px 0}
+.sim>.bar{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line);font:400 .75rem/1.4 var(--mono);color:var(--muted)}
+.sim>.bar .ttl{color:var(--ink2);font-weight:500;min-width:0}
+.sim>.bar .spd{flex:none}
+.sim .spd{display:flex;border:1px solid var(--line)}
+.sim .spd button{border:0;background:none;padding:4px 12px;cursor:pointer;font:400 .75rem/1 var(--mono);min-height:38px;color:var(--muted)}
+.sim .spd button+button{border-left:1px solid var(--line)}
+.sim .spd button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sim .kbd-hint{font:400 .75rem/1 var(--mono);color:var(--muted)}
+.sim .sel{font:var(--t-small);color:var(--ink);background:var(--panel);border:1px solid var(--line2);padding:8px 10px;min-height:40px;min-width:280px;max-width:100%}
+.sim .tabs{display:flex;padding:0 6px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.sim .tabs [role=tab]{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap;border:0;border-bottom:2px solid transparent;background:none;padding:10px 12px;cursor:pointer;font:500 .875rem/1.3 var(--sans);color:var(--muted);min-height:46px;margin-bottom:-1px}
+.sim .tabs [role=tab] .i{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--line2);font:500 .6875rem/1 var(--mono)}
+@media(hover:hover) and (pointer:fine){.sim .tabs [role=tab]:hover{color:var(--ink)}}
+.sim .tabs [role=tab][aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--brand-fill)}
+.sim .tabs [role=tab][aria-selected=true] .i{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--brand-ink)}
+.sim .say-now{padding:16px 20px;min-height:80px;font:500 1rem/1.6 var(--sans);color:var(--ink);border-bottom:1px solid var(--line);display:block}
+.sim .say-now::before{display:none}
+.sim .say-now small.hint{display:block;margin-top:6px;font:var(--t-caption);color:var(--muted)}
+.sim .stage{display:grid;grid-template-columns:minmax(0,1fr);background:var(--bg)}
+.sim .view{overflow-x:auto;padding:12px}
+.sim .view svg{display:block;width:100%;height:auto;max-width:100%}
+.sim .log{border-top:1px solid var(--line);background:var(--panel);font:400 .75rem/1.6 var(--mono);padding:10px 12px;min-height:96px;max-height:180px;overflow:auto}
+.sim .log div{white-space:pre-wrap;word-break:break-word;color:var(--ink2);animation:in .25s var(--enter)}
+.sim .log .t{color:var(--muted)}
+.sim .log .ok{color:var(--ok)}.sim .log .err{color:var(--err)}.sim .log .warn{color:var(--warn)}.sim .log .info{color:var(--info)}
+.sim .log:empty::before{content:"Nhật ký kỹ thuật";color:var(--muted)}
+.sim .drive{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.sim .drive .go{min-width:160px}
+.sim .drive .beat{margin-left:auto;font:400 .75rem/1 var(--mono);color:var(--muted)}
+.sim details.adv{border-top:1px solid var(--line)}
+.sim details.adv>summary{cursor:pointer;list-style:none;padding:12px 16px;font:500 .875rem/1.3 var(--sans);color:var(--ink2);min-height:46px;display:flex;align-items:center;gap:10px}
+.sim details.adv>summary::-webkit-details-marker{display:none}
+.sim details.adv>summary::before{content:"+";width:16px;text-align:center;color:var(--brand);font-weight:700}
+.sim details.adv[open]>summary::before{content:"−"}
+.sim .ctl{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}
+.sim .foot{padding:10px 16px;border-top:1px solid var(--line);font:var(--t-caption);color:var(--muted)}
+@media(max-width:760px){.sim .stage{grid-template-columns:minmax(0,1fr)}.sim .log{border-left:0;border-top:1px solid var(--line);min-height:120px;max-height:200px}}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* svg diagram */
+svg text{font-family:var(--mono)}
+.nd rect{fill:var(--panel);stroke:var(--line2);stroke-width:1.3;transition:fill .25s var(--ease),stroke .25s var(--ease)}
+.nd .l{fill:var(--ink);font-size:13px;font-weight:700}
+.nd .s{fill:var(--muted);font-size:10.5px}
+.nd.k-gw rect{stroke:var(--ink2)}
+.nd.k-db rect,.nd.k-q rect{fill:var(--sunk)}
+.nd.k-ext rect{stroke-dasharray:4 3}
+.nd[data-st=active] rect{stroke:var(--ink);stroke-width:2;fill:var(--panel)}
+.nd[data-st=ok] rect{stroke:var(--brand-fill);stroke-width:2;fill:var(--brand-bg)}
+.nd[data-st=err] rect{stroke:var(--err-fill);stroke-width:2;fill:var(--err-bg)}
+.nd[data-st=warn] rect{stroke:var(--warn-fill);stroke-width:2;fill:var(--warn-bg)}
+.nd[data-st=info] rect{stroke:var(--info);stroke-width:2;fill:var(--info-bg)}
+.nd[data-st=off] rect{stroke-dasharray:3 3;opacity:.5}
+.nd[data-st=off] text{opacity:.45}
+.nd .badge{font-size:10.5px;font-weight:700}
+.eg line,.eg path{stroke:var(--line2);stroke-width:1.3;fill:none}
+.eg.dash line,.eg.dash path{stroke-dasharray:6 4}
+.eg text{fill:var(--muted);font-size:10.5px}
+.eg.hot line,.eg.hot path{stroke:var(--brand-fill);stroke-width:2}
+.pk circle{stroke:var(--panel);stroke-width:2}
+.pk text{font-size:10.5px;font-weight:700;fill:var(--ink)}
+.pk rect{fill:var(--panel);stroke:var(--line2)}
+.zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.zone-t{fill:var(--muted);font-size:10.5px}
+svg rect{rx:0}
+
+
+.sim{margin:0;border:1px solid var(--line);flex:none}
+.sim>.bar,.sim .tabs,.sim .drive,.sim details.adv,.sim .log{display:none}
+.sim .say-now{min-height:0;padding:10px 16px;font:500 .9375rem/1.5 var(--sans);border-bottom:1px solid var(--line)}
+.sim .say-now:empty{display:none}
+.sim .view{padding:8px 12px}
+.sim .view svg{max-height:34vh;margin:0 auto}
+.right{display:flex;flex-direction:column;gap:16px;min-height:0}
 *{box-sizing:border-box;min-width:0;border-radius:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:56px 1fr auto;overflow:hidden}
@@ -109,7 +185,7 @@ h1{font:600 2.25rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:b
 .chip.warn{border-left-color:var(--warn-fill)}.chip.warn .v{color:var(--warn)}
 .chip.err{border-left-color:var(--err-fill)}.chip.err .v{color:var(--err)}
 
-.term{display:flex;flex-direction:column;background:#0E2019;color:#DCE3DF;border:1px solid var(--line);overflow:hidden;min-height:0}
+.term{flex:1;display:flex;flex-direction:column;background:#0E2019;color:#DCE3DF;border:1px solid var(--line);overflow:hidden;min-height:0}
 .term .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #22332C;font:400 .75rem/1 var(--mono);color:#8E9893}
 .term .bar .t{letter-spacing:.08em;text-transform:uppercase;color:#C0C7C3}
 .term .bar .real{margin-left:auto}
@@ -117,8 +193,8 @@ h1{font:600 2.25rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:b
 .term .bar button{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid #3A4641;color:#C0C7C3;padding:5px 9px;cursor:pointer;font:400 .75rem/1 var(--mono)}
 @media(hover:hover){.term .bar button:hover{border-color:#8E9893;color:#fff}}
 .term .bar button svg{width:13px;height:13px}
-.term pre{margin:0;padding:16px 18px 24px;overflow:auto;flex:1;font:400 .8125rem/1.65 var(--mono);white-space:pre-wrap}
-.term pre .ln{display:block;min-height:1.65em}
+.term pre{margin:0;padding:16px 18px 24px;overflow:auto;flex:1;font:400 .75rem/1.6 var(--mono);white-space:pre-wrap}
+.term pre .ln{display:block;min-height:1.6em;padding-left:4ch;text-indent:-4ch}
 .c-ok{color:#2BD47D}.c-warn{color:#FB923C}.c-err{color:#FF7A70}.c-info{color:#8BAAE0}.c-dim{color:#8E9893}.c-b{font-weight:600;color:#F2F5F3}
 .c-b.c-info{color:#8BAAE0}
 
@@ -148,10 +224,13 @@ footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;p
     <div><p class="label">Thiết lập</p><ul class="setup"></ul></div>
     <div><p class="label">Kết quả</p><div class="res"></div></div>
   </section>
+  <section class="right">
+  <div class="sim" aria-label="Sơ đồ diễn biến"></div>
   <section class="term" aria-label="Diễn biến">
     <div class="bar"><span class="t">Diễn biến · demo.sh</span><span class="real">thực tế <b></b></span>
       <button type="button" class="replay"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></svg>phát lại</button></div>
     <pre></pre>
+  </section>
   </section>
 </main>
 <footer>
@@ -160,6 +239,634 @@ footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;p
     <button type="button" class="prev" aria-label="Bước trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button type="button" class="next" aria-label="Bước sau"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
 </footer>
+<script>
+/* Stage: the shared animation engine for every lesson's simulator.
+ *
+ * Markup a lesson writes:  <div class="sim" data-sim="KEY" data-title="..."></div>
+ * The lesson's sims[KEY](host) builds it with WP.sim(host, {...}) and returns nothing.
+ *
+ * WP.sim(host, {
+ *   title, w, h,                       // svg viewBox size
+ *   nodes: [{id, x, y, w, h, label, sub, kind}],   // x,y = top-left; kind: svc|gw|db|ext|q|client
+ *   edges: [{a, b, label, dash, via:[[x,y],...]}],  // drawn under nodes
+ *   zones: [{x,y,w,h,label}],          // dashed boundary boxes
+ *   controls: [{label, desc, run: async s => {...}}],   // guided scenarios, shown as tabs (max 4)
+ *   toggles:  [{id, label, options:[[value,label],...], value}], // inside the folded "Tự thử" box; s.opt(id)
+ *   foot: 'text under the sim (source)', noLog: false, fit: false
+ * })
+ *
+ * Inside run(s):
+ *   await s.send(a, b, {label, color:'ok|err|warn|info|brand', ms, back:false, keep:false})
+ *   s.state(id, 'active|ok|err|warn|info|off|'), s.badge(id, text, color), s.hot(a,b,on)
+ *   s.say(html)   big plain-language caption; in a guided run each say() is one beat: the next
+ *                 s.wait/s.send blocks until the learner presses "Bước tiếp" (or auto-play moves on)
+ *   s.log(text, cls)   terminal line; cls ok|err|warn|info|t
+ *   await s.wait(ms)   sleeps (scaled by speed); s.opt(id) current toggle value
+ *   s.clock(t)  optional mono clock text in the corner
+ * Every await throws WP.CANCEL when another scenario starts; the engine swallows it.
+ */
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const CANCEL = Symbol('cancel');
+  const el = (tag, attrs = {}, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const COLOR = { ok: 'var(--ok)', err: 'var(--err)', warn: 'var(--warn)', info: 'var(--info)', brand: 'var(--brand)', mute: 'var(--muted)' };
+  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+  function sim(host, cfg) {
+    const speeds = [['0.5×', 0.5], ['1×', 1], ['2×', 2]];
+    host.innerHTML = `
+      <div class="bar"><span class="ttl"></span></div>
+      <div class="tabs" role="tablist" aria-label="Kịch bản"></div>
+      <div class="say-now" aria-live="polite"></div>
+      <div class="stage"><div class="view${cfg.fit ? ' fit' : ''}"></div><div class="log" role="log" aria-label="Nhật ký"></div></div>
+      <div class="drive"><button type="button" class="btn pri go">Bắt đầu</button><button type="button" class="btn auto" aria-pressed="false">Tự chạy</button><span class="spd" role="group" aria-label="Tốc độ">${speeds.map(([l, v]) => `<button type="button" data-v="${v}" aria-pressed="${v === 1}">${l}</button>`).join('')}</span><span class="beat"></span><span class="kbd-hint">phím <kbd>→</kbd> = bước tiếp</span></div>
+      <details class="adv"><summary>Tự thử: đổi điều kiện</summary><div class="ctl"></div></details>
+      ${cfg.foot ? `<div class="foot"></div>` : ''}`;
+    host.querySelector('.ttl').textContent = cfg.title || host.dataset.title || '';
+    if (cfg.foot) host.querySelector('.foot').textContent = cfg.foot;
+    if (cfg.noLog) { host.querySelector('.log').remove(); host.querySelector('.stage').style.gridTemplateColumns = 'minmax(0,1fr)'; }
+    const view = host.querySelector('.view'), logBox = host.querySelector('.log'), sayBox = host.querySelector('.say-now');
+    const svg = el('svg', { viewBox: `0 0 ${cfg.w} ${cfg.h}`, role: 'img', 'aria-label': cfg.title || '' }, view);
+    const defs = el('defs', {}, svg);
+    const mk = el('marker', { id: `ar-${Math.random().toString(36).slice(2, 8)}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    el('path', { d: 'M0,0 L10,5 L0,10 z', fill: 'var(--line2)' }, mk);
+    const gZone = el('g', {}, svg), gEdge = el('g', {}, svg), gNode = el('g', {}, svg), gPk = el('g', {}, svg);
+    const clockT = el('text', { x: cfg.w - 10, y: 18, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': 12 }, svg);
+
+    const N = {}, E = {};
+    for (const z of cfg.zones || []) {
+      el('rect', { class: 'zone', x: z.x, y: z.y, width: z.w, height: z.h, rx: 12 }, gZone);
+      el('text', { class: 'zone-t', x: z.x + 12, y: z.y + 16 }, gZone).textContent = z.label || '';
+    }
+    for (const n of cfg.nodes) {
+      const g = el('g', { class: `nd k-${n.kind || 'svc'}` }, gNode);
+      el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: n.kind === 'db' ? 14 : 9 }, g);
+      const cy = n.y + n.h / 2 + (n.sub ? -3 : 5);
+      el('text', { class: 'l', x: n.x + n.w / 2, y: cy, 'text-anchor': 'middle' }, g).textContent = n.label;
+      if (n.sub) el('text', { class: 's', x: n.x + n.w / 2, y: cy + 15, 'text-anchor': 'middle' }, g).textContent = n.sub;
+      const b = el('text', { class: 'badge', x: n.x + n.w - 6, y: n.y - 6, 'text-anchor': 'end' }, g);
+      N[n.id] = { ...n, g, b, cx: n.x + n.w / 2, cy: n.y + n.h / 2 };
+    }
+    const edgePts = (a, b) => {
+      const A = N[a], B = N[b];
+      const clip = (P, Q) => { // point on P's border toward Q
+        const dx = Q.cx - P.cx, dy = Q.cy - P.cy;
+        const sx = dx ? (P.w / 2) / Math.abs(dx) : Infinity, sy = dy ? (P.h / 2) / Math.abs(dy) : Infinity;
+        const k = Math.min(sx, sy);
+        return [P.cx + dx * k, P.cy + dy * k];
+      };
+      return [clip(A, B), clip(B, A)];
+    };
+    for (const e of cfg.edges || []) {
+      const g = el('g', { class: `eg${e.dash ? ' dash' : ''}` }, gEdge);
+      let pts;
+      if (e.via) pts = [[N[e.a].cx, N[e.a].cy], ...e.via, [N[e.b].cx, N[e.b].cy]];
+      else pts = edgePts(e.a, e.b);
+      el('path', { d: 'M' + pts.map(p => p.join(',')).join(' L'), ...(e.arrow === false ? {} : { 'marker-end': `url(#${mk.id})` }) }, g);
+      if (e.label) {
+        const m = pts.length > 2 ? pts[1] : [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
+        el('text', { x: m[0] + (e.lx || 0), y: m[1] - 6 + (e.ly || 0), 'text-anchor': 'middle' }, g).textContent = e.label;
+      }
+      E[`${e.a}>${e.b}`] = { g, pts };
+    }
+
+    let speed = 1, run = 0, active = null, guided = false, auto = false, pending = null, beats = 0, release = null, done = true;
+    const goBtn = host.querySelector('.go'), autoBtn = host.querySelector('.auto'), beatEl = host.querySelector('.beat');
+    const drive = () => {
+      goBtn.textContent = done ? (active && beats ? 'Chạy lại từ đầu' : 'Bắt đầu') : pending ? 'Bước tiếp →' : 'Đang chạy…';
+      goBtn.disabled = !done && !pending;
+      beatEl.textContent = active && beats ? `bước ${beats}${done ? ' · xong' : ''}` : '';
+    };
+    // a pending caption waits here until the learner (or auto-play) releases it
+    let gating = null;
+    const gate = t => {
+      if (!pending) return Promise.resolve();
+      // parallel sends share one beat
+      gating ||= (async () => {
+        const html = pending;
+        if (!auto) await new Promise(r => { release = r; drive(); });
+        else await new Promise(r => setTimeout(r, 700 / speed));
+        gating = null;
+        if (t !== run) throw CANCEL;
+        pending = null; release = null; beats++;
+        sayBox.innerHTML = `<span>${html}</span>`;
+        drive();
+      })();
+      return gating.then(() => { if (t !== run) throw CANCEL; });
+    };
+
+    const S = {
+      host, svg, N,
+      get speed() { return speed; },
+      check(t) { if (t !== run) throw CANCEL; },
+      async wait(ms) {
+        const t = run;
+        await gate(t);
+        return new Promise((res, rej) => setTimeout(() => (t === run ? res() : rej(CANCEL)), RM.matches ? Math.min(ms, 60) : ms / speed));
+      },
+      say(html) {
+        if (guided && beats) { pending = html; drive(); return; }
+        if (guided) { beats = 1; drive(); }
+        sayBox.innerHTML = `<span>${html}</span>`;
+      },
+      log(text, cls = '') {
+        if (!logBox.isConnected) return;
+        const d = document.createElement('div');
+        if (cls) d.className = cls;
+        d.textContent = text;
+        logBox.appendChild(d);
+        logBox.scrollTop = logBox.scrollHeight;
+      },
+      clock(t) { clockT.textContent = t || ''; },
+      state(id, st) { if (st) N[id].g.dataset.st = st; else delete N[id].g.dataset.st; },
+      badge(id, text = '', color = 'mute') { N[id].b.textContent = text; N[id].b.setAttribute('fill', COLOR[color] || color); },
+      hot(a, b, on = true) { const e = E[`${a}>${b}`] || E[`${b}>${a}`]; if (e) e.g.classList.toggle('hot', on); },
+      opt(id) { const w = host.querySelector(`[data-tg="${id}"]`); return w?.querySelector('select')?.value ?? w?.querySelector('[aria-pressed=true]')?.dataset.v; },
+      async send(a, b, o = {}) {
+        const t = run;
+        await gate(t);
+        const color = COLOR[o.color || 'brand'] || o.color;
+        const e = E[`${a}>${b}`], r = E[`${b}>${a}`];
+        let pts = e ? e.pts : r ? [...r.pts].reverse() : edgePts(a, b);
+        if (o.via) pts = [[N[a].cx, N[a].cy], ...o.via, [N[b].cx, N[b].cy]];
+        const g = el('g', { class: 'pk' }, gPk);
+        el('circle', { r: o.r || 7, fill: color }, g);
+        if (o.label) {
+          const tx = el('text', { x: 11, y: 4 }, g);
+          tx.textContent = o.label;
+          const w = o.label.length * 6.6 + 10;
+          const bg = el('rect', { x: 6, y: -9, width: w, height: 18, rx: 4 }, g);
+          g.insertBefore(bg, tx);
+        }
+        const lens = [], segs = [];
+        let total = 0;
+        for (let i = 1; i < pts.length; i++) { const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(L); total += L; }
+        const at = p => {
+          let d = p * total;
+          for (let i = 0; i < segs.length; i++) {
+            if (d <= segs[i] || i === segs.length - 1) { const f = segs[i] ? d / segs[i] : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; }
+            d -= segs[i];
+          }
+        };
+        const ms = (o.ms || 650) / speed;
+        return new Promise((res, rej) => {
+          const place = p => { const [x, y] = at(p); g.setAttribute('transform', `translate(${x},${y})`); };
+          let over = false;
+          const end = () => { if (over) return; over = true; clearTimeout(safety); place(1); if (!o.keep) g.remove(); t === run ? res(g) : rej(CANCEL); };
+          // rAF stops in hidden tabs: the timer finishes the move anyway
+          const safety = setTimeout(end, RM.matches ? 40 : ms + 120);
+          if (RM.matches) return place(1);
+          const t0 = performance.now();
+          const f = now => {
+            if (over) return;
+            if (t !== run) { g.remove(); over = true; clearTimeout(safety); return rej(CANCEL); }
+            const p = Math.min(1, (now - t0) / ms);
+            place(ease(p));
+            p < 1 ? requestAnimationFrame(f) : end();
+          };
+          place(0);
+          requestAnimationFrame(f);
+        });
+      },
+      reset() {
+        run++;
+        pending = null; release = null; gating = null; beats = 0; done = true; guided = false;
+        gPk.replaceChildren();
+        for (const id in N) { delete N[id].g.dataset.st; N[id].b.textContent = ''; }
+        for (const k in E) E[k].g.classList.remove('hot');
+        if (logBox.isConnected) logBox.replaceChildren();
+        clockT.textContent = '';
+        cfg.onReset?.(S);
+      },
+      select(c) {
+        S.reset();
+        active = c;
+        host.querySelectorAll('.tabs [role=tab]').forEach((b, i) => b.setAttribute('aria-selected', cfg.controls[i] === c));
+        const adv = host.querySelector('.adv'); if (c.adv && adv) adv.open = true;
+        S.say(`${c.desc || c.label}<br><small class="hint">${c.adv ? 'Chọn điều kiện ở mục <b>Tự thử</b> bên dưới, rồi bấm <b>Bắt đầu</b>.' : 'Bấm <b>Bắt đầu</b>, rồi <b>Bước tiếp</b> (hoặc phím →) để đi từng bước.'}</small>`);
+        drive();
+      },
+      async play(c = active) {
+        S.reset();
+        active = c;
+        const t = run;
+        guided = true; done = false; drive();
+        try { await c.run(S); await gate(t); } catch (e) { if (e !== CANCEL) { console.error(e); S.log('lỗi mô phỏng: ' + e.message, 'err'); } }
+        if (t === run) { guided = false; done = true; drive(); }
+      },
+    };
+
+    const ctl = host.querySelector('.ctl');
+    for (const tg of cfg.toggles || []) {
+      const wrap = document.createElement('span');
+      wrap.dataset.tg = tg.id;
+      wrap.style.display = 'contents';
+      if (tg.options.length > 6) { // long lists read better as one menu than a wall of buttons
+        wrap.innerHTML = `<label class="lbl" for="tg-${tg.id}">${tg.label}</label><select class="sel" id="tg-${tg.id}">${tg.options.map(([v, l]) => `<option value="${v}"${v === tg.value ? ' selected' : ''}>${l.replace(/<[^>]+>/g, '')}</option>`).join('')}</select>`;
+        wrap.querySelector('select').addEventListener('change', e => tg.onChange?.(e.target.value, S));
+      } else {
+        wrap.innerHTML = `<span class="lbl">${tg.label}</span>` + tg.options.map(([v, l]) => `<button type="button" class="btn" data-v="${v}" aria-pressed="${v === tg.value}">${l}</button>`).join('');
+        wrap.addEventListener('click', e => {
+          const b = e.target.closest('button'); if (!b) return;
+          wrap.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+          tg.onChange?.(b.dataset.v, S);
+        });
+      }
+      ctl.appendChild(wrap);
+      const br = document.createElement('span'); br.className = 'sp'; ctl.appendChild(br);
+    }
+    const tabs = host.querySelector('.tabs');
+    (cfg.controls || []).forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.innerHTML = `<span class="i">${i + 1}</span>${c.label}`;
+      b.addEventListener('click', () => S.select(c));
+      tabs.appendChild(b);
+    });
+    if (!tabs.children.length) { tabs.remove(); host.querySelector('.drive').remove(); }
+    queueMicrotask(() => { if (!ctl.children.length) host.querySelector('.adv').hidden = true; });
+    goBtn.addEventListener('click', () => (pending && release ? release() : done ? S.play() : null));
+    autoBtn.addEventListener('click', () => {
+      auto = !auto; autoBtn.setAttribute('aria-pressed', auto);
+      if (auto && release) release();
+    });
+    host.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' || e.target.closest('select,input,textarea') || goBtn.disabled || !goBtn.isConnected) return;
+      e.preventDefault(); goBtn.click();
+    });
+    host.querySelector('.spd').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      speed = +b.dataset.v;
+      host.querySelectorAll('.spd button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    });
+    cfg.onReset?.(S);
+    if (cfg.controls?.length) S.select(cfg.controls[0]);
+    else S.say(cfg.intro || '');
+    return S;
+  }
+
+  window.WP = window.WP || {};
+  Object.assign(window.WP, { sim, svgEl: el, CANCEL, reducedMotion: RM });
+})();
+
+/* One diagram per demo step, drawn with the study site's stage engine (study/stage.js, inlined by build.py).
+ * Each entry is a WP.sim config plus run(s, T): s is the sim, T(text) prints the recorded terminal lines up to
+ * the first not-yet-printed line that contains text, so the terminal follows the diagram.
+ * Values come from runs/stepN.ansi, envoy/envoy.yaml (routes, ext_authz, connect_timeout 1s),
+ * libs/wattprint_common/wattprint_common/http.py (ServiceClient) and events.py (exchanges, delivery limit). */
+(() => {
+  const pad = n => `request ${String(n).padStart(2)}`;
+
+  // step 2 and 3: client -> Envoy (-> account ext_authz) -> service and back
+  async function call(s, path, to, code, tone, { auth = true, authDown = false, ms = 240 } = {}) {
+    await s.send('cl', 'gw', { label: path, ms });
+    if (auth) {
+      if (authDown) {
+        const g = await s.send('gw', 'a', { label: 'ext_authz', color: 'info', ms, keep: true });
+        await s.wait(700); // Envoy connect_timeout 1s: nobody answers
+        g.remove();
+        await s.send('gw', 'cl', { label: code, color: tone, ms });
+        return;
+      }
+      await s.send('gw', 'a', { label: 'ext_authz', color: 'info', ms });
+      await s.send('a', 'gw', { label: 'ok', color: 'ok', ms: ms * 0.8 });
+    }
+    await s.send('gw', to, { ms });
+    await s.send(to, 'gw', { label: code, color: tone, ms: ms * 0.9 });
+    await s.send('gw', 'cl', { label: code, color: tone, ms });
+  }
+
+  const step1 = {
+    w: 760, h: 262,
+    zones: [{ x: 150, y: 4, w: 604, h: 228, label: 'Docker local · 20 container chạy' }],
+    nodes: [
+      { id: 'cl', x: 8, y: 98, w: 118, h: 56, label: 'smoke_up.sh', sub: 'máy host', kind: 'client' },
+      { id: 'gw', x: 176, y: 96, w: 110, h: 60, label: 'Envoy', sub: ':21093', kind: 'gw' },
+      { id: 'a', x: 360, y: 30, w: 140, h: 44, label: 'account' },
+      { id: 'e', x: 360, y: 80, w: 140, h: 44, label: 'energy', sub: 'container api' },
+      { id: 'c', x: 360, y: 130, w: 140, h: 44, label: 'copilot' },
+      { id: 'n', x: 360, y: 180, w: 140, h: 44, label: 'notification' },
+      { id: 't', x: 580, y: 130, w: 140, h: 44, label: 'text2sql', sub: ':21101' },
+    ],
+    edges: [
+      { a: 'cl', b: 'gw' }, { a: 'gw', b: 'a' }, { a: 'gw', b: 'e' }, { a: 'gw', b: 'c' }, { a: 'gw', b: 'n' },
+      { a: 'c', b: 't', dash: true, arrow: false },
+      { a: 'cl', b: 't', via: [[67, 248], [650, 248]], arrow: false, label: 'gọi thẳng 127.0.0.1:21101', lx: 300 },
+    ],
+    async run(s, T) {
+      s.say('Stack đã chạy sẵn. <code>smoke_up.sh</code> kiểm từng phần.');
+      T('container đang chạy');
+      await s.wait(500);
+      s.say('Docker báo 5 service <b>healthy</b> (ô xanh).');
+      for (const [id, name] of [['e', 'api'], ['a', 'account'], ['c', 'copilot'], ['n', 'notification'], ['t', 'text2sql']]) {
+        s.state(id, 'ok'); T('health ' + name); // green = healthy; a badge would collide with the box above
+        await s.wait(260);
+      }
+      s.say('Gọi qua cổng Envoy và gọi thẳng text2sql.');
+      await call(s, '/health', 'e', '200', 'ok', { auth: false });
+      T('gateway');
+      const t2s = [[67, 248], [650, 248]];
+      await s.send('cl', 't', { label: '/health', via: t2s, ms: 500 });
+      await s.send('t', 'cl', { label: '200', color: 'ok', via: [...t2s].reverse(), ms: 500 });
+      T('text2sql http');
+      s.say('Lấy nhà demo 2 và token khách, rồi gọi một route thật.');
+      await call(s, '/demo/homes', 'a', '200', 'ok', { auth: false });
+      T('demo home 2');
+      await call(s, 'guest', 'a', 'token', 'ok', { auth: false });
+      T('guest token');
+      await call(s, '/energy/overview', 'e', '200 · 39 ms', 'ok');
+      T('GET /energy/overview');
+      s.state('cl', 'ok'); s.badge('cl', 'PASS · 8 s', 'ok');
+      s.say('<b>smoke: PASS</b> trong 8 s.');
+      T('smoke: PASS');
+    },
+  };
+
+  const step2 = {
+    w: 760, h: 262,
+    nodes: [
+      { id: 'cl', x: 8, y: 100, w: 104, h: 56, label: 'demo.sh', sub: 'curl', kind: 'client' },
+      { id: 'gw', x: 160, y: 94, w: 130, h: 68, label: 'Envoy', sub: 'JWT · ext_authz', kind: 'gw' },
+      { id: 'a', x: 380, y: 10, w: 150, h: 46, label: 'account', sub: 'quyền, hồ sơ' },
+      { id: 'kc', x: 604, y: 10, w: 130, h: 46, label: 'Keycloak', sub: 'ký JWT', kind: 'ext' },
+      { id: 'e', x: 380, y: 74, w: 150, h: 46, label: 'energy', sub: 'container api' },
+      { id: 'n', x: 380, y: 138, w: 150, h: 46, label: 'notification' },
+      { id: 'c', x: 380, y: 202, w: 150, h: 46, label: 'copilot' },
+    ],
+    edges: [
+      { a: 'cl', b: 'gw' }, { a: 'gw', b: 'a', label: 'ext_authz', lx: -14, ly: 2 }, { a: 'gw', b: 'e' }, { a: 'gw', b: 'n' }, { a: 'gw', b: 'c' },
+      { a: 'a', b: 'kc', dash: true, arrow: false },
+    ],
+    async run(s, T) {
+      s.say('Route công khai: Envoy chuyển thẳng, không cần token.');
+      await call(s, '/health', 'e', '200', 'ok', { auth: false });
+      T('/health');
+      s.say('Không có token: bộ lọc JWT của Envoy chặn ngay, không tới service.');
+      await s.send('cl', 'gw', { label: '/energy/overview', ms: 260 });
+      s.state('gw', 'warn'); s.badge('gw', 'thiếu token', 'warn');
+      await s.send('gw', 'cl', { label: '401', color: 'warn', ms: 260 });
+      T('invalid_credentials');
+      await s.wait(300);
+      s.state('gw', ''); s.badge('gw', '');
+      s.say('Đăng nhập khách demo: account xin Keycloak ký JWT.');
+      await s.send('cl', 'gw', { label: 'POST guest', ms: 240 });
+      await s.send('gw', 'a', { ms: 220 });
+      await s.send('a', 'kc', { ms: 220 });
+      await s.send('kc', 'a', { label: 'JWT', color: 'info', ms: 220 });
+      await s.send('a', 'gw', { label: 'JWT', color: 'info', ms: 220 });
+      await s.send('gw', 'cl', { label: 'JWT', color: 'info', ms: 240 });
+      s.badge('cl', 'JWT viewer', 'info');
+      T('Đăng nhập');
+      s.say('Có token: Envoy hỏi account về quyền (ext_authz), rồi chuyển tới đúng service.');
+      for (const [path, to] of [['/users/me', 'a'], ['/energy/overview', 'e'], ['/notifications', 'n'], ['/copilot/conversations', 'c']]) {
+        await call(s, path, to, '200', 'ok');
+        s.state(to, 'ok');
+        T(path + ' ');
+      }
+      s.say('Quy tắc nghiệp vụ nằm trong service: viewer sửa nhà, khách tự xóa tài khoản đều bị 403.');
+      await call(s, 'PATCH /homes/current', 'e', '403 home_read_only', 'warn');
+      s.state('e', 'warn');
+      T('PATCH');
+      await call(s, 'DELETE /users/me', 'a', '403 guest_account', 'warn');
+      s.state('a', 'warn');
+      T('DELETE');
+    },
+  };
+
+  const ROUTES3 = [['/health', 'e', false], ['/homes/provinces', 'e', false], ['/users/me', 'a', true], ['/energy/overview', 'e', true], ['/notifications', 'n', true]];
+  const step3 = {
+    w: 760, h: 214,
+    nodes: [
+      { id: 'cl', x: 8, y: 80, w: 104, h: 56, label: 'demo.sh', sub: 'curl', kind: 'client' },
+      { id: 'gw', x: 170, y: 74, w: 140, h: 68, label: 'Envoy', sub: 'connect_timeout 1 s', kind: 'gw' },
+      { id: 'a', x: 420, y: 14, w: 150, h: 46, label: 'account', sub: 'ext_authz' },
+      { id: 'e', x: 420, y: 86, w: 150, h: 46, label: 'energy', sub: 'container api' },
+      { id: 'n', x: 420, y: 158, w: 150, h: 46, label: 'notification' },
+    ],
+    edges: [{ a: 'cl', b: 'gw' }, { a: 'gw', b: 'a', label: 'ext_authz', lx: -16, ly: 2 }, { a: 'gw', b: 'e' }, { a: 'gw', b: 'n' }],
+    async run(s, T) {
+      const phase = async (down, after) => {
+        for (const [p, to, auth] of ROUTES3) {
+          if (down && auth) await call(s, p, to, '503', 'err', { authDown: true, ms: 200 });
+          else await call(s, p, to, '200', 'ok', { auth, ms: 200 });
+          if (after) T(p + ' ');
+        }
+      };
+      s.say('Trước: cả 5 route đều 200.');
+      await phase(false, false);
+      s.say('<code>docker stop</code> account.');
+      s.state('a', 'off'); s.badge('a', 'DỪNG', 'err');
+      T('docker stop');
+      await s.wait(500);
+      s.say('Route cần đăng nhập: Envoy không hỏi được account, chờ tối đa 1 s rồi trả <b>503</b>. Route công khai không qua ext_authz nên vẫn 200.');
+      s.state('gw', 'err'); s.badge('gw', 'fail-closed', 'err'); s.clock('≈ 1 s mỗi route 503');
+      await phase(true, false);
+      await s.wait(600);
+      s.say('<code>docker start</code> account, chờ healthy.');
+      s.state('a', 'ok'); s.badge('a', 'healthy', 'ok'); s.state('gw', ''); s.badge('gw', ''); s.clock('');
+      T('docker start');
+      await s.wait(400);
+      s.say('Bật lại: cả 5 route về 200.');
+      await phase(false, true);
+      T('route công khai');
+    },
+  };
+
+  const step4 = {
+    w: 760, h: 162,
+    zones: [{ x: 4, y: 30, w: 520, h: 124, label: 'container copilot · ServiceClient("energy")' }],
+    nodes: [
+      { id: 'sc', x: 16, y: 76, w: 120, h: 60, label: 'script', sub: 'fault_breaker.py', kind: 'client' },
+      { id: 'bh', x: 176, y: 76, w: 130, h: 60, label: 'bulkhead', sub: 'max_concurrent' },
+      { id: 'br', x: 346, y: 76, w: 160, h: 60, label: 'breaker', sub: '5 lần hỏng → mở' },
+      { id: 'e', x: 610, y: 76, w: 136, h: 60, label: 'energy', sub: 'container api' },
+    ],
+    edges: [{ a: 'sc', b: 'bh' }, { a: 'bh', b: 'br' }, { a: 'br', b: 'e', label: '2 s/lần' }],
+    async run(s, T) {
+      let fails = 0;
+      const brState = (st, text, tone) => { s.state('br', st); s.badge('br', text, tone); };
+      const ask = async (ms = 200) => { await s.send('sc', 'bh', { ms }); await s.send('bh', 'br', { ms }); };
+      const back = (code, tone, ms = 260) => s.send('br', 'sc', { label: code, color: tone, ms });
+      const ok = async n => {
+        await ask(150); await s.send('br', 'e', { ms: 150 }); await s.send('e', 'br', { label: '200', color: 'ok', ms: 150 });
+        await back('200', 'ok', 180); T(pad(n));
+      };
+      // one attempt that energy (paused) never answers: the packet waits at energy, then times out
+      const hang = async (wait = 380, count = true) => {
+        const g = await s.send('br', 'e', { ms: 220, keep: true });
+        await s.wait(wait); g.remove();
+        if (!count) return;
+        fails++;
+        if (fails >= 5) brState('err', 'MỞ', 'err'); else s.badge('br', `hỏng ${fails}/5`, 'warn');
+      };
+      s.badge('bh', '32 chỗ', 'mute'); brState('ok', 'ĐÓNG', 'ok');
+      s.say('Trước khi treo: energy trả 200 trong vài ms.');
+      for (let n = 1; n <= 5; n++) await ok(n);
+      s.say('<code>docker pause</code> energy. Mỗi lần thử chờ tối đa 2 s, GET được thử lại 2 lần.');
+      s.state('e', 'off'); s.badge('e', 'PAUSE', 'warn');
+      await s.wait(400);
+      await ask(); for (let i = 0; i < 3; i++) await hang();
+      await back('504', 'warn'); s.clock('request 1: 6612 ms'); T('6612');
+      s.say('Lần thử hỏng thứ 5: breaker <b>mở</b>, lần thử còn lại bị chặn.');
+      await ask(); await hang(); await hang();
+      await back('504', 'warn'); s.clock('request 2: 4207 ms'); T('4207');
+      s.say('Breaker mở: trả <b>503</b> ngay, không gọi energy.');
+      for (const n of [3, 4, 5]) { await ask(); await back('503', 'err'); s.clock(`request ${n}: 0 ms`); T(pad(n)); }
+      s.say('Chờ 10 s: breaker <b>nửa mở</b>, cho đúng 1 request thử.');
+      T('wait 10 s'); brState('warn', 'NỬA MỞ', 'warn'); s.clock('');
+      await s.wait(500);
+      await ask(); await hang(500, false);
+      brState('err', 'MỞ', 'err');
+      await back('504', 'warn'); s.clock('request 6: 2003 ms'); T(pad(6));
+      await ask(); await back('503', 'err'); s.clock('request 7: 0 ms'); T(pad(7));
+      s.say('So sánh: tắt breaker. Request nào cũng chờ đủ 3 lần thử, 6,6 s.');
+      brState('', 'tắt', 'mute');
+      for (const n of [1, 2, 3]) {
+        await ask(150); for (let i = 0; i < 3; i++) await hang(160, false);
+        await back('504', 'warn', 200); s.clock(`request ${n}: 6610 ms`); T(pad(n));
+      }
+      s.say('Bulkhead: 10 request cùng lúc, giới hạn 4. 4 request được gọi, 6 request bị từ chối <b>503</b> ngay.');
+      T('-- bulkhead'); s.clock(''); s.badge('bh', '0/4', 'mute');
+      let used = 0;
+      const held = [];
+      await Promise.all(Array.from({ length: 10 }, async (_, i) => {
+        await s.wait(i * 70);
+        await s.send('sc', 'bh', { ms: 220 });
+        if (used < 4) {
+          used++; s.badge('bh', `${used}/4`, used === 4 ? 'warn' : 'mute'); if (used === 4) s.state('bh', 'warn');
+          await s.send('bh', 'br', { ms: 160 });
+          held.push(await s.send('br', 'e', { ms: 200, keep: true }));
+        } else await s.send('bh', 'sc', { label: '503', color: 'err', ms: 220 });
+      }));
+      T(pad(10));
+      await s.wait(700);
+      held.forEach(g => g.remove());
+      await Promise.all([0, 1, 2, 3].map(async i => { await s.wait(i * 60); await back('504', 'warn'); }));
+      s.state('bh', ''); s.badge('bh', '32 chỗ', 'mute'); s.clock('4 × 504 sau 2 s');
+      T(pad(4));
+      s.say('<code>docker unpause</code>: request đầu tiên tới được energy, breaker <b>đóng</b>.');
+      s.state('e', 'ok'); s.badge('e', ''); s.clock(''); brState('warn', 'NỬA MỞ', 'warn');
+      await s.wait(400);
+      await ask(); await s.send('br', 'e', { ms: 200 }); await s.send('e', 'br', { label: '200', color: 'ok', ms: 200 });
+      brState('ok', 'ĐÓNG', 'ok');
+      await back('200', 'ok'); T(pad(1)); T('breaker closed');
+      for (const n of [1, 2, 3]) await ok(n);
+    },
+  };
+
+  const step5 = {
+    w: 760, h: 258,
+    nodes: [
+      { id: 'sc', x: 8, y: 30, w: 110, h: 52, label: 'demo_dlq', sub: 'script', kind: 'client' },
+      { id: 'x', x: 150, y: 30, w: 136, h: 52, label: 'exchange', sub: 'wattprint.events', kind: 'gw' },
+      { id: 'q', x: 330, y: 30, w: 194, h: 52, label: 'core.energy.member', sub: 'quorum · delivery-limit 5', kind: 'q' },
+      { id: 'co', x: 576, y: 30, w: 170, h: 52, label: 'energy', sub: 'consumer account.member.*' },
+      { id: 'dlx', x: 360, y: 112, w: 134, h: 46, label: 'dlx', sub: 'wattprint.dlx', kind: 'gw' },
+      { id: 'dlq', x: 330, y: 190, w: 194, h: 52, label: 'core.energy.member.dlq', sub: 'hàng đợi lỗi', kind: 'q' },
+    ],
+    edges: [
+      { a: 'sc', b: 'x' }, { a: 'x', b: 'q' }, { a: 'q', b: 'co' },
+      { a: 'q', b: 'dlx', dash: true, label: 'sau 6 lần', lx: 40, ly: 4 }, { a: 'dlx', b: 'dlq' },
+      { a: 'dlq', b: 'x', via: [[218, 216]], dash: true, label: 'replay_dlq', lx: -44, ly: -6 },
+    ],
+    async run(s, T) {
+      const depth = (id, n) => s.badge(id, `${n} tin`, n ? (id === 'dlq' ? 'err' : 'warn') : 'mute');
+      const deliver = async (k, ms) => {
+        await s.send('q', 'co', { ms });
+        s.state('co', 'err'); s.badge('co', `lỗi · lần ${k}/6`, 'err');
+        if (k < 6) await s.send('co', 'q', { label: 'giao lại', color: 'warn', ms });
+        else await s.wait(ms);
+        s.state('co', '');
+      };
+      depth('q', 0); depth('dlq', 0);
+      s.say('Trước: queue và hàng đợi lỗi đều rỗng.');
+      T('1. before');
+      await s.wait(400);
+      s.say('Phát một tin consumer không đọc được.');
+      await s.send('sc', 'x', { label: 'tin hỏng · demo.dlq', color: 'err', ms: 420 });
+      await s.send('x', 'q', { color: 'err', ms: 320 });
+      depth('q', 1); T('2. published');
+      s.say('Consumer lỗi, quorum queue giao lại. Tối đa 6 lần (<code>x-delivery-limit 5</code>).');
+      for (let k = 1; k <= 6; k++) await deliver(k, 260);
+      T('3. delivery');
+      s.say('Lần thứ 6 vẫn lỗi: tin sang <b>hàng đợi lỗi</b>. Các tin khác không bị kẹt.');
+      depth('q', 0);
+      await s.send('q', 'dlx', { color: 'err', ms: 300 });
+      await s.send('dlx', 'dlq', { color: 'err', ms: 300 });
+      depth('dlq', 1); s.state('dlq', 'err'); s.badge('co', '');
+      T('4. dead-lettered');
+      await s.wait(500);
+      s.say('<code>replay_dlq</code> đưa tin về exchange. Consumer vẫn lỗi nên tin lại sang DLQ sau 6 lần.');
+      depth('dlq', 0); s.state('dlq', '');
+      await s.send('dlq', 'x', { label: 'replay_dlq', color: 'info', via: [[218, 216]], ms: 500 });
+      await s.send('x', 'q', { color: 'err', ms: 300 });
+      depth('q', 1); T('5. replay');
+      for (let k = 1; k <= 6; k++) await deliver(k, 150);
+      depth('q', 0);
+      await s.send('q', 'dlx', { color: 'err', ms: 220 });
+      await s.send('dlx', 'dlq', { color: 'err', ms: 220 });
+      depth('dlq', 1); s.state('dlq', 'err'); s.badge('co', '');
+      T('--cleanup');
+      await s.wait(500);
+      s.say('Dọn: gỡ binding demo, xóa tin demo.');
+      depth('dlq', 0); s.state('dlq', '');
+      T('removed');
+    },
+  };
+
+  const COLL = [['a', 'account', 16, 25], ['e', 'energy', 17, 26], ['c', 'copilot', 17, 27], ['n', 'notification', 14, 18]];
+  const step6 = {
+    w: 760, h: 250,
+    nodes: [
+      { id: 'cl', x: 8, y: 98, w: 110, h: 56, label: 'newman', sub: '4 collection', kind: 'client' },
+      { id: 'gw', x: 170, y: 92, w: 120, h: 68, label: 'Envoy', sub: ':21093', kind: 'gw' },
+      { id: 'a', x: 390, y: 16, w: 150, h: 44, label: 'account' },
+      { id: 'e', x: 390, y: 76, w: 150, h: 44, label: 'energy' },
+      { id: 'c', x: 390, y: 136, w: 150, h: 44, label: 'copilot' },
+      { id: 'n', x: 390, y: 196, w: 150, h: 44, label: 'notification' },
+    ],
+    edges: [{ a: 'cl', b: 'gw' }, { a: 'gw', b: 'a' }, { a: 'gw', b: 'e' }, { a: 'gw', b: 'c' }, { a: 'gw', b: 'n' }],
+    // counts sit right of each box (a badge is wider than the box and covers the arrows); reset clears them
+    onReset: s => s.svg.querySelectorAll('.cnt').forEach(t => t.remove()),
+    async run(s, T) {
+      const count = (id, text, fill) => {
+        const n = s.N[id];
+        let t = s.svg.querySelector(`.cnt-${id}`);
+        t ||= WP.svgEl('text', { class: `cnt cnt-${id}`, x: n.x + n.w + 14, y: n.cy + 4, 'font-size': 12 }, s.svg);
+        t.setAttribute('fill', fill); t.textContent = text;
+      };
+      s.say('Postman (newman) gọi qua Envoy như client thật: JWT, ext_authz, định tuyến, mã lỗi.');
+      let req = 0, asr = 0;
+      for (const [id, name, nReq, nAsr] of COLL) {
+        s.state(id, 'active');
+        let k = 0;
+        await Promise.all(Array.from({ length: nReq }, async (_, i) => {
+          await s.wait(i * 60);
+          await s.send('cl', 'gw', { ms: 220, r: 5 });
+          await s.send('gw', id, { ms: 220, r: 5 });
+          count(id, `${++k} request`, 'var(--muted)');
+        }));
+        req += nReq; asr += nAsr;
+        s.state(id, 'ok'); count(id, `${nReq} request · ${nAsr} assertion`, 'var(--ok)');
+        s.badge('cl', `${req} request`, 'mute');
+        T(name + '  ');
+      }
+      s.state('cl', 'ok'); s.badge('cl', `${req} · ${asr} · 0 lỗi`, 'ok');
+      s.say(`<b>${req}</b> request, <b>${asr}</b> assertion, <b>0</b> lỗi.`);
+    },
+  };
+
+  window.DEMO_SIMS = [step1, step2, step3, step4, step5, step6];
+})();
+
+</script>
 <script>
 const STEPS = [{"title": "Dựng cả hệ thống", "setup": ["Dựng sẵn trước buổi học: <code>docker compose up -d --wait<\/code>, 22 service (lần đầu mất khoảng 10 phút vì seed nạp một năm số đo)", "<code>scripts/smoke_up.sh<\/code>: kiểm health 5 service, cổng, token khách, một route thật"], "result": [["PASS", "ok", "smoke test"], ["5/5", "ok", "service healthy"], ["200", "ok", "qua Envoy"]], "must": ["smoke: PASS"], "say": "Một lệnh docker compose dựng cả hệ thống. --wait chờ mọi service healthy rồi mới trả lệnh.", "n": 1, "lines": ["  <span class=\"c-dim\">stack đã chạy: bỏ qua docker compose up -d --wait (lần đầu mất vài phút vì seed nạp dữ liệu)<\/span>", "  20 container đang chạy (seed, analytics-setup chạy một lần rồi thoát)", "", "<span class=\"c-ok\">ok<\/span>    health api", "<span class=\"c-ok\">ok<\/span>    health account", "<span class=\"c-ok\">ok<\/span>    health copilot", "<span class=\"c-ok\">ok<\/span>    health notification", "<span class=\"c-ok\">ok<\/span>    health text2sql", "<span class=\"c-ok\">ok<\/span>    gateway http://localhost:21093/api/v1/health", "<span class=\"c-ok\">ok<\/span>    text2sql http://127.0.0.1:21101/api/v1/health", "<span class=\"c-ok\">ok<\/span>    demo home 2", "<span class=\"c-ok\">ok<\/span>    guest token (viewer of home 2)", "<span class=\"c-ok\">ok<\/span>    GET /energy/overview 200 0.038695s", "smoke: PASS in 8 s"], "seconds": 10.3}, {"title": "Luồng chính qua Envoy", "setup": ["Gọi qua cổng <code>:21093<\/code> như client thật", "Không token, rồi token khách demo (vai trò viewer, Keycloak ký)"], "result": [["401", "warn", "thiếu token: lọc JWT"], ["200 ×4", "ok", "account, energy, notification, copilot"], ["403", "warn", "home_read_only: viewer sửa nhà"], ["403", "warn", "guest_account: khách tự xóa"]], "must": ["home_read_only", "guest_account", "invalid_credentials"], "say": "Envoy kiểm token, hỏi account về quyền, rồi chuyển tới đúng service. Quy tắc nghiệp vụ nằm trong service, trả 4xx kèm code cố định.", "n": 2, "lines": ["  <span class=\"c-dim\">       đường dẫn              mã thời gian  code lỗi            <\/span>", "  GET    /health                      <span class=\"c-ok\">200<\/span>      9 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">công khai, không cần token<\/span>", "  GET    /energy/overview             <span class=\"c-warn\">401<\/span>      5 ms  invalid_credentials    <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">thiếu token: Envoy chặn ở bộ lọc JWT<\/span>", "", "  <span class=\"c-dim\">Đăng nhập khách demo, JWT do Keycloak ký:<\/span> iss=wattprint aud=[&#x27;wattprint-api&#x27;, &#x27;account&#x27;] hết hạn sau 899 s", "", "  GET    /users/me                    <span class=\"c-ok\">200<\/span>     19 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">account<\/span>", "  GET    /energy/overview             <span class=\"c-ok\">200<\/span>    191 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">energy<\/span>", "  GET    /notifications               <span class=\"c-ok\">200<\/span>     27 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">notification<\/span>", "  GET    /copilot/conversations       <span class=\"c-ok\">200<\/span>     28 ms                         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">copilot<\/span>", "  PATCH  /homes/current               <span class=\"c-warn\">403<\/span>     17 ms  home_read_only         <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">quy tắc: người xem chỉ đọc<\/span>", "  DELETE /users/me                    <span class=\"c-warn\">403<\/span>     19 ms  guest_account          <span class=\"c-ok\">✓<\/span> <span class=\"c-dim\">quy tắc: tài khoản khách không tự xóa<\/span>"], "seconds": 5.9}, {"title": "Tắt account: cổng fail-closed", "setup": ["<code>docker stop btl-wattprint-account<\/code>", "Gọi 5 route trước, trong và sau khi tắt"], "result": [["503", "err", "route cần đăng nhập, ≤ 1 s"], ["200", "ok", "route công khai vẫn chạy"], ["200", "ok", "bật lại là hồi phục"]], "must": ["503", "/homes/provinces"], "say": "Envoy không hỏi được account về quyền thì chặn luôn (fail-closed), không request nào lọt qua mà chưa kiểm. Route công khai không bị ảnh hưởng.", "n": 3, "lines": ["  <span class=\"c-warn\">-- docker stop btl-wattprint-account<\/span>", "  <span class=\"c-ok\">-- docker start btl-wattprint-account, chờ healthy<\/span>", "", "  <span class=\"c-b\">route                  trước         account tắt    bật lại     <\/span>", "  /health                <span class=\"c-ok\">200<\/span>     9 ms   <span class=\"c-ok\">200<\/span>    11 ms   <span class=\"c-ok\">200<\/span>    12 ms", "  /homes/provinces       <span class=\"c-ok\">200<\/span>    14 ms   <span class=\"c-ok\">200<\/span>    13 ms   <span class=\"c-ok\">200<\/span>    11 ms", "  /users/me              <span class=\"c-ok\">200<\/span>    20 ms   <span class=\"c-err\">503<\/span>  1007 ms   <span class=\"c-ok\">200<\/span>   134 ms", "  /energy/overview       <span class=\"c-ok\">200<\/span>    63 ms   <span class=\"c-err\">503<\/span>  1005 ms   <span class=\"c-ok\">200<\/span>    69 ms", "  /notifications         <span class=\"c-ok\">200<\/span>    32 ms   <span class=\"c-err\">503<\/span>  1006 ms   <span class=\"c-ok\">200<\/span>    25 ms", "  <span class=\"c-dim\">/health và /homes/provinces là route công khai, không qua ext_authz<\/span>"], "seconds": 17.9}, {"title": "Treo energy: breaker, bulkhead", "setup": ["<code>docker pause<\/code> energy giữa chừng", "copilot gọi energy qua ServiceClient: 2 s mỗi lần thử, GET thử lại 2 lần, breaker mở sau 5 lần hỏng"], "result": [["504", "warn", "request 1: 6,6 s · request 2: 4,2 s"], ["503", "err", "request 3–5: 0 ms, breaker mở"], ["4 + 6", "warn", "bulkhead: 4 × 504, 6 × 503 ngay"], ["200", "ok", "unpause là breaker đóng"]], "must": ["6612 ms", "4207 ms", "energy_unavailable"], "say": "Mỗi lần thử chờ tối đa 2 s, GET được thử lại 2 lần. 5 lần thử hỏng liên tiếp thì breaker mở và trả 503 ngay. Bulkhead giới hạn số lời gọi cùng lúc tới một đích (32; ở đây đặt 4 để thấy rõ).", "n": 4, "lines": ["  <span class=\"c-dim\">ServiceClient chạy trong container copilot gọi energy; script docker pause energy giữa chừng (mất khoảng 1 phút)<\/span>", "", "  <span class=\"c-dim\">-- pause btl-wattprint-api<\/span>", "  <span class=\"c-dim\">-- unpause btl-wattprint-api<\/span>", "", "  <span class=\"c-b\">trước khi treo<\/span>", "    request  1  <span class=\"c-ok\">200                       <\/span>     41 ms", "    request  2  <span class=\"c-ok\">200                       <\/span>      6 ms", "    request  3  <span class=\"c-ok\">200                       <\/span>      7 ms", "    request  4  <span class=\"c-ok\">200                       <\/span>      8 ms", "    request  5  <span class=\"c-ok\">200                       <\/span>      7 ms", "", "  <span class=\"c-b\">energy treo<\/span>", "    request  1  <span class=\"c-warn\">504 energy_timeout        <\/span>   6612 ms", "    request  2  <span class=\"c-warn\">504 energy_timeout        <\/span>   4207 ms", "    request  3  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  4  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  5  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "  <span class=\"c-dim\">-- wait 10 s: the breaker lets one trial call through (half-open)<\/span>", "", "  <span class=\"c-b\">nửa mở: 1 request thử<\/span>", "    request  6  <span class=\"c-warn\">504 energy_timeout        <\/span>   2003 ms", "", "  <span class=\"c-b\">mở lại<\/span>", "    request  7  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "", "  <span class=\"c-b\">tắt breaker (so sánh)<\/span>", "    request  1  <span class=\"c-warn\">504 energy_timeout        <\/span>   6610 ms", "    request  2  <span class=\"c-warn\">504 energy_timeout        <\/span>   6610 ms", "    request  3  <span class=\"c-warn\">504 energy_timeout        <\/span>   6610 ms", "  <span class=\"c-dim\">-- bulkhead: 10 concurrent calls, max_concurrent=4, retries=0, breaker off<\/span>", "", "  <span class=\"c-b\">bulkhead: 10 request cùng lúc, giới hạn 4<\/span>", "    request  5  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  6  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  7  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  8  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  9  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request 10  <span class=\"c-err\">503 energy_unavailable    <\/span>      0 ms", "    request  1  <span class=\"c-warn\">504 energy_timeout        <\/span>   2004 ms", "    request  2  <span class=\"c-warn\">504 energy_timeout        <\/span>   2003 ms", "    request  3  <span class=\"c-warn\">504 energy_timeout        <\/span>   2002 ms", "    request  4  <span class=\"c-warn\">504 energy_timeout        <\/span>   2003 ms", "", "  <span class=\"c-b\">sau unpause<\/span>", "    request  1  <span class=\"c-ok\">200                       <\/span>     10 ms", "  <span class=\"c-dim\">-- breaker closed 0.0 s after unpause<\/span>", "", "  <span class=\"c-b\">breaker đóng<\/span>", "    request  1  <span class=\"c-ok\">200                       <\/span>      6 ms", "    request  2  <span class=\"c-ok\">200                       <\/span>      5 ms", "    request  3  <span class=\"c-ok\">200                       <\/span>      6 ms"], "seconds": 52.9}, {"title": "Tin hỏng vào DLQ", "setup": ["Phát một tin consumer không đọc được vào <code>wattprint.events<\/code>", "Quorum queue <code>x-delivery-limit 5<\/code>"], "result": [["6", "warn", "lần giao rồi bỏ cuộc"], [".dlq = 1", "err", "tin sang hàng đợi lỗi"], ["replay", "ok", "replay_dlq đưa tin về lại"]], "must": ["dead-lettered after 6", "replay_dlq moved 1"], "say": "Quorum queue giao tối đa 6 lần rồi chuyển tin sang hàng đợi lỗi, các tin sau vẫn chạy. Sửa xong thì replay_dlq đưa tin về.", "n": 5, "lines": ["<span class=\"c-info\">1.<\/span> before: core.energy.member=0 core.energy.member.dlq=0", "<span class=\"c-info\">2.<\/span> published demo-dlq-455d588c to the events exchange, key demo.dlq", "<span class=\"c-info\">3.<\/span> delivery 6 of 6: the consumer failed it", "<span class=\"c-info\">4.<\/span> dead-lettered after 6 delivery(ies): core.energy.member.dlq=1", "<span class=\"c-info\">5.<\/span> replay_dlq moved 1 message(s) back to the events exchange, key demo.dlq", "   core.energy.member delivered it 6 more time(s): the consumer fails it again, so it returns to core.energy.member.dlq after 6 deliveries", "   run --cleanup to remove it and the demo binding", "", "  <span class=\"c-dim\">-- dọn: gỡ binding demo, xóa tin demo<\/span>", "  {&quot;removed&quot;: 1}"], "seconds": 14.9}, {"title": "Bộ Postman qua cổng", "setup": ["<code>newman run<\/code> 4 bộ collection qua Envoy", "Có request cố ý sai quy tắc để thấy 4xx"], "result": [["64", "ok", "request"], ["96", "ok", "assertion"], ["0", "ok", "lỗi"]], "must": ["account", "notification"], "say": "Postman gọi qua Envoy như client thật, nên kiểm cả JWT, ext_authz, định tuyến và mã lỗi.", "n": 6, "lines": ["  <span class=\"c-b\">bộ             request   assertion  lỗi<\/span>", "  account               16          25 <span class=\"c-ok\">     0<\/span>", "  energy                17          26 <span class=\"c-ok\">     0<\/span>", "  copilot               17          27 <span class=\"c-ok\">     0<\/span>", "  notification          14          18 <span class=\"c-ok\">     0<\/span>"], "seconds": 44.9}];
 const $ = s => document.querySelector(s);
@@ -171,22 +878,32 @@ $('.total').textContent = fmt(STEPS.reduce((a, s) => a + s.seconds, 0));
 $('.tabs').innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}"><b>${s.n}</b><span>${s.title}</span></button>`).join('');
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
 
-function play() {
+let S = null, gen = 0;
+const plainOf = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+
+// The diagram drives the replay: T(text) prints the recorded lines up to the next one containing text.
+async function play() {
   clearTimeout(timer);
-  const s = STEPS[cur], pre = $('pre'), chips = [...document.querySelectorAll('.chip')];
+  const g = ++gen, s = STEPS[cur], pre = $('pre'), chips = [...document.querySelectorAll('.chip')];
+  const plain = s.lines.map(plainOf);
+  let shown = 0;
+  const upTo = end => {
+    while (shown < end) pre.insertAdjacentHTML('beforeend', `<span class="ln">${s.lines[shown++]}</span>`);
+    pre.scrollTop = pre.scrollHeight;
+  };
+  const T = text => {
+    if (g !== gen) return;
+    const i = plain.findIndex((p, j) => j >= shown && p.includes(text));
+    if (i < 0) return console.warn(`demo step ${s.n}: no recorded line with "${text}"`);
+    upTo(i + 1);
+  };
   chips.forEach(c => c.classList.remove('in'));
   pre.innerHTML = '';
-  const reveal = () => chips.forEach((c, i) => setTimeout(() => c.classList.add('in'), reduce ? 0 : i * 120));
-  if (reduce) { pre.innerHTML = s.lines.map(l => `<span class="ln">${l}</span>`).join(''); reveal(); return; }
-  const gap = Math.max(25, Math.min(90, 2200 / s.lines.length)); // whole output in about 2 s
-  let i = 0;
-  const tick = () => {
-    if (i >= s.lines.length) { reveal(); return; }
-    pre.insertAdjacentHTML('beforeend', `<span class="ln">${s.lines[i++]}</span>`);
-    pre.scrollTop = pre.scrollHeight;
-    timer = setTimeout(tick, gap);
-  };
-  tick();
+  S.reset();
+  try { await DEMO_SIMS[cur].run(S, T); } catch (e) { if (e !== WP.CANCEL) console.error(e); }
+  if (g !== gen) return;
+  upTo(s.lines.length);
+  chips.forEach((c, i) => setTimeout(() => c.classList.add('in'), reduce ? 0 : i * 120));
 }
 
 function show(i) {
@@ -203,6 +920,10 @@ function show(i) {
   $('.say p:last-child').textContent = s.say;
   $('.prev').disabled = cur === 0;
   $('.next').disabled = cur === STEPS.length - 1;
+  if (S) S.reset();
+  S = WP.sim($('.sim'), { ...DEMO_SIMS[cur], title: s.title, run: undefined,
+    controls: [{ label: '', desc: '', run: async () => {} }] }); // stage.js wires its drive bar only when a control exists; the page plays it instead
+  S.say('');
   play();
 }
 

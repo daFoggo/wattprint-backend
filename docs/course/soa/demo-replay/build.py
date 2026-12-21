@@ -3,7 +3,8 @@
     bash docs/course/soa/demo-replay/record.sh     # record again on the local stack
     python docs/course/soa/demo-replay/build.py    # then rebuild the page
 
-Each step shows its setup, the recorded terminal output played back fast, and the result in large type.
+Each step shows its setup, an animated diagram (sims.js on the study site's stage.js) that drives the
+recorded terminal output line by line, and the result in large type.
 Tokens come from the study site's style.css (the Expo palette, mono, square corners).
 """
 
@@ -15,6 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 RUNS = HERE / "runs"
 STUDY_CSS = HERE.parent / "study" / "style.css"
+STAGE_JS = HERE.parent / "study" / "stage.js"  # the lessons' diagram engine, reused as is
 
 # Setup and result of each step. Numbers are read off the recorded runs; build() asserts the key ones are there.
 STEPS = [
@@ -106,7 +108,10 @@ def build() -> None:
     tokens = css[: css.index("*{box-sizing")]  # palette, roles and type scale only
     at = (RUNS / "recorded-at").read_text().strip()[:16].replace("T", " ")
     page = (HERE / "template.html").read_text(encoding="utf-8")
-    page = page.replace("/*TOKENS*/", tokens).replace("__RECORDED__", at)
+    sim_css = css[css.index("/* ─── simulator ─── */") : css.index("/* ─── quiz")]
+    page = page.replace("/*TOKENS*/", tokens).replace("/*SIMCSS*/", sim_css)
+    page = page.replace("/*STAGE*/", STAGE_JS.read_text(encoding="utf-8")).replace("/*SIMS*/", (HERE / "sims.js").read_text(encoding="utf-8"))
+    page = page.replace("__RECORDED__", at)
     page = page.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     (HERE / "index.html").write_text(page, encoding="utf-8")
     (STUDY_CSS.parent / "demo.html").write_text(page, encoding="utf-8")  # served beside the study site, linked from lesson 11

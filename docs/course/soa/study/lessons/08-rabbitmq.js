@@ -44,6 +44,22 @@
 </tbody></table></div>
 <p class="src">báo cáo Bảng 4.3 · consumers.py của core, copilot, notification</p>
 
+<h2><span class="h">#</span>Một tin đi từ đầu tới cuối</h2>
+<p>Theo một cảnh báo điện bất thường, từ lúc energy phát hiện tới lúc người dùng nhận thông báo. Mỗi bước ghi rõ ai làm, làm gì, và hỏng ở đó thì sao.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>#</th><th>Ai làm</th><th>Làm gì</th><th>Hỏng ở đây thì sao</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>insight của energy</td><td>Mở cảnh báo và gọi <code>emit()</code>: ghi một dòng vào <code>tb_outbox</code> (id sự kiện, khóa <code>energy.alert.opened</code>, nội dung JSON) <b>trong cùng giao dịch</b>, rồi commit một lần.</td><td>Giao dịch hỏng thì cả cảnh báo lẫn sự kiện cùng mất. Không có chuyện cảnh báo có mà tin không có.</td></tr>
+<tr><td>2</td><td>vòng relay (<code>drain_outbox</code>, chạy nền trong energy)</td><td>Lấy tối đa 100 dòng chưa gửi mỗi lượt (lượt trống thì nghỉ 1 s) (<code>FOR UPDATE SKIP LOCKED</code>), gửi lên exchange kèm <b>publisher confirm</b>, broker xác nhận thì đánh dấu <code>published_at</code>.</td><td>RabbitMQ chết: dòng vẫn chưa gửi, lần sau gửi tiếp. Gửi được mà chưa kịp đánh dấu: dòng bị gửi lại, bước 5 bỏ bản trùng.</td></tr>
+<tr><td>3</td><td>exchange <code>wattprint.events</code> (topic)</td><td>Nhìn khóa, chép tin vào <b>mọi queue đã đăng ký khóa đó</b>: <code>notification.alerts</code> và <code>copilot.proactive</code>. Exchange không giữ tin.</td><td>Không queue nào đăng ký thì tin bị bỏ (code ghi <code>shortcut</code>). Các queue được khai báo khi consumer khởi động, trước tin đầu tiên.</td></tr>
+<tr><td>4</td><td>queue (quorum, bền)</td><td>Giữ tin trên đĩa cho tới khi bên nhận ack. Mỗi bên nhận giữ một tin một lúc (<code>prefetch 1</code>).</td><td>Bên nhận đang tắt: tin nằm chờ trong queue, bật lại thì nhận tiếp.</td></tr>
+<tr><td>5</td><td>consumer của notification</td><td>Mở giao dịch, ghi <code>(consumer, event_id)</code> vào <code>tb_processed_message</code>, chạy handler (tạo dòng thông báo), commit, rồi <b>ack</b>.</td><td>Id đã có: bỏ qua và ack, nên không gửi trùng. Handler lỗi: rollback cả hai, <code>reject(requeue=True)</code>, broker tăng bộ đếm và giao lại.</td></tr>
+<tr><td>6</td><td>broker</td><td>Giao tới lần thứ 6 vẫn lỗi thì chuyển tin qua <code>wattprint.dlx</code> vào <code>notification.alerts.dlq</code>.</td><td>Tin hỏng không chặn các tin sau. Sửa lỗi xong chạy <code>replay_dlq.py</code> để đưa tin về queue chính.</td></tr>
+<tr><td>7</td><td>Sender của notification</td><td>Vòng nền riêng đọc dòng thông báo rồi gửi email hoặc push FCM.</td><td>Tách khỏi consumer: email chậm không giữ tin trong queue.</td></tr>
+</tbody></table></div>
+<p>Cùng lúc ở nhánh kia, copilot làm bước 4 và 5 với queue của nó. Hai bên không biết nhau, energy cũng không biết hai bên. Ba câu tóm lại: <b>outbox để không mất tin, inbox để không trùng tin, DLQ để không kẹt hàng.</b></p>
+<p class="src">libs/wattprint_common/wattprint_common/events.py: emit, drain_outbox, declare_queue, handle_message, consume</p>
+
 <h2><span class="h">#</span>Gửi đáng tin: outbox và inbox</h2>
 <p>Hai lỗi kinh điển. Ghi database xong mới gửi tin: chết giữa hai việc thì tin mất. Gửi tin trước rồi mới ghi: bên nhận xử lý một việc chưa từng xảy ra.</p>
 <ul>
@@ -71,12 +87,14 @@ inserted = <span class="k">await</span> s.scalar(text(<span class="s">"INSERT IN
 <div class="callout info"><span class="t">kết quả đo 18/12</span><p>Tắt RabbitMQ rồi mở một cảnh báo: sự kiện nằm ở <code>tb_outbox</code>, bật lại thì notification có đúng 1 dòng. Tắt notification: queue <code>notification.alerts</code> giữ 1 tin, bật lại có đúng 1 dòng, các DLQ đều 0. Tin hỏng: giao 6 lần rồi sang <code>.dlq</code>, tin sau vẫn chạy (<code>demo_dlq.py</code>).</p></div>
 
 <h2><span class="h">▶</span>Thuyết trình slide 9</h2>
-<div class="say"><div class="h"><span>Slide 9 · RabbitMQ, outbox, inbox · khoảng 1 phút 15</span><span>người nói: Trang</span></div><div class="b">
-<p><span class="cue">chỉ dòng đầu</span> Có việc không cần chờ trả lời, chỉ cần báo. Slide lấy ví dụ insight của energy mở một cảnh báo điện bất thường. Cả hệ thống có 3 service phát, 8 loại sự kiện, 10 queue.</p>
-<p><span class="cue">chỉ energy và OUTBOX</span> energy ghi sự kiện vào tb_outbox trong cùng giao dịch mở cảnh báo, rồi vòng relay đẩy lên RabbitMQ.</p>
-<p><span class="cue">chỉ khung RabbitMQ</span> Exchange wattprint.events chia tin theo khóa. Khóa energy.alert.opened có hai queue đăng ký: notification.alerts để gửi email và push, copilot.proactive để Wappi soạn đề xuất. energy không biết ai nghe, thêm bên nghe thì không sửa energy.</p>
-<p><span class="cue">chỉ INBOX</span> Bên nhận ghi id sự kiện vào tb_processed_message cùng giao dịch xử lý; gặp lại id cũ thì bỏ qua.</p>
-<p><span class="cue">chỉ ba thẻ</span> Tắt RabbitMQ không mất tin. Tắt rồi bật notification không gửi trùng. Tin hỏng sau 6 lần giao sang hàng lỗi, tin sau vẫn chạy.</p>
+<div class="say"><div class="h"><span>Slide 9 · RabbitMQ · khoảng 1 phút 15</span><span>người nói: Trang</span></div><div class="b">
+<p><span class="cue">chỉ dòng chữ xanh trên cùng</span> Việc chỉ cần báo, không cần chờ trả lời, thì đi qua RabbitMQ. Ví dụ: energy phát hiện điện bất thường. Mời thầy nhìn theo số 1 đến 4.</p>
+<p><span class="cue">số 1</span> energy ghi sự kiện vào bảng tb_outbox cùng giao dịch mở cảnh báo, rồi vòng relay đẩy lên.</p>
+<p><span class="cue">số 2</span> Exchange chia tin theo khóa energy.alert.opened. energy không biết ai nghe.</p>
+<p><span class="cue">số 3</span> Mỗi bên nghe có queue riêng: notification gửi email và push, copilot để Wappi soạn đề xuất tiết kiệm. Tin lỗi 6 lần thì sang hàng lỗi.</p>
+<p><span class="cue">số 4</span> Bên nhận ghi id sự kiện, gặp lại id cũ thì bỏ.</p>
+<p><span class="cue">ba thẻ xám</span> Ba đảm bảo: outbox không mất tin, inbox không trùng, DLQ không kẹt. Mỗi cái nhóm đã tắt thật để đo.</p>
+<p><span class="cue">thẻ xanh</span> Cùng cách này còn dùng để dọn dữ liệu khi xóa thành viên hay khách hết hạn, nhắc kế hoạch tiết kiệm, báo đề xuất Wappi và báo admin.</p>
 </div></div>
 
 <h3>copilot.proactive làm gì</h3>

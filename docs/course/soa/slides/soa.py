@@ -762,88 +762,70 @@ def s09_events(d):
         "libs/wattprint_common/wattprint_common/events.py. Đo 18/12/2026 bằng fault_m7.sh; DLQ đo 22/12 bằng demo_dlq.py trên core.energy.member.",
         notes=(
             "Người nói: Trang. Khoảng 1 phút 15 giây.\n"
-            "Có việc không cần chờ trả lời, chỉ cần báo. Ví dụ insight của energy mở một cảnh báo điện bất thường: "
-            "energy không gọi thẳng notification mà phát sự kiện energy.alert.opened.\n"
-            "[chỉ trái] energy ghi sự kiện vào bảng tb_outbox trong cùng giao dịch mở cảnh báo, rồi vòng relay đẩy lên "
-            "RabbitMQ, có publisher confirm.\n"
-            "[chỉ khung RabbitMQ] Exchange wattprint.events kiểu topic nhận tin và chia theo khóa. Mỗi service nhận tự "
-            "khai báo queue riêng và đăng ký khóa nó quan tâm. Khóa energy.alert.opened có hai queue đăng ký: "
-            "notification.alerts để gửi email và push, copilot.proactive để Wappi nhắn chủ động. energy không biết ai "
-            "nghe; thêm bên nghe thì không sửa energy.\n"
-            "[chỉ phải] Mỗi bên nhận ghi id sự kiện vào tb_processed_message cùng giao dịch xử lý; gặp lại id cũ thì "
-            "bỏ qua.\n"
-            "[chỉ ba thẻ] Ba đảm bảo và kết quả đo: tắt RabbitMQ không mất tin, tắt rồi bật notification không gửi "
-            "trùng, tin hỏng sau 6 lần giao sang hàng lỗi và các tin sau vẫn chạy.\n"
-            "Toàn hệ thống: 3 service phát (account, energy, copilot), 8 loại sự kiện, 10 queue.\n"
-            "Chuyển: thiết kế là vậy, giờ em tắt thật từng phần để kiểm.\n"
-            "Đề: điểm cộng hàng đợi, consumer idempotent, DLQ. Nếu hỏi: quorum queue, x-delivery-limit 5 (giao lần "
-            "đầu cộng 5 lần giao lại), prefetch 1, replay_dlq.py phát lại tin từ DLQ."
+            "Việc chỉ cần báo, không cần chờ trả lời, thì đi qua RabbitMQ. Ví dụ: energy phát hiện điện bất thường.\n"
+            "[số 1] energy ghi sự kiện vào tb_outbox cùng giao dịch mở cảnh báo, vòng relay đẩy lên sau. RabbitMQ "
+            "dừng thì tin nằm chờ trong bảng, không mất.\n"
+            "[số 2] Exchange chia tin theo khóa energy.alert.opened. energy không biết ai nghe.\n"
+            "[số 3] Mỗi bên nghe có queue riêng: notification gửi email và push, copilot để Wappi soạn đề xuất tiết "
+            "kiệm. Tin lỗi 6 lần thì sang hàng lỗi, tin sau vẫn chạy.\n"
+            "[số 4] Bên nhận ghi id sự kiện, gặp lại id cũ thì bỏ qua, nên không gửi trùng.\n"
+            "[bảng trái] Cùng cách này dùng cho năm việc khác: dọn dữ liệu khi thành viên bị xóa hoặc khách demo hết "
+            "hạn, nhắc kế hoạch tiết kiệm, báo đề xuất của Wappi, báo admin.\n"
+            "[bảng phải] Nhóm đã tắt thật để kiểm ba đảm bảo này.\n"
+            "Chuyển: giờ em tắt từng phần của cả hệ thống.\n"
+            "Nếu hỏi: topic exchange wattprint.events, 10 quorum queue, mỗi queue có <queue>.dlq, x-delivery-limit 5 "
+            "(lần đầu cộng 5 lần giao lại), replay_dlq.py phát lại tin từ DLQ."
         ),
     )
-    head(
-        d,
-        M,
-        232,
-        1700,
-        "Ví dụ: energy mở cảnh báo · cả hệ thống: 3 service phát, 8 loại sự kiện, 10 queue",
-    )
-    # publisher
-    node(d, M, 330, 280, 104, "energy", "insight", "service", 19, logo="fastapi")
-    label(d, M, 446, 280, "OUTBOX · tb_outbox", 14, BRAND_T, "ctr")
-    # broker
-    boundary(d, 440, 272, 1000, 360, "RabbitMQ · broker", logo="rabbitmq")
-    node(d, 480, 330, 330, 104, "wattprint.events", "exchange · topic", "store", 19)
+    head(d, M, 232, 1700, "Ví dụ: energy phát hiện điện bất thường · đi theo 1 → 4")
+    node(d, M, 330, 280, 104, "energy", "mở cảnh báo", "service", 19, logo="fastapi")
+    label(d, M, 446, 280, "1 · ghi tb_outbox", 14, BRAND_T, "ctr")
+    boundary(d, 440, 272, 1000, 360, "RabbitMQ", logo="rabbitmq")
+    node(d, 480, 330, 330, 104, "wattprint.events", "exchange", "store", 19)
+    label(d, 480, 446, 330, "2 · chia theo khóa", 14, BRAND_T, "ctr")
+    label(d, 480, 472, 330, "energy.alert.opened", 13, MUTED, "ctr")
     qx, qw = 1000, 400
     node(d, qx, 296, qw, 88, "notification.alerts", "queue", "store", 18)
     node(d, qx, 412, qw, 88, "copilot.proactive", "queue", "store", 18)
     node(d, qx, 548, qw, 64, "<queue>.dlq", "hàng lỗi", "store", 16)
+    label(d, 480, 572, 500, "3 · mỗi bên nghe một queue riêng", 14, BRAND_T, "r")
     edge(d, [(M + 280, 382), (480, 382)], color=INK)
-    label(d, M + 296, 334, 160, "relay", 13, MUTED)
     edge(d, [(810, 382), (900, 382), (900, 340), (qx, 340)], color=INK)
     edge(d, [(900, 382), (900, 456), (qx, 456)], color=INK)
-    label(d, 480, 446, 330, "khóa: energy.alert.opened", 14, BRAND_T, "ctr")
-    head(d, 480, 508, 480, "8 khóa sự kiện · <service>.<việc>", MUTED)
-    for j, ln in enumerate(
-        [
-            "account  member.changed, member.removed, guest.expired",
-            "energy   alert.opened, plan.checkin, nilm.lagging",
-            "copilot  proposal.ready, feedback.negative",
-        ]
-    ):
-        label(d, 480, 538 + j * 28, 516, ln, 11, INK2)
     edge(d, [(qx + qw / 2, 500), (qx + qw / 2, 548)], color=ERR, dash="dash")
-    label(d, qx + qw / 2 + 12, 508, 180, "sau 6 lần giao", 13, ERR)
-    # consumers
-    cx, cw = 1520, RIGHT - 1520
-    node(d, cx, 296, cw, 88, "notification", "email, push FCM", "focal", 18, logo="fastapi")
+    label(d, qx + qw / 2 + 12, 508, 180, "lỗi 6 lần", 13, ERR)
+    cx = 1520
+    cw = RIGHT - cx
+    node(d, cx, 296, cw, 88, "notification", "email, push", "focal", 18, logo="fastapi")
     node(d, cx, 412, cw, 88, "copilot", "Wappi soạn đề xuất", "service", 18, logo="fastapi")
     edge(d, [(qx + qw, 340), (cx, 340)], color=INK)
     edge(d, [(qx + qw, 456), (cx, 456)], color=INK)
-    label(d, cx, 512, cw, "INBOX · tb_processed_message", 12, BRAND_T, "ctr")
+    label(d, cx, 512, cw, "4 · nhận, bỏ tin trùng", 14, BRAND_T, "ctr")
     cards = [
-        (
-            "Outbox · không mất tin",
-            "Sự kiện ghi cùng giao dịch với dữ liệu; relay đẩy lên, chờ broker xác nhận rồi mới đánh dấu đã gửi.",
-            "Tắt RabbitMQ: bật lại thì gửi tiếp",
-        ),
-        (
-            "Inbox · không gửi trùng",
-            "RabbitMQ giao ít nhất một lần. Bên nhận ghi id sự kiện cùng giao dịch xử lý; gặp lại id cũ thì bỏ qua.",
-            "Tắt, bật notification: một thông báo",
-        ),
-        (
-            "DLQ · không kẹt hàng",
-            "Quorum queue: lỗi mãi thì sau 6 lần giao chuyển sang <queue>.dlq; replay_dlq.py phát lại khi đã sửa.",
-            "Tin hỏng vào DLQ, tin sau vẫn chạy",
-        ),
+        ("Outbox · không mất tin", "Ghi sự kiện cùng giao dịch với dữ liệu, relay đẩy lên sau.", "Tắt RabbitMQ, bật lại: gửi tiếp"),
+        ("Inbox · không trùng", "Ghi id sự kiện cùng giao dịch xử lý, gặp lại thì bỏ.", "Tắt, bật notification: 1 thông báo"),
+        ("DLQ · không kẹt", "Lỗi 6 lần thì sang hàng lỗi, sửa xong phát lại.", "Tin hỏng vào DLQ, tin sau vẫn chạy"),
     ]
-    w3 = (RIGHT - M - 64) / 3
+    w4 = (RIGHT - M - 96) / 4
     for i, (t, txt, res) in enumerate(cards):
-        x = M + i * (w3 + 32)
-        card(d, x, 672, w3, 264, fill=PAPER2, line=None)
-        head(d, x + 32, 696, w3 - 64, t)
-        body(d, x + 32, 732, w3 - 64, 110, txt, 17)
-        label(d, x + 32, 868, w3 - 64, "ĐO · " + res, 14, BRAND_T)
+        x = M + i * (w4 + 32)
+        card(d, x, 672, w4, 248, fill=PAPER2, line=None)
+        head(d, x + 28, 696, w4 - 56, t)
+        body(d, x + 28, 732, w4 - 56, 100, txt, 16)
+        head(d, x + 28, 836, w4 - 56, "Đã đo", MUTED)
+        body(d, x + 28, 864, w4 - 56, 40, res, 15, INK)
+    x = M + 3 * (w4 + 32)
+    card(d, x, 672, w4, 248, fill=TINT2, line=None)
+    head(d, x + 28, 696, w4 - 56, "Còn dùng cho")
+    for i, (ev, res) in enumerate(
+        [
+            ("Xóa thành viên, khách hết hạn", "→ dọn dữ liệu"),
+            ("Kế hoạch nửa chặng, Wappi đề xuất", "→ push"),
+            ("NILM chậm, phản hồi xấu", "→ email admin"),
+        ]
+    ):
+        body(d, x + 28, 740 + i * 58, w4 - 40, 26, ev, 15, INK)
+        label(d, x + 28, 766 + i * 58, w4 - 56, res, 13, BRAND_T)
 
 
 # ============================================================ 10. Thử nghiệm lỗi

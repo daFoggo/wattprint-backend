@@ -9,6 +9,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <style>
 /*TOKENS*/
+/*SIMCSS*/
+.sim{margin:0;border:1px solid var(--line);flex:none}
+.sim>.bar,.sim .tabs,.sim .drive,.sim details.adv,.sim .log{display:none}
+.sim .say-now{min-height:0;padding:10px 16px;font:500 .9375rem/1.5 var(--sans);border-bottom:1px solid var(--line)}
+.sim .say-now:empty{display:none}
+.sim .view{padding:8px 12px}
+.sim .view svg{max-height:34vh;margin:0 auto}
+.right{display:flex;flex-direction:column;gap:16px;min-height:0}
 *{box-sizing:border-box;min-width:0;border-radius:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;display:grid;grid-template-rows:56px 1fr auto;overflow:hidden}
@@ -47,7 +55,7 @@ h1{font:600 2.25rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:b
 .chip.warn{border-left-color:var(--warn-fill)}.chip.warn .v{color:var(--warn)}
 .chip.err{border-left-color:var(--err-fill)}.chip.err .v{color:var(--err)}
 
-.term{display:flex;flex-direction:column;background:#0E2019;color:#DCE3DF;border:1px solid var(--line);overflow:hidden;min-height:0}
+.term{flex:1;display:flex;flex-direction:column;background:#0E2019;color:#DCE3DF;border:1px solid var(--line);overflow:hidden;min-height:0}
 .term .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #22332C;font:400 .75rem/1 var(--mono);color:#8E9893}
 .term .bar .t{letter-spacing:.08em;text-transform:uppercase;color:#C0C7C3}
 .term .bar .real{margin-left:auto}
@@ -55,8 +63,8 @@ h1{font:600 2.25rem/1.15 var(--sans);letter-spacing:-.025em;margin:0;text-wrap:b
 .term .bar button{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid #3A4641;color:#C0C7C3;padding:5px 9px;cursor:pointer;font:400 .75rem/1 var(--mono)}
 @media(hover:hover){.term .bar button:hover{border-color:#8E9893;color:#fff}}
 .term .bar button svg{width:13px;height:13px}
-.term pre{margin:0;padding:16px 18px 24px;overflow:auto;flex:1;font:400 .8125rem/1.65 var(--mono);white-space:pre-wrap}
-.term pre .ln{display:block;min-height:1.65em}
+.term pre{margin:0;padding:16px 18px 24px;overflow:auto;flex:1;font:400 .75rem/1.6 var(--mono);white-space:pre-wrap}
+.term pre .ln{display:block;min-height:1.6em;padding-left:4ch;text-indent:-4ch}
 .c-ok{color:#2BD47D}.c-warn{color:#FB923C}.c-err{color:#FF7A70}.c-info{color:#8BAAE0}.c-dim{color:#8E9893}.c-b{font-weight:600;color:#F2F5F3}
 .c-b.c-info{color:#8BAAE0}
 
@@ -86,10 +94,13 @@ footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;p
     <div><p class="label">Thiết lập</p><ul class="setup"></ul></div>
     <div><p class="label">Kết quả</p><div class="res"></div></div>
   </section>
+  <section class="right">
+  <div class="sim" aria-label="Sơ đồ diễn biến"></div>
   <section class="term" aria-label="Diễn biến">
     <div class="bar"><span class="t">Diễn biến · demo.sh</span><span class="real">thực tế <b></b></span>
       <button type="button" class="replay"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></svg>phát lại</button></div>
     <pre></pre>
+  </section>
   </section>
 </main>
 <footer>
@@ -98,6 +109,10 @@ footer{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;p
     <button type="button" class="prev" aria-label="Bước trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button type="button" class="next" aria-label="Bước sau"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
 </footer>
+<script>
+/*STAGE*/
+/*SIMS*/
+</script>
 <script>
 const STEPS = __DATA__;
 const $ = s => document.querySelector(s);
@@ -109,22 +124,32 @@ $('.total').textContent = fmt(STEPS.reduce((a, s) => a + s.seconds, 0));
 $('.tabs').innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}"><b>${s.n}</b><span>${s.title}</span></button>`).join('');
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
 
-function play() {
+let S = null, gen = 0;
+const plainOf = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+
+// The diagram drives the replay: T(text) prints the recorded lines up to the next one containing text.
+async function play() {
   clearTimeout(timer);
-  const s = STEPS[cur], pre = $('pre'), chips = [...document.querySelectorAll('.chip')];
+  const g = ++gen, s = STEPS[cur], pre = $('pre'), chips = [...document.querySelectorAll('.chip')];
+  const plain = s.lines.map(plainOf);
+  let shown = 0;
+  const upTo = end => {
+    while (shown < end) pre.insertAdjacentHTML('beforeend', `<span class="ln">${s.lines[shown++]}</span>`);
+    pre.scrollTop = pre.scrollHeight;
+  };
+  const T = text => {
+    if (g !== gen) return;
+    const i = plain.findIndex((p, j) => j >= shown && p.includes(text));
+    if (i < 0) return console.warn(`demo step ${s.n}: no recorded line with "${text}"`);
+    upTo(i + 1);
+  };
   chips.forEach(c => c.classList.remove('in'));
   pre.innerHTML = '';
-  const reveal = () => chips.forEach((c, i) => setTimeout(() => c.classList.add('in'), reduce ? 0 : i * 120));
-  if (reduce) { pre.innerHTML = s.lines.map(l => `<span class="ln">${l}</span>`).join(''); reveal(); return; }
-  const gap = Math.max(25, Math.min(90, 2200 / s.lines.length)); // whole output in about 2 s
-  let i = 0;
-  const tick = () => {
-    if (i >= s.lines.length) { reveal(); return; }
-    pre.insertAdjacentHTML('beforeend', `<span class="ln">${s.lines[i++]}</span>`);
-    pre.scrollTop = pre.scrollHeight;
-    timer = setTimeout(tick, gap);
-  };
-  tick();
+  S.reset();
+  try { await DEMO_SIMS[cur].run(S, T); } catch (e) { if (e !== WP.CANCEL) console.error(e); }
+  if (g !== gen) return;
+  upTo(s.lines.length);
+  chips.forEach((c, i) => setTimeout(() => c.classList.add('in'), reduce ? 0 : i * 120));
 }
 
 function show(i) {
@@ -141,6 +166,10 @@ function show(i) {
   $('.say p:last-child').textContent = s.say;
   $('.prev').disabled = cur === 0;
   $('.next').disabled = cur === STEPS.length - 1;
+  if (S) S.reset();
+  S = WP.sim($('.sim'), { ...DEMO_SIMS[cur], title: s.title, run: undefined,
+    controls: [{ label: '', desc: '', run: async () => {} }] }); // stage.js wires its drive bar only when a control exists; the page plays it instead
+  S.say('');
   play();
 }
 
