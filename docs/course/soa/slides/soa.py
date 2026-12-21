@@ -313,13 +313,6 @@ def s03_stack(d):
 
 
 # ============================================================ 4. Kiến trúc tổng thể
-SERVICES = [  # name, what it owns, database engine, container
-    ("account", "thành viên, quyền", "PostgreSQL 18", "account-db"),
-    ("energy", "số đo, hồ sơ nhà", "TimescaleDB", "db (energy)"),
-    ("copilot", "Wappi, LLM", "pgvector", "copilot-db"),
-    ("notification", "email, push FCM", "PostgreSQL 18", "notification-db"),
-    ("text2sql", "câu hỏi → SQL", "PG 18 + Qdrant", "text2sql-db"),
-]
 
 
 def s04_architecture(d):
@@ -327,7 +320,7 @@ def s04_architecture(d):
         d,
         "Kiến trúc · 1/2",
         "Kiến trúc tổng thể",
-        "Nét đứt: gọi đồng bộ nội bộ qua ServiceClient. Ngoài text2sql, account còn gọi energy, copilot, notification (slide 7, 8).",
+        "Ô trong service: khối chức năng; ô chữ mono ở energy, text2sql là container. Nét đứt: gọi nội bộ; account còn gọi energy, copilot, notification (slide 7, 8).",
         notes=(
             "Người nói: Hà. Khoảng 1 phút 15 giây.\n"
             "Đọc từ trên xuống. Web và Android chỉ gọi một cửa là Envoy; Keycloak lo đăng nhập và phát JWT.\n"
@@ -336,7 +329,9 @@ def s04_architecture(d):
             "Các service báo tin cho nhau qua RabbitMQ thay vì gọi thẳng [chỉ thanh dưới].\n"
             "Vì sao tách [thẻ trái]: bản đầu là một API với một database. Nhóm tách theo dữ liệu và cách chịu tải:\n"
             "- account: request nào cũng hỏi quyền.\n"
-            "- energy: chuỗi số đo lớn, khoảng 10 nghìn số mỗi nhà mỗi ngày, bốn tiến trình cùng đọc.\n"
+            "- energy: một service, một database, bốn tiến trình [chỉ bốn ô trong khối energy]: api phục vụ REST, insight tính tiền "
+            "điện và cảnh báo, nilm tách tải, replay phát số đo. Cả bốn cùng dùng chuỗi số đo (khoảng 10 nghìn số mỗi "
+            "nhà mỗi ngày), nên tách ra thì phải chép dữ liệu đó sang nhiều database.\n"
             "- copilot: phụ thuộc LLM bên ngoài, chậm không được kéo trang chính.\n"
             "- notification: gửi thư ngoài giao dịch (bản cũ giữ khóa dòng tới 20 s).\n"
             "- text2sql: chạy câu SQL do AI sinh, trên bản đọc riêng với role chỉ đọc.\n"
@@ -346,54 +341,8 @@ def s04_architecture(d):
             "Đề: yêu cầu 2 (nhóm 3 người cần 3 service nghiệp vụ, nhóm có 5)."
         ),
     )
-    node(d, M, 248, 256, 80, "Web · Android", "client", "service", 19)
-    node(
-        d,
-        416,
-        248,
-        1088,
-        80,
-        "Envoy · API gateway",
-        "một cổng vào cho mọi client",
-        "focal",
-        20,
-        logo="envoyproxy",
-    )
-    node(d, 1568, 248, 256, 80, "Keycloak", "phát JWT", "external", 18, logo="keycloak")
-    edge(d, [(M + 256, 288), (416, 288)], color=INK)
-    edge(d, [(1504, 288), (1568, 288)], dash="dash", arrow=False)
-    w, gap = 304, 52
-    xs = [M + i * (w + gap) for i in range(5)]
-    for x, (name, owns, engine, box) in zip(xs, SERVICES):
-        node(d, x, 392, w, 96, name, owns, "service", 21, logo="fastapi")
-        if name == "account":
-            edge(d, [(440, 328), (440, 360), (x + w / 2, 360), (x + w / 2, 392)], color=INK)
-        elif name != "text2sql":
-            edge(d, [(x + w / 2, 328), (x + w / 2, 392)], color=INK)
-        node(d, x + 24, 568, w - 48, 72, engine, box, "store", 16)
-        edge(d, [(x + w / 2, 488), (x + w / 2, 568)], arrow=False)
-    # text2sql has no route from the gateway: copilot and energy call it inside the Docker network
-    yb = 528
-    for src in (1, 2):
-        edge(d, [(xs[src] + w / 2 + 40, 488), (xs[src] + w / 2 + 40, yb)], dash="dash", arrow=False)
-    edge(
-        d,
-        [(xs[1] + w / 2 + 40, yb), (xs[4] + w / 2 + 40, yb), (xs[4] + w / 2 + 40, 488)],
-        dash="dash",
-    )
-    label(d, xs[2] + w / 2 + 56, yb + 2, 290, "gọi nội bộ → text2sql", 13, MUTED)
-    node(
-        d,
-        M,
-        672,
-        RIGHT - M,
-        64,
-        "RabbitMQ · sự kiện giữa các service",
-        "account, energy, copilot phát sự kiện · notification, energy, copilot nhận",
-        "store",
-        18,
-        logo="rabbitmq",
-    )
+    # drawn as one SVG (diagrams/kien-truc.py), exported at 2x; 1736 x 520 keeps its 8 px margin
+    d.pic(str(IMG / "kien-truc.png"), M - 4, 228, 1736, 520, alt="Kiến trúc: Envoy, năm service với các khối bên trong, database, RabbitMQ")
     cw = (RIGHT - M - 32) / 2
     panel(
         d,
