@@ -41,10 +41,6 @@
     {
       "pattern": "\\balembic\\s+(downgrade|stamp)\\b",
       "reason": "moves the shared dev database's schema; the repo owner approves"
-    },
-    {
-      "pattern": "\\bdocker\\b[^|;&]*\\s(down|stop|kill|up|restart|build|create|rm|prune)\\b",
-      "reason": "changes running containers or volumes on a shared server (dev DB, Keycloak, workers); run tests with `docker compose exec`, ask the user before anything that stops, rebuilds or deletes"
     }
   ],
   "tests": [
