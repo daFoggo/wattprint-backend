@@ -1,3 +1,4 @@
+import json
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -42,8 +43,8 @@ class EmbeddingTests(unittest.IsolatedAsyncioTestCase):
                 200,
                 json={
                     "data": [
-                        {"index": 1, "embedding": [2.0] * 1536},
-                        {"index": 0, "embedding": [1.0] * 1536},
+                        {"index": 1, "embedding": [2.0] * 1024},
+                        {"index": 0, "embedding": [1.0] * 1024},
                     ]
                 },
             )
@@ -55,7 +56,9 @@ class EmbeddingTests(unittest.IsolatedAsyncioTestCase):
             vectors = await OpenRouterEmbedding(client).embed(["bảng", "metric"])
         self.assertEqual([vector[0] for vector in vectors], [1.0, 2.0])
         self.assertEqual(requests[0].url.path, "/api/v1/embeddings")
-        self.assertIn(b"openai/text-embedding-3-small", requests[0].content)
+        sent = json.loads(requests[0].content)
+        self.assertEqual(sent["model"], settings.text2sql_embedding_model)
+        self.assertEqual(sent["provider"], {"zdr": True, "data_collection": "deny"})
 
 
 class CatalogTests(unittest.IsolatedAsyncioTestCase):
@@ -156,7 +159,7 @@ class FakeIndex:
 
 class FakeEmbedding:
     async def embed(self, texts):
-        return [[0.1] * 1536 for _ in texts]
+        return [[0.1] * 1024 for _ in texts]
 
 
 class FakeScalarRows(list):
@@ -320,7 +323,7 @@ class IndexTests(unittest.IsolatedAsyncioTestCase):
             base_url="http://qdrant:6333", transport=httpx.MockTransport(respond)
         )
         await QdrantRepository(client).search(
-            "doanh thu", [0.1] * 1536, "connection-id", "metric", 5
+            "doanh thu", [0.1] * 1024, "connection-id", "metric", 5
         )
         body = requests[0].content.decode()
         self.assertIn('"rrf"', body)

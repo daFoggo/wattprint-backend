@@ -1,6 +1,9 @@
 from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Asked of OpenRouter on every call: only providers that keep nothing and train on nothing.
+OPENROUTER_PRIVACY = {"zdr": True, "data_collection": "deny"}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -23,13 +26,13 @@ class Settings(BaseSettings):
     # AI autofill
     openrouter_api_key: SecretStr | None = Field(default=None)
     openrouter_base_url: str = Field(default="https://openrouter.ai/api/v1")
-    openrouter_model: str = Field(default="openai/gpt-6-luna")
+    openrouter_model: str = Field(default="deepseek/deepseek-v4.1-flash-1214")
+    openrouter_fallback_model: str = Field(default="z-ai/glm-5.3-flash")
     qdrant_url: str = Field(default="http://localhost:6333")
-    text2sql_collection: str = Field(default="text2sql_semantics_v1")
-    text2sql_embedding_model: str = Field(
-        default="openai/text-embedding-3-small",
-    )
-    text2sql_embedding_dimensions: int = Field(default=1536)
+    text2sql_collection: str = Field(default="text2sql_semantics_v2")
+    # Another model or size needs a new collection name: Qdrant fixes the vector size at creation.
+    text2sql_embedding_model: str = Field(default="baai/bge-m3")
+    text2sql_embedding_dimensions: int = Field(default=1024)
     text2sql_worker_concurrency: int = Field(default=4, ge=1, le=32)
     text2sql_worker_poll_seconds: float = Field(default=2.0, gt=0)
     text2sql_job_max_attempts: int = Field(default=3, ge=1)

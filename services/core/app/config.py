@@ -75,7 +75,7 @@ class Settings(BaseSettings):
     # Copilot: LLM through OpenRouter (OpenAI-compatible); free-form data questions via text2sql.
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    openrouter_model: str = "openai/gpt-6-luna"
+    openrouter_model: str = "deepseek/deepseek-v4.1-flash-1214"
     copilot_llm_timeout_s: float = 20.0
     # Chat providers in the order tried (openrouter only today): a down one hands over to the next,
     # and is left alone for the cooldown. A provider with no key, or an unknown name, is skipped.

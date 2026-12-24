@@ -5,7 +5,7 @@ from wattprint_common.exceptions import (
     ServiceUnavailableError,
 )
 
-from text2sql_service.settings import settings
+from text2sql_service.settings import OPENROUTER_PRIVACY, settings
 
 
 class EmbeddingUnavailableError(ServiceUnavailableError):
@@ -36,7 +36,12 @@ class OpenRouterEmbedding:
                 headers={
                     "Authorization": f"Bearer {settings.openrouter_api_key.get_secret_value()}"
                 },
-                json={"model": self.model, "input": list(texts), "dimensions": self.dimensions},
+                json={
+                    "model": self.model,
+                    "input": list(texts),
+                    "dimensions": self.dimensions,
+                    "provider": OPENROUTER_PRIVACY,
+                },
             )
             response.raise_for_status()
             data = response.json()["data"]

@@ -1,9 +1,12 @@
 import logging
 import time
+from collections.abc import Iterable
 from contextvars import ContextVar
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from cryptography.fernet import Fernet, InvalidToken
 from sqlalchemy import text
@@ -42,6 +45,23 @@ class QueryRows:
     rows: list[tuple[Any, ...]]
     truncated: bool
     elapsed_ms: int
+
+
+def _local(value: Any, zone: ZoneInfo) -> Any:
+    if isinstance(value, list):  # array_agg
+        return [_local(item, zone) for item in value]
+    if isinstance(value, datetime) and value.tzinfo:
+        try:
+            return value.astimezone(zone)
+        except OverflowError:  # a "never ends" date at the edge of the calendar
+            return value
+    return value
+
+
+def local_row(row: Iterable[Any]) -> tuple[Any, ...]:
+    """asyncpg returns timestamptz in UTC whatever the session's TimeZone: put it back in ours."""
+    zone = ZoneInfo(settings.text2sql_timezone)
+    return tuple(_local(value, zone) for value in row)
 
 
 async def source_url(session: AsyncSession, connection_id: UUID) -> URL:
@@ -112,7 +132,7 @@ async def run_read_only(url: URL, sql: str, max_rows: int, timeout_seconds: int)
                 # PostgreSQL refuses to run if it holds several commands.
                 result = await connection.exec_driver_sql(sql)
                 columns = list(result.keys())
-                rows = [tuple(row) for row in result.fetchmany(max_rows + 1)]
+                rows = [local_row(row) for row in result.fetchmany(max_rows + 1)]
             finally:
                 await transaction.rollback()
         finally:

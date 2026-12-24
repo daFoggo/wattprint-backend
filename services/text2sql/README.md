@@ -60,7 +60,7 @@ Danh sách đầy đủ và mặc định: `text2sql_service/settings.py`.
 | `TEXT2SQL_DB_PASSWORD`, `TEXT2SQL_APP_PASSWORD` | Chủ database (migration) và role chạy `text2sql_app` |
 | `ANALYTICS_RO_PASSWORD` | Role `analytics_ro` đọc bản sao |
 | `TEXT2SQL_EXPORT_KEY` | Khóa worker dùng để kéo dữ liệu từ api |
-| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | LLM và embedding |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL` | LLM và embedding |
 
 ## Test
 

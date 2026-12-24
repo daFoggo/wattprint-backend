@@ -6,13 +6,16 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel
 
-from text2sql_service.settings import settings
+from text2sql_service.settings import OPENROUTER_PRIVACY, settings
 
 Output = TypeVar("Output", bound=BaseModel)
 
 
 @lru_cache(maxsize=1)
 def get_chat_model() -> ChatOpenAI:
+    extra: dict[str, Any] = {"provider": OPENROUTER_PRIVACY}
+    if settings.openrouter_fallback_model:
+        extra["models"] = [settings.openrouter_fallback_model]
     return ChatOpenAI(
         model=settings.openrouter_model,
         temperature=0.0,
@@ -21,6 +24,7 @@ def get_chat_model() -> ChatOpenAI:
         max_retries=2,
         api_key=settings.require_openrouter_api_key(),
         base_url=settings.openrouter_base_url,
+        extra_body=extra,
     )
 
 

@@ -19,7 +19,7 @@ def collection_info(text_params: dict | None) -> dict:
     schema["is_active"] = {"data_type": "bool", "points": 0}
     if text_params is not None:
         schema["text"] = {"data_type": "text", "params": text_params, "points": 0}
-    return {"result": {"config": {"params": {"vectors": {"size": 1536}}}, "payload_schema": schema}}
+    return {"result": {"config": {"params": {"vectors": {"size": 1024}}}, "payload_schema": schema}}
 
 
 def service_with(info: dict) -> tuple[QdrantRepository, list[httpx.Request]]:
