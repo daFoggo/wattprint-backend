@@ -49,6 +49,7 @@ async def unsafe(question: str) -> str | None:
                 json={
                     "model": settings.copilot_guard_model,
                     "max_tokens": 32,  # "safe", or "unsafe" and its codes
+                    "temperature": 0,  # sampled, "Chuyển sang giao diện tối" was unsafe 4 of 8
                     "messages": [{"role": "user", "content": question}],
                     "provider": llm.OPENROUTER_PRIVACY,
                 },

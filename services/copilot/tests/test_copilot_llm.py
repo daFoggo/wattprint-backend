@@ -360,3 +360,4 @@ async def test_openrouter_is_asked_to_keep_and_train_on_nothing(monkeypatch):
     await documents._call("k", "m", ["x"])
     assert [b.get("provider") for _, b in bodies] == [zdr, zdr]
     assert bodies[0][1]["max_tokens"] == 32  # uncapped, a low balance would skip the guard
+    assert bodies[0][1]["temperature"] == 0  # the same question always gets the same verdict
