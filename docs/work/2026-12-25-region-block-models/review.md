@@ -14,3 +14,12 @@ Base: `90e81e850ad7620734b5bdb41269fdbb3eb0fc81`. Minor 2 của đợt 1 đã s�
 - Đã sửa, test fail trước: (1) test cho `wappi_eval.record`; (2) log chỉ ghi `error.message`, không ghi cả body vì body từ chối kiểm duyệt có trích câu hỏi; (3) mốc giờ biên `9999-12-31` không làm hỏng truy vấn; (4) giờ nằm trong mảng cũng đổi múi.
 - Ruling: (5) chưa có test gọi `local_row` qua `run_read_only` — cần PostgreSQL thật, đã kiểm bằng truy vấn trên bản đang chạy — nếu ai bỏ lời gọi này thì giờ quay về UTC mà test không báo. (6) câu trả lời rỗng không lưu chi phí vào `ai_message.usage` — giống mọi lỗi nhà cung cấp khác — chi phí chỉ còn trong log.
 - **R2, scoped**: bốn mục đã xử lý, ship. Test chập chờn `test_replies_hold_no_transaction_...` nay tất định (32/32 lượt cả bộ).
+
+# Đợt 3: kiểm Wappi theo đường của app Expo (cùng ngày, lane M)
+
+Base: `fc215547ae3f5882a114526913c8f3d8a54c45ed`. Snapshot R1: `a5d0e58` (chỉ gồm phần gửi lại STT).
+
+- STT báo 503 chập chờn: OpenRouter trả 402 `in_flight_budget_exhausted` khi nhiều cuộc gọi cùng giữ credit. Nay chờ 1 rồi 2 giây và gửi lại; 402 do thiếu số dư (dưới 0,50 USD) vẫn báo lỗi ngay. Chạy thật: 12/12 bản ghi gửi 6 cái một lúc, 3 lần phải gửi lại.
+- **R1**: không có Must fix hay Should fix, ship. Minor (ghi log mỗi lần gửi lại) đã sửa.
+- Sau R1, chỉ đổi tham số và lời nhắc (lane S): guard dùng `temperature` 0 (trước đó chặn nhầm "Chuyển sang giao diện tối giúp tôi" 4/8 lần; nay 0/80 câu thường, 32/32 câu nguy hiểm vẫn bị chặn); Wappi không còn bảo xác nhận trên thẻ khi không có thẻ.
+- Chưa kiểm: micro, cuộc gọi đến và thông báo đẩy trên điện thoại thật.
