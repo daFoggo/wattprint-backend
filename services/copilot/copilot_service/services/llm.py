@@ -66,6 +66,16 @@ class Provider:
 
 # Asked of OpenRouter on every call: only providers that keep nothing and train on nothing.
 OPENROUTER_PRIVACY = {"zdr": True, "data_collection": "deny"}
+# OpenRouter holds credit for the longest answer a call allows: with no cap that is the model's own
+# (over 900k tokens), and a low balance answers 402 to everything (seen 2026-12-25).
+MAX_TOKENS = 4096
+
+
+def fallback() -> dict[str, Any]:
+    """The model OpenRouter itself moves on to when the first is down, rate-limited or blocked."""
+    model = settings.openrouter_fallback_model
+    return {"models": [model]} if model else {}
+
 
 _down: dict[str, float] = {}  # provider name -> monotonic time until which it is left alone
 
@@ -78,7 +88,7 @@ def providers() -> list[Provider]:
             outbound.base_url("openrouter"),
             settings.openrouter_api_key,
             settings.openrouter_model,
-            {"usage": {"include": True}, "provider": OPENROUTER_PRIVACY},
+            {"usage": {"include": True}, "provider": OPENROUTER_PRIVACY, **fallback()},
         ),
     }
     names = [n.strip().lower() for n in settings.copilot_llm_order.split(",")]
@@ -138,6 +148,7 @@ async def _attempt(
         "messages": messages,
         "stream": True,
         "temperature": 0.2,
+        "max_tokens": MAX_TOKENS,
         **provider.extra,  # asks for tokens (and cost) in the last chunk
     }
     if tools:
@@ -158,6 +169,13 @@ async def _attempt(
             if res.status_code != 200:
                 await res.aread()
                 status = res.status_code
+                # The reason stays in the log (the raised message reaches the user), without the
+                # rest of the body: a moderation refusal quotes the question there.
+                try:
+                    reason = str(res.json()["error"]["message"])[:300]
+                except ValueError, KeyError, TypeError:
+                    reason = "no reason given"
+                log.warning("%s refused the call: %s %s", provider.name, status, reason)
                 raise ProviderError(f"LLM answered {status}", hard=is_hard(status))
             async for line in res.aiter_lines():
                 if not line.startswith("data:"):

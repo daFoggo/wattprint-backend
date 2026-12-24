@@ -576,7 +576,8 @@ async def _adopt(s: AsyncSession, member: Member, action_id: uuid.UUID) -> bool:
         select(Message)
         .join(Conversation, Conversation.id == Message.conversation_id)
         .where(*_owned(member), Message.reply.contains({"actions": [{"id": str(action_id)}]}))
-        .with_for_update(of=Message)
+        # NO KEY UPDATE: recording a tool call under this answer (a foreign key) must not wait
+        .with_for_update(of=Message, key_share=True)
     )
     if m is None:
         return False

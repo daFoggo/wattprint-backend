@@ -48,6 +48,7 @@ async def unsafe(question: str) -> str | None:
                 "/chat/completions",
                 json={
                     "model": settings.copilot_guard_model,
+                    "max_tokens": 32,  # "safe", or "unsafe" and its codes
                     "messages": [{"role": "user", "content": question}],
                     "provider": llm.OPENROUTER_PRIVACY,
                 },

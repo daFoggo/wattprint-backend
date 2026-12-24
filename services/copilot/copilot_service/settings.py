@@ -18,7 +18,10 @@ class Settings(BaseSettings):
     # LLM through OpenRouter (OpenAI-compatible); free-form data questions via text2sql.
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    openrouter_model: str = "openai/gpt-6-luna"
+    # Not OpenAI, Anthropic or Google: OpenRouter answers 403 "not available in your region" for
+    # them from this server (seen 2026-12-25).
+    openrouter_model: str = "deepseek/deepseek-v4.1-flash-1214"
+    openrouter_fallback_model: str = "z-ai/glm-5.3-flash"  # when the first fails; empty: none
     openrouter_embed_model: str = "baai/bge-m3"  # the 1024-d vectors stored in tb_chunk
     # Voice through OpenRouter's /audio endpoints (measured on Vietnamese, 2026-12-09).
     openrouter_stt_model: str = "microsoft/mai-transcribe-2.5"

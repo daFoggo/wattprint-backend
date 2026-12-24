@@ -25,6 +25,11 @@ from .tools import DOC_SOURCES, SPECS, run_tool
 log = logging.getLogger("copilot.chat")
 ICT = timezone(timedelta(hours=7))
 MAX_ROUNDS = 4  # tool rounds; the next turn must answer
+# Told when the rounds run out: DeepSeek otherwise writes its next tool call as raw text.
+LAST_ROUND = {
+    "role": "system",
+    "content": "No tool is available any more: answer the user now, in words, from what you have.",
+}
 HISTORY = 12  # earlier messages of the conversation the model sees
 TOOL_CHARS = 6000  # a tool result is cut to this before the model reads it
 FOLLOW = "FOLLOW-UPS:"
@@ -426,6 +431,8 @@ async def answer(
                     await s.commit()
                     turn = llm.Turn()
                     tools = offered if round_no < MAX_ROUNDS else None
+                    if tools is None:
+                        messages.append(LAST_ROUND)
                     async with aclosing(llm.stream(messages, tools, turn)) as deltas:
                         async for delta in deltas:
                             if why := await declined():
@@ -504,6 +511,8 @@ async def answer(
                                 "content": content,
                             }
                         )
+                if not (follow.answer + follow.buf).strip() and not pending.dump():
+                    raise CopilotUnavailableError  # nothing to show: say so, not a blank reply
             except DeclinedError as e:
                 log.info("copilot question declined: %s", e.args[0])
                 await s.rollback()

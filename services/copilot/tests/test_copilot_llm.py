@@ -184,6 +184,7 @@ async def test_the_real_attempt_sends_openrouter_its_body_and_reads_its_stream(m
     assert sent["auth"] == "Bearer or-key" and sent["path"].endswith("/chat/completions")
     assert sent["body"]["model"] == settings.openrouter_model
     assert sent["body"]["usage"] == {"include": True}
+    assert sent["body"]["max_tokens"] == llm.MAX_TOKENS  # no cap: OpenRouter holds too much credit
 
 
 HARD = llm.ProviderError("503", hard=True)
@@ -305,6 +306,25 @@ async def test_an_error_chunk_inside_a_200_stream_is_sorted_by_its_code(monkeypa
     assert e.value.hard is hard
 
 
+async def test_a_refused_call_logs_openrouters_reason(monkeypatch, caplog):
+    import httpx
+
+    error = {"message": "not available in your region", "metadata": {"flagged_input": "my words"}}
+    answer = httpx.Response(403, json={"error": error})
+    real = httpx.AsyncClient
+    monkeypatch.setattr(
+        llm.httpx,
+        "AsyncClient",
+        lambda **kw: real(transport=httpx.MockTransport(lambda r: answer), **kw),
+    )
+    monkeypatch.setattr(settings, "openrouter_api_key", "k")
+    with pytest.raises(llm.ProviderError) as e:
+        [d async for d in llm._attempt(configured()[0], [], None, llm.Turn())]
+    assert "not available in your region" in caplog.text
+    assert "my words" not in caplog.text  # a moderation refusal quotes the question
+    assert "region" not in e.value.message  # the message reaches the user
+
+
 async def test_openrouter_is_asked_to_keep_and_train_on_nothing(monkeypatch):
     import json
 
@@ -315,6 +335,10 @@ async def test_openrouter_is_asked_to_keep_and_train_on_nothing(monkeypatch):
     zdr = {"zdr": True, "data_collection": "deny"}
     monkeypatch.setattr(settings, "openrouter_api_key", "k")
     assert configured()[0].extra["provider"] == zdr
+    monkeypatch.setattr(settings, "openrouter_fallback_model", "b")
+    assert configured()[0].extra["models"] == ["b"]
+    monkeypatch.setattr(settings, "openrouter_fallback_model", "")  # empty: no fallback
+    assert "models" not in configured()[0].extra
 
     bodies = []
 
@@ -335,3 +359,4 @@ async def test_openrouter_is_asked_to_keep_and_train_on_nothing(monkeypatch):
     await guard.unsafe("Hôm nay bao nhiêu kWh?")
     await documents._call("k", "m", ["x"])
     assert [b.get("provider") for _, b in bodies] == [zdr, zdr]
+    assert bodies[0][1]["max_tokens"] == 32  # uncapped, a low balance would skip the guard

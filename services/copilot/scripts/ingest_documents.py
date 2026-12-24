@@ -17,13 +17,16 @@ import sys
 from pathlib import Path
 
 from sqlalchemy import delete
+from wattprint_common import runtime
 
 from copilot_service.database import SessionLocal
 from copilot_service.models import Document
 from copilot_service.services.documents import ingest, parse_source
+from copilot_service.settings import settings
 
 
 async def main(folder: Path) -> None:
+    runtime.configure(settings=settings, session_factory=SessionLocal)  # outbound.record's ledger
     async with SessionLocal() as s:
         titles = []
         for path in sorted(folder.glob("*.md")):

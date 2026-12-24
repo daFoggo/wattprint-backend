@@ -318,6 +318,24 @@ async def test_a_viewer_s_wappi_knows_it_can_only_read(client, make_member, scri
     assert ("can only read this home" in system) is told
 
 
+async def test_the_last_round_is_told_no_tool_is_left(client, make_member, script):
+    """Without it DeepSeek writes its next tool call as raw text (seen live 2026-12-25)."""
+    turns, seen = script
+    me = await make_member("owner")
+    turns += [("no_such_tool", {})] * chat.MAX_ROUNDS + [["Chưa có số liệu."]]
+    _, events = await ask(client, me)
+    assert events[-1][1]["reply"]["text"] == "Chưa có số liệu."
+    assert [m[-1] == chat.LAST_ROUND for m in seen] == [False] * chat.MAX_ROUNDS + [True]
+
+
+async def test_an_empty_answer_is_an_error_not_a_blank_reply(client, make_member, script):
+    turns, _ = script
+    me = await make_member("owner")
+    turns += [[]]
+    _, events = await ask(client, me)
+    assert events[-1][0] == "error" and events[-1][1]["code"] == CopilotUnavailableError.code
+
+
 async def test_an_unexpected_failure_still_ends_the_stream(client, make_member, script):
     turns, _ = script
     me = await make_member("owner")

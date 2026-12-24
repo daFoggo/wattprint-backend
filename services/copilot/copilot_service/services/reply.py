@@ -64,6 +64,8 @@ async def ask(preview: dict[str, Any], transcript: str, locale: str) -> tuple[Ve
     card = {k: preview[k] for k in SHOWN if preview.get(k) is not None}
     body = {
         "model": settings.openrouter_model,
+        **llm.fallback(),
+        "max_tokens": llm.MAX_TOKENS,
         "messages": [
             {"role": "system", "content": PROMPT},
             {

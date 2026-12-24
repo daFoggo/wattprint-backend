@@ -663,9 +663,17 @@ async def test_a_spoken_yes_is_classified_confirm_and_nothing_runs(
     assert sent["response_format"]["type"] == "json_schema"
     assert sent["response_format"]["json_schema"]["strict"] is True
     assert sent["provider"]["require_parameters"] is True
-    # with require_parameters, one parameter the model lacks (gpt-6-luna has no temperature) leaves
+    # with require_parameters, one parameter the model lacks (some have no temperature) leaves
     # no endpoint at all: OpenRouter answers 404, seen live 2026-12-18
-    assert set(sent) == {"model", "messages", "response_format", "usage", "provider"}
+    assert set(sent) == {
+        "model",
+        "models",
+        "max_tokens",
+        "messages",
+        "response_format",
+        "usage",
+        "provider",
+    }
     text = json.dumps(sent["messages"], ensure_ascii=False)
     assert "ừ làm đi" in text and "Tiền điện tháng này > 1.000.000 đ" in text
     assert "Báo tôi khi tiền điện vượt 1 triệu" not in text  # the question that led here
@@ -790,10 +798,11 @@ async def test_replies_hold_no_transaction_over_the_model_and_count_every_call(
     me = await make_member("owner")
     _, proposal = await propose_bill_watch(client, me, model)
     open_tx = []
+    both, one_look = asyncio.Barrier(2), asyncio.Lock()
 
     async def judge(preview, transcript, locale, undoable):
-        await asyncio.sleep(0.05)  # both replies are with the model at once
-        async with SessionLocal() as s:
+        await both.wait()  # both replies are with the model at once
+        async with one_look, SessionLocal() as s:  # a look must not count the other look
             open_tx.append(
                 await s.scalar(
                     text(
@@ -802,6 +811,7 @@ async def test_replies_hold_no_transaction_over_the_model_and_count_every_call(
                     )
                 )
             )
+        await both.wait()  # neither goes on to its own write before both have looked
         verdict = ReplyVerdict(label="unclear", confidence=0.9)
         return verdict, {"prompt_tokens": 10, "completion_tokens": 1, "cost": 0.001}
 
@@ -1097,6 +1107,35 @@ async def test_two_taps_on_an_old_answer_both_find_the_action(client, make_membe
     )
     assert 404 not in (first.status_code, second.status_code), (first.text, second.text)
     assert len(writes_to(energy, "create_watch")) == 1
+
+
+async def test_moving_an_old_answers_actions_lets_its_tool_calls_be_recorded(
+    client, make_member, model
+):
+    """A second tap holds the answer while it waits for the action; the first one, holding the
+    action, records a tool call under that answer: the two must not wait on each other."""
+    from sqlalchemy import text
+
+    from copilot_service.dependencies import Member
+    from copilot_service.models import ToolCall
+    from copilot_service.services import actions
+
+    me = await make_member("owner")
+    events, proposal = await propose_bill_watch(client, me, model)
+    mid = uuid.UUID(events[-1][1]["message_id"])
+    async with SessionLocal() as s:
+        await s.execute(delete(ActionRow).where(ActionRow.message_id == mid))
+        m = await s.get(Message, mid)
+        m.reply = {**m.reply, "actions": [proposal]}
+        await s.commit()
+    member = Member(me.home_id, me.user_id, "owner", "hourly")
+    async with SessionLocal() as second, SessionLocal() as first:
+        assert await actions._adopt(second, member, uuid.UUID(proposal["id"]))
+        await first.execute(text("SET LOCAL lock_timeout = '1s'"))
+        first.add(ToolCall(message_id=mid, tool="create_watch", input={}, ok=True, duration_ms=0))
+        await first.flush()
+        await first.rollback()
+        await second.rollback()
 
 
 async def test_another_users_action_has_no_stream(client, make_member, model):
