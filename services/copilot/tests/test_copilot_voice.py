@@ -65,6 +65,46 @@ async def test_an_upstream_failure_is_voice_unavailable(wire, status):
         await anext(voice.speech("Chào bạn.", "vi"))
 
 
+def in_flight() -> httpx.Response:
+    """OpenRouter's refusal while other calls hold the credit (seen live 2026-12-25)."""
+    error = {
+        "message": "This request would exceed your available credits given your current "
+        "in-flight requests. Retry after in-flight requests settle, or add credits.",
+        "code": 402,
+        "metadata": {"reason": "in_flight_budget_exhausted"},
+    }
+    return httpx.Response(402, json={"error": error})
+
+
+async def test_a_recording_waits_for_the_calls_that_hold_the_credit(wire, monkeypatch, caplog):
+    seen, recorded, answer = wire
+    monkeypatch.setattr(voice, "IN_FLIGHT_WAITS", (0, 0))
+    replies = [in_flight(), in_flight(), httpx.Response(200, json={"text": "Bật đèn"})]
+    answer["handler"] = lambda r: replies.pop(0)
+    assert (await voice.transcribe(b"a", "audio/mp4", "vi"))["text"] == "Bật đèn"
+    assert len(seen) == 3 and len(recorded) == 1  # one recording, sent until it was taken
+    assert caplog.text.count("sending again") == 2
+
+
+async def test_a_recording_stops_waiting_after_the_last_try(wire, monkeypatch):
+    seen, _, answer = wire
+    monkeypatch.setattr(voice, "IN_FLIGHT_WAITS", (0, 0))
+    answer["handler"] = lambda r: in_flight()
+    with pytest.raises(VoiceUnavailableError):
+        await voice.transcribe(b"a", "audio/mp4", "vi")
+    assert len(seen) == 3
+
+
+async def test_an_empty_balance_is_not_tried_again(wire):
+    seen, _, answer = wire
+    answer["handler"] = lambda r: httpx.Response(
+        402, json={"error": {"message": "This request requires at least $0.50 in balance"}}
+    )
+    with pytest.raises(VoiceUnavailableError):
+        await voice.transcribe(b"a", "audio/mp4", "vi")
+    assert len(seen) == 1
+
+
 async def test_a_streamed_upstream_error_is_voice_unavailable_and_logged(wire, caplog):
     _, _, answer = wire
 

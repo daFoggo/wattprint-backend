@@ -37,6 +37,9 @@ KEYTERMS = {
 }  # fmt: skip
 KEPT_FOR = timedelta(days=30)  # an answer is rarely heard again after that
 MAX_SPOKEN = 1500  # characters read aloud per answer: each one is paid
+# OpenRouter holds far more credit than a recording costs until it is transcribed, so a few at once
+# are refused (402) on a small balance. The hold ends within seconds: wait, then send it again.
+IN_FLIGHT_WAITS = (1.0, 2.0)
 FIRST, REST = 40, 300  # a short first piece starts the voice soon; longer ones after it read better
 
 
@@ -76,6 +79,12 @@ async def _post(path: str, body: dict) -> httpx.Response:
     with _unavailable(path):
         async with _client() as client:
             r = await client.post(path, json=body)
+            for wait in IN_FLIGHT_WAITS:
+                if r.status_code != 402 or "in_flight_budget_exhausted" not in r.text:
+                    break
+                log.warning("openrouter %s: credit held by other calls, sending again", path)
+                await asyncio.sleep(wait)
+                r = await client.post(path, json=body)
             r.raise_for_status()
             return r
 
