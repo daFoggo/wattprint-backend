@@ -149,3 +149,22 @@ và a1 ("giảm tiền điện") gọi 5 công cụ rồi chỉ khuyên chung. C
 | Chi phí một lượt 19 ca | 0,0011 USD |
 
 Giới hạn của phép đo này: toàn bộ 19 ca là văn bản gõ sẵn, không đi qua micro thật và không qua bộ chuyển giọng nói thành chữ (STT). Phép đo này chỉ kiểm tra bộ phân loại nhãn trên chữ đầu vào; độ chính xác âm học và độ trễ STT trên thiết bị thật chưa được đo.
+
+## Mốc 4: thay `openai/gpt-6-luna` (2026-12-25)
+
+OpenRouter trả 403 "This model is not available in your region" cho mọi mô hình OpenAI, Anthropic và Google đã thử từ máy chủ này (cả embedding `openai/text-embedding-3-small`), có hay không có ZDR. Chọn `deepseek/deepseek-v4.1-flash-1214`, dự phòng `z-ai/glm-5.3-flash` (tham số `models` của OpenRouter), embedding text2sql `baai/bge-m3`.
+
+Bộ 64 kịch bản, REFIT House 2 (nhóm cảnh báo: House 5), một lượt, chỉ kiểm tra không cần mô hình, không judge. "Đạt" không tính 8 câu trượt vì môi trường: 7 câu luật/biểu giá (`tb_chunk` đang rỗng) và `m1` (chưa đủ nhà để so sánh; câu này có mô hình không gọi công cụ mà bộ chấm đòi).
+
+| Mô hình | Có trả lời | Đạt (trừ 8 câu trên) | Cả câu (trung vị / p90) | USD một câu | Giọng nói (19 ca) |
+|---|---|---|---|---|---|
+| `deepseek-v4.1-flash-1214` | 62/64 | 53/54 | 4,4 s / 9,2 s | 0,00035 | 19/19 |
+| `glm-5.3-flash` | 64/64 | 56/56 | 5,7 s / 9,3 s | 0,00077 | 19/19 |
+| `qwen4-35b-a3b` | 64/64 | 55/56 | 3,8 s / 8,6 s | 0,00040 | 18/19 |
+| `mistral-5-flash` | 58/60 | 52/52 | 8,0 s / 12,9 s | 0,00065 | 19/19 |
+
+DeepSeek hỏng ở lượt cuối (hết 4 lượt công cụ): h5, d3 trả về rỗng, d1 in thẳng mã gọi công cụ `<｜DSML｜ calls>` cho người dùng (bộ chấm lúc đó cho qua, nay báo `raw_tool_call`). Thử riêng: 8/8 lần in mã thô khi chỉ bỏ danh sách công cụ, cả với `tool_choice: none`; 0/8 khi có thêm lời nhắc `LAST_ROUND` trong `chat.py`. Mistral bỏ trống hai câu vì nghĩ hết 4.000 token. Qwen chèn chữ Hán vào 2 câu. Các lượt chạy song song nên độ trễ chỉ để so tương đối; một số câu lấy từ lượt trước bị ngắt giữa chừng.
+
+Sau khi nạp lại kho văn bản (script `ingest_documents` hỏng vì chưa cấu hình sổ ghi lời gọi ra ngoài, đã sửa) và sửa text2sql: t1 đến t7, d1, d3, h5 đạt 10/10, mọi câu dùng 2 lượt.
+
+text2sql trả giờ UTC cho mô hình trong khi mô tả cột nói giờ Việt Nam, nên agent kiểm đi kiểm lại: cùng câu "hôm qua từ 19 đến 20 giờ", hai lần đo trước khi sửa mất 41 và 42 giây (một lần bỏ cuộc), hai lần sau khi sửa mất 8 và 14 giây.
