@@ -34,8 +34,8 @@ def record() -> None:
     """Keep what each tool returned for the answer being judged (the model saw the same data)."""
     original = chat.run_tool
 
-    async def recording(ctx, name, args):
-        result = await original(ctx, name, args)
+    async def recording(ctx, name, args, *rest):
+        result = await original(ctx, name, args, *rest)
         EVIDENCE.append((name, args, result[0].data))
         return result
 

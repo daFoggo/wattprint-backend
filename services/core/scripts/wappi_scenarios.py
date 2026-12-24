@@ -283,6 +283,8 @@ def evaluate(expect: dict[str, Any], text: str, r: dict, t: dict) -> list[str]:
     b = t["bill"]
     if r["error"] or not text.strip():
         return ["no_answer"]
+    if "<｜" in text:  # DeepSeek's own tool-call markup, shown to the user as words
+        return ["raw_tool_call"]
     if tools := expect.get("tools"):
         if not called & set(tools):
             bad.append("tool_missing")

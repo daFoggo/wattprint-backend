@@ -11,6 +11,8 @@ import os
 import sys
 from pathlib import Path
 
+# The committed files carry the default issuer, not this machine's .env.
+os.environ.setdefault("KEYCLOAK_ISSUER", "http://localhost:21095/realms/wattprint")
 os.environ.setdefault("NOTIFICATION_DATABASE_URL", "postgresql+asyncpg://x:x@localhost/x")
 
 ROOT = Path(__file__).resolve().parents[3]

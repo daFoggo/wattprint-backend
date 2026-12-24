@@ -95,6 +95,10 @@ def test_the_committed_openapi_file_is_the_current_export(name):
     committed = API_DIR / f"openapi-{name}.json"
     if not committed.exists():  # the api image carries services and tests, not docs
         pytest.skip("docs/ is not in this checkout")
-    assert json.loads(committed.read_text(encoding="utf-8")) == json.loads(
-        json.dumps(_schema(name), ensure_ascii=False)
-    )
+    schema = json.dumps(_schema(name), ensure_ascii=False)
+    if name == "account":  # its login URLs follow this machine's .env; the file has the default
+        from account_service.settings import Settings, settings
+
+        default = Settings.model_fields["keycloak_issuer"].default
+        schema = schema.replace(settings.keycloak_issuer, default)
+    assert json.loads(committed.read_text(encoding="utf-8")) == json.loads(schema)

@@ -71,3 +71,21 @@ def test_evaluate_alert_checks_read_the_rows_not_the_words():
 
 def test_today_is_a_date():
     assert date.today().year >= 2026
+
+
+def test_a_raw_tool_call_in_the_answer_is_wrong():
+    raw = '<｜DSML｜ calls><｜DSML｜ invoke name="query_data">'
+    assert evaluate({}, raw, result(["query_data"]), T) == ["raw_tool_call"]
+
+
+async def test_the_eval_records_a_tool_call_and_passes_every_argument_on(monkeypatch):
+    from scripts import wappi_eval
+
+    async def run_tool(ctx, name, args, key):
+        return SimpleNamespace(data={"key": key}), True, 1
+
+    monkeypatch.setattr(wappi_eval.chat, "run_tool", run_tool)
+    monkeypatch.setattr(wappi_eval, "EVIDENCE", [])
+    wappi_eval.record()
+    await wappi_eval.chat.run_tool(None, "standby", {"nights": 7}, "k1")
+    assert wappi_eval.EVIDENCE == [("standby", {"nights": 7}, {"key": "k1"})]
